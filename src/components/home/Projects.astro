@@ -7,9 +7,9 @@ import SectionHeading from "@/components/ui/SectionHeading.astro";
 import distributionShot from "@/assets/images/projects/distribution-network.webp";
 import inspectShot from "@/assets/images/projects/inspect-workflow.webp";
 import spicetifyShot from "@/assets/images/projects/spicetify.webp";
-import sujoodShot from "@/assets/images/projects/sujood.webp";
 import trashyShot from "@/assets/images/projects/trashy-apocalypse.webp";
 import { projectById, projectIndex } from "@/data/projects";
+import { salahPositions, salahTrail } from "@/data/salah";
 
 const disky = projectById("PRJ-03");
 const distribution = projectById("PRJ-04");
@@ -240,26 +240,77 @@ const portfolio = projectById("PRJ-12");
             </article>
 
             <article class="s7 sujood-project">
-               <div class="sujood-body">
+               <div class="sujood-head">
+                  <svg class="sujood-tile" viewBox="0 0 100 100" aria-hidden="true">
+                     <rect width="100" height="100" rx="18" fill="#1f6b5a"></rect>
+                     <path
+                        d="M86 84 L81 74 L62 80 L68 52 L40 66"
+                        fill="none"
+                        stroke="#faf5ea"
+                        stroke-width="11"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                     ></path>
+                     <circle cx="27" cy="74" r="9" fill="#faf5ea"></circle>
+                  </svg>
                   <div class="stack tight">
-                     <span class="ss">{sujood.id} · Prayer reference</span>
-                     <h4 class="h4 sujood-title">{sujood.name}</h4>
-                     <p>
-                        The eight positions of salah in order, each with Arabic, transliteration,
-                        and recitation audio.
-                     </p>
+                     <span class="ss sujood-meta">
+                        {sujood.id} · {sujood.kind}
+                     </span>
+                     <h4 class="sujood-title">
+                        {sujood.name}
+                        <span class="sujood-arabic" lang="ar" dir="rtl">
+                           سجود
+                        </span>
+                     </h4>
                   </div>
-                  <a href={sujood.url} class="tap detail-link">
-                     Visit Sujood ↗
+               </div>
+               <p class="sujood-desc">
+                  The eight positions of salah in order, each with the Arabic, a transliteration,
+                  and the recitation to play.
+               </p>
+               <ol class="sujood-band" aria-label="The positions of salah, in order">
+                  <svg
+                     class="sujood-trail"
+                     viewBox="0 0 800 100"
+                     preserveAspectRatio="none"
+                     aria-hidden="true"
+                  >
+                     <path d={salahTrail}></path>
+                  </svg>
+                  {salahPositions.map((position) => (
+                     <li>
+                        <span class="visually-hidden">{position.name}</span>
+                        <svg viewBox="0 0 100 100" aria-hidden="true">
+                           <path class="body-ink" d={position.body} />
+                           <path class="knock" d={position.arm} />
+                           <path class="body-ink" d={position.arm} />
+                           {position.finger && <path class="finger" d={position.finger} />}
+                           <circle
+                              class="halo"
+                              cx={position.head[0]}
+                              cy={position.head[1]}
+                              r="13"
+                           />
+                           <circle
+                              class="head"
+                              cx={position.head[0]}
+                              cy={position.head[1]}
+                              r="8.5"
+                           />
+                        </svg>
+                     </li>
+                  ))}
+               </ol>
+               <div class="sujood-links">
+                  <a href={sujood.url} class="tap">
+                     Visit sujood.online <span aria-hidden="true">&nearr;</span>
+                  </a>
+                  <a href="https://github.com/stafawashere/sujood.online" class="tap">
+                     Source <span aria-hidden="true">&nearr;</span>
+                     <span class="visually-hidden">for {sujood.name}</span>
                   </a>
                </div>
-               <Image
-                  src={sujoodShot}
-                  alt="Sujood’s standing position with Arabic recitation, transliteration, and a Listen button."
-                  widths={[450, 900]}
-                  sizes="(max-width: 700px) calc(100vw - 72px), (max-width: 1024px) calc(100vw - 104px), (max-width: 1360px) calc(58vw - 107px), 688px"
-                  class="shot sujood-shot"
-               />
             </article>
 
             <article class="s4 compact-project taskbench-project">
@@ -819,58 +870,190 @@ const portfolio = projectById("PRJ-12");
    }
 
    .sujood-project {
-      --sujood-ink: #284438;
+      --sujood-paper: #f4ecdc;
+      --sujood-panel: #faf5ea;
+      --sujood-ink: #1e2922;
+      --sujood-soft: #4f5a51;
+      --sujood-gold: #7e601b;
+      --sujood-rule: #c9b583;
+      position: relative;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 20px;
-      padding: 24px;
-      background: #e9dfca;
+      gap: 18px;
+      padding: 34px 36px 26px;
+      background: var(--sujood-paper);
       color: var(--sujood-ink);
-      border-left: 6px solid #4b6c59;
-      border-radius: 3px 22px 14px 3px;
-      box-shadow:
-         inset 5px 0 5px -4px #8c7c59,
-         inset 0 -2px #b7a987,
-         inset 0 -4px #f3ebd9,
-         inset 0 -5px #c8bb9c;
    }
 
-   .sujood-body {
+   .sujood-project::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 3px double var(--sujood-rule);
+      pointer-events: none;
+   }
+
+   .sujood-head {
       display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 6px 24px;
+      align-items: center;
+      gap: 18px;
    }
 
-   .sujood-body .ss {
+   .sujood-tile {
+      flex-shrink: 0;
+      width: 58px;
+      height: 58px;
+   }
+
+   .sujood-meta {
       font-size: 11px;
+      color: var(--sujood-gold);
    }
 
    .sujood-title {
-      font-size: clamp(44px, 5vw, 68px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 16px;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(44px, 4.6vw, 64px);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: -0.01em;
    }
 
-   .sujood-body p {
-      max-width: 40ch;
+   .sujood-arabic {
+      font-family: "Geeza Pro", "Noto Naskh Arabic", "Amiri", serif;
+      font-size: 0.46em;
+      color: var(--sujood-gold);
+   }
+
+   .sujood-desc {
+      max-width: 46ch;
       font-size: 15px;
       line-height: 1.55;
+      color: var(--sujood-soft);
    }
 
-   .sujood-body a {
-      align-self: flex-end;
+   .sujood-band {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      margin: auto 0 0;
+      padding: 0;
+      list-style: none;
+      border-bottom: 1.5px solid var(--sujood-rule);
+   }
+
+   .sujood-band li {
+      position: relative;
+      padding-top: 38%;
       color: var(--sujood-ink);
+   }
+
+   .sujood-band li::before {
+      content: "";
+      position: absolute;
+      inset: 14px 7% 0;
+      border: 1px solid var(--sujood-rule);
+      border-bottom: 0;
+      border-radius: 50% 50% 0 0 / 36% 36% 0 0;
+      background: var(--sujood-panel);
+   }
+
+   .sujood-band li::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: calc(50% - 3px);
+      width: 6px;
+      height: 6px;
+      background: var(--sujood-gold);
+      opacity: 0.7;
+      transform: rotate(45deg);
+   }
+
+   .sujood-band li svg {
+      position: relative;
+      z-index: 2;
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+   }
+
+   .sujood-trail {
+      position: absolute;
+      z-index: 1;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 8;
+      overflow: visible;
+      pointer-events: none;
+   }
+
+   .sujood-trail path {
+      fill: none;
+      stroke: var(--sujood-gold);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-dasharray: 0.1 5;
+      vector-effect: non-scaling-stroke;
+      opacity: 0.75;
+   }
+
+   .sujood-band .body-ink {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+   }
+
+   .sujood-band .knock {
+      fill: none;
+      stroke: var(--sujood-panel);
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+   }
+
+   .sujood-band .halo {
+      fill: var(--sujood-panel);
+   }
+
+   .sujood-band .head {
+      fill: currentColor;
+   }
+
+   .sujood-band .finger {
+      fill: none;
+      stroke: var(--sujood-gold);
+      stroke-width: 3.6;
+      stroke-linecap: round;
+   }
+
+   .sujood-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 24px;
+      margin-top: -6px;
+   }
+
+   .sujood-links a {
+      gap: 0.2em;
       font-size: 15px;
       font-weight: 600;
+      color: var(--sujood-ink);
    }
 
-   .sujood-body a:hover {
-      color: #152e24;
-   }
-
-   .sujood-shot {
-      border: 1px solid #b8aa86;
+   .sujood-links a:hover {
+      color: var(--sujood-gold);
    }
 
    .compact-project {
@@ -1030,7 +1213,21 @@ const portfolio = projectById("PRJ-12");
       }
 
       .sujood-project {
-         padding: 14px 14px 16px;
+         gap: 16px;
+         padding: 26px 22px 18px;
+      }
+
+      .sujood-project::before {
+         inset: 7px;
+      }
+
+      .sujood-head {
+         gap: 14px;
+      }
+
+      .sujood-tile {
+         width: 46px;
+         height: 46px;
       }
 
       .bigfig {
