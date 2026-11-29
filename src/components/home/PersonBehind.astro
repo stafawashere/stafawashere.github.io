@@ -2,13 +2,7 @@
 import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import { profile } from "@/data/profile";
-import { family, muna } from "@/data/service";
 import { personCopy } from "@/data/home";
-
-const passages = [
-   { id: "family", title: family.title, meta: family.period, text: family.summary },
-   { id: "muna", title: muna.title, meta: `${muna.role}, ${muna.period}`, text: muna.summary },
-];
 ---
 
 <section class="person" data-env="human" aria-labelledby="person-title">
@@ -21,17 +15,7 @@ const passages = [
       </div>
 
       <div class="person-body">
-         <p class="person-lede">{personCopy.lede}</p>
-
-         {passages.map((passage) => (
-            <div class="passage">
-               <h3 class="passage-title">
-                  {passage.title}
-                  <span class="passage-meta">{passage.meta}</span>
-               </h3>
-               <p class="passage-text">{passage.text}</p>
-            </div>
-         ))}
+         <p class="person-lede lede">{personCopy.lede}</p>
 
          <p id="education" class="person-school">
             <span class="person-school-label">{personCopy.educationLabel}</span>
@@ -40,9 +24,9 @@ const passages = [
             </span>
          </p>
 
-         <a class="person-link" href={personCopy.actionHref}>
+         <a class="person-link link" href={personCopy.actionHref}>
             <span>{personCopy.action}</span>
-            <Icon name="arrow-right" size={20} />
+            <Icon name="arrow-right" size={18} />
          </a>
       </div>
    </div>
@@ -76,36 +60,7 @@ const passages = [
 
    .person-lede {
       margin: 0;
-      font-family: var(--font-serif);
-      font-size: var(--type-intro);
-      line-height: var(--lh-intro);
       color: var(--text);
-   }
-
-   .passage {
-      margin-top: var(--space-5);
-   }
-
-   .passage-title {
-      margin: 0;
-      font-size: var(--type-body);
-      font-weight: 600;
-      line-height: 1.3;
-   }
-
-   .passage-meta {
-      display: block;
-      margin-top: var(--space-1);
-      font-size: var(--type-secondary);
-      font-weight: 400;
-      color: var(--text-muted);
-   }
-
-   .passage-text {
-      margin: var(--space-3) 0 0;
-      font-size: var(--type-body);
-      line-height: var(--lh-body);
-      color: var(--text-soft);
    }
 
    .person-school {
@@ -127,37 +82,27 @@ const passages = [
    .person-link {
       display: inline-flex;
       align-items: center;
-      gap: var(--space-3);
+      gap: var(--space-2);
       min-height: 44px;
-      margin-top: var(--space-5);
-      font-family: var(--font-serif);
-      font-size: var(--type-intro);
-      color: var(--accent);
-      text-decoration: none;
-   }
-
-   .person-link span {
-      background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+      margin-top: var(--space-4);
+      font-size: var(--type-body);
+      font-weight: 500;
    }
 
    .person-link :global(.icon) {
+      flex: none;
       transition: transform var(--dur-link) var(--ease-out);
    }
 
    .person-link:hover :global(.icon) {
-      transform: translateX(4px);
+      transform: translateX(3px);
    }
 
    @media (min-width: 1024px) {
       .person-grid {
          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
          column-gap: calc(var(--grid-gap) * 3);
-      }
-
-      .person-lead {
-         position: sticky;
-         top: 7rem;
-         align-self: start;
+         align-items: end;
       }
    }
 </style>

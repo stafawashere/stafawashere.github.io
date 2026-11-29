@@ -1,13 +1,16 @@
 export const ledgerCopy = {
    kicker: "Selected evidence",
-   note: "Each figure links to where it comes from.",
+   note: "Each figure links to where the claim is described on this site.",
    teamLabel: "Team result",
    ownLabel: "My own work",
 };
 
+const numberWords: Record<number, string> = { 2: "two", 3: "three", 4: "four", 5: "five" };
+
 export const mapCopy = {
    kicker: "The Systems Map",
-   title: "Four fields, one habit.",
+   title: (projectCount: number, fieldCount: number) =>
+      `${projectCount} projects across ${numberWords[fieldCount] ?? fieldCount} kinds of work.`,
    instruction: "Choose a field to see the work that came out of it.",
    projectsHeading: "Projects",
    researchNote: "Research",
@@ -29,6 +32,8 @@ export const workCopy = {
    kicker: "Selected work",
    title: "Four projects, each shown the way it works.",
    archivePrefix: (count: number) => `${count} more in the archive:`,
+   sourceAction: "Source on GitHub",
+   figureToggle: "How it works",
    archiveAction: "See the full archive",
    caseStudyAction: "Case study",
    sourceSuffix: ", source on GitHub",
@@ -40,12 +45,14 @@ export const workCopy = {
       caption: "Each finding moved a decision from the client to the server.",
    },
    distributionDiagram: {
+      cropAlt:
+         "The Recent Stock Movements table on the admin dashboard. Each row shows a product, the reseller, whether stock moved in or out, and the quantity.",
       caption: "One stock movement, in the order the code runs it.",
       transactionLabel: "Inside one transaction",
    },
    shhhnycDiagram: {
       baselineLabel: "Complaint baseline, in weeks of evidence",
-      observedLabel: "Own 311 complaints, 60 days within 300 m",
+      observedLabel: "Own 311 complaints, 60\u00a0days within 300\u00a0m",
       priorLabel: "Borough prior",
       sharesLabel: "Share of the score each part carries",
       partLabel: "Score part",
@@ -63,18 +70,22 @@ export const workCopy = {
 
 export const chronologyCopy = {
    kicker: "Experience",
-   title: "Overlapping, not one after another.",
-   lede: "The bars show when each role ran. The text beside them is what I did and who I did it with.",
+   title: (firstYear: number) => `Roles since ${firstYear}, solo and in teams`,
+   lede: "The bars show when each role ran. Beside each one is the main thing I did and who I did it with.",
+   legendSolo: "Solid: solo",
+   legendTeam: "Outline: team",
+   aboutAction: "Every role in full on the About page",
+   aboutHref: "/about#experience",
    presentLabel: "now",
    relatedLabel: "Related",
 };
 
 export const personCopy = {
    kicker: "Beyond engineering",
-   title: "More than the things I build.",
-   lede: "Most of my week is not code. These are the responsibilities that shape how I work.",
+   title: "Outside of code.",
+   lede: "I handle English paperwork for my family and help care for my younger brother and grandmother. I also help run weekly gatherings and events for my youth chapter, MUNA Manhattan Youth.",
    educationLabel: "School",
-   action: "More about me",
+   action: "More about me, my family and the chapter",
    actionHref: "/about",
 };
 

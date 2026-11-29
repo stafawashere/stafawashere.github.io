@@ -1,4 +1,4 @@
-import type { Contact, EvidenceFigure, HeadlineOption, LedgerEntry, Strand } from "./types";
+import type { Contact, EvidenceFigure, HeadlineOption, LedgerEntry } from "./types";
 
 export const profile = {
    name: "Mahfuj Mustafa",
@@ -10,7 +10,7 @@ export const profile = {
    tagline:
       "High school researcher and developer. I take systems apart to see how they work, in game security, real-time APIs and computational experiments on perception.",
    description:
-      "Mahfuj Mustafa is a New York high school researcher and developer working on game security, real-time APIs and computational experiments on perception.",
+      "Mahfuj Mustafa is a New York high school researcher and developer working on network protocols, game security and computational experiments on perception.",
    resumePath: "/resume.pdf",
    motto: "reverse it · ship it · break it · fix it",
    email: "contact@mahfujmustafa.dev",
@@ -50,38 +50,14 @@ function defaultHeadline(): HeadlineOption {
 export const hero = {
    kicker: "Student researcher and developer",
    headline: defaultHeadline().text,
+   headlineLines: ["I take systems apart", "to see how they work."],
    supporting:
-      "High school researcher and developer in New York, class of 2027, working on network protocols, game security and computational experiments on perception.",
+      "I work on network protocols, game security and computational experiments on perception.",
    place: "New York",
    classYear: "Class of 2027",
    primaryAction: { label: "Explore work", href: "/work" },
    secondaryAction: { label: "Resume", href: "/resume" },
-   portraitAlt: "Mahfuj Mustafa",
 };
-
-export const strands: Strand[] = [
-   {
-      code: "R",
-      label: "Research",
-      title: "Brain-inspired controls in Stable Diffusion",
-      summary: "One forest road, three seeds, 40 frames per run",
-      href: "#research",
-   },
-   {
-      code: "S",
-      label: "Security",
-      title: "Allusion · LinkNYC",
-      summary: "Six exploits found, reported, patched",
-      href: "#security",
-   },
-   {
-      code: "B",
-      label: "Build",
-      title: "Merge Box · Disky · dev tools",
-      summary: "Live games, libraries, full-stack apps",
-      href: "#projects",
-   },
-];
 
 export const evidenceLedger: LedgerEntry[] = [
    {

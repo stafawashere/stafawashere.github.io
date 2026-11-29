@@ -5,8 +5,8 @@ import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import { inventoryTransaction } from "@/data/caseStudies/distribution";
 import { workCopy } from "@/data/home";
-import { projectBySlug, projectsByTier } from "@/data/projects";
-import { allusion, findings } from "@/data/security";
+import { projectBySlug, projects } from "@/data/projects";
+import { findings } from "@/data/security";
 import ShhhnycFigure from "./ShhhnycFigure.astro";
 import WebappReFigure from "./WebappReFigure.astro";
 
@@ -14,7 +14,10 @@ const allusionProject = projectBySlug("allusion");
 const distribution = projectBySlug("distribution-network");
 const shhhnyc = projectBySlug("shhhnyc");
 const webappRe = projectBySlug("webapp-re");
-const supporting = projectsByTier("supporting");
+const shownSlugs = [allusionProject, distribution, shhhnyc, webappRe].map(
+   (project) => project.slug,
+);
+const archiveOnly = projects.filter((project) => !shownSlugs.includes(project.slug));
 const transactionSteps = inventoryTransaction.steps;
 const firstInside = transactionSteps.findIndex((step) => step.insideTransaction);
 const stepsBefore = transactionSteps.slice(0, firstInside);
@@ -30,20 +33,16 @@ const stepsInside = transactionSteps.slice(firstInside);
          </h2>
       </header>
 
-      <article id="security" class="allusion material-graphite" aria-labelledby="allusion-name">
-         <div class="allusion-text">
-            <p class="exhibit-kind">
+      <article id="security" class="tile tile-flagship" aria-labelledby="allusion-name">
+         <div class="tile-caption">
+            <Kicker>
                {allusionProject.kind} · {allusionProject.period}
-            </p>
-            <h3 class="exhibit-name exhibit-name-large" id="allusion-name">
+            </Kicker>
+            <h3 class="tile-title" id="allusion-name">
                {allusionProject.name}
-               <span class="exhibit-period" aria-hidden="true">
-                  .
-               </span>
             </h3>
-            <p class="allusion-headline">{allusion.headline}</p>
-            <p class="exhibit-summary">{allusionProject.summary}</p>
-            <dl class="exhibit-evidence">
+            <p class="tile-body">{allusionProject.summary}</p>
+            <dl class="tile-evidence">
                {allusionProject.evidence.slice(0, 2).map((item) => (
                   <div>
                      <dt>{item.label}</dt>
@@ -51,13 +50,13 @@ const stepsInside = transactionSteps.slice(firstInside);
                   </div>
                ))}
             </dl>
-            <div class="exhibit-actions">
-               {allusionProject.caseStudy && (
+            {allusionProject.caseStudy && (
+               <div class="tile-actions">
                   <Button href={allusionProject.caseStudy} icon="arrow-right">
                      {workCopy.caseStudyAction}
                   </Button>
-               )}
-            </div>
+               </div>
+            )}
          </div>
 
          <figure class="trust">
@@ -76,99 +75,132 @@ const stepsInside = transactionSteps.slice(firstInside);
                   </li>
                ))}
             </ol>
-            <figcaption class="exhibit-caption">{workCopy.allusionDiagram.caption}</figcaption>
+            <figcaption class="tile-figcaption">{workCopy.allusionDiagram.caption}</figcaption>
          </figure>
       </article>
 
       <div class="pair">
-         <article class="distribution" aria-labelledby="distribution-name">
-            {distribution.image && (
-               <div class="distribution-shot">
-                  <Image
-                     src={distribution.image.src}
-                     alt={distribution.image.alt}
-                     widths={[480, 800, 1200]}
-                     sizes="(max-width: 1023px) 92vw, 760px"
-                     loading="lazy"
-                     class="distribution-image"
-                  />
-               </div>
-            )}
-            <div class="distribution-body">
-               <div>
-                  <p class="exhibit-kind">
-                     {distribution.kind} · {distribution.period}
-                  </p>
-                  <h3 class="exhibit-name" id="distribution-name">
-                     <a href={distribution.caseStudy ?? distribution.url}>{distribution.name}</a>
-                  </h3>
-                  <p class="exhibit-summary">{distribution.summary}</p>
-               </div>
-               <figure class="transaction">
-                  <ol class="transaction-steps" role="list">
-                     {stepsBefore.map((step) => (
-                        <li class="transaction-step">
-                           <span class="step-index">{step.index}</span>
-                           {step.label}
-                        </li>
-                     ))}
-                     <li class="transaction-bracket">
-                        <span class="transaction-label">
-                           {workCopy.distributionDiagram.transactionLabel}
-                        </span>
-                        <ol role="list">
-                           {stepsInside.map((step) => (
-                              <li class="transaction-step">
-                                 <span class="step-index">{step.index}</span>
-                                 {step.label}
-                              </li>
-                           ))}
-                        </ol>
-                     </li>
-                  </ol>
-                  <figcaption class="exhibit-caption">
-                     {workCopy.distributionDiagram.caption}
-                  </figcaption>
-               </figure>
+         <article class="tile" aria-labelledby="distribution-name">
+            <div class="tile-caption">
+               <Kicker>
+                  {distribution.kind} · {distribution.period}
+               </Kicker>
+               <h3 class="tile-title" id="distribution-name">
+                  {distribution.name}
+               </h3>
+               <p class="tile-body">{distribution.summary}</p>
+               {distribution.caseStudy && (
+                  <div class="tile-actions">
+                     <Button href={distribution.caseStudy} variant="line" icon="arrow-right">
+                        {workCopy.caseStudyAction}
+                     </Button>
+                  </div>
+               )}
             </div>
+            <details class="tile-more" open data-tile-more>
+               <summary class="tile-more-summary">
+                  <span>{workCopy.figureToggle}</span>
+                  <span class="tile-more-toggle" aria-hidden="true"></span>
+               </summary>
+               <div class="tile-more-body">
+                  {distribution.image && (
+                     <div class="distribution-shot">
+                        <Image
+                           src={distribution.image.src}
+                           alt={workCopy.distributionDiagram.cropAlt}
+                           widths={[960, 1600]}
+                           sizes="(max-width: 719px) 960px, 1600px"
+                           loading="lazy"
+                           class="distribution-image"
+                        />
+                     </div>
+                  )}
+                  <figure class="transaction">
+                     <ol class="transaction-steps" role="list">
+                        {stepsBefore.map((step) => (
+                           <li class="transaction-step">
+                              <span class="step-index">{step.index}</span>
+                              {step.label}
+                           </li>
+                        ))}
+                        <li class="transaction-bracket">
+                           <span class="transaction-label">
+                              {workCopy.distributionDiagram.transactionLabel}
+                           </span>
+                           <ol role="list">
+                              {stepsInside.map((step) => (
+                                 <li class="transaction-step">
+                                    <span class="step-index">{step.index}</span>
+                                    {step.label}
+                                 </li>
+                              ))}
+                           </ol>
+                        </li>
+                     </ol>
+                     <figcaption class="tile-figcaption">
+                        {workCopy.distributionDiagram.caption}
+                     </figcaption>
+                  </figure>
+               </div>
+            </details>
          </article>
 
-         <article class="shhhnyc" data-env="engineering" aria-labelledby="shhhnyc-name">
-            <p class="exhibit-kind">
-               {shhhnyc.kind} · {shhhnyc.period}
-            </p>
-            <h3 class="exhibit-name" id="shhhnyc-name">
-               <a href={shhhnyc.url}>
+         <article class="tile" aria-labelledby="shhhnyc-name">
+            <div class="tile-caption">
+               <Kicker>
+                  {shhhnyc.kind} · {shhhnyc.period}
+               </Kicker>
+               <h3 class="tile-title" id="shhhnyc-name">
                   {shhhnyc.name}
-                  <Icon name="arrow-up-right" size={20} />
-                  <span class="visually-hidden">{workCopy.sourceSuffix}</span>
-               </a>
-            </h3>
-            <p class="exhibit-summary">{shhhnyc.summary}</p>
-            <ShhhnycFigure />
+               </h3>
+               <p class="tile-body">{shhhnyc.summary}</p>
+               <div class="tile-actions">
+                  <Button href={shhhnyc.url} variant="line" external>
+                     {workCopy.sourceAction}
+                  </Button>
+               </div>
+            </div>
+            <details class="tile-more" open data-tile-more>
+               <summary class="tile-more-summary">
+                  <span>{workCopy.figureToggle}</span>
+                  <span class="tile-more-toggle" aria-hidden="true"></span>
+               </summary>
+               <div class="tile-more-body">
+                  <ShhhnycFigure />
+               </div>
+            </details>
          </article>
       </div>
 
-      <article class="webapp-re material-ceramic" aria-labelledby="webapp-re-name">
-         <div class="webapp-re-text">
-            <p class="exhibit-kind">
+      <article class="tile tile-wide" aria-labelledby="webapp-re-name">
+         <div class="tile-caption">
+            <Kicker>
                {webappRe.kind} · {webappRe.period}
-            </p>
-            <h3 class="exhibit-name" id="webapp-re-name">
-               <a href={webappRe.url}>
-                  {webappRe.name}
-                  <Icon name="arrow-up-right" size={20} />
-                  <span class="visually-hidden">{workCopy.sourceSuffix}</span>
-               </a>
+            </Kicker>
+            <h3 class="tile-title" id="webapp-re-name">
+               {webappRe.name}
             </h3>
-            <p class="exhibit-summary">{webappRe.summary}</p>
+            <p class="tile-body">{webappRe.summary}</p>
+            <div class="tile-actions">
+               <Button href={webappRe.url} variant="line" external>
+                  {workCopy.sourceAction}
+               </Button>
+            </div>
          </div>
-         <WebappReFigure />
+         <details class="tile-more" open data-tile-more>
+            <summary class="tile-more-summary">
+               <span>{workCopy.figureToggle}</span>
+               <span class="tile-more-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="tile-more-body">
+               <WebappReFigure />
+            </div>
+         </details>
       </article>
 
       <p class="archive">
-         <span class="archive-prefix">{workCopy.archivePrefix(supporting.length)}</span>
-         <span class="archive-names">{supporting.map((project) => project.name).join(", ")}.</span>
+         <span class="archive-prefix">{workCopy.archivePrefix(archiveOnly.length)}</span>
+         <span class="archive-names">{archiveOnly.map((project) => project.name).join(", ")}.</span>
          <a class="archive-link" href="/work">
             {workCopy.archiveAction}
             <Icon name="arrow-right" size={18} />
@@ -177,7 +209,81 @@ const stepsInside = transactionSteps.slice(firstInside);
    </div>
 </section>
 
+<script>
+   const narrowQuery = window.matchMedia("(max-width: 719px)");
+   const disclosures = document.querySelectorAll<HTMLDetailsElement>("[data-tile-more]");
+
+   function fitDisclosures() {
+      const isNarrow = narrowQuery.matches;
+
+      disclosures.forEach((disclosure) => {
+         disclosure.open = !isNarrow;
+      });
+   }
+
+   fitDisclosures();
+   narrowQuery.addEventListener("change", fitDisclosures);
+</script>
+
 <style>
+   .tile-more {
+      display: grid;
+      gap: var(--space-5);
+   }
+
+   .tile-more-body {
+      display: grid;
+      gap: var(--space-6);
+   }
+
+   .tile-more-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      min-height: 44px;
+      border-top: 1px solid var(--rule-strong);
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      list-style: none;
+      cursor: pointer;
+   }
+
+   .tile-more-summary::-webkit-details-marker {
+      display: none;
+   }
+
+   .tile-more-toggle {
+      position: relative;
+      flex: none;
+      width: 14px;
+      height: 14px;
+   }
+
+   .tile-more-toggle::before,
+   .tile-more-toggle::after {
+      content: "";
+      position: absolute;
+      inset: 6px 0 auto;
+      height: 1.5px;
+      background: currentColor;
+      transition: transform var(--dur-state) var(--ease-out);
+   }
+
+   .tile-more-toggle::after {
+      transform: rotate(90deg);
+   }
+
+   [open] > .tile-more-summary .tile-more-toggle::after {
+      transform: rotate(0deg);
+   }
+
+   @media (min-width: 720px) {
+      .tile-more-summary {
+         display: none;
+      }
+   }
+
    .work {
       padding-block: var(--space-6);
    }
@@ -195,13 +301,72 @@ const stepsInside = transactionSteps.slice(firstInside);
       text-wrap: balance;
    }
 
-   .exhibit-kind {
-      margin: 0;
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
+   .tile {
+      --tile-chamfer: var(--chamfer-m);
+      position: relative;
+      display: grid;
+      align-content: start;
+      gap: var(--space-6);
+      padding: var(--space-6) var(--space-5);
+      --surface: var(--ceramic);
+      --surface-raised: var(--porcelain-lift);
+      background-color: var(--ceramic);
+      color: var(--text);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--tile-chamfer)) 0,
+         100% var(--tile-chamfer),
+         100% 100%,
+         0 100%
+      );
+      box-shadow:
+         inset 0 0 0 var(--hairline) var(--rule),
+         inset 1px 1px 0 var(--edge-highlight);
    }
 
-   .exhibit-name {
+   .tile::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: var(--tile-chamfer);
+      height: var(--tile-chamfer);
+      background: linear-gradient(
+         to top right,
+         transparent calc(50% - 1px),
+         var(--rule) calc(50% - 1px),
+         var(--rule) 50%,
+         transparent 50%
+      );
+      pointer-events: none;
+   }
+
+   .tile-flagship {
+      --tile-chamfer: var(--chamfer-l);
+      --surface: var(--obsidian);
+      --surface-raised: var(--graphite);
+      --surface-inset: var(--obsidian-deep);
+      --text: var(--porcelain);
+      --text-soft: var(--paper-soft);
+      --text-muted: var(--paper-muted);
+      --rule: var(--rule-dark);
+      --rule-strong: var(--rule-dark-strong);
+      --accent: var(--ion);
+      --accent-strong: #dccfff;
+      --signal: var(--ion);
+      --focus: var(--ion);
+      --edge-highlight: rgb(255 255 255 / 0.06);
+      background-color: var(--obsidian);
+      color-scheme: dark;
+   }
+
+   .tile-caption {
+      display: grid;
+      align-content: start;
+      justify-items: start;
+   }
+
+   .tile-title {
       margin: var(--space-2) 0 0;
       font-size: var(--type-project);
       font-weight: 600;
@@ -209,57 +374,41 @@ const stepsInside = transactionSteps.slice(firstInside);
       letter-spacing: var(--track-project);
    }
 
-   .exhibit-name a {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3em;
-      color: var(--text);
-      text-decoration: none;
-   }
-
-   .exhibit-name a:hover {
-      color: var(--accent);
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-   }
-
-   .exhibit-name-large {
-      font-size: var(--type-headline);
-      line-height: var(--lh-headline);
-      letter-spacing: var(--track-headline);
-   }
-
-   .exhibit-period {
-      color: var(--name-period);
-   }
-
-   .exhibit-summary {
+   .tile-body {
       margin: var(--space-3) 0 0;
-      max-width: 52ch;
-      font-size: var(--type-secondary);
-      line-height: var(--lh-secondary);
+      max-width: 48ch;
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
       color: var(--text-soft);
    }
 
-   .exhibit-caption {
+   .tile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-4);
+      margin-top: var(--space-5);
+   }
+
+   .tile-figcaption {
       margin-top: var(--space-3);
       font-size: var(--type-data);
+      line-height: var(--lh-data);
       color: var(--text-muted);
    }
 
-   .exhibit-evidence {
+   .tile-evidence {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-4) var(--space-6);
       margin: var(--space-5) 0 0;
    }
 
-   .exhibit-evidence dt {
+   .tile-evidence dt {
       font-size: var(--type-data);
       color: var(--text-muted);
    }
 
-   .exhibit-evidence dd {
+   .tile-evidence dd {
       margin: var(--space-1) 0 0;
       font-size: var(--type-project);
       font-weight: 600;
@@ -267,38 +416,8 @@ const stepsInside = transactionSteps.slice(firstInside);
       font-variant-numeric: tabular-nums;
    }
 
-   .exhibit-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3) var(--space-5);
-      align-items: center;
-      margin-top: var(--space-5);
-   }
-
-   .allusion {
-      display: grid;
-      gap: var(--space-7);
-      padding: var(--space-6) var(--space-5);
-      clip-path: polygon(
-         0 0,
-         calc(100% - var(--chamfer-l)) 0,
-         100% var(--chamfer-l),
-         100% 100%,
-         0 100%
-      );
-   }
-
-   .allusion-headline {
-      margin: var(--space-4) 0 0;
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: var(--type-intro);
-      line-height: var(--lh-intro);
-      color: var(--text);
-      max-width: 26ch;
-   }
-
    .trust {
+      container: trust / inline-size;
       margin: 0;
    }
 
@@ -382,31 +501,52 @@ const stepsInside = transactionSteps.slice(firstInside);
       color: var(--text-soft);
    }
 
+   @container trust (max-width: 33.99rem) {
+      .trust-row {
+         grid-template-columns: 2.5rem minmax(0, 1fr);
+         row-gap: var(--space-1);
+      }
+
+      .trust-rows::before,
+      .trust-route,
+      .trust-head {
+         display: none;
+      }
+
+      .trust-server {
+         grid-column: 2;
+         padding-left: 0;
+      }
+
+      .trust-server::before {
+         content: "\2192\00a0";
+         color: var(--signal);
+      }
+   }
+
    .pair {
       display: grid;
-      gap: var(--space-7);
+      gap: var(--space-6);
       margin-top: var(--space-6);
    }
 
    .distribution-shot {
+      position: relative;
       overflow: hidden;
-      aspect-ratio: 16 / 7;
+      aspect-ratio: 584 / 232;
+      background: var(--obsidian);
       box-shadow:
-         0 0 0 1px var(--rule),
-         3px 5px 14px -6px var(--edge-shadow);
+         0 0 0 1px var(--rule-strong),
+         2px 3px 8px -4px var(--edge-shadow);
    }
 
    .distribution-image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top left;
-   }
-
-   .distribution-body {
-      display: grid;
-      gap: var(--space-5);
-      margin-top: var(--space-5);
+      position: absolute;
+      top: -227.59%;
+      left: -153.42%;
+      width: 273.97%;
+      max-width: none;
+      height: auto;
    }
 
    .transaction {
@@ -439,7 +579,7 @@ const stepsInside = transactionSteps.slice(firstInside);
       margin-top: var(--space-2);
       padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
       box-shadow: inset 2px 0 0 var(--signal);
-      background: var(--surface-inset);
+      background: var(--surface-raised);
    }
 
    .transaction-bracket .transaction-step {
@@ -454,29 +594,8 @@ const stepsInside = transactionSteps.slice(firstInside);
       color: var(--accent);
    }
 
-   .shhhnyc {
-      padding: var(--space-6) var(--space-5);
-      clip-path: polygon(
-         0 0,
-         calc(100% - var(--chamfer-m)) 0,
-         100% var(--chamfer-m),
-         100% 100%,
-         0 100%
-      );
-   }
-
-   .webapp-re {
-      display: grid;
-      gap: var(--space-6);
+   .tile-wide {
       margin-top: var(--space-6);
-      padding: var(--space-6) var(--space-5);
-      clip-path: polygon(
-         0 0,
-         calc(100% - var(--chamfer-l)) 0,
-         100% var(--chamfer-l),
-         100% 100%,
-         0 100%
-      );
    }
 
    .archive {
@@ -518,62 +637,26 @@ const stepsInside = transactionSteps.slice(firstInside);
       transform: translateX(3px);
    }
 
-   @media (max-width: 719px) {
-      .trust-row {
-         grid-template-columns: 2.5rem minmax(0, 1fr);
-         row-gap: var(--space-1);
-      }
-
-      .trust-rows::before,
-      .trust-route,
-      .trust-head {
-         display: none;
-      }
-
-      .trust-server {
-         grid-column: 2;
-         padding-left: 0;
-      }
-
-      .trust-server::before {
-         content: "\2192\00a0";
-         color: var(--signal);
-      }
-   }
-
    @media (min-width: 720px) {
-      .allusion {
-         padding: var(--space-7);
+      .tile {
+         padding: var(--space-6);
       }
 
-      .shhhnyc,
-      .webapp-re {
-         padding: var(--space-6);
+      .tile-flagship {
+         padding: var(--space-7);
       }
    }
 
    @media (min-width: 1024px) {
-      .allusion {
+      .tile-flagship {
          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
          column-gap: calc(var(--grid-gap) * 3);
-         align-items: start;
       }
 
       .pair {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-         column-gap: calc(var(--grid-gap) * 2);
-         align-items: start;
-      }
-
-      .distribution-body {
          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-         column-gap: var(--grid-gap);
-      }
-
-      .webapp-re {
-         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-         column-gap: calc(var(--grid-gap) * 2);
-         align-items: start;
+         column-gap: var(--space-6);
+         align-items: stretch;
       }
    }
 </style>
