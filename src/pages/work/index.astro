@@ -2,17 +2,18 @@
 import CapabilityRail from "@/components/exhibits/CapabilityRail.astro";
 import Exhibition from "@/components/exhibits/Exhibition.astro";
 import TechnicalIndex from "@/components/exhibits/TechnicalIndex.astro";
-import { archivePage } from "@/data/work";
 import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
-import Kicker from "@/components/primitives/Kicker.astro";
 import ViewToggle from "@/components/primitives/ViewToggle.astro";
 import { capabilities, projects } from "@/data/projects";
 import { routeInfo } from "@/data/site";
+import { archivePage } from "@/data/work";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { trailFor } from "@/lib/breadcrumbs";
 import { workStructuredData } from "@/lib/structured-data";
 
 const route = routeInfo("/work");
 const total = projects.length;
+const categoryNames = capabilities.map((capability) => capability.label.toLowerCase()).join(", ");
 
 const filterRules = capabilities
    .map((capability) => {
@@ -31,28 +32,46 @@ const filterRules = capabilities
    structuredData={workStructuredData()}
 >
    <style is:inline set:html={filterRules} />
-   <div class="archive" data-archive data-filter="all" data-view="exhibition" data-total={total}>
+   <div
+      class="archive"
+      data-archive
+      data-filter="all"
+      data-view="exhibition"
+      data-total={total}
+      data-categories={categoryNames}
+   >
       <header class="wrap archive-head">
-         <Breadcrumbs items={[{ label: "Index", href: "/" }, { label: archivePage.title }]} />
-         <div class="archive-title">
-            <Kicker>{archivePage.kicker}</Kicker>
-            <h1 class="t-headline">{archivePage.heading}</h1>
-         </div>
-         <p class="lede">{archivePage.lede}</p>
+         <Breadcrumbs items={trailFor("/work")} />
+         <h1 class="t-headline archive-title">{archivePage.heading}</h1>
+         <p class="archive-lede">{archivePage.lede}</p>
       </header>
 
       <div class="wrap archive-controls">
          <CapabilityRail />
-         <ViewToggle
-            name="view"
-            label={archivePage.viewLabel}
-            options={archivePage.views}
-            value="exhibition"
-            class="archive-view"
-         />
+         <div class="archive-mode">
+            <p class="archive-mode-label" aria-hidden="true">
+               {archivePage.viewLabel}
+            </p>
+            <ViewToggle
+               name="view"
+               label={archivePage.viewLabel}
+               options={archivePage.views}
+               value="exhibition"
+               syncUrl={false}
+               class="archive-view"
+            />
+         </div>
          <p class="archive-count" data-archive-count aria-live="polite">
             {archivePage.resultLabel(total, total)}
          </p>
+      </div>
+
+      <div class="wrap archive-empty" data-archive-empty hidden>
+         <h2 class="t-project">{archivePage.empty.title}</h2>
+         <p data-archive-empty-text>{archivePage.empty.text("", categoryNames)}</p>
+         <a class="link" href="/work">
+            {archivePage.empty.reset}
+         </a>
       </div>
 
       <section class="wrap archive-exhibition" aria-labelledby="archive-exhibition-title">
@@ -76,40 +95,35 @@ const filterRules = capabilities
 
    const archive = document.querySelector<HTMLElement>("[data-archive]");
 
-   function readState(root: HTMLElement) {
+   interface ArchiveState {
+      filter: string;
+      view: string;
+   }
+
+   function readState(): ArchiveState {
       const params = new URL(window.location.href).searchParams;
-      const filterValues = Array.from(
-         root.querySelectorAll<HTMLInputElement>('input[name="c"]'),
-         (input) => input.value,
-      );
-      const viewValues = Array.from(
-         root.querySelectorAll<HTMLInputElement>('input[name="view"]'),
-         (input) => input.value,
-      );
-      const requestedFilter = params.get("c") ?? "all";
-      const requestedView = params.get("view") ?? "exhibition";
 
       return {
-         filter: filterValues.includes(requestedFilter) ? requestedFilter : "all",
-         view: viewValues.includes(requestedView) ? requestedView : "exhibition",
+         filter: params.get("c") ?? "all",
+         view: params.get("view") === "index" ? "index" : "exhibition",
       };
    }
 
-   function writeUrl(filter: string, view: string) {
+   function writeUrl(state: ArchiveState) {
       const url = new URL(window.location.href);
-      const isAll = filter === "all";
-      const isExhibition = view === "exhibition";
+      const isAll = state.filter === "all";
+      const isExhibition = state.view === "exhibition";
 
       if (isAll) {
          url.searchParams.delete("c");
       } else {
-         url.searchParams.set("c", filter);
+         url.searchParams.set("c", state.filter);
       }
 
       if (isExhibition) {
          url.searchParams.delete("view");
       } else {
-         url.searchParams.set("view", view);
+         url.searchParams.set("view", state.view);
       }
 
       const isSameUrl = url.href === window.location.href;
@@ -119,30 +133,57 @@ const filterRules = capabilities
       }
    }
 
-   function countVisible(root: HTMLElement, filter: string) {
-      const slots = Array.from(root.querySelectorAll<HTMLElement>(".slot[data-caps]"));
-      const isAll = filter === "all";
+   function checkRadio(root: HTMLElement, name: string, value: string) {
+      const inputs = Array.from(root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`));
 
-      return isAll
-         ? slots.length
-         : slots.filter((slot) => (slot.dataset.caps ?? "").split(" ").includes(filter)).length;
-   }
-
-   function applyState(root: HTMLElement, filter: string, view: string) {
-      const visible = countVisible(root, filter);
-      const total = Number(root.dataset.total);
-      const counter = root.querySelector<HTMLElement>("[data-archive-count]");
-
-      root.dataset.filter = filter;
-      root.dataset.view = view;
-      root.dataset.count = String(visible);
-
-      if (counter) {
-         counter.textContent = archivePage.resultLabel(visible, total);
+      for (const input of inputs) {
+         input.checked = input.value === value;
       }
    }
 
-   function transition(update: () => void) {
+   function applyState(root: HTMLElement, state: ArchiveState) {
+      const filterValues = Array.from(
+         root.querySelectorAll<HTMLInputElement>('input[name="c"]'),
+         (input) => input.value,
+      );
+      const isKnownFilter = filterValues.includes(state.filter);
+      const isAll = state.filter === "all";
+      const exhibits = Array.from(root.querySelectorAll<HTMLElement>(".exhibit[data-caps]"));
+      const visible = isAll
+         ? exhibits.length
+         : exhibits.filter((exhibit) =>
+              (exhibit.dataset.caps ?? "").split(" ").includes(state.filter),
+           ).length;
+      const total = Number(root.dataset.total);
+      const counter = root.querySelector<HTMLElement>("[data-archive-count]");
+      const empty = root.querySelector<HTMLElement>("[data-archive-empty]");
+      const emptyText = root.querySelector<HTMLElement>("[data-archive-empty-text]");
+      const isEmpty = !isKnownFilter || visible === 0;
+
+      checkRadio(root, "c", state.filter);
+      checkRadio(root, "view", state.view);
+      root.dataset.filter = state.filter;
+      root.dataset.view = state.view;
+      root.dataset.count = String(isEmpty ? 0 : visible);
+      root.toggleAttribute("data-empty", isEmpty);
+
+      if (counter) {
+         counter.textContent = archivePage.resultLabel(isEmpty ? 0 : visible, total);
+      }
+
+      if (empty) {
+         empty.hidden = !isEmpty;
+      }
+
+      if (emptyText && isEmpty) {
+         emptyText.textContent = archivePage.empty.text(
+            state.filter,
+            root.dataset.categories ?? "",
+         );
+      }
+   }
+
+   function withTransition(update: () => void) {
       const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const canTransition = typeof document.startViewTransition === "function";
       const shouldAnimate = canTransition && !prefersReducedMotion;
@@ -158,28 +199,44 @@ const filterRules = capabilities
       reflow.finished.finally(() => html.classList.remove("archive-reflow"));
    }
 
+   function rememberScroll() {
+      const state = { ...(window.history.state ?? {}), archiveScroll: window.scrollY };
+      window.history.replaceState(state, "");
+   }
+
+   function restoreScroll() {
+      const saved = window.history.state?.archiveScroll;
+      const hasSaved = typeof saved === "number";
+
+      if (hasSaved) {
+         window.scrollTo({ top: saved, behavior: "instant" });
+      }
+   }
+
    if (archive) {
       const root = archive;
-      const initial = readState(root);
-      const setRadio = (name: string, value: string) => {
-         const input = root.querySelector<HTMLInputElement>(
-            `input[name="${name}"][value="${CSS.escape(value)}"]`,
-         );
-
-         if (input) {
-            input.checked = true;
-         }
-      };
-
-      setRadio("c", initial.filter);
-      applyState(root, initial.filter, initial.view);
+      window.history.scrollRestoration = "manual";
+      applyState(root, readState());
       root.dataset.enhanced = "";
+      restoreScroll();
+
+      window.addEventListener("pageshow", (event) => {
+         if (event.persisted) {
+            applyState(root, readState());
+         }
+      });
 
       window.addEventListener("popstate", () => {
-         const restored = readState(root);
+         withTransition(() => applyState(root, readState()));
+      });
 
-         setRadio("c", restored.filter);
-         transition(() => applyState(root, restored.filter, restored.view));
+      root.addEventListener("click", (event) => {
+         const target = event.target as HTMLElement;
+         const isProjectLink = target.closest("[data-project-link], .exhibit-cover") !== null;
+
+         if (isProjectLink) {
+            rememberScroll();
+         }
       });
 
       root.addEventListener("change", (event) => {
@@ -195,9 +252,10 @@ const filterRules = capabilities
          const view =
             root.querySelector<HTMLInputElement>('input[name="view"]:checked')?.value ??
             "exhibition";
+         const state = { filter, view };
 
-         writeUrl(filter, view);
-         transition(() => applyState(root, filter, view));
+         writeUrl(state);
+         withTransition(() => applyState(root, state));
       });
    }
 </script>
@@ -206,53 +264,103 @@ const filterRules = capabilities
    .archive-head {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-5);
-      padding-block: var(--space-5) var(--space-7);
+      gap: var(--space-4);
+      padding-block: var(--space-4) var(--space-6);
    }
 
-   .archive-title {
-      display: grid;
-      gap: var(--space-3);
+   .archive-lede {
+      max-width: 44ch;
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      font-family: var(--font-serif);
+      color: var(--text-soft);
    }
 
    @media (min-width: 1024px) {
       .archive-head {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
          align-items: end;
          column-gap: var(--grid-gap);
+         padding-bottom: var(--space-7);
       }
 
       .archive-head > :global(.breadcrumbs) {
          grid-column: 1 / -1;
       }
+
+      .archive-lede {
+         justify-self: end;
+      }
    }
 
    .archive-controls {
+      position: relative;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
-      gap: var(--space-4) var(--space-5);
-      padding-bottom: var(--space-2);
-      border-bottom: 1px solid var(--rule-strong);
+      gap: var(--space-4) var(--space-6);
+      padding-bottom: var(--space-4);
       margin-bottom: var(--space-7);
+      border-bottom: var(--hairline) solid var(--rule-strong);
+   }
+
+   .archive-mode {
+      display: grid;
+      justify-items: end;
+      gap: var(--space-2);
+      padding-left: var(--space-6);
+      border-left: var(--hairline) solid var(--rule);
+   }
+
+   .archive-mode-label {
+      margin-bottom: var(--space-2);
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
    }
 
    .archive-count {
       grid-column: 1 / -1;
-      order: 3;
-      font-size: var(--type-data);
+      font-size: var(--type-secondary);
       color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
    }
 
    @media (max-width: 719px) {
       .archive-controls {
          grid-template-columns: minmax(0, 1fr);
+         margin-bottom: var(--space-6);
       }
 
-      .archive-controls :global(.archive-view) {
+      .archive-mode {
          order: -1;
-         justify-self: start;
+         justify-items: start;
+         padding: 0 0 var(--space-4);
+         border-left: 0;
+         border-bottom: var(--hairline) solid var(--rule);
       }
+
+      .archive-mode-label {
+         display: none;
+      }
+   }
+
+   .archive-empty {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-3);
+      padding-block: var(--space-6) var(--space-9);
+      color: var(--text-soft);
+   }
+
+   .archive-empty[hidden] {
+      display: none;
+   }
+
+   .archive-empty .link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
    }
 
    .archive-exhibition,
@@ -262,6 +370,11 @@ const filterRules = capabilities
 
    .archive-index {
       display: none;
+   }
+
+   .archive[data-empty] .archive-exhibition,
+   .archive[data-empty] .archive-index {
+      display: none !important;
    }
 
    .archive[data-enhanced][data-view="index"] .archive-exhibition,
@@ -276,13 +389,10 @@ const filterRules = capabilities
    }
 
    @media (min-width: 1024px) {
-      .archive[data-enhanced]:not([data-filter="all"]) :global(.slot),
-      .archive:not([data-enhanced]):has(input[name="c"]:not([value="all"]):checked) :global(.slot) {
+      .archive[data-enhanced]:not([data-filter="all"]) :global(.exhibit[data-kind="pair"]),
+      .archive:not([data-enhanced]):has(input[name="c"]:not([value="all"]):checked)
+         :global(.exhibit[data-kind="pair"]) {
          grid-column: span 6;
-      }
-
-      .archive[data-count="1"] :global(.slot) {
-         grid-column: span 8;
       }
    }
 </style>
@@ -291,7 +401,7 @@ const filterRules = capabilities
    html.archive-reflow::view-transition-group(*),
    html.archive-reflow::view-transition-old(*),
    html.archive-reflow::view-transition-new(*) {
-      animation-duration: var(--dur-layout);
+      animation-duration: var(--dur-connected);
       animation-timing-function: var(--ease-in-out);
    }
 </style>

@@ -1,27 +1,25 @@
 ---
-import AnnotatedScreen from "@/components/case-studies/distribution/AnnotatedScreen.astro";
 import DecisionsLedger from "@/components/case-studies/distribution/DecisionsLedger.astro";
 import PortalsRoles from "@/components/case-studies/distribution/PortalsRoles.astro";
-import OpeningShot from "@/components/case-studies/distribution/OpeningShot.astro";
+import ProductComposition from "@/components/case-studies/distribution/ProductComposition.astro";
 import TransactionExhibit from "@/components/case-studies/distribution/TransactionExhibit.astro";
-import CaseOpening from "@/components/case-studies/CaseOpening.astro";
-import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
+import CaseHeader from "@/components/case-studies/CaseHeader.astro";
+import CaseNav from "@/components/case-studies/CaseNav.astro";
 import { caseMeta, crumbs } from "@/components/case-studies/meta";
-import NextCase from "@/components/case-studies/NextCase.astro";
-import SectionRail from "@/components/case-studies/SectionRail.astro";
-import Seam from "@/components/materials/Seam.astro";
 import Button from "@/components/primitives/Button.astro";
 import { distributionCaseStudy } from "@/data/caseStudies/distribution";
+import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { caseStudyStructuredData } from "@/lib/structured-data";
 
 const meta = caseMeta("distribution-network");
 const sourceLink = meta.project.links.find((link) => link.kind === "source");
 const liveLink = meta.project.links.find((link) => link.kind === "live");
-const brief = [
+const facts = [
    { label: kitLabels.problem, text: distributionCaseStudy.problem },
    { label: kitLabels.role, text: meta.project.role },
    { label: distributionLabels.built, text: meta.project.stack.join(", ") },
+   { label: distributionLabels.live, text: distributionCaseStudy.liveNote, tone: "note" as const },
 ];
 ---
 
@@ -31,19 +29,13 @@ const brief = [
    ogType="article"
    structuredData={caseStudyStructuredData(meta.project.slug, crumbs(meta.project))}
 >
-   <CaseOpening
+   <CaseHeader
       project={meta.project}
       kicker={distributionCaseStudy.kicker}
       title={distributionCaseStudy.title}
       lede={distributionCaseStudy.lede}
-      brief={brief}
-      wideAside
+      facts={facts}
    >
-      <OpeningShot
-         slot="aside"
-         evidence={meta.project.evidence}
-         note={distributionCaseStudy.liveNote}
-      />
       {sourceLink && (
          <Button slot="actions" href={sourceLink.href} external>
             {sourceLink.label}
@@ -54,14 +46,10 @@ const brief = [
             {liveLink.label}
          </Button>
       )}
-   </CaseOpening>
-   <SectionRail name={meta.project.name} sections={distributionLabels.sections} />
-   <Seam from="editorial" to="project" at={7} />
-   {meta.project.image && <AnnotatedScreen image={meta.project.image} />}
-   <Seam from="project" to="engineering" at={3} />
+   </CaseHeader>
+   {meta.project.image && <ProductComposition image={meta.project.image} />}
    <TransactionExhibit />
-   <Seam from="engineering" to="editorial" at={9} />
    <PortalsRoles />
    <DecisionsLedger />
-   <NextCase current="distribution-network" />
+   <CaseNav current="distribution-network" />
 </BaseLayout>

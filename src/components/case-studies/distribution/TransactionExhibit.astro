@@ -2,11 +2,11 @@
 import SectionHead from "@/components/primitives/SectionHead.astro";
 import { inventoryTransaction } from "@/data/caseStudies/distribution";
 import SourceLink from "../SourceLink.astro";
+import TransferStates from "./TransferStates.astro";
 import { distributionLabels } from "@/data/caseStudies/labels";
 
 const outside = inventoryTransaction.steps.filter((step) => !step.insideTransaction);
 const inside = inventoryTransaction.steps.filter((step) => step.insideTransaction);
-const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
 ---
 
 <section
@@ -84,37 +84,7 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
             <p>{inventoryTransaction.knownLimit.text}</p>
          </aside>
 
-         <fieldset class="outcome raised chamfer" data-chamfer="l">
-            <legend class="outcome-legend">{distributionLabels.outcomeLabel}</legend>
-            <div class="outcome-choices">
-               <label class="choice">
-                  <input type="radio" name="outcome" value="commit" checked />
-                  <span>{distributionLabels.outcomeCommit}</span>
-               </label>
-               <label class="choice">
-                  <input type="radio" name="outcome" value="rollback" />
-                  <span>{distributionLabels.outcomeRollback}</span>
-               </label>
-            </div>
-            <div class="vessel">
-               <p class="vessel-label">{distributionLabels.transactionInside}</p>
-               <ul role="list" class="vessel-rows">
-                  {rows.map((row) => (
-                     <li class="vessel-row">
-                        <span class="vessel-name">{row}</span>
-                        <span class="vessel-state vessel-saved">{distributionLabels.written}</span>
-                        <span class="vessel-state vessel-undone">
-                           {distributionLabels.rolledBack}
-                        </span>
-                     </li>
-                  ))}
-               </ul>
-            </div>
-            <p class="outcome-result" aria-live="polite">
-               <span class="result-commit">{distributionLabels.commitResult}</span>
-               <span class="result-rollback">{distributionLabels.rollbackResult}</span>
-            </p>
-         </fieldset>
+         <TransferStates class="outcome" />
       </div>
    </div>
 </section>
@@ -262,159 +232,6 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
       color: var(--text-muted);
    }
 
-   .outcome {
-      display: grid;
-      gap: var(--space-5);
-      margin: 0;
-      padding: var(--space-6) var(--space-5);
-      border: 0;
-      min-width: 0;
-   }
-
-   .outcome-legend {
-      float: left;
-      width: 100%;
-      padding: 0;
-      font-size: var(--type-secondary);
-      font-weight: 600;
-      color: var(--text);
-   }
-
-   .outcome-choices {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-2);
-      clear: both;
-   }
-
-   .choice {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      min-height: 48px;
-      padding: var(--space-2) var(--space-3);
-      font-size: var(--type-secondary);
-      line-height: 1.3;
-      color: var(--text-soft);
-      cursor: pointer;
-      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
-      transition:
-         background-color var(--dur-link) var(--ease-out),
-         color var(--dur-link) var(--ease-out);
-   }
-
-   .choice input {
-      flex: none;
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      accent-color: var(--selection);
-   }
-
-   .choice:has(input:checked) {
-      color: var(--text);
-      background: color-mix(in srgb, var(--selection) 12%, transparent);
-      box-shadow: inset 0 0 0 1.5px var(--selection);
-   }
-
-   .choice:has(input:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-   }
-
-   .vessel {
-      position: relative;
-      display: grid;
-      gap: var(--space-3);
-      padding: var(--space-5) var(--space-4) var(--space-4);
-      border: 1.5px dashed var(--accent);
-   }
-
-   .vessel-label {
-      position: absolute;
-      top: 0;
-      left: var(--space-4);
-      transform: translateY(-50%);
-      padding-inline: var(--space-2);
-      font-size: var(--type-data);
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--surface-raised);
-   }
-
-   .vessel-rows {
-      display: grid;
-      gap: var(--space-3);
-   }
-
-   .vessel-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-      min-height: 52px;
-      padding: var(--space-3) var(--space-4);
-      font-weight: 500;
-      color: var(--text);
-      background: var(--surface);
-      box-shadow:
-         inset 1px 1px 0 var(--edge-highlight),
-         inset 0 0 0 var(--hairline) var(--rule-strong);
-      transition:
-         opacity var(--dur-state) var(--ease-out),
-         transform var(--dur-state) var(--ease-out),
-         background-color var(--dur-state) var(--ease-out);
-   }
-
-   .vessel-state {
-      font-size: var(--type-data);
-      font-weight: 600;
-      padding: 0.25em 0.6em;
-   }
-
-   .vessel-saved {
-      color: var(--on-selection);
-      background: var(--selection);
-   }
-
-   .vessel-undone {
-      display: none;
-      color: var(--text);
-      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
-   }
-
-   .outcome-result {
-      font-size: var(--type-body);
-      color: var(--text);
-   }
-
-   .result-rollback {
-      display: none;
-   }
-
-   .outcome:has(input[value="rollback"]:checked) .vessel-row {
-      background: transparent;
-      color: var(--text-muted);
-      box-shadow: inset 0 0 0 1.5px var(--rule);
-      transform: translateY(2px);
-   }
-
-   .outcome:has(input[value="rollback"]:checked) .vessel-row .vessel-name {
-      text-decoration: line-through;
-      text-decoration-thickness: 1px;
-   }
-
-   .outcome:has(input[value="rollback"]:checked) .vessel-saved,
-   .outcome:has(input[value="rollback"]:checked) .result-commit {
-      display: none;
-   }
-
-   .outcome:has(input[value="rollback"]:checked) .vessel-undone,
-   .outcome:has(input[value="rollback"]:checked) .result-rollback {
-      display: inline;
-   }
-
    @media (min-width: 1024px) {
       .transaction-grid {
          grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -425,7 +242,7 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
          grid-column: 1;
       }
 
-      .outcome {
+      :global(.outcome) {
          grid-column: 2;
          grid-row: 1 / span 2;
          align-self: start;
@@ -436,7 +253,12 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
 
    @media (max-width: 719px) {
       .transaction {
-         padding-block: var(--space-7) var(--space-8);
+         padding-block: var(--space-7);
+      }
+
+      .transaction-inner,
+      .transaction-grid {
+         gap: var(--space-6);
       }
    }
 </style>

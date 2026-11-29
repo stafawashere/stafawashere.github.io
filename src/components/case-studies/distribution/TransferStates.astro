@@ -1,0 +1,351 @@
+---
+import { illustrativeTransfer } from "@/data/caseStudies/distribution";
+import { distributionLabels } from "@/data/caseStudies/labels";
+
+interface Props {
+   class?: string | undefined;
+}
+
+const { class: className } = Astro.props;
+const transfer = illustrativeTransfer;
+const change = `-${transfer.quantity}`;
+---
+
+<fieldset class:list={["transfer", className]} data-transfer>
+   <legend class="transfer-legend">{distributionLabels.statesLabel}</legend>
+   <p class="transfer-label">{transfer.label}</p>
+
+   <div class="transfer-states">
+      {transfer.states.map((state, position) => (
+         <label class="state-choice" data-state={state.id}>
+            <input type="radio" name="transfer-state" value={state.id} checked={position === 1} />
+            <span>{state.label}</span>
+         </label>
+      ))}
+   </div>
+
+   <div class="vessel" aria-hidden="true">
+      <p class="vessel-label">{distributionLabels.transactionInside}</p>
+      <div class="vessel-row" data-row="movement">
+         <span class="vessel-name">{distributionLabels.movementRow}</span>
+         <span class="vessel-value">
+            <span class="value-none">{distributionLabels.noMovement}</span>
+            <span class="value-movement">
+               {transfer.type} <strong>{change}</strong>
+            </span>
+         </span>
+      </div>
+      <div class="vessel-row" data-row="count">
+         <span class="vessel-name">{distributionLabels.inventoryRow}</span>
+         <span class="vessel-value">
+            <span class="value-before">{transfer.before}</span>
+            <span class="value-arrow"></span>
+            <span class="value-after">{transfer.after}</span>
+         </span>
+      </div>
+   </div>
+
+   <p class="outside" aria-hidden="true">
+      <span class="outside-label">{distributionLabels.visibleOutside}</span>
+      <span class="outside-value">
+         <span class="outside-old">{transfer.before}</span>
+         <span class="outside-new">{transfer.after}</span>
+      </span>
+   </p>
+
+   <div class="state-texts" aria-live="polite">
+      {transfer.states.map((state) => (
+         <p class="state-text" data-text={state.id}>
+            {state.text}
+         </p>
+      ))}
+   </div>
+
+   <p class="transfer-note">{transfer.note}</p>
+</fieldset>
+
+<style>
+   .transfer {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding: var(--space-5);
+      border: 0;
+      border-radius: var(--radius-control);
+      background: var(--surface-raised);
+      box-shadow:
+         0 0 0 var(--hairline) var(--rule-strong),
+         0 2px 4px var(--shadow-contact);
+   }
+
+   .transfer-legend {
+      float: left;
+      width: 100%;
+      padding: 0;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .transfer-label {
+      justify-self: start;
+      padding: 0.15rem 0.5rem;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 var(--hairline) var(--signal);
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--signal);
+   }
+
+   .transfer-states {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px;
+      padding: 3px;
+      border-radius: var(--radius-control);
+      background: var(--surface-inset);
+   }
+
+   .state-choice {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-2);
+      border-radius: 2px;
+      font-size: var(--type-data);
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-soft);
+      cursor: pointer;
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         color var(--dur-immediate) var(--ease-out);
+   }
+
+   .state-choice input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+   }
+
+   .state-choice:hover {
+      color: var(--text);
+   }
+
+   .state-choice:has(input:checked) {
+      background: var(--text);
+      color: var(--surface);
+   }
+
+   .state-choice:has(input:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .vessel {
+      display: grid;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--rule-strong);
+      transition:
+         border-color var(--dur-state) var(--ease-out),
+         background-color var(--dur-state) var(--ease-out);
+   }
+
+   .vessel-label {
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .vessel-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      border-radius: 2px;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .vessel-name {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .vessel-value {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: var(--type-project);
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+   }
+
+   .value-movement strong {
+      font-weight: 600;
+      color: var(--signal);
+   }
+
+   .value-none {
+      font-family: var(--font-sans, inherit);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .value-arrow {
+      position: relative;
+      align-self: center;
+      width: 1.5rem;
+      height: 1.5px;
+      background: currentColor;
+   }
+
+   .value-arrow::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-top: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      translate: 0 -50%;
+      rotate: 45deg;
+   }
+
+   .value-before {
+      color: var(--text-muted);
+   }
+
+   .outside {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-inline: var(--space-3);
+   }
+
+   .outside-label {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .outside-value {
+      font-family: var(--font-mono);
+      font-size: var(--type-project);
+      font-variant-numeric: tabular-nums;
+   }
+
+   .state-texts {
+      min-height: 4.5em;
+   }
+
+   .state-text {
+      display: none;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .transfer-note {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .value-none,
+   .value-movement,
+   .value-arrow,
+   .value-after,
+   .outside-new {
+      display: none;
+   }
+
+   .transfer:has(input[value="initial"]:checked) .value-none,
+   .transfer:has(input[value="rolled-back"]:checked) .value-none {
+      display: inline;
+   }
+
+   .transfer:has(input[value="initial"]:checked) .value-before,
+   .transfer:has(input[value="rolled-back"]:checked) .value-before {
+      color: var(--text);
+   }
+
+   .transfer:has(input[value="progress"]:checked) .value-movement,
+   .transfer:has(input[value="committed"]:checked) .value-movement {
+      display: inline;
+   }
+
+   .transfer:has(input[value="progress"]:checked) :is(.value-arrow, .value-after),
+   .transfer:has(input[value="committed"]:checked) :is(.value-arrow, .value-after) {
+      display: inline-block;
+   }
+
+   .transfer:has(input[value="progress"]:checked) .vessel {
+      border-style: dashed;
+      border-color: var(--signal);
+      background: color-mix(in srgb, var(--signal) 7%, transparent);
+   }
+
+   .transfer:has(input[value="progress"]:checked) .vessel-row {
+      box-shadow: inset 0 0 0 1px var(--signal);
+   }
+
+   .transfer:has(input[value="progress"]:checked) :is(.value-movement, .value-after) {
+      opacity: 0.7;
+   }
+
+   .transfer:has(input[value="committed"]:checked) .vessel {
+      border-color: var(--signal);
+   }
+
+   .transfer:has(input[value="committed"]:checked) .value-before {
+      text-decoration: line-through;
+   }
+
+   .transfer:has(input[value="committed"]:checked) .value-after {
+      font-weight: 600;
+   }
+
+   .transfer:has(input[value="rolled-back"]:checked) .vessel {
+      border-style: dashed;
+   }
+
+   .transfer:has(input[value="committed"]:checked) .outside-old {
+      display: none;
+   }
+
+   .transfer:has(input[value="committed"]:checked) .outside-new {
+      display: inline;
+      color: var(--signal);
+   }
+
+   .transfer:has(input[value="initial"]:checked) [data-text="initial"],
+   .transfer:has(input[value="progress"]:checked) [data-text="progress"],
+   .transfer:has(input[value="committed"]:checked) [data-text="committed"],
+   .transfer:has(input[value="rolled-back"]:checked) [data-text="rolled-back"] {
+      display: block;
+   }
+
+   @media (min-width: 480px) {
+      .transfer-states {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+   }
+
+   @media (min-width: 1024px) and (max-width: 1279px) {
+      .transfer-states {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+   }
+</style>

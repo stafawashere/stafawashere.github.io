@@ -1,45 +1,22 @@
 ---
-import Seam from "@/components/materials/Seam.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
-import { allusion, caseStudy, findings } from "@/data/security";
 import { allusionLabels } from "@/data/caseStudies/labels";
+import { allusion, caseStudy } from "@/data/security";
 
 const { lessons, limitations, principle } = caseStudy.closing;
 ---
 
-<section id="authority" class="authority" data-env="engineering" aria-labelledby="authority-title">
-   <div class="wrap authority-inner">
-      <div class="authority-principle">
-         <Kicker>{allusionLabels.principle}</Kicker>
-         <h2 class="t-headline" id="authority-title">
-            {principle.name}
-         </h2>
-         <p class="t-statement authority-statement">{principle.statement}</p>
-      </div>
-      <div class="authority-ledger">
-         <h3 class="ledger-title" id="authority-ledger-title">
-            {allusionLabels.serverChecks}
-         </h3>
-         <ol role="list" class="ledger" aria-labelledby="authority-ledger-title">
-            {findings.map((finding) => (
-               <li>
-                  <span class="ledger-id">{finding.id}</span>
-                  <span class="ledger-check">{finding.after.server}</span>
-               </li>
-            ))}
-         </ol>
-      </div>
+<section id="authority" class="authority wrap" aria-labelledby="authority-title">
+   <div class="authority-principle">
+      <Kicker>{allusionLabels.closingTitle}</Kicker>
+      <h2 class="t-headline" id="authority-title">
+         {principle.name}
+      </h2>
+      <p class="t-statement authority-statement">{principle.statement}</p>
    </div>
-</section>
 
-<Seam from="engineering" to="editorial" at={9} />
-
-<section id="lessons" class="lessons wrap" aria-labelledby="lessons-title">
-   <h2 class="visually-hidden" id="lessons-title">
-      {allusionLabels.lessons}
-   </h2>
-   <div class="lessons-grid">
-      <div class="lessons-column">
+   <div class="authority-columns">
+      <div class="authority-column" id="lessons">
          <h3 class="t-project">{allusionLabels.lessons}</h3>
          <ol role="list" class="lesson-list">
             {lessons.map((lesson) => (
@@ -47,103 +24,72 @@ const { lessons, limitations, principle } = caseStudy.closing;
             ))}
          </ol>
       </div>
-      <div class="lessons-column">
+
+      <div class="authority-column limits" id="limits" tabindex="-1">
          <h3 class="t-project">{allusionLabels.limits}</h3>
          <ul role="list" class="limit-list">
             {limitations.map((limit) => (
                <li>{limit}</li>
             ))}
          </ul>
+         <div class="framing">
+            <p class="framing-text">{caseStudy.framing}</p>
+            <p class="framing-disclosure">{allusion.disclosure}.</p>
+         </div>
       </div>
    </div>
-   <aside class="framing inset chamfer" data-chamfer="s">
-      <p class="framing-text">{caseStudy.framing}</p>
-      <p class="framing-disclosure">{allusion.disclosure}.</p>
-   </aside>
 </section>
 
 <style>
    .authority {
-      padding-block: var(--space-9);
-   }
-
-   .authority-inner {
       display: grid;
-      gap: var(--space-7);
-      align-items: start;
+      gap: var(--space-8);
+      padding-block: var(--space-8) var(--space-9);
+      border-top: var(--hairline) solid var(--rule-strong);
    }
 
    .authority-principle {
       display: grid;
-      gap: var(--space-4);
+      gap: var(--space-3);
       justify-items: start;
    }
 
    .authority-statement {
-      max-width: 24em;
-      margin-top: var(--space-3);
+      max-width: 26em;
+      font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+      margin-top: var(--space-2);
       color: var(--text-soft);
    }
 
-   .authority-ledger {
-      display: grid;
-      gap: var(--space-4);
-   }
-
-   .ledger-title {
-      font-size: var(--type-secondary);
-      font-weight: 600;
-      color: var(--text);
-   }
-
-   .ledger {
-      display: grid;
-      margin: 0;
-      padding: 0;
-      border-top: var(--hairline) solid var(--rule-strong);
-   }
-
-   .ledger li {
-      display: grid;
-      grid-template-columns: 3.5rem minmax(0, 1fr);
-      gap: var(--space-3);
-      padding-block: var(--space-3);
-      border-bottom: var(--hairline) solid var(--rule);
-      font-size: var(--type-secondary);
-      line-height: var(--lh-secondary);
-   }
-
-   .ledger-id {
-      font-family: var(--font-mono);
-      font-size: var(--type-data);
-      font-variant-numeric: tabular-nums slashed-zero;
-      color: var(--text-muted);
-   }
-
-   .ledger-check {
-      color: var(--text-soft);
-   }
-
-   .lessons {
-      display: grid;
-      gap: var(--space-8);
-      padding-block: var(--space-8) var(--space-9);
-   }
-
-   .lessons-grid {
+   .authority-columns {
       display: grid;
       gap: var(--space-7);
    }
 
-   .lessons-column {
+   .authority-column {
       display: grid;
       align-content: start;
       gap: var(--space-5);
    }
 
+   .limits {
+      scroll-margin-top: var(--space-8);
+   }
+
+   .limits:focus {
+      outline: none;
+   }
+
+   .limits:target h3,
+   .limits:focus h3 {
+      color: var(--accent);
+   }
+
    .lesson-list,
    .limit-list {
       display: grid;
+      margin: 0;
+      padding: 0;
       border-top: var(--hairline) solid var(--rule-strong);
       counter-reset: lesson;
    }
@@ -183,29 +129,25 @@ const { lessons, limitations, principle } = caseStudy.closing;
 
    .framing {
       display: grid;
-      gap: var(--space-4);
-      justify-items: start;
-      max-width: 52rem;
-      padding: var(--space-6);
+      gap: var(--space-3);
+      padding: var(--space-5);
+      border-radius: var(--radius-control);
+      background: var(--surface-inset);
    }
 
    .framing-text {
-      font-size: var(--type-body);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
       color: var(--text);
    }
 
    .framing-disclosure {
-      font-size: var(--type-secondary);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
    @media (min-width: 1024px) {
-      .authority-inner {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-         column-gap: calc(var(--grid-gap) * 3);
-      }
-
-      .lessons-grid {
+      .authority-columns {
          grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
          column-gap: calc(var(--grid-gap) * 3);
       }

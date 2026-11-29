@@ -34,13 +34,16 @@ const layouts = {
       player: sprite(110, 380, 250),
       windex: sprite(330, 500, 96),
       zombies: [sprite(480, 200, 270)],
-      showNote: false,
+      showNote: true,
    },
 };
 
 const layout = layouts[size];
 const mapBox: Box = { x: 0, y: 0, width: frame.width, height: frame.height };
-const noteSize = 20;
+const noteSize = size === "compact" ? 34 : 20;
+const plateWidth = noteSize * 8;
+const plateHeight = noteSize * 1.8;
+const plateInset = noteSize * 1.8;
 ---
 
 <div class="cover-art trashy">
@@ -80,16 +83,16 @@ const noteSize = 20;
          aria-hidden="true"
       >
          <rect
-            x={frame.width - 196}
-            y={frame.height - 70}
-            width="160"
-            height="36"
+            x={frame.width - plateInset - plateWidth}
+            y={frame.height - plateInset - plateHeight}
+            width={plateWidth}
+            height={plateHeight}
             rx="4"
             class="note-plate"
          />
          <text
-            x={frame.width - 116}
-            y={frame.height - 46}
+            x={frame.width - plateInset - plateWidth / 2}
+            y={frame.height - plateInset - plateHeight / 2 + noteSize * 0.35}
             font-size={noteSize}
             text-anchor="middle"
             class="mono note"

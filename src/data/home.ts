@@ -26,15 +26,6 @@ export const workCopy = {
    archiveAction: (count: number) => `All ${count} projects`,
    caseStudyAction: "Read the case study",
    sourceAction: "Source on GitHub",
-   // Read by the project covers in src/data/covers.ts.
-   allusionDiagram: {
-      client: "Player's machine",
-      server: "Game server",
-      boundary: "Trust boundary",
-   },
-   distributionDiagram: {
-      transactionLabel: "Inside one transaction",
-   },
    spreads: [
       {
          slug: "allusion",

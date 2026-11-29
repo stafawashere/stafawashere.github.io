@@ -1,6 +1,5 @@
-import { inventoryTransaction } from "./caseStudies/distribution";
+import { portals } from "./caseStudies/distribution";
 import { diskyCaseStudy, lifecycle } from "./caseStudies/disky";
-import { workCopy } from "./home";
 import { shhhnycModel, webappReWorkflow } from "./projectDetails";
 import { projectBySlug } from "./projects";
 import { FINAL_FRAME, PEAK_FRAME, frameLabel, getFrame } from "./research/runs";
@@ -28,9 +27,9 @@ export const studyCover = {
 };
 
 export const allusionCover = {
-   client: workCopy.allusionDiagram.client,
-   server: workCopy.allusionDiagram.server,
-   boundary: workCopy.allusionDiagram.boundary,
+   client: "Player's machine",
+   server: "Game server",
+   boundary: "Trust boundary",
    principle: allusionCaseStudy.closing.principle.name,
    findings: findings.map((finding) => ({
       id: finding.id,
@@ -80,19 +79,15 @@ export const diskyCover = {
    }),
 };
 
-const transactionWrites = inventoryTransaction.steps.filter(
-   (step) => step.insideTransaction && step.label.startsWith("Write"),
-);
-const transactionUpdates = inventoryTransaction.steps.filter(
-   (step) => step.insideTransaction && step.label.startsWith("Update"),
-);
+const distributorPortal = portals.find((portal) => portal.id === "admin");
 
 export const distributionCover = {
-   transactionLabel: workCopy.distributionDiagram.transactionLabel,
-   writes: [...transactionWrites, ...transactionUpdates].map((step) => step.label),
-   // Row 3 of the Recent Stock Movements table: Pokemon Pikachu Plush, KidsWorld Express, OUT, -3.
-   highlightedRow: 2,
-   movementRows: 10,
+   distributorLabel: distributorPortal?.name ?? "Distributor portal",
+   resellerLabel: "One reseller",
+   sampleLabel: "Seeded sample data",
+   // The Toy Junction row of Top Resellers in dms docs/screenshots/dashboard.png (2560 by 1374),
+   // the reseller whose detail dialog sits beside it.
+   resellerRow: { x: 1436 / 2560, y: 646 / 1374, width: 1096 / 2560, height: 40 / 1374 },
 };
 
 export interface NoiseBand {
@@ -130,6 +125,7 @@ export const webappReCover = {
 
 export const spicetifyCover = {
    mergedExtensions: 12,
+   mergedLabel: "scripts, one shared core",
 };
 
 export type InspectEventKind = "prompt" | "thinking" | "tools" | "answer";
@@ -205,10 +201,14 @@ export const covers: CoverEntry[] = [
    },
    {
       slug: "distribution-network",
-      alt: "The Distribution Network admin dashboard with seeded sample data. The Recent Stock Movements table is pulled forward and one OUT row is marked, with the two writes that land in the same transaction: the movement record and the stock count.",
-      caption: "Seeded sample data. One stock movement and the two writes in its transaction.",
-      provenance: ["dms docs/screenshots/dashboard.png, seeded sample data"],
-      cropNotes: "Totals strip and the Recent Stock Movements table cut from the 2560 px capture.",
+      alt: "The Distribution Network distributor dashboard with seeded sample data: revenue, profit, low stock alerts, top products and resellers, recent sales and stock movements. One reseller, The Toy Junction, is marked in the Top Resellers table and linked to its detail dialog beside the dashboard, which lists that reseller's own stock and recent sales.",
+      caption: "The distributor dashboard and one reseller's stock and sales, seeded sample data.",
+      provenance: [
+         "dms docs/screenshots/dashboard.png, seeded sample data",
+         "dms docs/screenshots/resellers.png, the reseller detail dialog, seeded sample data",
+      ],
+      cropNotes:
+         "The whole dashboard capture, and the detail dialog cut from the resellers capture without its dimmed backdrop. The repository has no capture of the reseller portal itself, so the reseller side is shown as the distributor sees it.",
    },
    {
       slug: "shhhnyc",
@@ -249,10 +249,11 @@ export const covers: CoverEntry[] = [
    },
    {
       slug: "spicetify",
-      alt: "Spotify desktop with the extensions applied: the window takes its colours from the album art, here a sunset cover. Twelve lines on the left merge into one, for the twelve scripts merged into one shared core.",
-      caption: "The album-coloured theme, and twelve scripts merged into one core.",
+      alt: "Twelve amber lines merge into one thick line on the warm brown gradient the extensions' theme gives the Spotify window, for the twelve scripts merged into one shared core. Below them sit the themed action row and the player bar from the real window, with the play button and progress in the theme's amber.",
+      caption: "Twelve scripts merged into one core, over the theme's own controls.",
       provenance: ["spicetify-release docs/screenshot.png"],
-      cropNotes: "Centre column of the 3836 px capture: cover, title and controls.",
+      cropNotes:
+         "The action row and the player bar are cut from the 3836 px capture. The album cover is left out. Only the small thumbnail in the action row remains. The gradient uses colours sampled from the same capture.",
    },
    {
       slug: "inspect-workflow",
