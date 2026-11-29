@@ -1,0 +1,147 @@
+---
+import type { RunFrame } from "@/data/research/runs";
+import { formatValue, readField, type ControlKey, type MetricKey } from "@/data/research/copy";
+
+export interface FrameColumn {
+   key: MetricKey | ControlKey | "minute" | "frame";
+   label: string;
+   digits: number;
+   derived?: boolean | undefined;
+}
+
+interface Props {
+   caption: string;
+   columns: FrameColumn[];
+   rows: RunFrame[];
+   highlight?: number[] | undefined;
+   derivedMark?: string | undefined;
+   seed?: number | undefined;
+   class?: string | undefined;
+}
+
+const {
+   caption,
+   columns,
+   rows,
+   highlight = [],
+   derivedMark = "*",
+   seed,
+   class: className,
+} = Astro.props;
+
+const cellOf = (row: RunFrame, column: FrameColumn) => {
+   if (column.key === "frame") {
+      return String(row.frame).padStart(2, "0");
+   }
+
+   const value = column.key === "minute" ? row.minute : readField(row, column.key);
+
+   return formatValue(value, column.digits);
+};
+---
+
+<div
+   class:list={["frame-table", className]}
+   tabindex="0"
+   role="region"
+   aria-label={caption}
+   data-frame-table
+   data-seed={seed}
+>
+   <table>
+      <caption class="visually-hidden">{caption}</caption>
+      <thead>
+         <tr>
+            {columns.map((column) => (
+               <th scope="col" data-key={column.key}>
+                  {column.label}
+                  {column.derived && <sup class="frame-table-mark">{derivedMark}</sup>}
+               </th>
+            ))}
+         </tr>
+      </thead>
+      <tbody>
+         {rows.map((row) => (
+            <tr data-highlight={highlight.includes(row.frame) ? "" : undefined}>
+               {columns.map((column, index) =>
+                  index === 0 ? (
+                     <th scope="row">{cellOf(row, column)}</th>
+                  ) : (
+                     <td>{cellOf(row, column)}</td>
+                  ),
+               )}
+            </tr>
+         ))}
+      </tbody>
+   </table>
+</div>
+
+<style is:global>
+   .frame-table {
+      max-width: 100%;
+      max-height: 28rem;
+      overflow: auto;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .frame-table:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .frame-table table {
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: var(--type-data);
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-variant-ligatures: none;
+   }
+
+   .frame-table th,
+   .frame-table td {
+      font-family: var(--font-mono);
+      padding: 0.4rem 0.75rem;
+      border-bottom: var(--hairline) solid var(--rule);
+      text-align: end;
+      white-space: nowrap;
+   }
+
+   .frame-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--surface-raised);
+      font-family: var(--font-sans);
+      font-size: var(--type-data);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .frame-table tbody th {
+      position: sticky;
+      left: 0;
+      background: var(--surface-raised);
+      font-weight: 400;
+      color: var(--text);
+   }
+
+   .frame-table td {
+      color: var(--text-soft);
+   }
+
+   .frame-table tr[data-highlight] th,
+   .frame-table tr[data-highlight] td {
+      color: var(--text);
+      font-weight: 500;
+   }
+
+   .frame-table tr[data-highlight] th {
+      box-shadow: inset 2px 0 0 var(--accent);
+   }
+
+   .frame-table-mark {
+      margin-left: 1px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+   }
+</style>

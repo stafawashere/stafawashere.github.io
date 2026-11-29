@@ -1,0 +1,80 @@
+---
+import type { Crumb } from "@/lib/breadcrumbs";
+
+interface Props {
+   items: Crumb[];
+   specimen?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const { items, specimen = false, class: className } = Astro.props;
+const Wrapper = specimen ? "div" : "nav";
+---
+
+<Wrapper class:list={["breadcrumbs", className]} aria-label={specimen ? undefined : "Breadcrumb"}>
+   <ol role="list">
+      {items.map((item, index) => {
+         const isLast = index === items.length - 1;
+         const hasLink = Boolean(item.href) && !isLast;
+         const marksCurrentPage = isLast && !specimen;
+
+         return (
+            <li>
+               {hasLink ? (
+                  <a class="crumb-link" href={item.href}>
+                     {item.label}
+                  </a>
+               ) : (
+                  <span class="crumb-current" aria-current={marksCurrentPage ? "page" : undefined}>
+                     {item.label}
+                  </span>
+               )}
+            </li>
+         );
+      })}
+   </ol>
+</Wrapper>
+
+<style>
+   .breadcrumbs ol {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--type-secondary);
+   }
+
+   .breadcrumbs li {
+      display: inline-flex;
+      align-items: center;
+   }
+
+   .breadcrumbs li + li::before {
+      content: "";
+      width: 14px;
+      height: 1px;
+      margin-inline: 0.625rem;
+      background: var(--rule-strong);
+   }
+
+   .crumb-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      min-width: 44px;
+      min-height: 44px;
+      color: var(--text-soft);
+      text-decoration: none;
+      transition: color var(--dur-link) var(--ease-out);
+   }
+
+   .crumb-link:hover {
+      color: var(--accent);
+   }
+
+   .crumb-current {
+      color: var(--text-muted);
+   }
+</style>

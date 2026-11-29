@@ -1,0 +1,192 @@
+---
+import Wordmark from "@/components/identity/Wordmark.astro";
+import Seam from "@/components/materials/Seam.astro";
+import { contacts, profile } from "@/data/profile";
+import { chromeCopy } from "@/data/site";
+import { currentItem, footerNav } from "./nav";
+
+type Environment = "editorial" | "engineering" | "research" | "human" | "project";
+
+interface Props {
+   seamFrom?: Environment | undefined;
+   path?: string | undefined;
+}
+
+const { seamFrom = "editorial", path = Astro.url.pathname } = Astro.props;
+const activeItem = currentItem(footerNav, path);
+const year = new Date().getFullYear();
+const isExternal = (href: string) => href.startsWith("http");
+---
+
+<footer class="site-footer">
+   <Seam from={seamFrom} to="engineering" at={7} />
+   <div class="footer-ground" data-env="engineering">
+      <div class="wrap footer-grid">
+         <a class="footer-id" href="/" aria-label={`${profile.name}, index`}>
+            <Wordmark size="s" />
+         </a>
+
+         <nav class="footer-nav" id="footer-nav" aria-label={chromeCopy.footerNavLabel}>
+            <ul role="list">
+               {footerNav.map((item) => (
+                  <li>
+                     <a
+                        class="footer-link"
+                        href={item.href}
+                        aria-current={item === activeItem ? "page" : undefined}
+                     >
+                        {item.label}
+                     </a>
+                  </li>
+               ))}
+            </ul>
+         </nav>
+
+         <ul class="footer-contacts" role="list" aria-label={chromeCopy.contactLabel}>
+            {contacts.map((contact) => (
+               <li>
+                  <span class="footer-contact-label">{contact.label}</span>
+                  <a
+                     class="footer-link footer-contact-value"
+                     href={contact.href}
+                     rel={isExternal(contact.href) ? "me noopener" : undefined}
+                  >
+                     {contact.value}
+                  </a>
+               </li>
+            ))}
+         </ul>
+
+         <p class="footer-colophon">
+            © {year} {profile.name}. {profile.location}.
+         </p>
+      </div>
+   </div>
+</footer>
+
+<style>
+   .site-footer {
+      margin-top: var(--page-end);
+   }
+
+   .footer-ground {
+      padding-block: var(--space-7) var(--space-6);
+   }
+
+   .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5) var(--grid-gap);
+   }
+
+   .footer-id {
+      justify-self: start;
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      text-decoration: none;
+   }
+
+   .footer-nav ul,
+   .footer-contacts {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .footer-nav ul {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, max-content));
+      column-gap: var(--space-6);
+   }
+
+   .footer-link {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      color: var(--text);
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      text-decoration: none;
+      transition: color var(--dur-link) var(--ease-out);
+   }
+
+   .footer-link:hover,
+   .footer-link[aria-current="page"] {
+      color: var(--accent);
+   }
+
+   .footer-contacts {
+      display: grid;
+   }
+
+   .footer-contacts li {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      align-items: center;
+      column-gap: var(--space-4);
+   }
+
+   .footer-contact-label {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .footer-contact-value {
+      font-weight: 400;
+      overflow-wrap: anywhere;
+   }
+
+   .footer-colophon {
+      padding-top: var(--space-5);
+      border-top: var(--hairline) solid var(--rule);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   @media (min-width: 720px) {
+      .footer-grid {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .footer-id,
+      .footer-colophon {
+         grid-column: 1 / -1;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .footer-grid {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+         align-items: start;
+      }
+
+      .footer-id {
+         grid-column: 1 / 5;
+      }
+
+      .footer-nav {
+         grid-column: 5 / 8;
+      }
+
+      .footer-nav ul {
+         grid-template-columns: repeat(2, minmax(0, max-content));
+         column-gap: var(--space-7);
+      }
+
+      .footer-contacts {
+         grid-column: 8 / 13;
+      }
+
+      .footer-colophon {
+         margin-top: var(--space-5);
+      }
+   }
+
+   @media print {
+      .site-footer {
+         display: none;
+      }
+   }
+</style>

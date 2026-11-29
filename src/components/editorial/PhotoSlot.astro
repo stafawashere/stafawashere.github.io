@@ -1,0 +1,45 @@
+---
+import { Image } from "astro:assets";
+import { photoSlots } from "@/data/about";
+
+interface Props {
+   placement: string;
+}
+
+const { placement } = Astro.props;
+const filled = photoSlots.filter((slot) => slot.placement === placement && slot.photo);
+---
+
+{filled.map((slot) =>
+   slot.photo ? (
+      <figure class="photo" data-slot={slot.id}>
+         <Image
+            src={slot.photo.src}
+            alt={slot.photo.alt}
+            widths={[360, 540, 720]}
+            sizes="(min-width: 1024px) 24vw, 90vw"
+            loading="lazy"
+         />
+         <figcaption>{slot.photo.caption}</figcaption>
+      </figure>
+   ) : null,
+)}
+
+<style>
+   .photo {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .photo :global(img) {
+      width: 100%;
+      background: var(--surface-inset);
+   }
+
+   figcaption {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-muted);
+   }
+</style>

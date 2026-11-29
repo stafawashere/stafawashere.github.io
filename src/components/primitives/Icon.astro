@@ -1,0 +1,41 @@
+---
+import { iconPaths, type IconName } from "./icons";
+
+interface Props {
+   name: IconName;
+   size?: number | undefined;
+   label?: string | undefined;
+   class?: string | undefined;
+}
+
+const { name, size = 20, label, class: className } = Astro.props;
+const isDecorative = !label;
+const strokeWidth = size <= 16 ? 1.75 : 1.5;
+---
+
+<svg
+   class:list={["icon", className]}
+   data-icon={name}
+   width={size}
+   height={size}
+   viewBox="0 0 24 24"
+   fill="none"
+   stroke="currentColor"
+   stroke-width={strokeWidth}
+   stroke-linecap="square"
+   stroke-linejoin="miter"
+   role={isDecorative ? undefined : "img"}
+   aria-hidden={isDecorative ? "true" : undefined}
+   aria-label={label}
+   focusable="false"
+>
+   <path d={iconPaths[name]} />
+</svg>
+
+<style>
+   .icon {
+      flex: none;
+      display: inline-block;
+      vertical-align: middle;
+   }
+</style>

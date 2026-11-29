@@ -1,0 +1,72 @@
+@view-transition {
+   navigation: auto;
+}
+
+::view-transition-old(root) {
+   animation: page-fade-out var(--dur-page) var(--ease-in-out) both;
+}
+
+::view-transition-new(root) {
+   animation: page-fade-in var(--dur-page) var(--ease-in-out) both;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(nav-trace) {
+   animation-duration: var(--dur-page);
+   animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+   animation: none;
+}
+
+@keyframes page-fade-out {
+   to {
+      opacity: 0;
+   }
+}
+
+@keyframes page-fade-in {
+   from {
+      opacity: 0;
+   }
+}
+
+@keyframes signal-pass {
+   from {
+      stroke-dashoffset: 1;
+   }
+
+   to {
+      stroke-dashoffset: 0;
+   }
+}
+
+@keyframes rail-drop {
+   from {
+      transform: translateY(-100%);
+   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+   html:focus-within {
+      scroll-behavior: smooth;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   *,
+   *::before,
+   *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+   }
+
+   ::view-transition-group(*),
+   ::view-transition-old(*),
+   ::view-transition-new(*) {
+      animation: none !important;
+   }
+}

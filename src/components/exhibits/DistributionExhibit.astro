@@ -1,0 +1,182 @@
+---
+import { Image } from "astro:assets";
+import {
+   inventoryTransaction,
+   movementsShot,
+   screenshotAnnotations,
+} from "@/data/caseStudies/distribution";
+import { projectBySlug } from "@/data/projects";
+import { exhibitLabels } from "@/data/work";
+import Crop from "./Crop.astro";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("distribution-network");
+const labels = exhibitLabels.distribution;
+const movements = screenshotAnnotations.find((annotation) => annotation.id === "movements");
+const outsideSteps = inventoryTransaction.steps.filter((step) => !step.insideTransaction);
+const insideSteps = inventoryTransaction.steps.filter((step) => step.insideTransaction);
+---
+
+<ExhibitFrame
+   project={project}
+   env="editorial"
+   ground="inset"
+   caption={labels.caption}
+   shape="wide"
+>
+   <div class="movement-art">
+      {project.image && movements && (
+         <div class="shot">
+            <Image
+               class="shot-wide"
+               src={movementsShot.src}
+               alt={`${labels.crop}. ${movements.shows}`}
+               widths={[480, movementsShot.src.width]}
+               sizes={`(max-width: 719px) 92vw, ${movementsShot.src.width}px`}
+               loading="lazy"
+               decoding="async"
+            />
+            <Crop
+               class="shot-narrow"
+               src={movementsShot.src}
+               alt={`${labels.crop}. ${movements.shows}`}
+               region={movementsShot.phoneRegion}
+               displayWidth={420}
+            />
+         </div>
+      )}
+      <div class="transaction">
+         <ol class="steps outside" role="list" aria-label={labels.outside}>
+            {outsideSteps.map((step) => (
+               <li>
+                  <span class="step-index">{step.index}</span>
+                  <span>{step.label}</span>
+               </li>
+            ))}
+         </ol>
+         <div class="bracket">
+            <p class="bracket-label">{labels.inside}</p>
+            <ol class="steps inside" role="list" aria-label={labels.inside}>
+               {insideSteps.map((step) => (
+                  <li>
+                     <span class="step-index">{step.index}</span>
+                     <span>{step.label}</span>
+                  </li>
+               ))}
+            </ol>
+         </div>
+         <p class="source">
+            {inventoryTransaction.source.file}:{inventoryTransaction.source.lines}
+         </p>
+      </div>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .movement-art {
+      display: grid;
+      gap: clamp(1rem, 4cqi, 2rem);
+      padding: clamp(1rem, 4cqi, 2.5rem);
+   }
+
+   .transaction {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: start;
+   }
+
+   .transaction .source {
+      grid-column: 1 / -1;
+   }
+
+   .outside {
+      padding-top: var(--space-4);
+   }
+
+   .shot {
+      box-shadow:
+         0 0 0 1px var(--rule),
+         0 18px 40px -24px rgb(0 0 0 / 0.6);
+   }
+
+   .transaction {
+      display: grid;
+      gap: var(--space-3);
+      font-size: var(--type-data);
+   }
+
+   .steps {
+      display: grid;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .steps li {
+      display: grid;
+      grid-template-columns: 2.25em 1fr;
+      gap: var(--space-2);
+      color: var(--text-soft);
+   }
+
+   .step-index {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+   }
+
+   .outside {
+      padding-left: var(--space-4);
+   }
+
+   .bracket {
+      display: grid;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border: 1px solid var(--signal);
+   }
+
+   .bracket-label {
+      font-weight: 600;
+      color: var(--accent);
+   }
+
+   .inside li {
+      color: var(--text);
+   }
+
+   .source {
+      padding-left: var(--space-4);
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+   }
+
+   .shot :global(.shot-wide) {
+      display: block;
+      width: 100%;
+      height: auto;
+   }
+
+   .shot :global(.shot-narrow) {
+      display: none;
+   }
+
+   @container art (max-width: 35rem) {
+      .shot :global(.shot-wide) {
+         display: none;
+      }
+
+      .shot :global(.shot-narrow) {
+         display: block;
+      }
+
+      .transaction {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .outside {
+         padding-top: 0;
+      }
+   }
+</style>

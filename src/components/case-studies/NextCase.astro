@@ -1,0 +1,131 @@
+---
+import Icon from "@/components/primitives/Icon.astro";
+import { kitLabels } from "@/data/caseStudies/labels";
+import { type CaseSlug, nextCase } from "./meta";
+
+interface Props {
+   current: CaseSlug;
+}
+
+const { current } = Astro.props;
+const next = nextCase(current);
+---
+
+<nav class="next-case" aria-label={kitLabels.next} data-env="editorial">
+   <a class="wrap next-link" href={next.href}>
+      <span class="next-label">{kitLabels.next}</span>
+      <span class="next-name">{next.project.name}</span>
+      <span class="next-title">{next.title}</span>
+      <span class="next-summary">{next.project.summary}</span>
+      <span class="next-arrow" aria-hidden="true">
+         <Icon name="arrow-right" size={28} />
+      </span>
+   </a>
+</nav>
+
+<style>
+   .next-case {
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .next-link {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+         "label label"
+         "name arrow"
+         "title title"
+         "summary summary";
+      gap: var(--space-2) var(--space-5);
+      padding-block: var(--space-7) var(--space-8);
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .next-label {
+      grid-area: label;
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .next-name {
+      grid-area: name;
+      font-size: var(--type-headline);
+      font-weight: 600;
+      line-height: var(--lh-headline);
+      letter-spacing: var(--track-headline);
+   }
+
+   .next-title {
+      grid-area: title;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text-soft);
+   }
+
+   .next-summary {
+      grid-area: summary;
+      max-width: 60ch;
+      margin-top: var(--space-2);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-muted);
+   }
+
+   .next-arrow {
+      grid-area: arrow;
+      align-self: center;
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      transition:
+         background-color var(--dur-link) var(--ease-out),
+         color var(--dur-link) var(--ease-out);
+   }
+
+   .next-arrow :global(.icon) {
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .next-link:hover .next-name {
+      color: var(--accent);
+   }
+
+   .next-link:hover .next-arrow {
+      background: var(--text);
+      color: var(--surface);
+   }
+
+   .next-link:hover .next-arrow :global(.icon) {
+      transform: translateX(3px);
+   }
+
+   .next-link:focus-visible {
+      outline-offset: 6px;
+   }
+
+   @media (min-width: 1024px) {
+      .next-link {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto;
+         grid-template-areas:
+            "label label label"
+            "name title arrow"
+            "name summary arrow";
+         column-gap: calc(var(--grid-gap) * 2);
+         align-items: end;
+      }
+
+      .next-title {
+         align-self: end;
+      }
+
+      .next-summary {
+         align-self: start;
+      }
+   }
+</style>

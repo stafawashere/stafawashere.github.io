@@ -1,23 +1,1292 @@
 ---
-import BaseLayout from "@/components/layout/BaseLayout.astro";
-import FramesSection from "@/components/research/FramesSection.astro";
-import NextNav from "@/components/research/NextNav.astro";
-import PaperBody from "@/components/research/PaperBody.astro";
-import TitleSection from "@/components/research/TitleSection.astro";
-import TopBar from "@/components/research/TopBar.astro";
-import { researchPage, study } from "@/data/research";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { trailFor } from "@/lib/breadcrumbs";
+import { studyStructuredData } from "@/lib/structured-data";
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Button from "@/components/primitives/Button.astro";
+import Disclosure from "@/components/primitives/Disclosure.astro";
+import Figure from "@/components/primitives/Figure.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import ViewToggle from "@/components/primitives/ViewToggle.astro";
+import CitationPanel from "@/components/research/CitationPanel.astro";
+import ControlSchedule from "@/components/research/ControlSchedule.astro";
+import ExperimentViewer from "@/components/research/ExperimentViewer.astro";
+import FrameTable, { type FrameColumn } from "@/components/research/FrameTable.astro";
+import FrameTriptych from "@/components/research/FrameTriptych.astro";
+import LatticeFigure from "@/components/research/LatticeFigure.astro";
+import LimitationBlock from "@/components/research/LimitationBlock.astro";
+import MethodBlock from "@/components/research/MethodBlock.astro";
+import OutcomeMatrix from "@/components/research/OutcomeMatrix.astro";
+import QuantPlot from "@/components/research/QuantPlot.astro";
+import StudyToc from "@/components/research/StudyToc.astro";
+import WideOpenDetails from "@/components/research/WideOpenDetails.astro";
+import { profile } from "@/data/profile";
+import {
+   controlLabels,
+   formatValue,
+   metricLabel,
+   metricLabels,
+   studyCopy,
+   viewerCopy,
+} from "@/data/research/copy";
+import { seriesFor, thresholdsFor, xTicks } from "@/components/research/viewer-data";
+import {
+   FINAL_FRAME,
+   PEAK_FRAME,
+   RETURN_DETAIL_MIN,
+   RETURN_RMSE_MAX,
+   fieldNotes,
+   getFrame,
+   hasReturned,
+   latticeProbe,
+   runSource,
+   runs,
+   type RunFrame,
+} from "@/data/research/runs";
+import {
+   citation,
+   figureFrames,
+   findingSection,
+   knobs,
+   knobsSection,
+   limitsSection,
+   methodology,
+   openQuestions,
+   outcomes,
+   questionSection,
+   references,
+   researchPage,
+   rules,
+   rulesSection,
+   scoreboard,
+   scoreTally,
+   scoreboardSection,
+   sideNotes,
+   study,
+   tocEntries,
+} from "@/data/research/study";
+import { routeInfo } from "@/data/site";
 
-const crumbs = [{ label: "Research", href: "/#research" }, { label: study.id }];
+const path = "/research/psychedelic-model";
+const route = routeInfo(path);
+const crumbs = trailFor(path, study.title);
+
+const triptychSeed = runs[0]?.seed ?? 0;
+const figures = { triptych: 1, schedule: 2, curves: 3, lattice: 4 };
+const figureId = (number: number) => `fig-${number}`;
+const figureRef = (number: number) => `${studyCopy.figureWord} ${number}`;
+
+const tocItems = [
+   ...tocEntries,
+   { id: "open-questions", label: studyCopy.tocQuestions },
+   { id: "data", label: studyCopy.tocData },
+   { id: "cite", label: studyCopy.tocCite },
+   { id: "references", label: studyCopy.tocReferences },
+];
+
+const scoreRows = scoreboard.map((check) => ({
+   header: check.check,
+   cells: [check.result, check.criterion],
+   verdict: check.verdict,
+   apart: check.kind === "implementation",
+}));
+
+const rmse = metricLabel("rmse");
+const detail = metricLabel("detail");
+const returnRows = runs.map((run) => {
+   const final = getFrame(run.seed, FINAL_FRAME);
+
+   return {
+      header: `${viewerCopy.seed} ${run.seed}`,
+      cells: [
+         `${formatValue(final.rmse, rmse.digits)} (≤ ${RETURN_RMSE_MAX})`,
+         `${formatValue(final.detail, detail.digits)} (≥ ${RETURN_DETAIL_MIN})`,
+      ],
+      verdict: hasReturned(run.seed) ? ("pass" as const) : ("miss" as const),
+   };
+});
+
+const frameColumn: FrameColumn = { key: "frame", label: viewerCopy.frame, digits: 0 };
+const scheduleColumns: FrameColumn[] = [
+   frameColumn,
+   { key: "minute", label: viewerCopy.minuteUnit, digits: 2, derived: fieldNotes.minute?.derived },
+   ...controlLabels.map((control) => ({
+      key: control.key,
+      label: control.label,
+      digits: control.digits,
+      derived: fieldNotes[control.key]?.derived,
+   })),
+];
+const measureColumns: FrameColumn[] = [
+   frameColumn,
+   ...metricLabels.map((metric) => ({
+      key: metric.key,
+      label: metric.label,
+      digits: metric.digits,
+      derived: fieldNotes[metric.key]?.derived,
+   })),
+];
+const firstFrames = runs[0]?.frames ?? [];
+const scheduleIsShared = runs.every((run) =>
+   run.frames.every((row, index) =>
+      scheduleColumns.every((column) => {
+         const key = column.key as keyof RunFrame;
+
+         return row[key] === firstFrames[index]?.[key];
+      }),
+   ),
+);
+const seedColumns = scheduleIsShared
+   ? measureColumns
+   : [...scheduleColumns, ...measureColumns.slice(1)];
+const seedTableSummary = scheduleIsShared ? studyCopy.measuresTableSummary : studyCopy.tableSummary;
+const highlightFrames = figureFrames.map((entry) => entry.frame);
+
+const curveMarkers = [
+   { index: PEAK_FRAME, label: viewerCopy.peakMarker },
+   { index: FINAL_FRAME, label: viewerCopy.finalMarker },
+];
+
+const authorNames = citation.authors.map((author) => `${author.given} ${author.family}`).join(", ");
+const firstAuthor = citation.authors[0];
+const citationMeta = [
+   {
+      label: studyCopy.authors,
+      value: authorNames,
+      href: firstAuthor?.orcid ? `https://orcid.org/${firstAuthor.orcid}` : undefined,
+   },
+   { label: studyCopy.published, value: citation.datePublished },
+   { label: "DOI", value: citation.doi, href: citation.doiUrl },
+   {
+      label: citation.publisher,
+      value: `${citation.type}, v${citation.version}`,
+      href: citation.recordUrl,
+   },
+   { label: studyCopy.license, value: citation.paperLicense.name, href: citation.paperLicense.url },
+];
+
+const repositoryName = runSource.repository.split("/").at(-1) ?? runSource.repository;
+const structuredData = studyStructuredData(crumbs);
 ---
 
-<BaseLayout title={study.title} description={researchPage.description}>
-   <TopBar {crumbs} />
+<BaseLayout
+   title={citation.title}
+   description={route.description}
+   ogType="article"
+   structuredData={structuredData}
+>
+   <div class="study" data-study>
+      <header class="study-title" data-env="editorial">
+         <div class="wrap study-title-grid">
+            <div class="study-crumbs">
+               <Breadcrumbs items={crumbs} />
+               <ViewToggle
+                  name="mode"
+                  label={studyCopy.modeLabel}
+                  options={[
+                     { value: "explore", label: studyCopy.modeExplore },
+                     { value: "read", label: studyCopy.modeRead },
+                  ]}
+                  value="explore"
+                  syncUrl={false}
+               />
+            </div>
 
-   <main id="main">
-      <TitleSection />
-      <FramesSection />
-      <PaperBody />
-   </main>
+            <div class="study-heading">
+               <Kicker>{studyCopy.kicker}</Kicker>
+               <h1 class="study-h1">{citation.title}</h1>
+            </div>
 
-   <NextNav />
+            <div class="study-intro">
+               <p class="lede">{researchPage.lede}</p>
+               <dl class="study-meta">
+                  <div>
+                     <dt>{studyCopy.authors}</dt>
+                     <dd>{authorNames}</dd>
+                  </div>
+                  <div>
+                     <dt>{studyCopy.published}</dt>
+                     <dd class="mono">{citation.datePublished}</dd>
+                  </div>
+                  <div>
+                     <dt>DOI</dt>
+                     <dd class="mono">
+                        <a class="link identifier tap-target" href={citation.doiUrl}>
+                           {citation.doi}
+                        </a>
+                     </dd>
+                  </div>
+               </dl>
+               <div class="study-actions">
+                  <Button href={study.paperUrl} external icon="arrow-up-right">
+                     {studyCopy.readPaper}
+                  </Button>
+                  <Button href={study.sourceUrl} external variant="line" icon="github">
+                     {studyCopy.source}
+                  </Button>
+               </div>
+            </div>
+
+            <div class="study-verdict">
+               <OutcomeMatrix
+                  class="study-verdict-tally"
+                  caption={scoreboardSection.title}
+                  columns={[]}
+                  rows={scoreRows}
+                  headerLabel={studyCopy.checkLabel}
+                  verdictLabel={studyCopy.verdictLabel}
+                  tally
+                  tallyLabel={scoreTally.text}
+               />
+               <ul class="study-outcomes" role="list">
+                  {outcomes.map((outcome) => (
+                     <li data-status={outcome.status}>
+                        <span class="study-outcome-status">
+                           <span class="study-outcome-glyph" aria-hidden="true" />
+                           {outcome.status === "pass" ? studyCopy.passLabel : studyCopy.missLabel}
+                        </span>
+                        <span class="study-outcome-verdict">{outcome.verdict}</span>
+                        <span class="study-outcome-text">{outcome.text}</span>
+                     </li>
+                  ))}
+               </ul>
+               <a class="link tap-target study-verdict-link" href="#scoreboard">
+                  {studyCopy.verdictLink}
+               </a>
+            </div>
+         </div>
+      </header>
+
+      <div class="study-instrument">
+         <ExperimentViewer />
+      </div>
+
+      <div class="study-article" data-env="editorial">
+         <div class="wrap study-article-grid">
+            <aside class="study-rail">
+               <StudyToc items={tocItems} label={studyCopy.tocLabel} />
+            </aside>
+
+            <article class="study-body">
+               <section class="study-section" id="question" aria-labelledby="question-title">
+                  <Kicker>{questionSection.label}</Kicker>
+                  <h2 class="study-h2" id="question-title">
+                     {questionSection.title}
+                  </h2>
+                  {questionSection.paragraphs.map((paragraph) => (
+                     <p class="study-p">{paragraph}</p>
+                  ))}
+                  <p class="study-p study-figref">
+                     <a class="link" href={`#${figureId(figures.triptych)}`}>
+                        {figureRef(figures.triptych)}
+                     </a>{" "}
+                     {studyCopy.figRefTriptych}
+                  </p>
+                  <Figure
+                     class="study-wide"
+                     id={figureId(figures.triptych)}
+                     number={figures.triptych}
+                     caption={studyCopy.figureTriptych}
+                  >
+                     <FrameTriptych
+                        frames={figureFrames}
+                        seed={triptychSeed}
+                        instrumentHref={path}
+                        linkLabel={studyCopy.instrumentLink}
+                     />
+                  </Figure>
+                  <aside class="study-note">
+                     <p class="study-note-label">{sideNotes[0]?.label}</p>
+                     <p>{sideNotes[0]?.text}</p>
+                  </aside>
+               </section>
+
+               <section class="study-section" id="knobs" aria-labelledby="knobs-title">
+                  <Kicker>{knobsSection.label}</Kicker>
+                  <h2 class="study-h2" id="knobs-title">
+                     {knobsSection.title}
+                  </h2>
+                  <p class="study-p study-figref">
+                     <a class="link" href={`#${figureId(figures.schedule)}`}>
+                        {figureRef(figures.schedule)}
+                     </a>{" "}
+                     {studyCopy.figRefSchedule}
+                  </p>
+                  <Figure
+                     class="study-wide"
+                     id={figureId(figures.schedule)}
+                     number={figures.schedule}
+                     caption={studyCopy.figureControls}
+                  >
+                     <ControlSchedule
+                        knobs={knobs}
+                        frames={runs[0]?.frames ?? []}
+                        peak={PEAK_FRAME}
+                        headers={studyCopy.scheduleHeaders}
+                     />
+                  </Figure>
+                  <p class="study-p study-small">{knobsSection.paperNote}</p>
+               </section>
+
+               <section class="study-section" id="rules" aria-labelledby="rules-title">
+                  <Kicker>{rulesSection.label}</Kicker>
+                  <h2 class="study-h2" id="rules-title">
+                     {rulesSection.title}
+                  </h2>
+                  <p class="study-p">{study.method}</p>
+                  <MethodBlock steps={rules} label={rulesSection.title} />
+                  <h3 class="study-h3">{studyCopy.scoringTitle}</h3>
+                  <WideOpenDetails class="study-wide" summary={studyCopy.scoringShow}>
+                     <MethodBlock
+                        steps={methodology}
+                        label={studyCopy.scoringTitle}
+                        variant="titled"
+                     />
+                  </WideOpenDetails>
+               </section>
+
+               <section class="study-section" id="scoreboard" aria-labelledby="scoreboard-title">
+                  <Kicker>{scoreboardSection.label}</Kicker>
+                  <h2 class="study-h2" id="scoreboard-title">
+                     {scoreboardSection.title}
+                  </h2>
+                  <OutcomeMatrix
+                     class="study-wide"
+                     caption={scoreboardSection.title}
+                     columns={[studyCopy.resultLabel, studyCopy.criterionLabel]}
+                     rows={scoreRows}
+                     headerLabel={studyCopy.checkLabel}
+                     verdictLabel={studyCopy.verdictLabel}
+                     passLabel={studyCopy.passLabel}
+                     missLabel={studyCopy.missLabel}
+                     tally
+                     tallyLabel={scoreTally.text}
+                  />
+                  <p class="study-p study-scorenote">{scoreboardSection.implementationNote}</p>
+                  <blockquote class="study-quote">
+                     <p>{scoreboardSection.paperQuote}</p>
+                     <footer>{scoreboardSection.paperSource}</footer>
+                  </blockquote>
+                  <p class="study-p study-figref">
+                     <a class="link" href={`#${figureId(figures.curves)}`}>
+                        {figureRef(figures.curves)}
+                     </a>{" "}
+                     {studyCopy.figRefCurves}
+                  </p>
+                  <Figure
+                     class="study-wide"
+                     id={figureId(figures.curves)}
+                     number={figures.curves}
+                     caption={studyCopy.figurePlot}
+                  >
+                     <div class="study-curves">
+                        <QuantPlot
+                           label={rmse.label}
+                           unit={rmse.short}
+                           series={seriesFor("rmse")}
+                           thresholds={thresholdsFor("rmse")}
+                           markers={curveMarkers}
+                           xTicks={xTicks()}
+                           digits={rmse.digits}
+                        />
+                        <ul class="study-legend" role="list">
+                           {runs.map((run, index) => (
+                              <li data-first={index === 0 ? "" : undefined}>
+                                 <span class="study-legend-swatch" aria-hidden="true" />
+                                 {viewerCopy.seed} {run.seed}
+                              </li>
+                           ))}
+                        </ul>
+                     </div>
+                     <Fragment slot="source">
+                        {`${studyCopy.sourceLabel}: ${repositoryName} ${studyCopy.sourceAt} `}
+                        <a
+                           class="link mono identifier"
+                           href={`${runSource.repository}/tree/${runSource.commit}`}
+                        >
+                           {runSource.commit.slice(0, 7)}
+                        </a>
+                     </Fragment>
+                  </Figure>
+                  <h3 class="study-h3">{studyCopy.returnTable}</h3>
+                  <WideOpenDetails summary={studyCopy.returnShow}>
+                     <OutcomeMatrix
+                        caption={studyCopy.returnTable}
+                        columns={[studyCopy.returnFinalRmse, studyCopy.returnFinalDetail]}
+                        rows={returnRows}
+                        headerLabel={viewerCopy.seed}
+                        verdictLabel={studyCopy.returnVerdict}
+                        passLabel={studyCopy.passLabel}
+                        missLabel={studyCopy.missLabel}
+                     />
+                  </WideOpenDetails>
+                  <a class="link tap-target study-instrument-link" href="#instrument">
+                     {studyCopy.instrumentLink}
+                  </a>
+               </section>
+
+               <section class="study-section" id="finding" aria-labelledby="finding-title">
+                  <Kicker>{findingSection.label}</Kicker>
+                  <h2 class="study-h2" id="finding-title">
+                     {findingSection.title}
+                  </h2>
+                  {findingSection.paragraphs.map((paragraph) => (
+                     <p class="study-p">{paragraph}</p>
+                  ))}
+                  <dl class="study-stats">
+                     {findingSection.stats.map((stat) => (
+                        <div>
+                           <dt>{stat.label}</dt>
+                           <dd>
+                              <span class="study-stat-value mono">{stat.value}</span>
+                              <span class="study-stat-compare">{stat.comparison}</span>
+                           </dd>
+                        </div>
+                     ))}
+                  </dl>
+                  <p class="study-p study-figref">
+                     <a class="link" href={`#${figureId(figures.lattice)}`}>
+                        {figureRef(figures.lattice)}
+                     </a>{" "}
+                     {studyCopy.figRefLattice}
+                  </p>
+                  <Figure
+                     class="study-wide"
+                     id={figureId(figures.lattice)}
+                     number={figures.lattice}
+                     caption={studyCopy.figureLattice}
+                  >
+                     <LatticeFigure
+                        axisLabel={studyCopy.latticeAxis}
+                        inLabel={studyCopy.latticeIn}
+                        meanLabel={studyCopy.latticeMean}
+                        controlsLabel={studyCopy.latticeControls}
+                        injectedLabel={studyCopy.latticeInjected}
+                        tilesLabel={studyCopy.tilesShow}
+                     />
+                     <Fragment slot="source">
+                        {studyCopy.sourceLabel}:{" "}
+                        <a
+                           class="link mono"
+                           href={`${runSource.repository}/blob/${runSource.commit}/${latticeProbe.injectedField.source}`}
+                        >
+                           {latticeProbe.injectedField.source}
+                        </a>
+                     </Fragment>
+                  </Figure>
+               </section>
+
+               <section class="study-section" id="limits" aria-labelledby="limits-title">
+                  <h2 class="visually-hidden" id="limits-title">
+                     {limitsSection.label}
+                  </h2>
+                  <LimitationBlock
+                     class="study-wide"
+                     label={limitsSection.label}
+                     statement={limitsSection.statement}
+                     items={limitsSection.items}
+                  />
+               </section>
+
+               <section
+                  class="study-section"
+                  id="open-questions"
+                  aria-labelledby="open-questions-title"
+               >
+                  <h2 class="study-h2" id="open-questions-title">
+                     {studyCopy.questionsTitle}
+                  </h2>
+                  <ol class="study-questions" role="list">
+                     {openQuestions.map((item) => (
+                        <li>
+                           <details class="study-question-details" data-open-wide>
+                              <summary class="study-question">
+                                 <span>{item.question}</span>
+                                 <span class="study-question-glyph" aria-hidden="true" />
+                              </summary>
+                              <p class="study-p">{item.context}</p>
+                              <p class="study-question-status">{item.status}</p>
+                           </details>
+                        </li>
+                     ))}
+                  </ol>
+                  <aside class="study-note">
+                     <p class="study-note-label">{sideNotes[1]?.label}</p>
+                     <p>{sideNotes[1]?.text}</p>
+                  </aside>
+               </section>
+
+               <section class="study-section" id="data" aria-labelledby="data-title">
+                  <h2 class="study-h2" id="data-title">
+                     {studyCopy.dataTitle}
+                  </h2>
+                  <p class="study-p">{studyCopy.dataLead}</p>
+                  <div class="study-downloads">
+                     <Button
+                        href="/research/forest-road-runs.json"
+                        download
+                        variant="line"
+                        icon="download"
+                     >
+                        {studyCopy.downloadJson}
+                     </Button>
+                     <Button
+                        href="/research/forest-road-runs.csv"
+                        download
+                        variant="line"
+                        icon="download"
+                     >
+                        {studyCopy.downloadCsv}
+                     </Button>
+                  </div>
+                  <p class="study-small">
+                     {runSource.note} {studyCopy.sourceCommit}{" "}
+                     <a
+                        class="link mono identifier"
+                        href={`${runSource.repository}/tree/${runSource.commit}`}
+                     >
+                        {runSource.commit.slice(0, 7)}
+                     </a>
+                     .
+                  </p>
+                  <WideOpenDetails class="study-wide" summary={studyCopy.tablesShow}>
+                     <div class="study-disclosures">
+                        <Disclosure summary={studyCopy.notesTitle}>
+                           <dl class="study-fields">
+                              {Object.entries(fieldNotes).map(([key, note]) => (
+                                 <div>
+                                    <dt class="mono">{key}</dt>
+                                    <dd>
+                                       {note.formula && <span class="mono">{note.formula}</span>}
+                                       {note.note && <span>{note.note}</span>}
+                                       {note.source && (
+                                          <span class="study-field-source">{note.source}</span>
+                                       )}
+                                    </dd>
+                                 </div>
+                              ))}
+                           </dl>
+                        </Disclosure>
+                        {scheduleIsShared && (
+                           <Disclosure summary={studyCopy.scheduleTableSummary}>
+                              <FrameTable
+                                 caption={studyCopy.scheduleTableSummary}
+                                 columns={scheduleColumns}
+                                 rows={firstFrames}
+                                 highlight={highlightFrames}
+                                 derivedMark="*"
+                              />
+                              <p class="study-small">* {studyCopy.derivedMark}</p>
+                           </Disclosure>
+                        )}
+                        {runs.map((run) => (
+                           <Disclosure summary={`${seedTableSummary} ${run.seed}`}>
+                              <FrameTable
+                                 caption={`${seedTableSummary} ${run.seed}`}
+                                 columns={seedColumns}
+                                 rows={run.frames}
+                                 seed={run.seed}
+                                 highlight={highlightFrames}
+                                 derivedMark="*"
+                              />
+                              <p class="study-small">* {studyCopy.derivedMark}</p>
+                           </Disclosure>
+                        ))}
+                     </div>
+                  </WideOpenDetails>
+               </section>
+
+               <section class="study-section" id="cite" aria-labelledby="cite-title">
+                  <h2 class="study-h2" id="cite-title">
+                     {studyCopy.citationTitle}
+                  </h2>
+                  <CitationPanel citation={citation} meta={citationMeta} class="study-wide" />
+                  <p class="study-small">{citation.licenseNote}</p>
+               </section>
+
+               <section class="study-section" id="references" aria-labelledby="references-title">
+                  <h2 class="study-h2" id="references-title">
+                     {studyCopy.referencesTitle}
+                  </h2>
+                  <WideOpenDetails summary={studyCopy.referencesShow}>
+                     <ol class="study-references">
+                        {references.map((reference) => (
+                           <li id={`ref-${reference.id}`}>
+                              <p>
+                                 {reference.authors} ({reference.year}).{" "}
+                                 <a class="link" href={reference.href}>
+                                    {reference.title}
+                                 </a>
+                                 . <em>{reference.venue}</em>, {reference.details}.
+                              </p>
+                              <p class="study-reference-use">
+                                 {studyCopy.referencesCited}: {reference.citedFor}
+                              </p>
+                           </li>
+                        ))}
+                     </ol>
+                  </WideOpenDetails>
+                  <p class="study-p study-contact">
+                     {studyCopy.contactLead}{" "}
+                     <a class="link" href={`mailto:${profile.email}`}>
+                        {profile.email}
+                     </a>
+                     .
+                  </p>
+               </section>
+            </article>
+         </div>
+      </div>
+   </div>
 </BaseLayout>
+
+<script>
+   import "@/scripts/open-wide";
+
+   const modeParam = "mode";
+   const defaultMode = "explore";
+   const modeToggle = document.querySelector<HTMLFieldSetElement>(
+      `[data-view-toggle="${modeParam}"]`,
+   );
+
+   function modeFromUrl(): string {
+      return new URL(window.location.href).searchParams.get(modeParam) ?? defaultMode;
+   }
+
+   function showMode(mode: string) {
+      const input = modeToggle?.querySelector<HTMLInputElement>(
+         `input[value="${CSS.escape(mode)}"]`,
+      );
+
+      if (!modeToggle || !input) {
+         return;
+      }
+
+      input.checked = true;
+      modeToggle.dataset.value = mode;
+   }
+
+   if (modeToggle) {
+      showMode(modeFromUrl());
+
+      modeToggle.addEventListener("change", (event) => {
+         const mode = (event.target as HTMLInputElement).value;
+         const url = new URL(window.location.href);
+         const isDefault = mode === defaultMode;
+
+         if (isDefault) {
+            url.searchParams.delete(modeParam);
+         } else {
+            url.searchParams.set(modeParam, mode);
+         }
+
+         window.history.pushState({ mode }, "", url);
+      });
+
+      window.addEventListener("popstate", () => showMode(modeFromUrl()));
+   }
+</script>
+
+<style>
+   .study-title {
+      padding-block: var(--space-4) var(--space-8);
+      background: var(--surface);
+   }
+
+   .study-title-grid {
+      display: grid;
+      gap: var(--space-6);
+   }
+
+   .study-crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+   }
+
+   @media (forced-colors: active) {
+      .study-crumbs :global(.view-toggle-input:checked + .view-toggle-face) {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
+   }
+
+   .study-heading {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .study-h1 {
+      max-width: 18ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-headline);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+   }
+
+   .study-intro {
+      display: grid;
+      align-content: start;
+      gap: var(--space-5);
+   }
+
+   .study-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-6);
+      margin: 0;
+   }
+
+   .study-meta div {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .study-meta dt {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .study-meta dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      color: var(--text);
+   }
+
+   .study-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+   }
+
+   .study-verdict {
+      display: grid;
+      gap: var(--space-5);
+      padding-top: var(--space-5);
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .study-verdict :global(.outcomes-scroll) {
+      display: none;
+   }
+
+   .study-verdict-link {
+      justify-self: start;
+      font-size: var(--type-secondary);
+   }
+
+   .study-outcomes {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .study-outcomes li {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .study-outcome-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--type-data);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .study-outcome-glyph {
+      width: 10px;
+      height: 10px;
+      box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+   }
+
+   .study-outcomes li[data-status="pass"] .study-outcome-status {
+      color: var(--accent);
+   }
+
+   .study-outcomes li[data-status="pass"] .study-outcome-glyph {
+      background: var(--signal);
+      box-shadow: none;
+   }
+
+   .study-outcome-verdict {
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: 1.1;
+      color: var(--text);
+   }
+
+   .study-scorenote {
+      font-size: var(--type-secondary);
+   }
+
+   .study-quote {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--rule-strong);
+   }
+
+   .study-quote p {
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .study-quote footer {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .study-outcome-text {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .study-article {
+      padding-block: var(--space-8) var(--space-9);
+      background: var(--surface);
+   }
+
+   .study-article-grid {
+      display: grid;
+      gap: var(--space-7);
+   }
+
+   .study-body {
+      --text-column: minmax(0, 40rem);
+
+      container: study-body / inline-size;
+      display: grid;
+      grid-template-columns: [text-start] var(--text-column) [text-end] minmax(0, 1fr) [note-end];
+      row-gap: var(--space-8);
+   }
+
+   .study-section {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-content: start;
+      row-gap: var(--space-5);
+   }
+
+   .study-section > :global(*) {
+      grid-column: text-start / text-end;
+      min-width: 0;
+   }
+
+   .study-section :global(.figure-body) {
+      min-width: 0;
+   }
+
+   .study-section > :global(.study-wide) {
+      grid-column: text-start / note-end;
+   }
+
+   .study-section > .study-note {
+      grid-column: text-start / text-end;
+   }
+
+   .study-h2 {
+      margin-top: calc(var(--space-2) * -1);
+      font-family: var(--font-serif);
+      font-size: var(--type-statement);
+      font-weight: 400;
+      line-height: var(--lh-statement);
+      letter-spacing: var(--track-statement);
+   }
+
+   .study-h3 {
+      margin-top: var(--space-4);
+      font-size: var(--type-body);
+      font-weight: 600;
+   }
+
+   .study-p {
+      color: var(--text-soft);
+   }
+
+   .study-figref {
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--rule-strong);
+      font-size: var(--type-secondary);
+   }
+
+   .study-small {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+   }
+
+   .study-note {
+      display: grid;
+      gap: var(--space-2);
+      align-self: start;
+      padding-top: var(--space-3);
+      border-top: 2px solid var(--signal);
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .study-note-label {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .study-curves {
+      display: grid;
+      gap: var(--space-4);
+      padding: var(--space-7) var(--space-5) var(--space-4);
+      background: var(--surface-raised);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .study-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-5);
+      margin: 0 0 0 3.25rem;
+      padding: 0;
+      list-style: none;
+      font-size: var(--type-data);
+      color: var(--text-soft);
+   }
+
+   .study-legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+   }
+
+   .study-legend-swatch {
+      width: 18px;
+      height: 0;
+      border-top: 1px solid var(--text-muted);
+   }
+
+   .study-legend li[data-first] .study-legend-swatch {
+      border-top: 2px solid var(--signal);
+   }
+
+   .study-instrument-link {
+      justify-self: start;
+      font-size: var(--type-secondary);
+   }
+
+   .study-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+      gap: var(--space-5);
+      margin: 0;
+   }
+
+   .study-stats div {
+      display: grid;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .study-stats dt {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .study-stats dd {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .study-stat-value {
+      font-size: var(--type-project);
+      color: var(--text);
+   }
+
+   .study-stat-compare {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .study-questions {
+      display: grid;
+      gap: var(--space-5);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: question;
+   }
+
+   .study-questions li {
+      display: grid;
+      gap: var(--space-2);
+      padding-top: var(--space-4);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .study-question-details {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .study-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-4);
+      min-height: 44px;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+      list-style: none;
+      cursor: pointer;
+   }
+
+   .study-question::-webkit-details-marker {
+      display: none;
+   }
+
+   .study-question:hover {
+      color: var(--accent);
+   }
+
+   .study-question-glyph {
+      position: relative;
+      flex: none;
+      width: 22px;
+      height: 22px;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .study-question-glyph::before,
+   .study-question-glyph::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 0;
+      border-top: 1.5px solid currentColor;
+      transform: translate(-50%, -50%);
+   }
+
+   .study-question-glyph::after {
+      transform: translate(-50%, -50%) rotate(90deg);
+   }
+
+   .study-question-details[open] .study-question-glyph::after {
+      display: none;
+   }
+
+   .study-question-status {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .study-downloads {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+   }
+
+   .study-disclosures {
+      display: grid;
+   }
+
+   .study-fields {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .study-fields div {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      gap: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .study-fields dt {
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+
+   .study-fields dd {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      font-size: var(--type-secondary);
+      overflow-wrap: anywhere;
+   }
+
+   .study-fields dd .mono {
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+
+   .study-field-source {
+      color: var(--text-muted);
+   }
+
+   .study-references {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding-left: 1.5em;
+      color: var(--text-soft);
+   }
+
+   .study-contact {
+      font-size: var(--type-secondary);
+   }
+
+   .study-reference-use {
+      margin-top: var(--space-1);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .study:has(input[name="mode"][value="read"]:checked) .study-instrument {
+      display: none;
+   }
+
+   .study:has(input[name="mode"][value="read"]:checked) .study-instrument-link {
+      display: none;
+   }
+
+   .study:has(input[name="mode"][value="read"]:checked) .study-section > :global(.study-wide) {
+      grid-column: text-start / text-end;
+   }
+
+   .study:has(input[name="mode"][value="read"]:checked) .study-body {
+      --text-column: minmax(0, 42rem);
+   }
+
+   .study:has(input[name="mode"][value="read"]:checked) .study-p {
+      font-size: 1.125rem;
+      line-height: 1.7;
+   }
+
+   @media (max-width: 719px) {
+      .study-title-grid {
+         gap: var(--space-5);
+      }
+
+      .study-verdict {
+         gap: var(--space-4);
+      }
+
+      .study-outcomes li {
+         grid-template-columns: auto minmax(0, 1fr);
+         align-items: baseline;
+         column-gap: var(--space-3);
+      }
+
+      .study-outcome-text {
+         grid-column: 1 / -1;
+      }
+
+      .study-body {
+         row-gap: var(--space-7);
+      }
+
+      .study-questions {
+         gap: var(--space-4);
+      }
+      .study-question {
+         font-size: 1.25rem;
+      }
+
+      .study-section {
+         row-gap: var(--space-4);
+      }
+   }
+
+   @media (min-width: 720px) {
+      .study-outcomes {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+         grid-template-rows: auto auto 1fr;
+         gap: var(--space-2) var(--space-5);
+      }
+
+      .study-outcomes li {
+         grid-row: span 3;
+         grid-template-rows: subgrid;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .study-title-grid {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: var(--space-7);
+      }
+
+      .study-crumbs,
+      .study-verdict {
+         grid-column: 1 / -1;
+      }
+
+      .study-intro {
+         padding-top: var(--space-7);
+      }
+
+      .study-article-grid {
+         grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+         column-gap: var(--space-8);
+      }
+
+      .study-rail {
+         position: sticky;
+         top: calc(60px + var(--space-6));
+         align-self: start;
+         max-height: calc(100vh - 60px - var(--space-7));
+         overflow-y: auto;
+      }
+
+      .study-body {
+         column-gap: var(--space-7);
+      }
+   }
+
+   @container study-body (min-width: 54rem) {
+      .study-section > .study-note {
+         grid-column: text-end / note-end;
+         grid-row: 1 / span 3;
+         max-width: 18rem;
+      }
+
+      .study:has(input[name="mode"][value="read"]:checked) .study-section > .study-note {
+         grid-column: text-start / text-end;
+         grid-row: auto;
+         max-width: none;
+      }
+   }
+
+   @media (max-width: 1023px) {
+      .study-rail {
+         position: sticky;
+         top: 60px;
+         z-index: 4;
+         margin-inline: calc(var(--gutter) * -1);
+         padding: var(--space-1) var(--gutter);
+         background: var(--surface);
+         border-bottom: var(--hairline) solid var(--rule);
+      }
+   }
+</style>

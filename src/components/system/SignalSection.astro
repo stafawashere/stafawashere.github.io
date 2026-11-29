@@ -1,0 +1,267 @@
+---
+import Trace from "@/components/materials/Trace.astro";
+import SystemSection from "./SystemSection.astro";
+import { signalCopy } from "./content";
+
+const usageCode = [
+   `<button data-signal-source="disky">Disky</button>`,
+   `<Trace width={320} height={90} signal="disky" />`,
+   `<Via signal="disky" />`,
+].join("\n");
+
+const boards = [
+   { state: signalCopy.idle, active: false },
+   { state: signalCopy.active, active: true },
+];
+---
+
+<SystemSection
+   id="signal"
+   env="research"
+   kicker="Signature interaction"
+   title={signalCopy.title}
+   lede={signalCopy.lede}
+>
+   <div class="boards">
+      {boards.map((board) => (
+         <figure class="board">
+            <figcaption class="board-state">{board.state}</figcaption>
+            <div class="board-route">
+               <span class="pad" data-active={board.active ? "" : undefined}>
+                  <span class="pad-dot" />
+               </span>
+               <Trace
+                  width={320}
+                  height={90}
+                  from={[0, 70]}
+                  to={[320, 20]}
+                  lanes={3}
+                  pitch={7}
+                  vias="none"
+                  active={board.active}
+               />
+               <span class="pad pad-destination" data-active={board.active ? "" : undefined}>
+                  <span class="pad-dot" />
+               </span>
+            </div>
+            <div class="board-labels" aria-hidden="true">
+               <span>{signalCopy.source}</span>
+               <span>{signalCopy.destination}</span>
+            </div>
+         </figure>
+      ))}
+   </div>
+
+   <div class="live-row">
+      <figure class="board board-live" data-needs-script hidden>
+         <figcaption class="board-state">Try it: hover, focus or press the source</figcaption>
+         <div class="board-route">
+            <button
+               class="pad pad-source"
+               type="button"
+               aria-pressed="false"
+               data-signal-source="route-demo"
+               data-pad-toggle
+            >
+               <span class="pad-dot" />
+               <span class="visually-hidden">Source, toggle the connection</span>
+            </button>
+            <Trace
+               width={320}
+               height={90}
+               from={[0, 70]}
+               to={[320, 20]}
+               lanes={3}
+               pitch={7}
+               vias="none"
+               signal="route-demo"
+            />
+            <span class="pad pad-destination" data-signal="route-demo">
+               <span class="pad-dot" />
+            </span>
+         </div>
+         <div class="board-labels" aria-hidden="true">
+            <span>{signalCopy.source}</span>
+            <span>{signalCopy.destination}</span>
+         </div>
+      </figure>
+      <div class="usage">
+         <p class="usage-title" id="usage-title">
+            Wiring it
+         </p>
+         <pre
+            class="usage-code"
+            tabindex="0"
+            role="region"
+            aria-labelledby="usage-title"
+         ><code>{usageCode}</code></pre>
+         <p class="usage-note">
+            Any element can be a source or a destination. The script sets data-signal-active on
+            sources and data-active on every element whose data-signal lists the id. Selection
+            (aria-pressed, aria-selected, aria-current, checked) holds the signal on.
+         </p>
+      </div>
+   </div>
+</SystemSection>
+
+<script>
+   document.querySelectorAll<HTMLElement>("[data-needs-script]").forEach((element) => {
+      element.hidden = false;
+   });
+
+   document.querySelectorAll<HTMLButtonElement>("[data-pad-toggle]").forEach((pad) => {
+      pad.addEventListener("click", () => {
+         const isPressed = pad.getAttribute("aria-pressed") === "true";
+         pad.setAttribute("aria-pressed", String(!isPressed));
+      });
+   });
+</script>
+
+<style>
+   .boards {
+      display: grid;
+      gap: var(--grid-gap);
+   }
+
+   .board {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding: var(--space-5) var(--space-5) var(--space-4);
+      background: var(--surface-raised);
+   }
+
+   .board-state {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+      text-align: center;
+   }
+
+   .board-route {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+   }
+
+   .board-route :global(.trace) {
+      margin-inline: -1px;
+   }
+
+   .pad {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border: 0;
+      background: var(--graphite-lift);
+      box-shadow:
+         inset 0 0 0 1px var(--rule-strong),
+         inset 1px 1px 0 1px var(--edge-highlight);
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         box-shadow var(--dur-state) var(--ease-out);
+   }
+
+   .pad:first-child {
+      align-self: end;
+      margin-bottom: 2px;
+   }
+
+   .pad-destination {
+      align-self: start;
+      margin-top: 2px;
+   }
+
+   .pad-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ion-deep);
+      transition: background-color var(--dur-state) var(--ease-out);
+   }
+
+   .pad-source {
+      cursor: pointer;
+   }
+
+   .pad-source[data-signal-active],
+   .pad[data-active]:first-child {
+      box-shadow:
+         inset 0 0 0 1px var(--signal),
+         inset 1px 1px 0 1px var(--edge-highlight);
+   }
+
+   .pad-source[data-signal-active] .pad-dot,
+   .pad[data-active]:first-child .pad-dot {
+      background: var(--ion);
+   }
+
+   .pad-destination[data-active] {
+      background: var(--amethyst);
+      box-shadow: inset 0 0 0 1px var(--ion);
+      transition-delay: calc(var(--dur-signal) * 0.8);
+   }
+
+   .pad-destination[data-active] .pad-dot {
+      background: var(--porcelain);
+      transition-delay: calc(var(--dur-signal) * 0.8);
+   }
+
+   .board-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .live-row {
+      display: grid;
+      gap: var(--space-6) var(--grid-gap);
+      align-items: start;
+   }
+
+   .usage {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .usage-title {
+      font-weight: 600;
+   }
+
+   .usage-code {
+      margin: 0;
+      padding: var(--space-5);
+      overflow-x: auto;
+      background: var(--surface-inset);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+      color: var(--text-soft);
+      font-size: var(--type-data);
+      line-height: 1.7;
+   }
+
+   .usage-note {
+      max-width: 52ch;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 1024px) {
+      .boards {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .live-row {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .pad-destination[data-active],
+      .pad-destination[data-active] .pad-dot {
+         transition-delay: 0s;
+      }
+   }
+</style>

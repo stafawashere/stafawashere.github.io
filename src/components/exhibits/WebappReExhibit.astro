@@ -1,0 +1,238 @@
+---
+import { webappReWorkflow } from "@/data/projectDetails";
+import { projectBySlug } from "@/data/projects";
+import { exhibitLabels } from "@/data/work";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("webapp-re");
+const labels = exhibitLabels.webappRe;
+const workflow = webappReWorkflow;
+---
+
+<ExhibitFrame
+   project={project}
+   env="editorial"
+   ground="inset"
+   caption={labels.caption}
+   shape="tall"
+>
+   <div class="workflow">
+      <p class="site-label" aria-hidden="true">
+         {workflow.site}
+      </p>
+      <ol class="stages" role="list" aria-label={labels.stagesLabel}>
+         {workflow.stages.map((stage) => (
+            <li class="stage" data-contact={stage.contact}>
+               <span class="stage-via" aria-hidden="true"></span>
+               <span class="stage-text">
+                  <span class="stage-name">
+                     <span class="stage-index">{stage.index}</span>
+                     {stage.name}
+                  </span>
+                  <span class="stage-does">{stage.does}</span>
+               </span>
+               {stage.contact === "live" ? (
+                  <span class="stage-wire" aria-hidden="true">
+                     <span class="gate"></span>
+                  </span>
+               ) : (
+                  <span class="stage-offline">{workflow.noRequests}</span>
+               )}
+            </li>
+         ))}
+      </ol>
+      <dl class="legend">
+         <div>
+            <dt>
+               <span class="legend-wire" aria-hidden="true"></span>
+               {workflow.reads}
+            </dt>
+            <dd>{workflow.pacing}</dd>
+         </div>
+         <div>
+            <dt>
+               <span class="legend-gate" aria-hidden="true"></span>
+               {workflow.writes}
+            </dt>
+            <dd>{workflow.gate}</dd>
+         </div>
+      </dl>
+      <p class="terms">{workflow.terms}</p>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .workflow {
+      --rail: 14px;
+      --wire: clamp(2.5rem, 16cqi, 5.5rem);
+
+      display: grid;
+      gap: var(--space-4);
+      padding: clamp(1.25rem, 5cqi, 2.5rem);
+   }
+
+   .site-label {
+      justify-self: end;
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--signal);
+   }
+
+   .stages {
+      position: relative;
+      display: grid;
+      margin: 0;
+      padding: 0 var(--rail) 0 0;
+      list-style: none;
+   }
+
+   .stages::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 6px;
+      border-left: var(--trace-width) solid var(--rule-strong);
+   }
+
+   .stages::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 4px;
+      background: var(--signal);
+   }
+
+   .stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 13px minmax(0, 1fr) var(--wire);
+      align-items: center;
+      gap: var(--space-3);
+      padding-block: var(--space-2);
+   }
+
+   .stage + .stage {
+      border-top: 1px solid var(--rule);
+   }
+
+   .stage-via {
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid var(--signal);
+      border-radius: 50%;
+      background: var(--surface);
+   }
+
+   .stage[data-contact="live"] .stage-via {
+      background: var(--signal);
+   }
+
+   .stage-text {
+      display: grid;
+      gap: 0.125rem;
+      min-width: 0;
+   }
+
+   .stage-name {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+
+   .stage-index {
+      margin-right: var(--space-2);
+      color: var(--text-muted);
+   }
+
+   .stage-does {
+      font-size: var(--type-data);
+      line-height: var(--lh-annotation);
+      color: var(--text-soft);
+   }
+
+   .stage-wire {
+      position: relative;
+      margin-right: calc(var(--rail) * -1);
+      height: 0;
+      border-top: var(--trace-width) solid var(--signal);
+   }
+
+   .gate,
+   .legend-gate {
+      position: absolute;
+      top: -10px;
+      right: 32%;
+      width: 8px;
+      height: 19px;
+      border-inline: 2px solid var(--text);
+      background: var(--surface);
+   }
+
+   .stage-offline {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      line-height: var(--lh-annotation);
+      text-align: end;
+      color: var(--text-muted);
+   }
+
+   .legend {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--rule-strong);
+      font-size: var(--type-data);
+      line-height: var(--lh-annotation);
+   }
+
+   .legend dt {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .legend dd {
+      margin: 0.125rem 0 0 calc(2rem + var(--space-3));
+      color: var(--text-soft);
+   }
+
+   .legend-wire {
+      position: relative;
+      flex: none;
+      width: 2rem;
+      border-top: var(--trace-width) solid var(--signal);
+   }
+
+   .legend-gate {
+      position: relative;
+      top: auto;
+      right: auto;
+      flex: none;
+      margin-inline: calc(1rem - 4px);
+   }
+
+   .terms {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   @container art (max-width: 29.99rem) {
+      .stage-offline {
+         grid-column: 2 / -1;
+         text-align: start;
+      }
+   }
+
+   @container art (min-width: 37.5rem) {
+      .legend {
+         grid-template-columns: 1fr 1fr;
+         column-gap: var(--space-5);
+      }
+   }
+</style>

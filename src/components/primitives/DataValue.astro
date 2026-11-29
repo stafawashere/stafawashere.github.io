@@ -1,0 +1,74 @@
+---
+interface Props {
+   value: string | number;
+   unit?: string | undefined;
+   label?: string | undefined;
+   size?: "data" | "project" | "headline" | undefined;
+   class?: string | undefined;
+}
+
+const { value, unit, label, size = "project", class: className } = Astro.props;
+---
+
+<span class:list={["data-value", `data-value-${size}`, className]}>
+   <span class="data-value-figure">
+      {value}
+      {unit && <span class="data-value-unit">{unit}</span>}
+   </span>
+   {label && <span class="data-value-label">{label}</span>}
+</span>
+
+<style>
+   .data-value {
+      display: inline-grid;
+      gap: var(--space-1);
+   }
+
+   .data-value-figure {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--text);
+      white-space: nowrap;
+   }
+
+   .data-value-data .data-value-figure {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: var(--type-data);
+      font-variant-numeric: tabular-nums slashed-zero;
+   }
+
+   .data-value-project .data-value-figure {
+      font-size: var(--type-project);
+      line-height: 1;
+      letter-spacing: -0.02em;
+   }
+
+   .data-value-headline .data-value-figure {
+      font-size: var(--type-headline);
+      line-height: 0.95;
+      letter-spacing: -0.035em;
+   }
+
+   .data-value-unit {
+      margin-inline-start: 0.12em;
+      font-size: 0.5em;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      vertical-align: 0.05em;
+   }
+
+   .data-value-data .data-value-unit {
+      font-size: 1em;
+      font-weight: 400;
+      vertical-align: baseline;
+   }
+
+   .data-value-label {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-muted);
+   }
+</style>

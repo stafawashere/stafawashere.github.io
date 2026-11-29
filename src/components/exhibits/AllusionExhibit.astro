@@ -1,0 +1,166 @@
+---
+import { projectBySlug } from "@/data/projects";
+import { findings } from "@/data/security";
+import { exhibitLabels } from "@/data/work";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("allusion");
+const labels = exhibitLabels.allusion;
+
+const rows = findings.map((finding) => ({
+   id: finding.id,
+   claim: finding.claim,
+   title: finding.title,
+   isInbound: finding.flow === "toClient",
+   movedToServer: finding.before.decides === "client" && finding.after.decides === "server",
+}));
+---
+
+<ExhibitFrame project={project} env="research" caption={labels.caption} shape="tall">
+   <div class="trust">
+      <div class="trust-head" aria-hidden="true">
+         <span>{labels.client}</span>
+         <span class="trust-boundary-label">{labels.boundary}</span>
+         <span class="trust-server">{labels.server}</span>
+      </div>
+      <ol class="claims" role="list" aria-label={labels.claimsLabel}>
+         {rows.map((row) => (
+            <li class:list={["claim", { inbound: row.isInbound }]}>
+               <span class="claim-id">{row.id}</span>
+               <q class="claim-text">{row.claim}</q>
+               <span class="claim-title">{row.title}</span>
+               <span class="crossing" aria-hidden="true">
+                  <span class="via via-before"></span>
+                  <span class="wire"></span>
+                  <span class="via via-after"></span>
+               </span>
+               {row.movedToServer && <span class="visually-hidden">{labels.decidedBy}</span>}
+            </li>
+         ))}
+      </ol>
+      <span class="boundary" aria-hidden="true"></span>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .trust {
+      --boundary-x: 62%;
+      position: relative;
+      display: grid;
+      gap: var(--space-4);
+      padding: clamp(1.25rem, 5cqi, 3rem) clamp(1rem, 4cqi, 2.5rem);
+      background: linear-gradient(
+         to right,
+         transparent var(--boundary-x),
+         var(--surface-inset) var(--boundary-x)
+      );
+   }
+
+   .boundary {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--boundary-x);
+      border-left: 1px dashed var(--signal);
+   }
+
+   .trust-head {
+      display: grid;
+      grid-template-columns: var(--boundary-x) 1fr;
+      font-size: var(--type-data);
+      letter-spacing: var(--track-annotation);
+      color: var(--text-muted);
+   }
+
+   .trust-boundary-label {
+      display: none;
+   }
+
+   .trust-server {
+      padding-left: clamp(0.75rem, 3cqi, 1.5rem);
+   }
+
+   .claims {
+      display: grid;
+      gap: clamp(0.75rem, 2.5cqi, 1.5rem);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .claim {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, calc(var(--boundary-x) - 3.5rem));
+      gap: 0.125rem;
+      padding-right: 1rem;
+   }
+
+   .claim-id {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .claim-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.375rem, 6.5cqi, 2.5rem);
+      line-height: 1.02;
+      color: var(--text);
+      quotes: "\201C" "\201D";
+   }
+
+   .claim-title {
+      font-size: var(--type-data);
+      line-height: var(--lh-annotation);
+      color: var(--text-soft);
+   }
+
+   .crossing {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--boundary-x) - 3rem);
+      right: clamp(1.5rem, 8cqi, 4rem);
+      display: flex;
+      align-items: center;
+      transform: translateY(-50%);
+   }
+
+   .wire {
+      flex: 1;
+      height: 0;
+      border-top: 1.5px solid var(--signal);
+   }
+
+   .via {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid var(--signal);
+      border-radius: 50%;
+   }
+
+   .via-before {
+      border-color: var(--text-muted);
+      border-style: dashed;
+   }
+
+   .via-after {
+      background: var(--signal);
+   }
+
+   .inbound .wire {
+      border-top-style: dashed;
+   }
+
+   @container art (max-width: 28.75rem) {
+      .trust {
+         --boundary-x: 70%;
+      }
+
+      .claim-title {
+         display: none;
+      }
+   }
+</style>

@@ -1,0 +1,159 @@
+---
+import { projectBySlug } from "@/data/projects";
+import { salahPositions, salahTrail } from "@/data/salah";
+import { exhibitLabels } from "@/data/work";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("sujood");
+const labels = exhibitLabels.sujood;
+const figureSpan = 100;
+const figuresPerLine = 4;
+const lineWidth = figuresPerLine * figureSpan;
+
+const splitLines = [0, 1].map((lineIndex) => {
+   const first = lineIndex * figuresPerLine;
+
+   return {
+      kind: "split",
+      viewBox: `${first * figureSpan} 0 ${lineWidth} 100`,
+      positions: salahPositions.slice(first, first + figuresPerLine),
+   };
+});
+
+const singleLine = {
+   kind: "single",
+   viewBox: `0 0 ${salahPositions.length * figureSpan} 100`,
+   positions: [],
+};
+const lines = [singleLine, ...splitLines];
+---
+
+<ExhibitFrame project={project} env="human" caption={labels.caption} shape="wide">
+   <div class="sujood">
+      <div
+         class="sequence"
+         role="img"
+         aria-label={`${labels.sequence}: ${salahPositions.map((position) => position.name).join(", ")}`}
+      >
+         {lines.map((line) => (
+            <div class="sequence-line" data-line={line.kind}>
+               <svg viewBox={line.viewBox} aria-hidden="true">
+                  <path class="trail" d={salahTrail} />
+                  {salahPositions.map((position, index) => (
+                     <g transform={`translate(${index * figureSpan} 0)`}>
+                        <path class="body" d={position.body} />
+                        <path class="body" d={position.arm} />
+                        {position.finger && <path class="body" d={position.finger} />}
+                        <circle class="head" cx={position.head[0]} cy={position.head[1]} r="7.5" />
+                     </g>
+                  ))}
+               </svg>
+               {line.positions.length > 0 && (
+                  <ol class="names" role="list" aria-hidden="true">
+                     {line.positions.map((position) => (
+                        <li>{position.name}</li>
+                     ))}
+                  </ol>
+               )}
+            </div>
+         ))}
+      </div>
+      <dl class="notes">
+         {project.evidence.map((item) => (
+            <div>
+               <dt>{item.label}</dt>
+               <dd>{item.value}</dd>
+            </div>
+         ))}
+      </dl>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .sujood {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: clamp(1.25rem, 4cqi, 2rem);
+      padding: clamp(1.25rem, 5cqi, 2.5rem) clamp(1rem, 5cqi, 2.5rem) clamp(1.25rem, 4cqi, 2rem);
+   }
+
+   .sequence {
+      display: grid;
+      align-content: space-evenly;
+      gap: clamp(1rem, 4cqi, 2rem);
+   }
+
+   .sequence-line svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: hidden;
+   }
+
+   .trail {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 1;
+      stroke-dasharray: 2 5;
+      stroke-linecap: round;
+      opacity: 0.8;
+   }
+
+   .body {
+      fill: none;
+      stroke: var(--text);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+   }
+
+   .head {
+      fill: var(--text);
+   }
+
+   .names {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: var(--space-2) 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--type-data);
+      color: var(--text-soft);
+      text-align: center;
+   }
+
+   .notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) clamp(1.5rem, 6cqi, 3rem);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--rule);
+   }
+
+   .notes dt {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .notes dd {
+      font-size: var(--type-body);
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text);
+   }
+
+   .sequence-line[data-line="single"] {
+      display: none;
+   }
+
+   /* On a phone the tile has its own row, so one line of figures is enough. */
+   @media (max-width: 719px) {
+      .sequence-line[data-line="single"] {
+         display: block;
+      }
+
+      .sequence-line[data-line="split"] {
+         display: none;
+      }
+   }
+</style>

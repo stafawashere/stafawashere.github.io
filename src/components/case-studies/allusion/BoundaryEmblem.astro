@@ -1,0 +1,213 @@
+---
+import type { EvidenceItem, Finding } from "@/data/types";
+import { allusionLabels } from "@/data/caseStudies/labels";
+
+interface Props {
+   findings: Finding[];
+   evidence: EvidenceItem[];
+}
+
+const { findings, evidence } = Astro.props;
+const clientWidth = 260;
+const serverWidth = 120;
+const width = clientWidth + serverWidth;
+const rowHeight = 34;
+const top = 56;
+const boundaryX = clientWidth;
+const height = top + findings.length * rowHeight + 18;
+const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
+const originX = boundaryX - 36;
+const startsWithDigit = (value: string) => /^\d/.test(value);
+---
+
+<figure class="emblem">
+   <svg
+      class="emblem-art"
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      aria-hidden="true"
+      focusable="false"
+   >
+      <g class="emblem-half" data-env="research">
+         <rect class="emblem-ground" x="0" y="0" width={clientWidth} height={height}></rect>
+         <text class="emblem-side" x="16" y="28">
+            {allusionLabels.clientShort}
+         </text>
+         {findings.map((finding, position) => (
+            <g>
+               <text class="emblem-id" x="16" y={rowY(position) + 4}>
+                  {finding.id}
+               </text>
+               <text class="emblem-claim" x="56" y={rowY(position) + 5}>
+                  {finding.claim}
+               </text>
+               <circle class="emblem-origin" cx={originX} cy={rowY(position)} r="4" />
+               <line
+                  class="emblem-wire"
+                  x1={originX + 6}
+                  y1={rowY(position)}
+                  x2={boundaryX}
+                  y2={rowY(position)}
+               />
+            </g>
+         ))}
+      </g>
+      <g class="emblem-half" data-env="editorial">
+         <rect class="emblem-ground" x={boundaryX} y="0" width={serverWidth} height={height}></rect>
+         <text class="emblem-side" x={width - 16} y="28" text-anchor="end">
+            {allusionLabels.serverShort}
+         </text>
+         {findings.map((_, position) => (
+            <g>
+               <line
+                  class="emblem-wire"
+                  x1={boundaryX}
+                  y1={rowY(position)}
+                  x2={width - 72}
+                  y2={rowY(position)}
+               />
+               <path
+                  class="emblem-check"
+                  d={`M${width - 70} ${rowY(position) - 8}h22l6 6v10h-28z`}
+               />
+            </g>
+         ))}
+      </g>
+      <line
+         class="emblem-boundary"
+         data-env="research"
+         x1={boundaryX}
+         y1="0"
+         x2={boundaryX}
+         y2={height}
+      ></line>
+   </svg>
+   <figcaption class="emblem-caption">
+      <dl class="emblem-evidence">
+         {evidence.map((item) => (
+            <div class:list={{ "is-text": !startsWithDigit(item.value) }}>
+               <dt>{item.label}</dt>
+               <dd>{item.value}</dd>
+            </div>
+         ))}
+      </dl>
+   </figcaption>
+</figure>
+
+<style>
+   .emblem {
+      display: grid;
+      gap: var(--space-5);
+      margin: 0;
+   }
+
+   .emblem-art {
+      width: 100%;
+      height: auto;
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--chamfer-m)) 0,
+         100% var(--chamfer-m),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .emblem-half[data-env] {
+      background: none;
+   }
+
+   .emblem-ground {
+      fill: var(--surface-inset);
+   }
+
+   .emblem-side {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      fill: var(--text-muted);
+   }
+
+   .emblem-id {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      fill: var(--text-muted);
+   }
+
+   .emblem-claim {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-style: italic;
+      fill: var(--text);
+   }
+
+   .emblem-origin {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 1.5;
+   }
+
+   .emblem-wire {
+      stroke: var(--signal);
+      stroke-width: 1.5;
+   }
+
+   .emblem-check {
+      fill: var(--signal);
+   }
+
+   .emblem-boundary {
+      stroke: var(--signal);
+      stroke-width: 2;
+      stroke-dasharray: 8 6;
+   }
+
+   .emblem-evidence {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--grid-gap);
+      margin: 0;
+   }
+
+   .emblem-evidence div {
+      display: flex;
+      flex: 1 1 7.5rem;
+      flex-direction: column-reverse;
+      justify-content: start;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .emblem-evidence dt {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-muted);
+   }
+
+   .emblem-evidence dd {
+      margin: 0;
+      font-size: var(--type-project);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: var(--track-project);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--text);
+   }
+
+   .emblem-evidence .is-text dd {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      line-height: var(--lh-secondary);
+      letter-spacing: 0;
+      white-space: normal;
+   }
+
+   @media (max-width: 1023px) {
+      .emblem {
+         max-width: 34rem;
+      }
+   }
+</style>

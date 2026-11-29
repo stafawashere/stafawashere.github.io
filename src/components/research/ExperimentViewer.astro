@@ -1,0 +1,622 @@
+---
+import ViewToggle from "@/components/primitives/ViewToggle.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import {
+   FINAL_FRAME,
+   PEAK_FRAME,
+   fieldNotes,
+   frameLabel,
+   getFrame,
+   hasReturned,
+   minuteLabel,
+   runs,
+   seeds,
+} from "@/data/research/runs";
+import ComparisonViewer from "./ComparisonViewer.astro";
+import FrameScrubber from "./FrameScrubber.astro";
+import ParameterPanel, { type ParameterGroup } from "./ParameterPanel.astro";
+import QuantPlot from "./QuantPlot.astro";
+import WideOpenDetails from "./WideOpenDetails.astro";
+import {
+   controlLabels,
+   formatValue,
+   metricLabel,
+   metricLabels,
+   readField,
+   viewerCopy,
+} from "@/data/research/copy";
+import {
+   buildViewerPayload,
+   frameSource,
+   knobFor,
+   plotted,
+   seriesFor,
+   thresholdsFor,
+   xTicks,
+} from "./viewer-data";
+
+interface Props {
+   seed?: number | undefined;
+   frame?: number | undefined;
+   id?: string | undefined;
+}
+
+const { seed = seeds[0] ?? 0, frame = PEAK_FRAME, id = "instrument" } = Astro.props;
+
+const payload = await buildViewerPayload();
+const row = getFrame(seed, frame);
+const primarySource = await frameSource(seed, frame);
+const referenceSource = await frameSource(seed, 0);
+const peerSources = await Promise.all(runs.map((run) => frameSource(run.seed, frame)));
+const rmse = metricLabel("rmse");
+
+const isDerived = (key: string) => fieldNotes[key]?.derived === true;
+const controlsAreDerived = controlLabels.every((control) => isDerived(control.key));
+const measuresAreDerived = metricLabels.every((metric) => isDerived(metric.key));
+
+const controlGroup: ParameterGroup = {
+   title: viewerCopy.controls,
+   tag: controlsAreDerived ? viewerCopy.derived : undefined,
+   tagNote: viewerCopy.derivedNote,
+   rows: controlLabels.map((control) => ({
+      key: control.key,
+      label: control.label,
+      note: knobFor(control.knob)?.name,
+      value: readField(row, control.key),
+      digits: control.digits,
+   })),
+};
+
+const measureGroup: ParameterGroup = {
+   title: viewerCopy.measures,
+   tag: measuresAreDerived ? viewerCopy.derived : undefined,
+   tagNote: viewerCopy.derivedNote,
+   rows: metricLabels.map((metric) => ({
+      key: metric.key,
+      label: metric.label,
+      note: metric.short,
+      value: readField(row, metric.key),
+      digits: metric.digits,
+      emphasis: metric.key === "rmse",
+   })),
+};
+
+const seedOptions = seeds.map((value) => ({
+   value: String(value),
+   label: `${viewerCopy.seed} ${value}`,
+}));
+const compareOptions = [
+   { value: "single", label: viewerCopy.compareSingle },
+   { value: "wipe", label: viewerCopy.compareBaseline },
+   { value: "peers", label: viewerCopy.compareSeeds },
+];
+const metricOptions = plotted.map((key) => ({ value: key, label: metricLabel(key).toggle }));
+const jumps = [
+   { index: 0, label: viewerCopy.jumpBaseline },
+   { index: PEAK_FRAME, label: viewerCopy.jumpPeak },
+   { index: FINAL_FRAME, label: viewerCopy.jumpReturn },
+];
+const markers = [
+   { index: PEAK_FRAME, label: viewerCopy.peakMarker },
+   { index: FINAL_FRAME, label: viewerCopy.finalMarker },
+];
+const doseLabel = controlLabels.find((control) => control.key === "dose")?.label ?? "";
+const doseLane = { label: doseLabel, values: runs[0]?.frames.map((entry) => entry.dose) ?? [] };
+const metricCss = plotted
+   .map(
+      (key) =>
+         `[data-viewer]:has(input[name="metric"][value="${key}"]:checked) [data-plot][data-metric="${key}"]{display:grid}`,
+   )
+   .join("");
+const frameAlt = (seedValue: number, frameValue: number) =>
+   `${viewerCopy.seed} ${seedValue}, ${viewerCopy.frame.toLowerCase()} ${frameLabel(frameValue)} ${viewerCopy.of} ${frameLabel(FINAL_FRAME)}, ${viewerCopy.minute.toLowerCase()} ${minuteLabel(getFrame(seedValue, frameValue))}`;
+const rmseNote = fieldNotes.rmse?.formula;
+---
+
+<section
+   class="viewer"
+   data-env="research"
+   data-viewer
+   data-seed={seed}
+   data-frame={frame}
+   data-missing={viewerCopy.notRecorded}
+   data-frame-word={viewerCopy.frame}
+   data-minute-word={viewerCopy.minute}
+   data-of-word={viewerCopy.of}
+   data-reference-word={viewerCopy.reference}
+   data-wipe-word={viewerCopy.wipeShown}
+   data-seed-word={viewerCopy.seed}
+   id={id}
+   aria-labelledby={`${id}-title`}
+>
+   <style is:inline set:html={metricCss}></style>
+   <div class="wrap viewer-grid">
+      <header class="viewer-head">
+         <div class="viewer-title-block">
+            <Kicker>{viewerCopy.kicker}</Kicker>
+            <h2 class="viewer-title" id={`${id}-title`}>
+               {viewerCopy.title}
+            </h2>
+            <p class="viewer-playback">
+               <span class="viewer-playback-mark" aria-hidden="true"></span>
+               {viewerCopy.playback}
+            </p>
+         </div>
+         <div class="viewer-switches" data-needs-js hidden>
+            <ViewToggle
+               name="seed"
+               label={viewerCopy.seed}
+               options={seedOptions}
+               value={String(seed)}
+               syncUrl={false}
+            />
+            <ViewToggle
+               name="compare"
+               label={viewerCopy.compare}
+               options={compareOptions}
+               value="single"
+            />
+         </div>
+      </header>
+
+      <div class="viewer-stage">
+         <ComparisonViewer
+            primary={{
+               ...primarySource,
+               alt: frameAlt(seed, frame),
+               label: `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`,
+            }}
+            reference={{
+               ...referenceSource,
+               alt: `${viewerCopy.reference}: ${frameAlt(seed, 0)}`,
+               label: `F${frameLabel(0)}`,
+            }}
+            peers={runs.map((run, index) => {
+               const source = peerSources[index] ?? primarySource;
+
+               return {
+                  ...source,
+                  id: String(run.seed),
+                  alt: frameAlt(run.seed, frame),
+                  label: `${viewerCopy.seed} ${run.seed}`,
+                  detail: `${rmse.short} ${formatValue(getFrame(run.seed, frame).rmse, rmse.digits)}`,
+               };
+            })}
+            wipeLabel={viewerCopy.wipe}
+            wipePresets={viewerCopy.wipePresets}
+            wipePresetLabel={viewerCopy.wipePresetGroup}
+            sizes="(min-width: 1024px) 40vw, (min-width: 720px) 50vw, 100vw"
+            eager
+         />
+      </div>
+
+      <div class="viewer-readout">
+         <dl class="readout">
+            <div class="readout-cell">
+               <dt>{viewerCopy.seed}</dt>
+               <dd class="mono" data-seed-readout>
+                  {seed}
+               </dd>
+            </div>
+            <div class="readout-cell">
+               <dt>{viewerCopy.frame}</dt>
+               <dd class="mono">
+                  <span data-readout="frame">{frameLabel(frame)}</span>
+                  <span class="readout-of">
+                     {viewerCopy.of} {frameLabel(FINAL_FRAME)}
+                  </span>
+               </dd>
+            </div>
+            <div class="readout-cell">
+               <dt>{viewerCopy.minute}</dt>
+               <dd class="mono">
+                  <span data-readout="minute" data-digits="1">
+                     {minuteLabel(row)}
+                  </span>
+                  <span class="readout-of">{viewerCopy.minuteUnit}</span>
+               </dd>
+            </div>
+            <div class="readout-cell readout-main">
+               <dt>
+                  {rmse.label} <span class="readout-short">{rmse.short}</span>
+               </dt>
+               <dd class="mono" data-readout="rmse" data-digits={rmse.digits}>
+                  {formatValue(row.rmse, rmse.digits)}
+               </dd>
+            </div>
+         </dl>
+         {runs.map((run) => (
+            <p
+               class="readout-return"
+               data-return-note={run.seed}
+               data-passed={hasReturned(run.seed) ? "" : undefined}
+               hidden={!(frame === FINAL_FRAME && run.seed === seed)}
+            >
+               {hasReturned(run.seed) ? viewerCopy.returnPass : viewerCopy.returnMiss}
+            </p>
+         ))}
+         <p class="visually-hidden" role="status" aria-live="polite" data-viewer-status></p>
+      </div>
+
+      <WideOpenDetails class="viewer-plot-details" summary={viewerCopy.plotShow}>
+         <div class="viewer-plot">
+            <div class="viewer-plot-head">
+               <ViewToggle
+                  name="metric"
+                  label={viewerCopy.metric}
+                  options={metricOptions}
+                  value="rmse"
+               />
+            </div>
+            <div class="viewer-plots">
+               {plotted.map((key) => {
+                  const label = metricLabel(key);
+
+                  return (
+                     <QuantPlot
+                        metric={key}
+                        label={label.label}
+                        unit={label.short}
+                        series={seriesFor(key)}
+                        activeSeries={String(seed)}
+                        thresholds={thresholdsFor(key)}
+                        markers={markers}
+                        xTicks={xTicks()}
+                        lane={doseLane}
+                        cursor={frame}
+                        digits={label.digits}
+                     />
+                  );
+               })}
+            </div>
+         </div>
+      </WideOpenDetails>
+
+      <div class="viewer-scrub" data-needs-js hidden>
+         <FrameScrubber
+            count={payload.count}
+            value={frame}
+            label={viewerCopy.scrubber}
+            jumpsLabel={viewerCopy.jumpGroup}
+            jumps={jumps}
+            playLabel={viewerCopy.play}
+            pauseLabel={viewerCopy.pause}
+            showEnds={false}
+            formatIndex={(index: number) => `F${frameLabel(index)}`}
+         />
+      </div>
+
+      <div class="viewer-controls">
+         <WideOpenDetails summary={viewerCopy.controlsShow}>
+            <ParameterPanel groups={[controlGroup]} />
+         </WideOpenDetails>
+      </div>
+
+      <div class="viewer-measures">
+         <WideOpenDetails summary={viewerCopy.measuresShow}>
+            <div class="viewer-measures-body">
+               <ParameterPanel groups={[measureGroup]} />
+               <p class="viewer-derived">
+                  {viewerCopy.derivedNote}. {rmse.label}: <span class="mono">{rmseNote}</span>
+               </p>
+            </div>
+         </WideOpenDetails>
+      </div>
+
+      <noscript>
+         <p class="viewer-noscript">{viewerCopy.noScript}</p>
+      </noscript>
+   </div>
+
+   <script type="application/json" data-viewer-payload set:html={JSON.stringify(payload)} />
+</section>
+
+<script>
+   import "./viewer";
+</script>
+
+<style>
+   .viewer {
+      padding-block: var(--space-7) var(--space-8);
+      background: var(--surface);
+      color: var(--text-soft);
+   }
+
+   .viewer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+         "head"
+         "stage"
+         "scrub"
+         "readout"
+         "plot"
+         "measures"
+         "controls";
+      gap: var(--space-6);
+   }
+
+   .viewer-head {
+      grid-area: head;
+      display: grid;
+      gap: var(--space-5);
+   }
+
+   .viewer-title-block {
+      display: grid;
+      gap: var(--space-3);
+   }
+
+   .viewer-title {
+      font-family: var(--font-serif);
+      font-size: var(--type-statement);
+      font-weight: 400;
+      line-height: var(--lh-statement);
+      letter-spacing: var(--track-statement);
+   }
+
+   .viewer-playback {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      max-width: 46ch;
+      font-size: var(--type-secondary);
+      color: var(--text);
+   }
+
+   .viewer-playback-mark {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      transform: translateY(1px);
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .viewer-switches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+   }
+
+   .viewer-switches[hidden],
+   .viewer-scrub[hidden] {
+      display: none;
+   }
+
+   .viewer-stage {
+      grid-area: stage;
+      min-width: 0;
+   }
+
+   .viewer-readout {
+      grid-area: readout;
+      display: grid;
+      align-content: start;
+      gap: var(--space-3);
+   }
+
+   .readout {
+      display: grid;
+      grid-template-columns: repeat(3, auto) minmax(0, 1fr);
+      align-items: end;
+      gap: var(--space-5);
+      margin: 0;
+   }
+
+   .readout-cell {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .readout-cell dt {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      white-space: nowrap;
+   }
+
+   .readout-cell dd {
+      margin: 0;
+      font-size: var(--type-intro);
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums slashed-zero;
+      white-space: nowrap;
+   }
+
+   .readout-of,
+   .readout-short {
+      margin-left: 0.25em;
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .readout-main {
+      justify-self: end;
+      text-align: end;
+   }
+
+   .readout-main dd {
+      font-size: var(--type-headline);
+      letter-spacing: -0.02em;
+      color: var(--accent);
+   }
+
+   .readout-return {
+      justify-self: end;
+      padding: 0.25rem 0.625rem;
+      font-size: var(--type-secondary);
+      color: var(--text);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .readout-return[data-passed] {
+      box-shadow: inset 0 0 0 var(--hairline) var(--signal);
+   }
+
+   .readout-return[hidden] {
+      display: none;
+   }
+
+   .viewer-grid > :global(.viewer-plot-details) {
+      grid-area: plot;
+   }
+
+   .viewer-plot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: var(--space-5);
+      min-width: 0;
+   }
+
+   .viewer-plot-head :global(.view-toggle) {
+      flex-wrap: wrap;
+   }
+
+   .viewer-plot-head :global(.view-toggle-face) {
+      white-space: nowrap;
+   }
+
+   @media (max-width: 479px) {
+      .viewer-plot-head :global(.view-toggle) {
+         display: flex;
+         flex-wrap: nowrap;
+         min-inline-size: 0;
+         max-width: 100%;
+         overflow-x: auto;
+         scrollbar-width: thin;
+      }
+
+      .viewer-plot-head :global(.view-toggle-option) {
+         flex: 1 0 auto;
+      }
+
+      .viewer-plot-head :global(.view-toggle-face) {
+         justify-content: center;
+         width: 100%;
+         padding-inline: 0.625rem;
+      }
+   }
+
+   @media (forced-colors: active) {
+      .viewer :global(.view-toggle-input:checked + .view-toggle-face) {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
+   }
+
+   .viewer-plots {
+      padding-top: var(--space-4);
+   }
+
+   .viewer-plots :global([data-plot]) {
+      display: none;
+   }
+
+   .viewer-plots :global([data-plot-area]) {
+      cursor: ew-resize;
+   }
+
+   .viewer-scrub {
+      grid-area: scrub;
+      min-width: 0;
+   }
+
+   .viewer-controls {
+      grid-area: controls;
+      min-width: 0;
+   }
+
+   .viewer-measures {
+      grid-area: measures;
+      min-width: 0;
+   }
+
+   .viewer-measures-body {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .viewer-derived {
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+   }
+
+   .viewer-noscript {
+      grid-column: 1 / -1;
+      max-width: var(--measure);
+      font-size: var(--type-secondary);
+      color: var(--text);
+   }
+
+   @media (max-width: 719px) {
+      .viewer-grid {
+         gap: var(--space-5);
+      }
+   }
+
+   @media (max-width: 479px) {
+      .readout {
+         grid-template-columns: repeat(3, auto);
+         row-gap: var(--space-4);
+      }
+
+      .readout-main {
+         grid-column: 1 / -1;
+         justify-self: start;
+         text-align: start;
+      }
+   }
+
+   @media (min-width: 720px) {
+      .viewer-grid {
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+         grid-template-areas:
+            "head head"
+            "stage measures"
+            "scrub scrub"
+            "readout readout"
+            "plot plot"
+            "controls controls";
+         column-gap: var(--space-6);
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .viewer-grid {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         grid-template-areas:
+            "head head"
+            "stage readout"
+            "stage plot"
+            "stage scrub"
+            "controls measures";
+         grid-template-rows: auto auto auto 1fr auto;
+         column-gap: var(--space-7);
+         row-gap: var(--space-6);
+      }
+
+      .viewer-head {
+         grid-template-columns: minmax(0, 1fr) auto;
+         align-items: end;
+      }
+
+      .viewer-switches {
+         justify-content: end;
+      }
+
+      .viewer-controls,
+      .viewer-measures {
+         padding-top: var(--space-5);
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .viewer-grid {
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+   }
+</style>

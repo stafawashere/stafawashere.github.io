@@ -1,0 +1,190 @@
+---
+import Icon from "./Icon.astro";
+import type { IconName } from "./icons";
+
+interface Option {
+   value: string;
+   label: string;
+   icon?: IconName;
+}
+
+interface Props {
+   name: string;
+   label: string;
+   options: Option[];
+   value?: string | undefined;
+   syncUrl?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const { name, label, options, value, syncUrl = true, class: className } = Astro.props;
+const selected = value ?? options[0]?.value;
+---
+
+<fieldset
+   class:list={["view-toggle", className]}
+   data-view-toggle={name}
+   data-sync-url={syncUrl ? "" : undefined}
+   data-value={selected}
+>
+   <legend class="visually-hidden">{label}</legend>
+   {options.map((option) => (
+      <label class="view-toggle-option">
+         <input
+            class="view-toggle-input"
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={option.value === selected}
+         />
+         <span class="view-toggle-face">
+            {option.icon && <Icon name={option.icon} size={18} />}
+            <span>{option.label}</span>
+         </span>
+      </label>
+   ))}
+</fieldset>
+
+<script>
+   function applyValue(toggle: HTMLFieldSetElement, value: string, shouldAnnounce: boolean) {
+      const input = toggle.querySelector<HTMLInputElement>(`input[value="${CSS.escape(value)}"]`);
+
+      if (!input) {
+         return;
+      }
+
+      input.checked = true;
+      toggle.dataset.value = value;
+
+      if (shouldAnnounce) {
+         toggle.dispatchEvent(
+            new CustomEvent("viewchange", {
+               bubbles: true,
+               detail: { name: toggle.dataset.viewToggle, value },
+            }),
+         );
+      }
+   }
+
+   function defaultValueOf(toggle: HTMLFieldSetElement) {
+      return toggle.querySelector<HTMLInputElement>("input")?.value ?? "";
+   }
+
+   function syncToUrl(toggle: HTMLFieldSetElement, value: string) {
+      const url = new URL(window.location.href);
+      const name = toggle.dataset.viewToggle ?? "";
+      const isDefault = value === defaultValueOf(toggle);
+
+      if (isDefault) {
+         url.searchParams.delete(name);
+      } else {
+         url.searchParams.set(name, value);
+      }
+
+      const isSameUrl = url.href === window.location.href;
+
+      if (!isSameUrl) {
+         window.history.pushState(window.history.state, "", url);
+      }
+   }
+
+   document.querySelectorAll<HTMLFieldSetElement>("[data-view-toggle]").forEach((toggle) => {
+      const name = toggle.dataset.viewToggle ?? "";
+      const shouldSync = toggle.hasAttribute("data-sync-url");
+      const fromUrl = new URL(window.location.href).searchParams.get(name);
+
+      if (shouldSync && fromUrl) {
+         applyValue(toggle, fromUrl, true);
+      }
+
+      toggle.addEventListener("change", (event) => {
+         const input = event.target as HTMLInputElement;
+         applyValue(toggle, input.value, true);
+
+         if (shouldSync) {
+            syncToUrl(toggle, input.value);
+         }
+      });
+
+      if (shouldSync) {
+         window.addEventListener("popstate", () => {
+            const restored = new URL(window.location.href).searchParams.get(name);
+            const value = restored ?? defaultValueOf(toggle);
+            const hasChanged = value !== toggle.dataset.value;
+
+            if (hasChanged) {
+               applyValue(toggle, value, true);
+            }
+         });
+      }
+   });
+</script>
+
+<style>
+   .view-toggle {
+      display: inline-flex;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      background: var(--surface);
+   }
+
+   .view-toggle-option {
+      position: relative;
+      display: inline-flex;
+   }
+
+   .view-toggle-input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+   }
+
+   .view-toggle-face {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      min-height: 44px;
+      padding: 0 0.875rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      pointer-events: none;
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         color var(--dur-state) var(--ease-out);
+   }
+
+   .view-toggle-option:hover .view-toggle-face {
+      color: var(--text);
+   }
+
+   .view-toggle-input:checked + .view-toggle-face {
+      background: var(--text);
+      color: var(--surface);
+   }
+
+   .view-toggle-input:focus-visible + .view-toggle-face {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   @media (forced-colors: active) {
+      .view-toggle {
+         border: 1px solid CanvasText;
+      }
+
+      .view-toggle-option:has(.view-toggle-input:checked) {
+         forced-color-adjust: none;
+         background: Highlight;
+      }
+
+      .view-toggle-input:checked + .view-toggle-face {
+         background: Highlight;
+         color: HighlightText;
+      }
+   }
+</style>

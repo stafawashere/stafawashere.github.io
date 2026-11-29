@@ -1,4 +1,5 @@
-import type { Contact, EvidenceFigure, Strand } from "./types";
+import { citation } from "./research/study";
+import type { Contact, EvidenceFigure, HeadlineOption, LedgerEntry } from "./types";
 
 export const profile = {
    name: "Mahfuj Mustafa",
@@ -7,64 +8,114 @@ export const profile = {
    location: "New York, NY",
    school: "HS of Arts and Technology, class of 2027",
    dualEnrollment: "BMCC dual enrollment",
-   tagline:
-      "High school researcher and developer. I take systems apart to see how they work, in game security, real-time APIs and computational experiments on perception.",
    description:
-      "Mahfuj Mustafa is a New York high school researcher and developer working on game security, real-time APIs and computational experiments on perception.",
+      "Mahfuj Mustafa is a New York high school researcher and developer working on network protocols, game security and computational experiments on perception.",
    resumePath: "/resume.pdf",
-   motto: "reverse it · ship it · break it · fix it",
+   email: "contact@mahfujmustafa.dev",
+   orcid: "0009-0002-1782-2580",
+   site: "https://mahfujmustafa.dev",
+   languagesSpoken: ["English", "Bengali (fluent)"],
 };
 
-export const strands: Strand[] = [
+export const headlineOptions: HeadlineOption[] = [
    {
-      code: "R",
-      label: "Research",
-      title: "Brain-inspired controls in Stable Diffusion",
-      summary: "One forest road, three seeds, 40 frames per run",
-      href: "#research",
+      id: "take-apart",
+      text: "I take systems apart to see how they work",
+      isDefault: true,
    },
    {
-      code: "S",
-      label: "Security",
-      title: "Allusion · LinkNYC",
-      summary: "Six exploits found, reported, patched",
-      href: "#security",
+      id: "understand-engineer",
+      text: "Understanding systems. Engineering what comes next",
+      isDefault: false,
    },
    {
-      code: "B",
-      label: "Build",
-      title: "Merge Box · Disky · dev tools",
-      summary: "Live games, libraries, full-stack apps",
-      href: "#projects",
+      id: "why-it-works",
+      text: "I want to know why things work, then build on that",
+      isDefault: false,
    },
 ];
 
-export const evidence: EvidenceFigure[] = [
+function defaultHeadline(): HeadlineOption {
+   const match = headlineOptions.find((option) => option.isDefault);
+
+   if (!match) {
+      throw new Error("No default headline");
+   }
+
+   return match;
+}
+
+export const hero = {
+   kicker: "Student researcher and developer",
+   headline: defaultHeadline().text,
+   headlineLines: ["I take systems apart", "to see how they work."],
+   supporting:
+      "I work on network protocols, game security and computational experiments on perception.",
+   place: "New York",
+   classYear: "Class of 2027",
+   primaryAction: { label: "Explore work", href: "/work" },
+   secondaryAction: { label: "Resume", href: "/resume" },
+};
+
+export interface LedgerFigure extends LedgerEntry {
+   identifier?: { prefix: string; value: string; href: string };
+}
+
+export const evidenceLedger: LedgerFigure[] = [
    {
       id: "E.01",
-      source: "Merge Box",
-      value: "78M+",
-      claim: "combined visits on the Roblox games I worked on as one of five developers.",
+      source: "Psychedelic Vision Study",
+      value: "1 preprint",
+      label: "Published study, my own research",
+      claim: "published on Zenodo with its code and data, my own study.",
+      attribution: "On Zenodo with its code and data.",
+      identifier: { prefix: "DOI", value: citation.doi, href: citation.doiUrl },
+      isTeamResult: false,
+      href: "/research/psychedelic-model",
+      contextLabel: "The study on this site",
    },
    {
       id: "E.02",
-      source: "Freelance",
-      value: "100+",
-      claim: "clients since 2021: APIs, Discord bots, marketplace tools and full games, maintained after launch.",
+      source: "Merge Box",
+      value: "78M+",
+      label: "Combined game visits, a team result",
+      claim: "combined visits on the Roblox games I worked on as one of five developers.",
+      attribution: "I was one of five developers on Merge Box.",
+      isTeamResult: true,
+      href: "/about#experience",
+      contextLabel: "Merge Box in my experience",
    },
    {
       id: "E.03",
-      source: "Allusion",
-      value: "6 / 6",
-      claim: "exploits in Rivals reported with a server-side fix, and patched before I published.",
+      source: "Freelance",
+      value: "100+",
+      label: "Freelance clients, my own work",
+      claim: "clients since 2021: APIs, Discord bots, marketplace tools and full games, maintained after launch.",
+      attribution: "APIs, Discord bots, marketplace tools and full games, since 2021.",
+      isTeamResult: false,
+      href: "/about#experience",
+      contextLabel: "Freelance work in my experience",
    },
    {
       id: "E.04",
-      source: "LinkNYC",
-      value: "1,700+",
-      claim: "public Wi-Fi kiosks in scope for our six-week team security project.",
+      source: "Allusion",
+      value: "6 of 6",
+      label: "Security findings, my own research",
+      claim: "security findings in Rivals, each with a server-side fix, all reported and patched before publication.",
+      attribution:
+         "All six reported and patched before publication. The Rivals developers made the patches.",
+      isTeamResult: false,
+      href: "/work/allusion",
+      contextLabel: "Allusion case study",
    },
 ];
+
+export const evidence: EvidenceFigure[] = evidenceLedger.map(({ id, source, value, claim }) => ({
+   id,
+   source,
+   value,
+   claim,
+}));
 
 export const contacts: Contact[] = [
    {

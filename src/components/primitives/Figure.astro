@@ -1,0 +1,84 @@
+---
+interface Props {
+   number?: string | number | undefined;
+   caption: string;
+   source?: string | undefined;
+   id?: string | undefined;
+   class?: string | undefined;
+}
+
+const { number, caption, source, id, class: className } = Astro.props;
+const hasSourceSlot = Astro.slots.has("source");
+---
+
+<figure class:list={["figure", className]} id={id}>
+   <div class="figure-body">
+      <slot />
+   </div>
+   <figcaption class="figure-caption">
+      {number !== undefined && <span class="figure-number">Fig. {number}</span>}
+      <span class="figure-text">{caption}</span>
+      {hasSourceSlot ? (
+         <span class="figure-source">
+            <slot name="source" />
+         </span>
+      ) : (
+         source && <span class="figure-source">{source}</span>
+      )}
+   </figcaption>
+</figure>
+
+<style>
+   .figure {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .figure-caption {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--space-4);
+      row-gap: var(--space-1);
+      max-width: 68ch;
+      padding-top: var(--space-3);
+      border-top: var(--hairline) solid var(--rule);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .figure-number {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      line-height: 1.7;
+      font-variant-numeric: tabular-nums slashed-zero;
+      color: var(--text);
+      white-space: nowrap;
+   }
+
+   .figure-text,
+   .figure-source {
+      grid-column: 2;
+   }
+
+   .figure-caption:not(:has(.figure-number)) .figure-text,
+   .figure-caption:not(:has(.figure-number)) .figure-source {
+      grid-column: 1 / -1;
+   }
+
+   .figure-source {
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+   }
+
+   .figure:target .figure-caption,
+   .figure[data-highlight] .figure-caption {
+      border-top-color: var(--signal);
+   }
+
+   .figure:target .figure-number,
+   .figure[data-highlight] .figure-number {
+      color: var(--accent);
+   }
+</style>

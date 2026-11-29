@@ -1,132 +1,306 @@
 ---
-import Mark from "@/components/ui/Mark.astro";
-import { markGrounds, markRationale, markSizes, sectionLabels } from "@/data/identity";
+import mark from "@/assets/brand/mark.png";
+import Mark from "@/components/identity/Mark.astro";
+import Wordmark from "@/components/identity/Wordmark.astro";
+import { faviconSet, markClearSpace, markHeights } from "@/data/brand";
+import SystemSection from "./SystemSection.astro";
+import { markGroundNote, markGrounds, markRules, markSection, markSizeLabels } from "./content";
+
+const sizeSteps = (Object.keys(markSizeLabels) as (keyof typeof markSizeLabels)[]).map((key) => ({
+   label: markSizeLabels[key],
+   height: markHeights[key],
+}));
+const clearSpace = Math.round(markHeights.specimen * markClearSpace);
+const artworkSize = `${mark.width} by ${mark.height} ${markSection.pixelUnit}`;
+const largestPreview = 96;
+const previewSize = (size: number) => Math.min(size, largestPreview);
 ---
 
-<section class="mark" aria-labelledby="mark-label">
-   <h2 id="mark-label" class="ss label">
-      {sectionLabels.mark}
-   </h2>
-
-   <ul class="grounds">
-      {markGrounds.map((ground) => (
-         <li
-            class:list={["ground", { dark: ground.dark }]}
-            style={`background: var(${ground.token})`}
-         >
-            <Mark width={132} glow={false} />
-            <span class="ss caption">{ground.name}</span>
-         </li>
-      ))}
-   </ul>
-
-   <div class="small-sizes">
-      <ul class="sizes">
-         {markSizes.map((size) => (
-            <li>
-               <Mark width={size} glow={false} />
-               <span class="ss size">{size} px</span>
-            </li>
+<SystemSection
+   id="mark"
+   kicker={markSection.kicker}
+   title={markSection.title}
+   lede={markSection.lede}
+>
+   <div class="grounds">
+      <p class="mark-title">{markSection.groundsTitle}</p>
+      <div class="ground-row">
+         {markGrounds.map((ground) => (
+            <figure class="ground" data-env={ground.env} data-unfit={ground.fits ? undefined : ""}>
+               <Mark size={markHeights.specimen} loading="lazy" />
+               <figcaption>{ground.name}</figcaption>
+            </figure>
          ))}
-      </ul>
-      <p class="rationale">{markRationale}</p>
+      </div>
+      <p class="mark-note">{markGroundNote}</p>
    </div>
-</section>
+
+   <div class="details">
+      <figure class="clearspace">
+         <div class="clearspace-box" style={`--clear: ${clearSpace}px`}>
+            <Mark size={markHeights.specimen} loading="lazy" />
+         </div>
+         <figcaption>
+            {markSection.clearSpaceCaption}
+            <span class="t-data">
+               {markSection.artworkCaption}: {artworkSize}
+            </span>
+         </figcaption>
+      </figure>
+
+      <div class="scale">
+         <p class="mark-title">{markSection.sizesTitle}</p>
+         <div class="scale-row">
+            {sizeSteps.map((step) => (
+               <span class="scale-step">
+                  <Mark size={step.height} loading="lazy" />
+                  <span class="scale-label">{step.label}</span>
+                  <span class="t-data">
+                     {step.height}
+                     {markSection.pixelUnit}
+                  </span>
+               </span>
+            ))}
+         </div>
+
+         <p class="mark-title">{markSection.lockupTitle}</p>
+         <div class="lockups">
+            <Wordmark size="l" />
+            <Wordmark size="m" />
+            <Wordmark size="s" />
+         </div>
+
+         <p class="mark-title">{markSection.faviconTitle}</p>
+         <ul class="favicons" role="list">
+            {faviconSet.map((file) => {
+               const largest = Math.max(...file.sizes);
+
+               return (
+                  <li class="favicon">
+                     <img
+                        src={file.href}
+                        width={previewSize(largest)}
+                        height={previewSize(largest)}
+                        alt=""
+                        loading="lazy"
+                     />
+                     <span class="t-data">{file.href.slice(1)}</span>
+                     <span class="favicon-use">
+                        {file.sizes.join(", ")} {markSection.pixelUnit}. {file.use}
+                     </span>
+                  </li>
+               );
+            })}
+         </ul>
+      </div>
+   </div>
+
+   <dl class="rules">
+      {markRules.map((rule) => (
+         <div class="rule">
+            <dt>{rule.label}</dt>
+            <dd>{rule.value}</dd>
+         </div>
+      ))}
+   </dl>
+</SystemSection>
 
 <style>
-   .mark {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+   .mark-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
    }
 
-   .label {
-      font-size: 11px;
-      font-weight: 400;
-      color: var(--violet-link);
+   .mark-note {
+      max-width: 62ch;
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
    }
 
    .grounds {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
+      gap: var(--space-4);
+   }
+
+   .ground-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--grid-gap);
    }
 
    .ground {
+      display: grid;
+      place-items: center;
+      gap: var(--space-5);
+      margin: 0;
+      padding: var(--space-7) var(--space-4) var(--space-5);
+      background: var(--surface);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .ground :global(.mark) {
+      width: min(100%, 180px);
+      height: auto;
+   }
+
+   .ground figcaption {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .ground[data-unfit] figcaption {
+      text-decoration: line-through;
+   }
+
+   .details {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7);
+   }
+
+   .clearspace {
+      align-self: start;
+      display: grid;
+      justify-items: start;
+      gap: var(--space-4);
+      margin: 0;
+   }
+
+   .clearspace-box {
+      max-width: 100%;
+      padding: var(--clear);
+      background:
+         linear-gradient(var(--surface), var(--surface)) content-box,
+         repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--accent) 22%, transparent) 0 1px,
+            transparent 1px 6px
+         );
+      outline: 1px dashed var(--rule-strong);
+      outline-offset: -1px;
+   }
+
+   .clearspace-box :global(.mark) {
+      max-width: 100%;
+      height: auto;
+   }
+
+   .clearspace figcaption {
+      display: grid;
+      gap: var(--space-2);
+      max-width: 44ch;
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .scale {
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+   }
+
+   .scale-row {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      height: 190px;
-      padding: 0 8px;
-      text-align: center;
-      border: 1px solid var(--titanium);
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-6);
+      padding-bottom: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
    }
 
-   .ground.dark {
-      border-color: var(--violet-signal);
+   .scale-step {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-2);
+      color: var(--text-muted);
    }
 
-   .caption {
-      font-size: 10px;
-      color: var(--ink);
+   .scale-label {
+      font-size: var(--type-secondary);
+      color: var(--text);
    }
 
-   .dark .caption {
-      color: var(--on-dark);
+   .lockups {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-5);
+      padding-bottom: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+      max-width: 100%;
+      overflow-x: clip;
    }
 
-   .small-sizes {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      padding-top: 16px;
-      border-top: 1px solid var(--titanium);
+   .lockups :global(.wordmark-name) {
+      white-space: normal;
    }
 
-   .sizes {
-      display: flex;
-      align-items: flex-end;
-      gap: 20px;
-      flex: none;
+   .favicons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+      gap: var(--space-5) var(--grid-gap);
       margin: 0;
       padding: 0;
       list-style: none;
    }
 
-   .sizes li {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
+   .favicon {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2);
    }
 
-   .size {
-      font-size: 10px;
-      color: var(--ink-muted);
+   .favicon img {
+      align-self: end;
+      height: auto;
+      max-width: 100%;
    }
 
-   .rationale {
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--ink);
+   .favicon .t-data {
+      color: var(--text);
+      overflow-wrap: anywhere;
    }
 
-   @media (max-width: 700px) {
-      .ground {
-         height: 140px;
+   .favicon-use {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .rules {
+      display: grid;
+      margin: 0;
+   }
+
+   .rule {
+      display: grid;
+      gap: var(--space-1) var(--grid-gap);
+      padding-block: var(--space-4);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .rule dt {
+      font-weight: 600;
+      font-size: var(--type-secondary);
+   }
+
+   .rule dd {
+      max-width: 62ch;
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 720px) {
+      .ground-row {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
 
-      .ground :global(img) {
-         width: 72px;
+      .rule {
+         grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
       }
+   }
 
-      .small-sizes {
-         flex-wrap: wrap;
+   @media (min-width: 1024px) {
+      .details {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         column-gap: var(--grid-gap);
       }
    }
 </style>

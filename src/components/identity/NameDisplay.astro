@@ -1,0 +1,76 @@
+---
+import { profile } from "@/data/profile";
+
+interface Props {
+   as?: "h1" | "h2" | "p" | "span" | undefined;
+   layout?: "stacked" | "inline" | undefined;
+   size?: "signature" | "headline" | undefined;
+   first?: string | undefined;
+   last?: string | undefined;
+   class?: string | undefined;
+}
+
+const {
+   as: Tag = "h1",
+   layout = "stacked",
+   size = "signature",
+   first = profile.firstName,
+   last = profile.lastName,
+   class: className,
+} = Astro.props;
+---
+
+<Tag class:list={["name-display", `name-${layout}`, `name-${size}`, className]}>
+   <span class="name-first">{first}</span>
+   {layout === "inline" ? " " : ""}
+   <span class="name-last">
+      {last}
+      <span class="name-period" aria-hidden="true">
+         .
+      </span>
+   </span>
+</Tag>
+
+<style>
+   .name-display {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--text);
+      font-feature-settings: "kern", "calt";
+      text-wrap: nowrap;
+   }
+
+   .name-inline {
+      text-wrap: wrap;
+   }
+
+   .name-inline .name-last {
+      text-wrap: nowrap;
+   }
+
+   .name-signature {
+      font-size: var(--type-signature);
+      line-height: 0.88;
+      letter-spacing: -0.047em;
+   }
+
+   .name-headline {
+      font-size: var(--type-headline);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+   }
+
+   .name-stacked > span {
+      display: block;
+   }
+
+   .name-display {
+      margin-inline-start: -0.053em;
+   }
+
+   .name-period {
+      color: var(--name-period);
+      margin-inline-start: 0.01em;
+   }
+</style>

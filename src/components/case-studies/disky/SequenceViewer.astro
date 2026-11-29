@@ -1,0 +1,891 @@
+---
+import Icon from "@/components/primitives/Icon.astro";
+import SectionHead from "@/components/primitives/SectionHead.astro";
+import { lifecycle } from "@/data/caseStudies/disky";
+import SourceLink from "../SourceLink.astro";
+import { diskyLabels } from "@/data/caseStudies/labels";
+
+const stepLabel = (step: (typeof lifecycle)[number]) =>
+   step.opcode === null ? step.name : `OP ${step.opcode} · ${step.name}`;
+const total = lifecycle.length;
+const heartbeatIndex = lifecycle.findIndex((step) => step.id === "heartbeat");
+const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
+---
+
+<section
+   id="sequence"
+   class="sequence"
+   data-env="research"
+   aria-labelledby="sequence-title"
+   data-sequence
+>
+   <div class="wrap sequence-inner">
+      <SectionHead
+         id="sequence-title"
+         title={diskyLabels.sequenceTitle}
+         lede={diskyLabels.sequenceLede}
+         align="split"
+      />
+
+      <div class="sequence-grid">
+         <figure class="lanes">
+            <div class="lane-heads" aria-hidden="true">
+               <span class="lane-head lane-client">{diskyLabels.client}</span>
+               <span class="lane-head lane-gateway">{diskyLabels.gateway}</span>
+            </div>
+            <div class="rows-frame">
+               <span class="socket" aria-hidden="true"></span>
+               <ol class="rows" role="list">
+                  {lifecycle.map((step, position) => (
+                     <li class="row-item">
+                        <a
+                           class="row"
+                           href={`#step-${step.id}`}
+                           data-step={position}
+                           data-direction={step.direction}
+                           aria-current={position === 0 ? "step" : undefined}
+                        >
+                           <span class="row-number">{String(position + 1).padStart(2, "0")}</span>
+                           <span class="row-wire" aria-hidden="true">
+                              <span class="row-line" />
+                           </span>
+                           <span class="row-label">{stepLabel(step)}</span>
+                           <span class="visually-hidden">
+                              , {diskyLabels.directions[step.direction]}
+                           </span>
+                        </a>
+                     </li>
+                  ))}
+               </ol>
+            </div>
+            <figcaption class="lanes-caption">
+               <span class="legend legend-socket">WebSocket</span>
+               <span class="legend legend-http">HTTP</span>
+            </figcaption>
+         </figure>
+
+         <div class="details">
+            <ol class="detail-list" role="list" aria-live="polite">
+               {lifecycle.map((step, position) => (
+                  <li class="detail" id={`step-${step.id}`} data-detail={position}>
+                     <p class="detail-count">
+                        {diskyLabels.stepOf} {position + 1} {diskyLabels.of} {total}
+                        <span class="detail-direction">
+                           {diskyLabels.directions[step.direction]}
+                        </span>
+                     </p>
+                     <h3 class="detail-name">
+                        {step.opcode !== null && <span class="detail-op">OP {step.opcode}</span>}
+                        {step.name}
+                     </h3>
+                     <dl class="detail-facts">
+                        <div>
+                           <dt>{diskyLabels.payload}</dt>
+                           <dd class="detail-payload">{step.payload}</dd>
+                        </div>
+                        <div>
+                           <dt>{diskyLabels.action}</dt>
+                           <dd>{step.clientAction}</dd>
+                        </div>
+                        <div>
+                           <dt>{diskyLabels.note}</dt>
+                           <dd>{step.detail}</dd>
+                        </div>
+                     </dl>
+                     <SourceLink
+                        file={step.source.file}
+                        lines={step.source.lines}
+                        href={step.source.href}
+                     />
+                  </li>
+               ))}
+            </ol>
+            <div class="stepper" hidden data-stepper>
+               <button class="step-button" type="button" data-move="-1">
+                  <Icon name="arrow-right" size={18} class="step-back" />
+                  <span>{diskyLabels.previous}</span>
+               </button>
+               <button class="step-button" type="button" data-move="1">
+                  <span>{diskyLabels.next}</span>
+                  <Icon name="arrow-right" size={18} />
+               </button>
+            </div>
+         </div>
+      </div>
+
+      <figure class="cycle" aria-labelledby="cycle-title">
+         <figcaption class="cycle-head">
+            <h3 class="cycle-title" id="cycle-title">
+               {diskyLabels.lifecycleTitle}
+            </h3>
+         </figcaption>
+         <ol class="cycle-track" role="list" style={`--stages: ${total};`}>
+            {lifecycle.map((step, position) => (
+               <li
+                  class="stage"
+                  data-stage={position}
+                  style={`--index: ${position + 1};`}
+                  aria-current={position === 0 ? "step" : undefined}
+               >
+                  <span class="stage-node" aria-hidden="true" />
+                  <span class="stage-name">{step.name}</span>
+               </li>
+            ))}
+            <li
+               class="cycle-loop"
+               style={`--loop-start: ${heartbeatIndex + 1}; --loop-end: ${ackIndex + 2};`}
+            >
+               <span class="loop-label">{diskyLabels.heartbeatLoop}</span>
+            </li>
+            <li class="cycle-return">{diskyLabels.lifecycleReturn}</li>
+         </ol>
+      </figure>
+   </div>
+</section>
+
+<script>
+   function initSequence(root: HTMLElement) {
+      const rows = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-step]"));
+      const details = Array.from(root.querySelectorAll<HTMLElement>("[data-detail]"));
+      const stages = Array.from(root.querySelectorAll<HTMLElement>("[data-stage]"));
+      const stepper = root.querySelector<HTMLElement>("[data-stepper]");
+      const moveButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-move]"));
+      const narrowQuery = window.matchMedia("(max-width: 1023px)");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let current = 0;
+
+      const hasRows = rows.length > 0;
+      const hasDetailPerRow = rows.length === details.length;
+      const canEnhance = hasRows && hasDetailPerRow;
+
+      if (!canEnhance) {
+         return;
+      }
+
+      root.dataset.enhanced = "";
+      stepper?.removeAttribute("hidden");
+
+      function show(position: number, options: { focus?: boolean; reveal?: boolean } = {}) {
+         const last = rows.length - 1;
+         current = Math.min(Math.max(position, 0), last);
+
+         rows.forEach((row, index) => {
+            const isCurrent = index === current;
+
+            if (isCurrent) {
+               row.setAttribute("aria-current", "step");
+            } else {
+               row.removeAttribute("aria-current");
+            }
+
+            row.toggleAttribute("data-past", index < current);
+            row.tabIndex = isCurrent ? 0 : -1;
+            details[index]?.toggleAttribute("data-inactive", !isCurrent);
+            details[index]?.toggleAttribute("inert", !isCurrent);
+         });
+
+         stages.forEach((stage, index) => {
+            const isCurrent = index === current;
+
+            if (isCurrent) {
+               stage.setAttribute("aria-current", "step");
+            } else {
+               stage.removeAttribute("aria-current");
+            }
+
+            stage.toggleAttribute("data-past", index < current);
+         });
+
+         const [backButton, forwardButton] = moveButtons;
+
+         if (backButton) {
+            backButton.disabled = current === 0;
+         }
+
+         if (forwardButton) {
+            forwardButton.disabled = current === last;
+         }
+
+         if (options.focus) {
+            rows[current]?.focus();
+         }
+
+         const shouldReveal = options.reveal === true && narrowQuery.matches;
+
+         if (shouldReveal) {
+            details[current]?.scrollIntoView({
+               block: "nearest",
+               behavior: reducedMotion.matches ? "auto" : "smooth",
+            });
+         }
+      }
+
+      rows.forEach((row, index) => {
+         row.addEventListener("click", (event) => {
+            event.preventDefault();
+            show(index, { reveal: true });
+         });
+      });
+
+      root.addEventListener("keydown", (event) => {
+         const isInRows =
+            event.target instanceof HTMLElement && event.target.matches("[data-step]");
+
+         if (!isInRows) {
+            return;
+         }
+
+         const moves: Record<string, number> = {
+            ArrowDown: current + 1,
+            ArrowRight: current + 1,
+            ArrowUp: current - 1,
+            ArrowLeft: current - 1,
+            Home: 0,
+            End: rows.length - 1,
+         };
+         const target = moves[event.key];
+
+         if (target === undefined) {
+            return;
+         }
+
+         event.preventDefault();
+         show(target, { focus: true });
+      });
+
+      moveButtons.forEach((button) => {
+         button.addEventListener("click", () => {
+            show(current + Number(button.dataset.move ?? 0));
+         });
+      });
+
+      show(0);
+   }
+
+   document.querySelectorAll<HTMLElement>("[data-sequence]").forEach((root) => initSequence(root));
+</script>
+
+<style>
+   .sequence {
+      padding-block: var(--space-8) var(--space-9);
+   }
+
+   .sequence-inner {
+      display: grid;
+      gap: var(--space-7);
+   }
+
+   .sequence-grid {
+      display: grid;
+      gap: var(--space-6);
+      align-items: start;
+   }
+
+   .lanes {
+      --lane: 3rem;
+      --number: 2.25rem;
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .lane-heads {
+      display: grid;
+      grid-template-columns: var(--number) var(--lane) minmax(0, 1fr) var(--lane);
+      align-items: end;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .lane-head {
+      grid-row: 1;
+      padding-bottom: var(--space-3);
+   }
+
+   .lane-client {
+      grid-column: 2 / 4;
+      justify-self: start;
+   }
+
+   .lane-gateway {
+      grid-column: 3 / 5;
+      justify-self: end;
+      text-align: right;
+   }
+
+   .rows-frame {
+      position: relative;
+   }
+
+   .rows {
+      position: relative;
+      display: grid;
+      padding-block: var(--space-2);
+   }
+
+   .rows-frame::before,
+   .rows-frame::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1.5px dashed var(--rule-strong);
+   }
+
+   .rows-frame::before {
+      left: calc(var(--number) + var(--lane) / 2);
+   }
+
+   .rows-frame::after {
+      right: calc(var(--lane) / 2);
+   }
+
+   .socket {
+      position: absolute;
+      top: var(--space-4);
+      bottom: var(--space-4);
+      left: calc(var(--number) + var(--lane) / 2);
+      right: calc(var(--lane) / 2);
+      background: color-mix(in srgb, var(--signal) 7%, transparent);
+      border-block: 1px solid color-mix(in srgb, var(--signal) 30%, transparent);
+      pointer-events: none;
+   }
+
+   .row {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--number) var(--lane) minmax(0, 1fr) var(--lane);
+      grid-template-rows: auto auto;
+      align-items: end;
+      min-height: 3.5rem;
+      padding-block: var(--space-2);
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color var(--dur-state) var(--ease-out);
+   }
+
+   .row-number {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      align-self: center;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      font-variant-numeric: tabular-nums slashed-zero;
+   }
+
+   .row-label {
+      grid-column: 2 / 5;
+      grid-row: 1;
+      justify-self: center;
+      max-width: calc(100% - var(--lane) * 2);
+      padding-inline: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      line-height: 1.35;
+      text-align: center;
+      background: var(--surface);
+   }
+
+   .row-wire {
+      grid-column: 2 / 5;
+      grid-row: 2;
+      position: relative;
+      height: 12px;
+      margin-inline: calc(var(--lane) / 2);
+   }
+
+   .row-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1.5px;
+      background: var(--rule-strong);
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         height var(--dur-state) var(--ease-out);
+   }
+
+   .row-line::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 8px;
+      height: 10px;
+      background: inherit;
+      transform: translateY(-50%);
+   }
+
+   .row[data-direction="client-to-gateway"] .row-line::after,
+   .row[data-direction="http"] .row-line::after {
+      right: -1px;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+   }
+
+   .row[data-direction="gateway-to-client"] .row-line::after {
+      left: -1px;
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+   }
+
+   .row[data-direction="http"] .row-line {
+      background: repeating-linear-gradient(90deg, var(--rule-strong) 0 6px, transparent 6px 10px);
+   }
+
+   .row[data-direction="http"] .row-line::after {
+      background: var(--rule-strong);
+   }
+
+   .row[data-direction="local"] .row-line {
+      right: auto;
+      left: -5px;
+      width: 10px;
+      height: 10px;
+      top: 1px;
+      background: var(--rule-strong);
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+   }
+
+   .row[data-direction="local"] .row-line::after {
+      display: none;
+   }
+
+   .row:hover {
+      color: var(--text-soft);
+   }
+
+   .row[data-past] {
+      color: var(--text-soft);
+   }
+
+   .row[aria-current="step"] {
+      color: var(--text);
+   }
+
+   .row[aria-current="step"] .row-label {
+      color: var(--accent);
+   }
+
+   .row[aria-current="step"] .row-line,
+   .row[aria-current="step"][data-direction="http"] .row-line::after {
+      background: var(--signal);
+   }
+
+   .row[aria-current="step"] .row-line {
+      height: 2.5px;
+   }
+
+   .row[aria-current="step"][data-direction="http"] .row-line {
+      background: repeating-linear-gradient(90deg, var(--signal) 0 6px, transparent 6px 10px);
+   }
+
+   .row[aria-current="step"] .row-number::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--number) * -0.5);
+      top: 50%;
+      width: calc(var(--number) * 0.3);
+      height: 2px;
+      background: var(--signal);
+   }
+
+   .row:focus-visible {
+      outline-offset: -2px;
+   }
+
+   .lanes-caption {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-5);
+      padding-left: var(--number);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+   }
+
+   .legend::before {
+      content: "";
+      width: 28px;
+      height: 1.5px;
+      background: var(--text-muted);
+   }
+
+   .legend-http::before {
+      background: repeating-linear-gradient(90deg, var(--text-muted) 0 6px, transparent 6px 10px);
+   }
+
+   .details {
+      display: grid;
+      gap: var(--space-5);
+   }
+
+   .detail-list {
+      display: grid;
+      gap: var(--space-6);
+   }
+
+   .detail {
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+      padding: var(--space-5);
+      background: var(--surface-raised);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         inset 0 0 0 var(--hairline) var(--rule);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--chamfer-m)) 0,
+         100% var(--chamfer-m),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   [data-enhanced] .detail {
+      grid-area: 1 / 1;
+   }
+
+   [data-enhanced] .detail[data-inactive] {
+      visibility: hidden;
+   }
+
+   [data-enhanced] .detail:not([data-inactive]) {
+      animation: detail-in var(--dur-state) var(--ease-out) both;
+   }
+
+   @keyframes detail-in {
+      from {
+         opacity: 0;
+         transform: translateY(4px);
+      }
+   }
+
+   .detail-count {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .detail-direction {
+      color: var(--accent);
+   }
+
+   .detail-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-3);
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+   }
+
+   .detail-op {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      font-weight: 400;
+      letter-spacing: 0;
+      padding: 0.25em 0.6em;
+      color: var(--on-selection);
+      background: var(--selection);
+   }
+
+   .detail-facts {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+   }
+
+   .detail-facts div {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .detail-facts dt {
+      font-size: var(--type-data);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+   }
+
+   .detail-facts dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .detail-facts .detail-payload {
+      padding: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+      color: var(--text);
+      background: var(--surface-inset);
+      overflow-wrap: anywhere;
+   }
+
+   .stepper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+   }
+
+   .stepper[hidden] {
+      display: none;
+   }
+
+   .step-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 48px;
+      padding-inline: var(--space-4);
+      border: 0;
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text);
+      background: none;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      transition:
+         background-color var(--dur-link) var(--ease-out),
+         transform var(--dur-press) var(--ease-out);
+   }
+
+   .step-button:hover:not(:disabled) {
+      background: var(--surface-raised);
+   }
+
+   .step-button:active:not(:disabled) {
+      transform: translateY(1px);
+   }
+
+   .step-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+   }
+
+   .step-button :global(.step-back) {
+      transform: scaleX(-1);
+   }
+
+   .cycle {
+      display: grid;
+      gap: var(--space-5);
+      margin: 0;
+      padding-top: var(--space-6);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .cycle-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .cycle-track {
+      --node: 14px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      grid-auto-rows: minmax(2.5rem, auto);
+      padding-left: 3rem;
+   }
+
+   .cycle-track::before {
+      content: "";
+      position: absolute;
+      top: 1.25rem;
+      bottom: 1.25rem;
+      left: calc(3rem + 1.25rem - 0.75px);
+      border-left: 1.5px solid var(--rule-strong);
+   }
+
+   .stage {
+      grid-column: 1 / 3;
+      grid-row: var(--index);
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      align-items: center;
+      font-size: var(--type-secondary);
+      line-height: 1.3;
+      color: var(--text-muted);
+      transition: color var(--dur-state) var(--ease-out);
+   }
+
+   .stage-node {
+      position: relative;
+      justify-self: center;
+      width: var(--node);
+      height: var(--node);
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         box-shadow var(--dur-state) var(--ease-out),
+         transform var(--dur-state) var(--ease-out);
+   }
+
+   .stage[data-past] {
+      color: var(--text-soft);
+   }
+
+   .stage[data-past] .stage-node {
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .stage[aria-current="step"] {
+      color: var(--text);
+      font-weight: 600;
+   }
+
+   .stage[aria-current="step"] .stage-node {
+      background: var(--signal);
+      box-shadow:
+         inset 0 0 0 1.5px var(--signal),
+         0 0 0 4px var(--surface),
+         0 0 0 5.5px var(--signal);
+   }
+
+   .cycle-loop {
+      grid-column: 2;
+      grid-row: var(--loop-start) / var(--loop-end);
+      position: relative;
+      align-self: stretch;
+      margin: 1.25rem 0 1.25rem auto;
+      padding-left: var(--space-3);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--rule-strong);
+      border-left: 0;
+      width: 9rem;
+      justify-content: center;
+      text-align: center;
+   }
+
+   .cycle-return {
+      position: absolute;
+      top: 1.25rem;
+      bottom: 1.25rem;
+      left: 0.75rem;
+      width: 2.5rem;
+      border: 1.5px solid var(--signal-idle);
+      border-right: 0;
+      font-size: 0;
+   }
+
+   .cycle-return::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: -2px;
+      width: 8px;
+      height: 11px;
+      background: var(--signal-idle);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+   }
+
+   @media (min-width: 1024px) {
+      .sequence-grid {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: calc(var(--grid-gap) * 2);
+      }
+
+      .lanes {
+         --lane: 4.5rem;
+         --number: 2.75rem;
+      }
+
+      .details {
+         position: sticky;
+         top: 132px;
+      }
+
+      .cycle-track {
+         grid-template-columns: repeat(var(--stages, 9), minmax(0, 1fr));
+         grid-template-rows: auto auto auto;
+         grid-auto-rows: auto;
+         padding: 4rem 0 var(--space-3);
+      }
+
+      .cycle-track::before {
+         top: calc(4rem + 7px);
+         bottom: auto;
+         left: calc(100% / 18);
+         right: calc(100% / 18);
+         border-left: 0;
+         border-top: 1.5px solid var(--rule-strong);
+      }
+
+      .stage {
+         grid-column: var(--index);
+         grid-row: 1;
+         grid-template-columns: minmax(0, 1fr);
+         justify-items: center;
+         align-items: start;
+         gap: var(--space-3);
+         padding-inline: var(--space-2);
+         text-align: center;
+      }
+
+      .cycle-loop {
+         grid-row: 1;
+         grid-column: var(--loop-start) / var(--loop-end);
+         align-self: start;
+         width: auto;
+         height: 1.5rem;
+         margin: -1.75rem calc(100% / 4) 0;
+         padding: 0;
+         border: 1.5px solid var(--rule-strong);
+         border-bottom: 0;
+      }
+
+      .loop-label {
+         position: absolute;
+         bottom: calc(100% + 0.4rem);
+         left: 50%;
+         transform: translateX(-50%);
+         white-space: nowrap;
+      }
+
+      .cycle-return {
+         position: relative;
+         grid-row: 2;
+         grid-column: 1 / -1;
+         inset: auto;
+         width: auto;
+         height: 2.75rem;
+         margin: var(--space-4) calc(100% / 18) 0;
+         border: 1.5px solid var(--signal-idle);
+         border-top: 0;
+         display: flex;
+         align-items: flex-end;
+         justify-content: center;
+         padding-bottom: 0.5rem;
+         font-size: var(--type-data);
+         color: var(--text-muted);
+      }
+
+      .cycle-return::after {
+         top: -8px;
+         left: -5.5px;
+         right: auto;
+         width: 11px;
+         height: 8px;
+         clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      }
+   }
+</style>

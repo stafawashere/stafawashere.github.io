@@ -1,0 +1,499 @@
+---
+import {
+   VIEW_HEIGHT,
+   VIEW_WIDTH,
+   areaPath,
+   decimalsFor,
+   domainOf,
+   fraction,
+   linePath,
+   ticksOf,
+   xFor,
+   type Domain,
+} from "./plot";
+
+export interface PlotSeries {
+   id: string;
+   label: string;
+   values: (number | null)[];
+}
+
+export interface PlotThreshold {
+   value: number;
+   label: string;
+   at?: number | undefined;
+   through?: number | undefined;
+}
+
+export interface PlotMarker {
+   index: number;
+   label: string;
+}
+
+export interface PlotTick {
+   index: number;
+   label: string;
+}
+
+export interface PlotLane {
+   label: string;
+   values: number[];
+}
+
+interface Props {
+   series: PlotSeries[];
+   activeSeries?: string | undefined;
+   label: string;
+   unit?: string | undefined;
+   domain?: Domain | undefined;
+   thresholds?: PlotThreshold[] | undefined;
+   markers?: PlotMarker[] | undefined;
+   xTicks?: PlotTick[] | undefined;
+   lane?: PlotLane | undefined;
+   cursor?: number | undefined;
+   digits?: number | undefined;
+   metric?: string | undefined;
+   hidden?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const {
+   series,
+   activeSeries,
+   label,
+   unit,
+   domain: givenDomain,
+   thresholds = [],
+   markers = [],
+   xTicks = [],
+   lane,
+   cursor,
+   digits = 3,
+   metric,
+   hidden = false,
+   class: className,
+} = Astro.props;
+
+const allValues = series.flatMap((entry) =>
+   entry.values.filter((value): value is number => value !== null),
+);
+const domain =
+   givenDomain ??
+   domainOf(
+      allValues,
+      thresholds.map((threshold) => threshold.value),
+   );
+const ticks = ticksOf(domain);
+const tickDecimals = decimalsFor(ticks);
+const count = Math.max(...series.map((entry) => entry.values.length));
+const lastIndex = count - 1;
+const active = activeSeries ?? series[0]?.id;
+const hasCursor = typeof cursor === "number";
+const cursorIndex = cursor ?? 0;
+const laneDomain = lane ? { min: 0, max: Math.max(...lane.values) } : undefined;
+
+const formatTick = (value: number) => value.toFixed(tickDecimals).replace("-", "−");
+const topOf = (value: number) => `${((1 - fraction(value, domain)) * 100).toFixed(2)}%`;
+const leftOf = (index: number) => `${((index / lastIndex) * 100).toFixed(3)}%`;
+const edgeOf = (index: number) => (index === lastIndex ? "end" : index === 0 ? "start" : undefined);
+const dotValue = (entry: PlotSeries) => entry.values[cursorIndex] ?? null;
+const thresholdEnd = (threshold: PlotThreshold) =>
+   threshold.through === undefined ? VIEW_WIDTH : xFor(threshold.through, count);
+---
+
+<div
+   class:list={["quant-plot", className]}
+   data-plot
+   data-metric={metric}
+   data-min={domain.min}
+   data-max={domain.max}
+   data-count={count}
+   data-digits={digits}
+   data-active-series={active}
+   hidden={hidden}
+   style={`--cursor-x: ${(cursorIndex / lastIndex).toFixed(4)}`}
+>
+   {lane && laneDomain && (
+      <div class="plot-lane">
+         <span class="plot-lane-label">{lane.label}</span>
+         <svg
+            class="plot-lane-svg"
+            viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+         >
+            <path class="plot-lane-area" d={areaPath(lane.values, laneDomain)} />
+            <path class="plot-lane-line" d={linePath(lane.values, laneDomain)} />
+         </svg>
+      </div>
+   )}
+
+   <div class="plot-y">
+      <span class="plot-y-label">{unit ? `${label}, ${unit}` : label}</span>
+      {ticks.map((tick) => (
+         <span class="plot-y-tick mono" style={`top: ${topOf(tick)}`}>
+            {formatTick(tick)}
+         </span>
+      ))}
+   </div>
+
+   <div class="plot-area" data-plot-area>
+      <svg
+         class="plot-svg"
+         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+         preserveAspectRatio="none"
+         role="img"
+         aria-label={label}
+      >
+         {ticks.map((tick) => (
+            <line
+               class="plot-grid"
+               x1="0"
+               x2={VIEW_WIDTH}
+               y1={VIEW_HEIGHT * (1 - fraction(tick, domain))}
+               y2={VIEW_HEIGHT * (1 - fraction(tick, domain))}
+            />
+         ))}
+         {markers.map((marker) => (
+            <line
+               class="plot-marker-line"
+               x1={xFor(marker.index, count)}
+               x2={xFor(marker.index, count)}
+               y1="0"
+               y2={VIEW_HEIGHT}
+            />
+         ))}
+         {thresholds.map((threshold) => (
+            <line
+               class="plot-threshold"
+               x1="0"
+               x2={thresholdEnd(threshold)}
+               y1={VIEW_HEIGHT * (1 - fraction(threshold.value, domain))}
+               y2={VIEW_HEIGHT * (1 - fraction(threshold.value, domain))}
+            />
+         ))}
+         {series.map((entry) => (
+            <path
+               class="plot-series"
+               data-series={entry.id}
+               data-active={entry.id === active ? "" : undefined}
+               d={linePath(entry.values, domain)}
+            >
+               <title>{entry.label}</title>
+            </path>
+         ))}
+      </svg>
+
+      {markers.map((marker) => (
+         <span
+            class="plot-marker-label"
+            data-edge={edgeOf(marker.index)}
+            style={`left: ${leftOf(marker.index)}`}
+         >
+            {marker.label}
+         </span>
+      ))}
+
+      {thresholds
+         .filter((threshold) => typeof threshold.at === "number")
+         .map((threshold) => (
+            <span
+               class="plot-threshold-judged"
+               style={`top: ${topOf(threshold.value)}; left: ${leftOf(threshold.at ?? lastIndex)}`}
+               aria-hidden="true"
+            />
+         ))}
+
+      {hasCursor && (
+         <span class="plot-cursor" data-plot-cursor aria-hidden="true">
+            {series.map((entry) => {
+               const value = dotValue(entry);
+               const isRecorded = value !== null;
+
+               return (
+                  <span
+                     class="plot-dot"
+                     data-series={entry.id}
+                     data-active={entry.id === active ? "" : undefined}
+                     hidden={!isRecorded}
+                     style={isRecorded ? `top: ${topOf(value)}` : undefined}
+                  />
+               );
+            })}
+         </span>
+      )}
+   </div>
+
+   <div class="plot-x" aria-hidden="true">
+      {xTicks.map((tick) => (
+         <span class="plot-x-tick mono" style={`left: ${leftOf(tick.index)}`}>
+            {tick.label}
+         </span>
+      ))}
+   </div>
+
+   {thresholds.length > 0 && (
+      <ul class="plot-key" role="list">
+         {thresholds.map((threshold) => (
+            <li class="plot-threshold-label">{threshold.label}</li>
+         ))}
+      </ul>
+   )}
+</div>
+
+<style>
+   .quant-plot {
+      --plot-height: clamp(160px, 22vw, 280px);
+      --plot-axis: 3.25rem;
+
+      display: grid;
+      grid-template-columns: var(--plot-axis) minmax(0, 1fr);
+      grid-template-areas:
+         ". lane"
+         "y area"
+         ". x";
+      min-width: 0;
+      color: var(--text-muted);
+   }
+
+   .quant-plot[hidden] {
+      display: none;
+   }
+
+   .plot-lane {
+      grid-area: lane;
+      position: relative;
+      height: 28px;
+      margin-bottom: var(--space-3);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .quant-plot:has(.plot-marker-label) .plot-lane {
+      margin-bottom: calc(var(--space-3) + 1.25rem);
+   }
+
+   .plot-lane-label {
+      position: absolute;
+      right: 100%;
+      bottom: 0;
+      padding-right: var(--space-3);
+      font-size: var(--type-annotation);
+      line-height: 1.2;
+      white-space: nowrap;
+   }
+
+   .plot-lane-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+   }
+
+   .plot-lane-area {
+      fill: var(--signal);
+      opacity: 0.16;
+   }
+
+   .plot-lane-line {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 1;
+      opacity: 0.7;
+      vector-effect: non-scaling-stroke;
+   }
+
+   .plot-y {
+      grid-area: y;
+      position: relative;
+   }
+
+   .plot-y-label {
+      position: absolute;
+      bottom: calc(100% + var(--space-3));
+      left: 0;
+      font-size: var(--type-annotation);
+      line-height: 1.2;
+      color: var(--text-soft);
+      white-space: nowrap;
+   }
+
+   .quant-plot:has(.plot-lane) .plot-y-label {
+      display: none;
+   }
+
+   .plot-y-tick {
+      position: absolute;
+      right: var(--space-3);
+      transform: translateY(-50%);
+      font-size: var(--type-annotation);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+   }
+
+   .plot-area {
+      grid-area: area;
+      position: relative;
+      height: var(--plot-height);
+      touch-action: pan-y;
+   }
+
+   .plot-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+   }
+
+   .plot-grid {
+      stroke: var(--rule);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+   }
+
+   .plot-marker-line {
+      stroke: var(--rule-strong);
+      stroke-width: 1;
+      stroke-dasharray: 2 4;
+      vector-effect: non-scaling-stroke;
+   }
+
+   .plot-threshold {
+      stroke: var(--text-soft);
+      stroke-width: 1;
+      stroke-dasharray: 6 4;
+      vector-effect: non-scaling-stroke;
+   }
+
+   .plot-series {
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 1;
+      stroke-linejoin: round;
+      opacity: 0.55;
+      vector-effect: non-scaling-stroke;
+      transition:
+         opacity var(--dur-state) var(--ease-out),
+         stroke var(--dur-state) var(--ease-out);
+   }
+
+   .plot-series[data-active] {
+      stroke: var(--signal);
+      stroke-width: 2;
+      opacity: 1;
+   }
+
+   .plot-marker-label {
+      position: absolute;
+      top: 0;
+      padding: 2px 6px;
+      transform: translateX(-50%) translateY(-100%);
+      font-size: var(--type-annotation);
+      line-height: 1.2;
+      color: var(--text-soft);
+      white-space: nowrap;
+   }
+
+   .plot-marker-label[data-edge="end"] {
+      transform: translateX(-100%) translateY(-100%);
+   }
+
+   .plot-marker-label[data-edge="start"] {
+      transform: translateY(-100%);
+   }
+
+   .plot-key {
+      grid-row: 4;
+      grid-column: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-5);
+      margin: var(--space-2) 0 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .plot-threshold-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--type-annotation);
+      line-height: 1.3;
+      color: var(--text);
+   }
+
+   .plot-threshold-label::before {
+      content: "";
+      flex: none;
+      width: 1.5rem;
+      border-top: 1px dashed var(--text-soft);
+   }
+
+   .plot-threshold-judged {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      border: 1.5px solid var(--text);
+      background: var(--surface);
+   }
+
+   .plot-cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--cursor-x) * 100%);
+      width: 0;
+      border-left: 1px solid var(--text);
+      pointer-events: none;
+   }
+
+   .plot-dot {
+      position: absolute;
+      left: 0;
+      width: 7px;
+      height: 7px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--text-muted);
+   }
+
+   .plot-dot[data-active] {
+      width: 11px;
+      height: 11px;
+      background: var(--signal);
+      box-shadow: 0 0 0 3px var(--surface);
+   }
+
+   .plot-dot[hidden] {
+      display: none;
+   }
+
+   .plot-x {
+      grid-area: x;
+      position: relative;
+      height: 1.75rem;
+      margin-top: var(--space-2);
+   }
+
+   .plot-x-tick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-size: var(--type-annotation);
+      line-height: 1.4;
+      white-space: nowrap;
+   }
+
+   .plot-x-tick:first-child {
+      transform: none;
+   }
+
+   .plot-x-tick:last-child {
+      transform: translateX(-100%);
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .plot-series {
+         transition: none;
+      }
+   }
+</style>

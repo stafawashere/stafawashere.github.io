@@ -1,0 +1,140 @@
+---
+import SectionHead from "@/components/primitives/SectionHead.astro";
+import { accessControl, portals } from "@/data/caseStudies/distribution";
+import SourceLink from "../SourceLink.astro";
+import { distributionLabels } from "@/data/caseStudies/labels";
+import PortalCard from "./PortalCard.astro";
+
+const adminPortal = portals.find((portal) => portal.id === "admin");
+const resellerPortal = portals.find((portal) => portal.id === "reseller");
+---
+
+<section id="portals" class="portals wrap" aria-labelledby="portals-title">
+   <SectionHead id="portals-title" title={distributionLabels.portalsTitle} />
+
+   <div class="portal-layout">
+      {adminPortal && <PortalCard portal={adminPortal} />}
+
+      <div class="access" role="group" aria-labelledby="access-title">
+         <h3 class="access-title" id="access-title">
+            {distributionLabels.accessTitle}
+         </h3>
+         <details class="access-details" data-open-wide>
+            <summary class="access-summary">{distributionLabels.accessShow}</summary>
+            <ol role="list" class="access-stack">
+               {accessControl.map((layer) => (
+                  <li class="access-layer">
+                     <p class="layer-name">{layer.layer}</p>
+                     <p class="layer-rule">{layer.rule}</p>
+                     <SourceLink file={layer.source.file} href={layer.source.href} />
+                  </li>
+               ))}
+            </ol>
+         </details>
+      </div>
+
+      {resellerPortal && <PortalCard portal={resellerPortal} />}
+   </div>
+</section>
+
+<script>
+   import "@/scripts/open-wide";
+</script>
+
+<style>
+   .portals {
+      display: grid;
+      gap: var(--space-7);
+      padding-block: var(--space-9) var(--space-8);
+   }
+
+   .portal-layout {
+      display: grid;
+      gap: var(--space-6);
+      align-items: start;
+   }
+
+   .access {
+      display: grid;
+      gap: var(--space-4);
+      padding: var(--space-5);
+      background: var(--surface-raised);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .access-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   .access-stack {
+      display: grid;
+      counter-reset: layer;
+   }
+
+   .access-layer {
+      position: relative;
+      display: grid;
+      gap: var(--space-1);
+      padding: var(--space-4) 0 var(--space-2) var(--space-6);
+      border-top: var(--hairline) solid var(--rule);
+      counter-increment: layer;
+   }
+
+   .access-layer::before {
+      content: counter(layer);
+      position: absolute;
+      left: 0;
+      top: var(--space-4);
+      display: grid;
+      place-items: center;
+      width: 1.375rem;
+      height: 1.375rem;
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--on-selection);
+      background: var(--selection);
+   }
+
+   .layer-name {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .layer-rule {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 1024px) {
+      .portal-layout {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+         column-gap: calc(var(--grid-gap) * 1.5);
+      }
+   }
+
+   .access-summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+   }
+
+   @media (min-width: 720px) {
+      .access-details[open] > .access-summary {
+         display: none;
+      }
+   }
+
+   @media (max-width: 719px) {
+      .portals {
+         padding-block: var(--space-7) var(--space-8);
+      }
+   }
+</style>

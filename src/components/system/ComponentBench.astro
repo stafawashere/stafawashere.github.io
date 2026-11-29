@@ -1,0 +1,236 @@
+---
+import NameDisplay from "@/components/identity/NameDisplay.astro";
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Button from "@/components/primitives/Button.astro";
+import CopyButton from "@/components/primitives/CopyButton.astro";
+import DataValue from "@/components/primitives/DataValue.astro";
+import Disclosure from "@/components/primitives/Disclosure.astro";
+import Figure from "@/components/primitives/Figure.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import SectionHead from "@/components/primitives/SectionHead.astro";
+import Tag from "@/components/primitives/Tag.astro";
+import TextLink from "@/components/primitives/TextLink.astro";
+import ViewToggle from "@/components/primitives/ViewToggle.astro";
+import Trace from "@/components/materials/Trace.astro";
+import { evidence } from "@/data/profile";
+
+type Environment = "editorial" | "engineering" | "research" | "human";
+
+interface Props {
+   env: Environment;
+   label: string;
+}
+
+const { env, label } = Astro.props;
+const variants = ["solid", "line", "quiet"] as const;
+const states = [
+   { label: "Default", state: undefined },
+   { label: "Hover", state: "hover" },
+   { label: "Focus", state: "focus" },
+   { label: "Pressed", state: "pressed" },
+] as const;
+---
+
+<div class="bench" data-env={env}>
+   <p class="bench-label">{label}</p>
+
+   <div class="bench-block">
+      <p class="bench-title">Button</p>
+      <div class="button-matrix" role="presentation">
+         <span></span>
+         {states.map((state) => (
+            <span class="matrix-head">{state.label}</span>
+         ))}
+         <span class="matrix-head">Disabled</span>
+         {variants.map((variant) => (
+            <>
+               <span class="matrix-head">{variant}</span>
+               {states.map((state) => (
+                  <span>
+                     <Button variant={variant} data-state={state.state}>
+                        Resume
+                     </Button>
+                  </span>
+               ))}
+               <span>
+                  <Button variant={variant} disabled>
+                     Resume
+                  </Button>
+               </span>
+            </>
+         ))}
+      </div>
+      <div class="bench-row">
+         <Button href="#components" icon="arrow-right">
+            Read the study
+         </Button>
+         <Button href="#components" variant="line" download>
+            Resume PDF
+         </Button>
+         <Button href="https://github.com/stafawashere" variant="quiet" external>
+            GitHub
+         </Button>
+         <Button href="#components" size="l">
+            Large
+         </Button>
+      </div>
+   </div>
+
+   <div class="bench-block bench-grid">
+      <div>
+         <p class="bench-title">TextLink</p>
+         <p class="bench-text">
+            Plain <TextLink href="#components">link</TextLink>, hovered{" "}
+            <TextLink href="#components" data-state="hover">
+               link
+            </TextLink>
+            , and an{" "}
+            <TextLink href="https://orcid.org" external>
+               external link
+            </TextLink>
+            .
+         </p>
+      </div>
+      <div>
+         <p class="bench-title">Kicker and Tag</p>
+         <div class="bench-stack">
+            <Kicker>Selected work</Kicker>
+            <Kicker data>Fig. 4</Kicker>
+            <div class="bench-row">
+               <Tag>Security</Tag>
+               <Tag tone="accent">Team project</Tag>
+               <Tag tone="muted">Archived</Tag>
+            </div>
+         </div>
+      </div>
+      <div>
+         <p class="bench-title">DataValue</p>
+         <div class="bench-row bench-baseline">
+            {evidence[0] && <DataValue value={evidence[0].value} label={evidence[0].source} />}
+            <DataValue value="340" unit="ms" size="data" label="Signal" />
+            {evidence[2] && <DataValue value={evidence[2].value} size="headline" />}
+         </div>
+      </div>
+   </div>
+
+   <div class="bench-block">
+      <p class="bench-title">SectionHead</p>
+      <SectionHead
+         as="h3"
+         kicker="Research"
+         title="Brain-inspired controls in Stable Diffusion"
+         lede="A lede sits in the right columns at desktop and under the title on phones."
+         align="split"
+      />
+   </div>
+
+   <div class="bench-block bench-grid">
+      <Figure
+         number="1"
+         caption="A routed trace between two vias, held active."
+         source="Original SVG"
+      >
+         <div class="figure-art">
+            <Trace width={300} height={80} from={[10, 60]} to={[290, 20]} active />
+         </div>
+      </Figure>
+      <div>
+         <p class="bench-title">Disclosure</p>
+         <Disclosure summary="Closed by default">
+            <p>Details that most readers can skip.</p>
+         </Disclosure>
+         <Disclosure summary="Opened" open>
+            <p>The body animates its height and keeps the reading measure.</p>
+         </Disclosure>
+      </div>
+      <div class="bench-stack">
+         <p class="bench-title">CopyButton, ViewToggle, Breadcrumbs</p>
+         <CopyButton value="contact@mahfujmustafa.dev" label="Copy email" />
+         <ViewToggle
+            name={`bench-${env}`}
+            label="View"
+            syncUrl={false}
+            options={[
+               { value: "exhibition", label: "Exhibition" },
+               { value: "index", label: "Index" },
+            ]}
+         />
+         <Breadcrumbs specimen items={[{ label: "Work", href: "/work" }, { label: "Allusion" }]} />
+      </div>
+   </div>
+
+   <div class="bench-block">
+      <p class="bench-title">NameDisplay, inline headline size</p>
+      <NameDisplay as="p" layout="inline" size="headline" />
+   </div>
+</div>
+
+<style>
+   .bench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7);
+      padding: var(--space-6) var(--space-5);
+   }
+
+   .bench-label {
+      font-weight: 600;
+   }
+
+   .bench-block {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .bench-title {
+      margin-bottom: var(--space-2);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .bench-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      gap: var(--space-7) var(--grid-gap);
+      align-items: start;
+   }
+
+   .bench-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4) var(--space-5);
+   }
+
+   .bench-baseline {
+      align-items: end;
+   }
+
+   .bench-stack {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-4);
+   }
+
+   .bench-text {
+      max-width: 40ch;
+   }
+
+   .button-matrix {
+      display: grid;
+      grid-template-columns: 4rem repeat(5, max-content);
+      gap: var(--space-4) var(--space-5);
+      align-items: center;
+      overflow-x: auto;
+      padding: 6px;
+   }
+
+   .matrix-head {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .figure-art {
+      padding: var(--space-4);
+      background: var(--surface-inset);
+   }
+</style>

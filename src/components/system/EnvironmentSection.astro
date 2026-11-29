@@ -1,0 +1,215 @@
+---
+import contrast from "./contrast.json";
+import SystemSection from "./SystemSection.astro";
+import { environments, sectionHeads, systemChrome } from "./content";
+
+const tokenLabels: Record<string, string> = {
+   text: "Text",
+   "text-soft": "Text soft",
+   "text-muted": "Text muted",
+   accent: "Accent",
+   signal: "Signal",
+   focus: "Focus",
+   "rule-strong": "Rule strong",
+   "on-selection": "On selection",
+};
+
+const groundLabels: Record<string, string> = {
+   surface: "Surface",
+   "surface-raised": "Raised",
+   "surface-inset": "Inset",
+   selection: "Selection",
+};
+
+const rowsFor = (env: string) => contrast.filter((row) => row.env === env);
+const tightestFor = (env: string) => {
+   const sorted = [...rowsFor(env)].sort((a, b) => a.ratio / a.min - b.ratio / b.min);
+   const tightest = sorted[0];
+
+   return tightest ? `${tightest.ratio.toFixed(2)} against ${tightest.min.toFixed(1)}` : "";
+};
+---
+
+<SystemSection id="environments" {...sectionHeads.environments}>
+   <div class="envs">
+      {environments.map((environment) => {
+         const rows = rowsFor(environment.id);
+         const tableId = `contrast-${environment.id}`;
+
+         return (
+            <article class="env" data-env={environment.id}>
+               <div class="env-specimen">
+                  <p class="env-name">{environment.name}</p>
+                  <p class="env-ground">{environment.ground}</p>
+                  <p class="env-use">{environment.use}</p>
+                  <p class="env-sample">
+                     <span class="sample-text">Text</span>
+                     <span class="sample-soft">soft</span>
+                     <span class="sample-muted">muted</span>
+                     <a class="link tap-target" href={`#${tableId}`}>
+                        accent
+                        <span class="visually-hidden">
+                           {systemChrome.accentSuffix(environment.name)}
+                        </span>
+                     </a>
+                  </p>
+                  <div class="env-surfaces" aria-hidden="true">
+                     <span class="surface-raised raised" />
+                     <span class="surface-inset inset" />
+                     <span class="surface-signal" />
+                  </div>
+               </div>
+               <details class="env-table" id={tableId}>
+                  <summary>
+                     {rows.length} pairs pass. Tightest {tightestFor(environment.id)}
+                  </summary>
+                  <table>
+                     <thead>
+                        <tr>
+                           <th scope="col">Token</th>
+                           <th scope="col">On</th>
+                           <th scope="col">Ratio</th>
+                           <th scope="col">Min</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        {rows.map((row) => (
+                           <tr>
+                              <th scope="row">{tokenLabels[row.token] ?? row.token}</th>
+                              <td>{groundLabels[row.ground] ?? row.ground}</td>
+                              <td class="num">{row.ratio.toFixed(2)}</td>
+                              <td class="num">{row.min.toFixed(1)}</td>
+                           </tr>
+                        ))}
+                     </tbody>
+                  </table>
+               </details>
+            </article>
+         );
+      })}
+   </div>
+</SystemSection>
+
+<style>
+   .envs {
+      display: grid;
+      gap: var(--grid-gap);
+   }
+
+   .env {
+      display: grid;
+      align-content: start;
+      gap: var(--space-5);
+      padding: var(--space-5);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .env-specimen {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .env-name {
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+      font-weight: 600;
+   }
+
+   .env-ground {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .env-use {
+      min-height: 3em;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .env-sample {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6em;
+      margin-top: var(--space-3);
+      font-weight: 500;
+   }
+
+   .sample-soft {
+      color: var(--text-soft);
+   }
+
+   .sample-muted {
+      color: var(--text-muted);
+   }
+
+   .env-surfaces {
+      display: grid;
+      grid-template-columns: 1fr 1fr 2.25rem;
+      gap: var(--space-2);
+      height: 2.75rem;
+      margin-top: var(--space-3);
+   }
+
+   .surface-signal {
+      background: var(--signal);
+   }
+
+   .env-table summary {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      border-top: var(--hairline) solid var(--rule);
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+      cursor: pointer;
+   }
+
+   .env-table summary:hover {
+      color: var(--accent);
+   }
+
+   table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: var(--type-secondary);
+   }
+
+   th,
+   td {
+      padding: 0.35rem 0;
+      overflow-wrap: anywhere;
+      border-bottom: var(--hairline) solid var(--rule);
+      text-align: start;
+      font-weight: 400;
+   }
+
+   thead th {
+      border-bottom-color: var(--rule-strong);
+      color: var(--text-muted);
+   }
+
+   .num {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+   }
+
+   thead th:nth-child(n + 3) {
+      text-align: end;
+   }
+
+   @media (min-width: 720px) {
+      .envs {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .envs {
+         grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+   }
+</style>

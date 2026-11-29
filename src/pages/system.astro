@@ -1,101 +1,148 @@
 ---
-import BaseLayout from "@/components/layout/BaseLayout.astro";
-import TopBar from "@/components/research/TopBar.astro";
-import CircuitSection from "@/components/system/CircuitSection.astro";
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Seam from "@/components/materials/Seam.astro";
+import CompositionSection from "@/components/system/CompositionSection.astro";
+import ComponentsSection from "@/components/system/ComponentsSection.astro";
+import EnvironmentSection from "@/components/system/EnvironmentSection.astro";
+import GeometrySection from "@/components/system/GeometrySection.astro";
+import GraphicsSection from "@/components/system/GraphicsSection.astro";
 import MarkSection from "@/components/system/MarkSection.astro";
 import MaterialsSection from "@/components/system/MaterialsSection.astro";
+import MotionSection from "@/components/system/MotionSection.astro";
 import PaletteSection from "@/components/system/PaletteSection.astro";
+import SignalSection from "@/components/system/SignalSection.astro";
 import TypeSection from "@/components/system/TypeSection.astro";
-import { identityPage } from "@/data/identity";
+import { sectionIndex, systemChrome, systemPage } from "@/components/system/content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { routeInfo } from "@/data/site";
+import { trailFor } from "@/lib/breadcrumbs";
+import { systemStructuredData } from "@/lib/structured-data";
 
-const crumbs = [{ label: "Identity system" }];
+const crumbs = trailFor("/system");
 ---
 
-<BaseLayout title="Identity system" description={identityPage.description}>
-   <TopBar {crumbs} />
-
-   <main id="main" class="wrap sheet">
-      <header class="sheet-head">
-         <div class="title-block">
-            <span class="ss kicker">{identityPage.kicker}</span>
-            <h1 class="title">{identityPage.title}</h1>
+<BaseLayout
+   title={systemPage.title}
+   description={routeInfo("/system").description}
+   structuredData={systemStructuredData(crumbs)}
+>
+   <header class="wrap system-head">
+      <Breadcrumbs items={crumbs} />
+      <div class="comp-split system-split">
+         <div class="system-title">
+            <h1 class="t-headline">{systemPage.heading}</h1>
+            <p class="t-statement">{systemPage.statement}</p>
          </div>
-         <span class="ss kicker">{identityPage.revision}</span>
-      </header>
-
-      <PaletteSection />
-
-      <div class="pair">
-         <TypeSection />
-         <MarkSection />
+         <div class="system-intro">
+            <p>{systemPage.intro}</p>
+         </div>
       </div>
+      <nav class="system-index" aria-label={systemChrome.indexLabel}>
+         <ol role="list">
+            {sectionIndex.map((section) => (
+               <li>
+                  <a href={`#${section.id}`}>{section.label}</a>
+               </li>
+            ))}
+            <li class="system-index-revision">{systemPage.revision}</li>
+         </ol>
+      </nav>
+   </header>
 
-      <div class="pair">
-         <CircuitSection />
-         <MaterialsSection />
-      </div>
-   </main>
+   <PaletteSection />
+   <EnvironmentSection />
+   <TypeSection />
+   <MarkSection />
+   <Seam from="editorial" to="engineering" at={7} />
+   <MaterialsSection />
+   <Seam from="engineering" to="editorial" at={4} />
+   <GeometrySection />
+   <Seam from="editorial" to="research" at={7} />
+   <GraphicsSection />
+   <SignalSection />
+   <Seam from="research" to="editorial" at={4} />
+   <CompositionSection />
+   <MotionSection />
+   <ComponentsSection />
 </BaseLayout>
 
 <style>
-   .sheet {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 56px;
-      padding-top: 72px;
-      padding-bottom: 96px;
-   }
-
-   .sheet-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      padding-bottom: 20px;
-      border-bottom: 1.5px solid var(--graphite);
-   }
-
-   .title-block {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-   }
-
-   .kicker {
-      font-size: 11px;
-      color: var(--ink-muted);
-   }
-
-   .title {
-      font-size: 64px;
-      line-height: 0.95;
-      letter-spacing: -0.045em;
-      font-weight: 600;
-   }
-
-   .pair {
+   .system-head {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      gap: 56px;
+      gap: var(--space-7);
+      padding-top: var(--space-4);
+      padding-bottom: var(--space-6);
    }
 
-   @media (max-width: 1100px) {
-      .pair {
-         grid-template-columns: minmax(0, 1fr);
+   .system-title {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .system-title .t-statement {
+      color: var(--text-soft);
+   }
+
+   .system-intro {
+      display: grid;
+      gap: var(--space-4);
+      max-width: 44ch;
+      color: var(--text-soft);
+   }
+
+   .system-split {
+      align-items: end;
+   }
+
+   .system-index ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .system-index li {
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .system-index a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--text);
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      text-decoration: none;
+      transition: color var(--dur-link) var(--ease-out);
+   }
+
+   .system-index a:hover {
+      color: var(--accent);
+   }
+
+   .system-index a,
+   .system-index-revision {
+      padding-right: var(--space-4);
+   }
+
+   .system-index-revision {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   @media (min-width: 720px) {
+      .system-index ol {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
    }
 
-   @media (max-width: 700px) {
-      .sheet {
-         gap: 48px;
-         padding-top: 48px;
-         padding-bottom: 64px;
-      }
-
-      .title {
-         font-size: 44px;
+   @media (min-width: 1024px) {
+      .system-index ol {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
    }
 </style>

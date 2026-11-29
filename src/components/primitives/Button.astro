@@ -1,0 +1,234 @@
+---
+import { chromeCopy } from "@/data/site";
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import type { IconName } from "./icons";
+
+interface Props extends Omit<HTMLAttributes<"a">, "href" | "download" | "type"> {
+   href?: string | undefined;
+   variant?: "solid" | "line" | "quiet" | undefined;
+   size?: "m" | "l" | undefined;
+   external?: boolean | undefined;
+   download?: boolean | string | undefined;
+   icon?: IconName | undefined;
+   type?: "button" | "submit" | "reset" | undefined;
+   disabled?: boolean | undefined;
+}
+
+const {
+   href,
+   variant = "solid",
+   size = "m",
+   external = false,
+   download,
+   icon,
+   type = "button",
+   disabled = false,
+   class: className,
+   ...rest
+} = Astro.props;
+
+const isLink = Boolean(href) && !disabled;
+const defaultIcon: IconName | undefined = external
+   ? "arrow-up-right"
+   : download
+     ? "download"
+     : undefined;
+const trailingIcon = icon ?? defaultIcon;
+const classes = ["button", `button-${variant}`, `button-${size}`, className];
+const downloadValue = download === true ? "" : download || undefined;
+---
+
+{isLink ? (
+   <a
+      class:list={classes}
+      href={href}
+      download={downloadValue}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      data-trailing={trailingIcon}
+      {...rest}
+   >
+      <span class="button-label">
+         <slot />
+      </span>
+      {trailingIcon && <Icon name={trailingIcon} size={18} class="button-icon" />}
+      {external && <span class="visually-hidden">{chromeCopy.newTabSuffix}</span>}
+   </a>
+) : (
+   <button
+      class:list={classes}
+      type={type}
+      disabled={disabled}
+      data-trailing={trailingIcon}
+      {...(rest as HTMLAttributes<"button">)}
+   >
+      <span class="button-label">
+         <slot />
+      </span>
+      {trailingIcon && <Icon name={trailingIcon} size={18} class="button-icon" />}
+   </button>
+)}
+
+<style>
+   .button {
+      --button-chamfer: var(--chamfer-s);
+      --button-plate: polygon(
+         0 0,
+         calc(100% - var(--button-chamfer)) 0,
+         100% var(--button-chamfer),
+         100% 100%,
+         0 100%
+      );
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55em;
+      min-height: 44px;
+      padding: 0 1.125rem;
+      border: 0;
+      background: none;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+         transform var(--dur-press) var(--ease-out),
+         color var(--dur-link) var(--ease-out);
+   }
+
+   .button-l {
+      min-height: 52px;
+      padding: 0 1.5rem;
+      font-size: 1rem;
+   }
+
+   .button-solid::before,
+   .button-line::before,
+   .button-line::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      clip-path: var(--button-plate);
+      transition: background-color var(--dur-link) var(--ease-out);
+   }
+
+   .button-solid {
+      color: var(--surface);
+   }
+
+   .button-solid::before {
+      background: var(--text);
+      box-shadow:
+         inset 1px 1px 0 color-mix(in srgb, var(--surface) 22%, transparent),
+         inset 0 -1px 0 color-mix(in srgb, black 30%, transparent);
+   }
+
+   .button-solid:hover,
+   .button-solid[data-state="hover"] {
+      color: var(--surface);
+   }
+
+   .button-solid:hover::before,
+   .button-solid[data-state="hover"]::before {
+      background: color-mix(in srgb, var(--text) 84%, var(--accent));
+   }
+
+   .button-line::before {
+      background: var(--rule-strong);
+   }
+
+   .button-line::after {
+      inset: 1px;
+      background: var(--surface);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--button-chamfer) + 0.42px) 0,
+         100% calc(var(--button-chamfer) - 0.42px),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .button-line:hover,
+   .button-line[data-state="hover"] {
+      color: var(--text);
+   }
+
+   .button-line:hover::before,
+   .button-line[data-state="hover"]::before {
+      background: var(--text);
+   }
+
+   .button-line:hover::after,
+   .button-line[data-state="hover"]::after {
+      background: var(--surface-raised);
+   }
+
+   .button-quiet {
+      padding-inline: 0;
+      color: var(--accent);
+   }
+
+   .button-quiet .button-label {
+      background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+      padding-block: 0.3em;
+      transition: background-size var(--dur-link) var(--ease-out);
+   }
+
+   .button-quiet:hover,
+   .button-quiet[data-state="hover"] {
+      color: var(--accent-strong);
+   }
+
+   .button-quiet:hover .button-label,
+   .button-quiet[data-state="hover"] .button-label {
+      background-size: 100% 1px;
+   }
+
+   .button :global(.button-icon) {
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .button[data-trailing="arrow-up-right"]:hover :global(.button-icon),
+   .button[data-trailing="arrow-up-right"][data-state="hover"] :global(.button-icon) {
+      transform: translate(2px, -2px);
+   }
+
+   .button[data-trailing="arrow-right"]:hover :global(.button-icon),
+   .button[data-trailing="arrow-right"][data-state="hover"] :global(.button-icon) {
+      transform: translateX(3px);
+   }
+
+   .button[data-trailing="download"]:hover :global(.button-icon),
+   .button[data-trailing="download"][data-state="hover"] :global(.button-icon),
+   .button[data-trailing="arrow-down"]:hover :global(.button-icon) {
+      transform: translateY(2px);
+   }
+
+   .button:active,
+   .button[data-state="pressed"] {
+      transform: translateY(1px);
+   }
+
+   .button:focus-visible,
+   .button[data-state="focus"] {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+   }
+
+   .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
+   }
+</style>

@@ -1,0 +1,594 @@
+---
+import Mark from "@/components/identity/Mark.astro";
+import Button from "@/components/primitives/Button.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import { markHeights, markLockupGap } from "@/data/brand";
+import { contacts, profile } from "@/data/profile";
+import { chromeCopy } from "@/data/site";
+import { currentItem, primaryNav, resumeNav } from "./nav";
+
+interface Props {
+   path?: string | undefined;
+}
+
+const { path = Astro.url.pathname } = Astro.props;
+const activeItem = currentItem([...primaryNav, resumeNav], path);
+const panelItems = [...primaryNav, resumeNav];
+const email = contacts.find((contact) => contact.glyph === "mail");
+const isResumeActive = activeItem === resumeNav;
+const markStyle = [
+   `--mark-height: ${markHeights.header}px`,
+   `--mark-height-condensed: ${markHeights.condensed}px`,
+   `--mark-gap: ${Math.round(markHeights.header * markLockupGap)}px`,
+].join("; ");
+---
+
+<div class="rail-anchor" data-rail-anchor>
+   <span class="rail-sentinel" data-rail-sentinel aria-hidden="true"></span>
+   <header class="rail" data-rail>
+      <div class="wrap rail-inner">
+         <a class="rail-id" href="/" aria-label={`${profile.name}, index`} style={markStyle}>
+            <Mark size={markHeights.header} class="rail-mark" />
+            <span class="rail-name">{profile.name}</span>
+         </a>
+
+         <nav class="rail-nav" aria-label={chromeCopy.primaryNavLabel}>
+            <ul class="rail-list" role="list">
+               {primaryNav.map((item) => {
+                  const isActive = item === activeItem;
+
+                  return (
+                     <li class="rail-item">
+                        <a
+                           class="rail-link"
+                           href={item.href}
+                           aria-current={isActive ? "page" : undefined}
+                        >
+                           {item.label}
+                        </a>
+                        <span
+                           class:list={["rail-via", { "rail-via-active": isActive }]}
+                           aria-hidden="true"
+                        />
+                     </li>
+                  );
+               })}
+            </ul>
+         </nav>
+
+         <div class="rail-actions">
+            <a class="rail-link rail-contact" href={chromeCopy.contactHref}>
+               {chromeCopy.contactLabel}
+            </a>
+            <Button
+               href={resumeNav.href}
+               variant={isResumeActive ? "line" : "solid"}
+               icon="arrow-right"
+               class="rail-resume"
+               aria-current={isResumeActive ? "page" : undefined}
+            >
+               {chromeCopy.resumeLabel}
+            </Button>
+            <a class="rail-menu rail-menu-fallback" href="#footer-nav">
+               <Icon name="menu" size={22} />
+               <span class="visually-hidden">{chromeCopy.menuFallbackLabel}</span>
+            </a>
+            <button
+               class="rail-menu"
+               type="button"
+               aria-expanded="false"
+               aria-controls="site-menu"
+               data-menu-toggle
+               data-label-open={chromeCopy.menuOpenLabel}
+               data-label-close={chromeCopy.menuCloseLabel}
+               hidden
+            >
+               <span class="rail-menu-icons" aria-hidden="true">
+                  <Icon name="menu" size={22} class="rail-menu-open" />
+                  <Icon name="close" size={22} class="rail-menu-close" />
+               </span>
+               <span class="visually-hidden" data-menu-label>
+                  {chromeCopy.menuOpenLabel}
+               </span>
+            </button>
+         </div>
+      </div>
+
+      <div class="rail-panel" id="site-menu" data-menu-panel hidden>
+         <nav class="wrap rail-panel-inner" aria-label={chromeCopy.panelNavLabel}>
+            <ul class="panel-list" role="list">
+               {panelItems.map((item) => {
+                  const isActive = item === activeItem;
+
+                  return (
+                     <li>
+                        <a
+                           class="panel-link"
+                           href={item.href}
+                           aria-current={isActive ? "page" : undefined}
+                        >
+                           <span
+                              class:list={["panel-via", { "panel-via-active": isActive }]}
+                              aria-hidden="true"
+                           />
+                           <span>{item.label}</span>
+                        </a>
+                     </li>
+                  );
+               })}
+            </ul>
+            {email && (
+               <p class="panel-contact">
+                  <span class="kicker">{chromeCopy.contactLabel}</span>
+                  <a class="link panel-email" href={email.href}>
+                     {email.value}
+                  </a>
+               </p>
+            )}
+         </nav>
+      </div>
+   </header>
+</div>
+
+<script>
+   const anchor = document.querySelector<HTMLElement>("[data-rail-anchor]");
+   const rail = document.querySelector<HTMLElement>("[data-rail]");
+   const sentinel = document.querySelector<HTMLElement>("[data-rail-sentinel]");
+   const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+   const panel = document.querySelector<HTMLElement>("[data-menu-panel]");
+   const toggleLabel = document.querySelector<HTMLElement>("[data-menu-label]");
+   const fallback = document.querySelector<HTMLElement>(".rail-menu-fallback");
+
+   function setCondensed(isCondensed: boolean) {
+      if (!rail || !anchor) {
+         return;
+      }
+
+      rail.toggleAttribute("data-condensed", isCondensed);
+      anchor.toggleAttribute("data-condensed", isCondensed);
+   }
+
+   if (sentinel && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+         const hasScrolledPast = entry
+            ? !entry.isIntersecting && entry.boundingClientRect.top < 0
+            : false;
+         setCondensed(hasScrolledPast);
+      });
+
+      observer.observe(sentinel);
+   }
+
+   function focusableInMenu() {
+      const candidates = rail?.querySelectorAll<HTMLElement>(
+         ".rail-id, .rail-resume, [data-menu-toggle], [data-menu-panel] a",
+      );
+
+      return Array.from(candidates ?? []).filter((element) => element.offsetParent !== null);
+   }
+
+   function outsideRail() {
+      return Array.from(document.body.children).filter(
+         (element): element is HTMLElement =>
+            element instanceof HTMLElement && element !== anchor && element.tagName !== "SCRIPT",
+      );
+   }
+
+   function setMenu(isOpen: boolean, shouldRestoreFocus = true) {
+      if (!toggle || !panel || !rail) {
+         return;
+      }
+
+      toggle.setAttribute("aria-expanded", String(isOpen));
+      panel.hidden = !isOpen;
+      rail.toggleAttribute("data-menu-open", isOpen);
+      document.body.toggleAttribute("data-scroll-locked", isOpen);
+      outsideRail().forEach((element) => {
+         element.inert = isOpen;
+      });
+
+      if (toggleLabel) {
+         const openLabel = toggle.dataset.labelOpen ?? "";
+         const closeLabel = toggle.dataset.labelClose ?? "";
+         toggleLabel.textContent = isOpen ? closeLabel : openLabel;
+      }
+
+      if (isOpen) {
+         panel.querySelector<HTMLElement>("a")?.focus();
+      } else if (shouldRestoreFocus) {
+         toggle.focus();
+      }
+   }
+
+   function isMenuOpen() {
+      return toggle?.getAttribute("aria-expanded") === "true";
+   }
+
+   function moveFocusWithinMenu(isBackward: boolean) {
+      const focusable = focusableInMenu();
+      const currentIndex = focusable.indexOf(document.activeElement as HTMLElement);
+      const step = isBackward ? -1 : 1;
+      const nextIndex = (currentIndex + step + focusable.length) % focusable.length;
+      focusable[nextIndex]?.focus();
+   }
+
+   if (toggle && panel && rail) {
+      toggle.hidden = false;
+      fallback?.setAttribute("hidden", "");
+
+      toggle.addEventListener("click", () => {
+         setMenu(!isMenuOpen());
+      });
+
+      document.addEventListener("keydown", (event) => {
+         if (!isMenuOpen()) {
+            return;
+         }
+
+         if (event.key === "Escape") {
+            event.preventDefault();
+            setMenu(false);
+
+            return;
+         }
+
+         if (event.key === "Tab") {
+            event.preventDefault();
+            moveFocusWithinMenu(event.shiftKey);
+         }
+      });
+
+      panel.addEventListener("click", (event) => {
+         const link = (event.target as Element).closest("a");
+
+         if (link) {
+            setMenu(false, false);
+         }
+      });
+
+      const layoutObserver = new ResizeObserver(() => {
+         const isToggleShown = getComputedStyle(toggle).display !== "none";
+
+         if (!isToggleShown && isMenuOpen()) {
+            setMenu(false, false);
+         }
+      });
+
+      layoutObserver.observe(rail);
+   }
+</script>
+
+<style>
+   .rail-anchor {
+      --rail-height: 80px;
+      position: relative;
+      height: var(--rail-height);
+      z-index: 50;
+   }
+
+   .rail-sentinel {
+      position: absolute;
+      top: 100svh;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+   }
+
+   .rail {
+      --bus-y: calc(var(--rail-height) - 1px);
+      position: absolute;
+      inset: 0 0 auto;
+      height: var(--rail-height);
+      container: rail / inline-size;
+      background: var(--surface);
+      view-transition-name: site-header;
+   }
+
+   .rail::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--bus-y);
+      height: 1px;
+      background: var(--rule);
+      pointer-events: none;
+   }
+
+   .rail[data-condensed] {
+      --rail-height: 60px;
+      position: fixed;
+      animation: rail-drop var(--dur-layout) var(--ease-out);
+   }
+
+   .rail[data-menu-open] {
+      position: fixed;
+   }
+
+   .rail-inner {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      height: 100%;
+   }
+
+   .rail-id {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--mark-gap);
+      min-width: 0;
+      min-height: 44px;
+      margin-inline-end: auto;
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .rail-id :global(.rail-mark) {
+      width: auto;
+      height: var(--mark-height);
+      transition: height var(--dur-layout) var(--ease-out);
+   }
+
+   .rail[data-condensed] .rail-id :global(.rail-mark) {
+      height: var(--mark-height-condensed);
+   }
+
+   .rail-name {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+   }
+
+   .rail-id:hover {
+      color: var(--text);
+   }
+
+   .rail-nav {
+      display: none;
+      align-self: stretch;
+   }
+
+   .rail-list {
+      display: flex;
+      gap: 2.5rem;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .rail-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+   }
+
+   .rail-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      margin-inline: -0.3125rem;
+      padding-inline: 0.3125rem;
+      min-height: 44px;
+      color: var(--text);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: color var(--dur-link) var(--ease-out);
+   }
+
+   .rail-link:hover {
+      color: var(--accent);
+   }
+
+   .rail-link[aria-current="page"] {
+      color: var(--accent);
+   }
+
+   .rail-via {
+      position: absolute;
+      left: 50%;
+      top: calc(var(--bus-y) - 3.5px);
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
+      transition: box-shadow var(--dur-link) var(--ease-out);
+   }
+
+   .rail-item:hover .rail-via {
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .rail-via-active {
+      background: var(--signal);
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+      view-transition-name: nav-trace;
+   }
+
+   .rail-via-active::before {
+      content: "";
+      position: absolute;
+      left: 3.25px;
+      bottom: 7px;
+      width: 1.5px;
+      height: calc(var(--rail-height) / 2 - 18px);
+      background: var(--signal);
+      transform-origin: bottom;
+   }
+
+   .rail-actions {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-2);
+   }
+
+   .rail-contact {
+      display: none;
+   }
+
+   .rail-menu {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-inline-end: -10px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--text);
+   }
+
+   .rail-menu-icons {
+      display: grid;
+   }
+
+   .rail-menu-icons :global(.icon) {
+      grid-area: 1 / 1;
+      transition:
+         opacity var(--dur-state) var(--ease-out),
+         transform var(--dur-state) var(--ease-out);
+   }
+
+   .rail-menu :global(.rail-menu-close) {
+      opacity: 0;
+      transform: rotate(-45deg);
+   }
+
+   .rail[data-menu-open] .rail-menu :global(.rail-menu-open) {
+      opacity: 0;
+      transform: rotate(45deg);
+   }
+
+   .rail[data-menu-open] .rail-menu :global(.rail-menu-close) {
+      opacity: 1;
+      transform: none;
+   }
+
+   .rail-panel {
+      position: fixed;
+      inset: var(--rail-height) 0 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface);
+   }
+
+   .rail-panel-inner {
+      display: grid;
+      align-content: start;
+      gap: var(--space-7);
+      padding-block: var(--space-5) var(--space-8);
+   }
+
+   .panel-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .panel-list li {
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .panel-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      min-height: 64px;
+      color: var(--text);
+      font-size: var(--type-project);
+      font-weight: 600;
+      letter-spacing: var(--track-project);
+      text-decoration: none;
+   }
+
+   .panel-link[aria-current="page"] {
+      color: var(--accent);
+   }
+
+   .panel-via {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
+   }
+
+   .panel-via-active {
+      background: var(--signal);
+      box-shadow: none;
+   }
+
+   .panel-contact {
+      display: grid;
+      gap: var(--space-1);
+      font-size: var(--type-body);
+   }
+
+   .panel-email {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      min-height: 44px;
+      overflow-wrap: anywhere;
+   }
+
+   @container rail (max-width: 29.99rem) {
+      .rail-actions :global(.rail-resume) {
+         display: none;
+      }
+   }
+
+   @container rail (max-width: 22.49rem) {
+      .rail-name {
+         display: none;
+      }
+   }
+
+   @container rail (min-width: 64rem) {
+      .rail-inner {
+         gap: 2.5rem;
+      }
+
+      .rail-nav {
+         display: block;
+      }
+
+      .rail-actions {
+         gap: 2rem;
+      }
+
+      .rail-contact {
+         display: inline-flex;
+      }
+
+      .rail-menu,
+      .rail-menu-fallback {
+         display: none;
+      }
+
+      .rail-panel {
+         display: none;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .rail[data-condensed] {
+         animation: none;
+      }
+   }
+
+   @media print {
+      .rail-anchor {
+         display: none;
+      }
+   }
+</style>

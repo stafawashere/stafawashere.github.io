@@ -1,0 +1,264 @@
+---
+import { workCopy } from "@/data/home";
+import { shhhnycModel } from "@/data/projectDetails";
+
+const copy = workCopy.shhhnycDiagram;
+const { baseline, fit, parts } = shhhnycModel;
+const totalOf = (key: "production" | "fitted") => parts.reduce((sum, part) => sum + part[key], 0);
+const productionTotal = totalOf("production");
+const fittedTotal = totalOf("fitted");
+const percent = (value: number, total: number) => Math.round((value / total) * 100);
+const rows = [
+   { label: copy.productionLabel, key: "production" as const, total: productionTotal },
+   { label: copy.fittedLabel, key: "fitted" as const, total: fittedTotal },
+];
+
+const observedWeeks = baseline.windowDays / 7;
+const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)} · n\u00a0=\u00a0${fit.venues}`;
+---
+
+<figure class="quiet">
+   <p class="quiet-label">{copy.sharesLabel}</p>
+   <div class="shares" aria-hidden="true">
+      {rows.map((row) => (
+         <div class="share-row" data-row={row.key}>
+            <span class="share-name">{row.label}</span>
+            <span class="share-bar">
+               {parts
+                  .filter((part) => part[row.key] > 0)
+                  .map((part) => (
+                     <span
+                        class="share-part"
+                        data-part={part.key}
+                        style={`flex-grow: ${part[row.key]}`}
+                     >
+                        <span class="share-part-name">{part.name}</span>
+                        <span class="share-part-value">{percent(part[row.key], row.total)}%</span>
+                     </span>
+                  ))}
+            </span>
+         </div>
+      ))}
+      <ul class="share-key" role="list">
+         {parts.map((part) => (
+            <li data-part={part.key}>{part.name}</li>
+         ))}
+      </ul>
+   </div>
+   <div class="visually-hidden">
+      <table>
+         <caption>{copy.sharesLabel}</caption>
+         <thead>
+            <tr>
+               <th scope="col">{copy.partLabel}</th>
+               {rows.map((row) => (
+                  <th scope="col">{row.label}</th>
+               ))}
+            </tr>
+         </thead>
+         <tbody>
+            {parts.map((part) => (
+               <tr>
+                  <th scope="row">{part.name}</th>
+                  {rows.map((row) => (
+                     <td>{percent(part[row.key], row.total)}%</td>
+                  ))}
+               </tr>
+            ))}
+         </tbody>
+      </table>
+   </div>
+   <p class="fit-line">{fitLine}</p>
+
+   <p class="quiet-label baseline-label">{copy.baselineLabel}</p>
+   <div
+      class="baseline"
+      style={`grid-template-columns: ${observedWeeks}fr ${baseline.priorWeeks}fr`}
+   >
+      <span class="baseline-observed">
+         <span class="baseline-value">{observedWeeks.toFixed(1)}</span>
+         {copy.observedLabel}
+      </span>
+      <span class="baseline-prior">
+         <span class="baseline-value">{baseline.priorWeeks}</span>
+         {copy.priorLabel}
+      </span>
+   </div>
+   <figcaption class="exhibit-caption">{copy.caption}</figcaption>
+</figure>
+
+<style>
+   .quiet {
+      container: shares / inline-size;
+      margin: 0;
+   }
+
+   .quiet-label {
+      margin: 0 0 var(--space-3);
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .shares {
+      display: grid;
+      gap: var(--space-3);
+   }
+
+   .share-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+   }
+
+   .share-name {
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .share-bar {
+      display: flex;
+      gap: 2px;
+      min-height: 32px;
+   }
+
+   .share-part {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-basis: 0;
+      min-width: 0;
+      padding: var(--space-1) var(--space-2);
+      font-size: var(--type-annotation);
+      line-height: 1.2;
+      color: var(--porcelain);
+      background: var(--graphite);
+   }
+
+   .share-part-name {
+      display: none;
+   }
+
+   .share-part-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+   }
+
+   .share-part[data-part="t"],
+   .share-key [data-part="t"]::before {
+      color: var(--graphite);
+      background: var(--titanium);
+   }
+
+   .share-part[data-part="r"],
+   .share-key [data-part="r"]::before {
+      background: var(--amethyst);
+   }
+
+   .share-part[data-part="tp"],
+   .share-key [data-part="tp"]::before {
+      color: var(--graphite);
+      background: color-mix(in srgb, var(--graphite) 40%, var(--ceramic));
+   }
+
+   .share-key [data-part="s"]::before {
+      background: var(--graphite);
+   }
+
+   .share-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--type-annotation);
+      color: var(--text-soft);
+   }
+
+   .share-key li::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: var(--space-2);
+      vertical-align: -1px;
+   }
+
+   .fit-line {
+      margin: var(--space-3) 0 0;
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-soft);
+   }
+
+   .baseline-label {
+      margin-top: var(--space-5);
+   }
+
+   .baseline {
+      display: grid;
+      gap: 2px;
+      font-size: var(--type-annotation);
+      line-height: var(--lh-annotation);
+   }
+
+   .baseline > span {
+      display: grid;
+      align-content: start;
+      gap: 0.125rem;
+      min-width: 0;
+      padding: var(--space-2);
+   }
+
+   .baseline-observed {
+      background: var(--graphite);
+      color: var(--porcelain);
+   }
+
+   .baseline-prior {
+      box-shadow: inset 0 0 0 1px var(--rule-strong);
+      background: var(--surface-raised);
+      color: var(--text);
+   }
+
+   .baseline-value {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+   }
+
+   .exhibit-caption {
+      margin-top: var(--space-4);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   @container shares (min-width: 30rem) {
+      .share-row {
+         grid-template-columns: 7.5rem minmax(0, 1fr);
+         align-items: center;
+      }
+
+      .share-bar {
+         min-height: 44px;
+      }
+
+      .share-part {
+         flex-direction: column;
+         align-items: flex-start;
+         justify-content: center;
+         gap: 0;
+      }
+
+      .share-part-name {
+         display: block;
+         overflow-wrap: normal;
+      }
+
+      .share-key {
+         display: none;
+      }
+   }
+</style>

@@ -1,0 +1,49 @@
+---
+import SectionHead from "@/components/primitives/SectionHead.astro";
+
+type Environment = "editorial" | "engineering" | "research" | "human" | "project";
+
+interface Props {
+   id: string;
+   kicker?: string | undefined;
+   title: string;
+   lede?: string | undefined;
+   env?: Environment | undefined;
+   class?: string | undefined;
+}
+
+const { id, kicker, title, lede, env, class: className } = Astro.props;
+---
+
+<section
+   class:list={["sys-section", className]}
+   id={id}
+   data-env={env}
+   aria-labelledby={`${id}-title`}
+>
+   <div class="wrap sys-inner">
+      <SectionHead id={`${id}-title`} kicker={kicker} title={title} lede={lede} align="split" />
+      <slot />
+   </div>
+</section>
+
+<style>
+   .sys-section {
+      padding-block: var(--space-8);
+   }
+
+   .sys-section + .sys-section:not([data-env]) .sys-inner {
+      padding-top: var(--space-8);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .sys-section + .sys-section:not([data-env]) {
+      padding-top: 0;
+   }
+
+   .sys-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7);
+   }
+</style>

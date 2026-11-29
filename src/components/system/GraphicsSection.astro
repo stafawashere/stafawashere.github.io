@@ -1,0 +1,166 @@
+---
+import ConnectorEdge from "@/components/materials/ConnectorEdge.astro";
+import RegistrationMarks from "@/components/materials/RegistrationMarks.astro";
+import Trace from "@/components/materials/Trace.astro";
+import Via from "@/components/materials/Via.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import { iconNames } from "@/components/primitives/icons";
+import SystemSection from "./SystemSection.astro";
+import { graphicsVocabulary, sectionHeads } from "./content";
+---
+
+<SystemSection id="graphics" env="research" {...sectionHeads.graphics}>
+   <div class="board">
+      <figure class="cell cell-wide">
+         <Trace width={480} height={120} from={[8, 96]} to={[472, 24]} vias="both" />
+         <figcaption>Trace, idle</figcaption>
+      </figure>
+      <figure class="cell cell-wide">
+         <Trace width={480} height={120} from={[8, 96]} to={[472, 24]} lanes={3} active />
+         <figcaption>Bus with active center lane</figcaption>
+      </figure>
+      <figure class="cell">
+         <div class="vias">
+            <Via size={16} />
+            <Via size={16} filled />
+            <Via size={16} active />
+         </div>
+         <figcaption>Via: idle, filled, active</figcaption>
+      </figure>
+      <figure class="cell">
+         <div class="connectors">
+            <ConnectorEdge pads={6} />
+            <ConnectorEdge pads={6} active={[2, 3]} />
+         </div>
+         <figcaption>Connector edge, idle and two pads lit</figcaption>
+      </figure>
+      <figure class="cell">
+         <RegistrationMarks class="reg-demo">
+            <div class="reg-plate" />
+         </RegistrationMarks>
+         <figcaption>Registration marks</figcaption>
+      </figure>
+   </div>
+
+   <ul class="icons" role="list">
+      {iconNames.map((name) => (
+         <li class="icon-cell">
+            <Icon name={name} size={24} />
+            <Icon name={name} size={16} />
+            <span class="t-annotation">{name}</span>
+         </li>
+      ))}
+   </ul>
+
+   <dl class="vocab">
+      {graphicsVocabulary.map((item) => (
+         <div>
+            <dt>{item.name}</dt>
+            <dd>{item.use}</dd>
+         </div>
+      ))}
+   </dl>
+</SystemSection>
+
+<style>
+   .board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--grid-gap);
+   }
+
+   .cell {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: var(--space-4);
+      min-height: 12rem;
+      margin: 0;
+      padding: var(--space-5);
+      background: var(--surface-raised);
+   }
+
+   .cell > :first-child {
+      align-self: center;
+   }
+
+   .cell figcaption {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .vias,
+   .connectors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-6);
+      align-items: center;
+      justify-content: center;
+   }
+
+   .reg-demo {
+      width: 70%;
+      margin: var(--space-4) auto;
+   }
+
+   .reg-plate {
+      aspect-ratio: 16 / 9;
+      background: var(--surface-inset);
+   }
+
+   .icons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+      margin: 0;
+      padding: 0;
+      border-top: var(--hairline) solid var(--rule);
+      border-left: var(--hairline) solid var(--rule);
+   }
+
+   .icon-cell {
+      border-right: var(--hairline) solid var(--rule);
+      border-bottom: var(--hairline) solid var(--rule);
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: start;
+      align-items: end;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      background: var(--surface);
+   }
+
+   .icon-cell .t-annotation {
+      grid-column: 1 / -1;
+   }
+
+   .vocab {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      gap: var(--space-5) var(--grid-gap);
+      margin: 0;
+   }
+
+   .vocab dt {
+      font-weight: 600;
+      font-size: var(--type-secondary);
+   }
+
+   .vocab dd {
+      margin-top: var(--space-1);
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 1024px) {
+      .board {
+         grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+
+      .cell {
+         grid-column: span 2;
+      }
+
+      .cell-wide {
+         grid-column: span 3;
+      }
+   }
+</style>

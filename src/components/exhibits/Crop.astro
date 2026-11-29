@@ -1,0 +1,80 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Region {
+   x: number;
+   y: number;
+   width: number;
+   height: number;
+}
+
+interface Props {
+   src: ImageMetadata;
+   alt: string;
+   region: Region;
+   displayWidth: number;
+   pixelated?: boolean | undefined;
+   eager?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const {
+   src,
+   alt,
+   region,
+   displayWidth,
+   pixelated = false,
+   eager = false,
+   class: className,
+} = Astro.props;
+
+const cropWidth = src.width * region.width;
+const cropHeight = src.height * region.height;
+const scale = 1 / region.width;
+const neededWidth = Math.min(src.width, Math.round(displayWidth * scale * 2));
+const candidateWidths = [480, 800, 1200, neededWidth];
+const widths = candidateWidths
+   .filter((width) => width <= neededWidth)
+   .filter((width, index, list) => list.indexOf(width) === index);
+const phoneViewportShare = Math.round(92 * scale);
+const sizes = `(max-width: 719px) ${phoneViewportShare}vw, ${Math.round(displayWidth * scale)}px`;
+const style = [
+   `--crop-ratio: ${cropWidth} / ${cropHeight}`,
+   `--crop-scale: ${scale * 100}%`,
+   `--crop-left: ${(-region.x / region.width) * 100}%`,
+   `--crop-top: ${(-region.y / region.height) * 100}%`,
+].join("; ");
+---
+
+<div class:list={["crop", className, { pixelated }]} style={style}>
+   <Image
+      src={src}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+   />
+</div>
+
+<style>
+   .crop {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: var(--crop-ratio);
+   }
+
+   .crop img {
+      position: absolute;
+      top: var(--crop-top);
+      left: var(--crop-left);
+      width: var(--crop-scale);
+      max-width: none;
+      height: auto;
+   }
+
+   .pixelated img {
+      image-rendering: pixelated;
+   }
+</style>

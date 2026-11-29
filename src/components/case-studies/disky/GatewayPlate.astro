@@ -1,0 +1,98 @@
+---
+import type { EvidenceItem } from "@/data/types";
+import { diskyLabels } from "@/data/caseStudies/labels";
+
+interface Props {
+   endpoint: string;
+   evidence: EvidenceItem[];
+}
+
+const { endpoint, evidence } = Astro.props;
+const [address = endpoint, query] = endpoint.split("?");
+---
+
+<figure class="plate">
+   <div class="plate-socket material-graphite chamfer" data-chamfer="l">
+      <p class="plate-label">{diskyLabels.endpoint}</p>
+      <code class="plate-endpoint">
+         {address}
+         <wbr />
+         {query && <span class="plate-query">?{query}</span>}
+      </code>
+   </div>
+   <figcaption>
+      <dl class="plate-evidence">
+         {evidence.map((item) => (
+            <div>
+               <dt>{item.label}</dt>
+               <dd>{item.value}</dd>
+            </div>
+         ))}
+      </dl>
+   </figcaption>
+</figure>
+
+<style>
+   .plate {
+      display: grid;
+      gap: var(--space-5);
+      margin: 0;
+   }
+
+   .plate-socket {
+      display: grid;
+      gap: var(--space-3);
+      padding: var(--space-5) var(--space-5) var(--space-6);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         2px 3px 10px -4px var(--edge-shadow);
+   }
+
+   .plate-label {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .plate-endpoint {
+      font-size: clamp(0.9375rem, 0.8rem + 0.6vw, 1.25rem);
+      line-height: 1.45;
+      color: var(--text);
+      overflow-wrap: anywhere;
+   }
+
+   .plate-query {
+      display: inline-block;
+      color: var(--accent);
+   }
+
+   .plate-evidence {
+      display: grid;
+      margin: 0;
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .plate-evidence div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--space-4);
+      padding-block: var(--space-3);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .plate-evidence dt {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .plate-evidence dd {
+      margin: 0;
+      font-size: var(--type-project);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: var(--track-project);
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      text-align: right;
+   }
+</style>

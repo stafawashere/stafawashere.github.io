@@ -1,0 +1,13 @@
+---
+interface Props {
+   as?: "p" | "span" | "div" | "h2" | "h3" | undefined;
+   data?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const { as: Tag = "p", data = false, class: className } = Astro.props;
+---
+
+<Tag class:list={["kicker", { "kicker-data": data }, className]}>
+   <slot />
+</Tag>

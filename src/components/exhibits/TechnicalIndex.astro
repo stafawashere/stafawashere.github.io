@@ -1,0 +1,224 @@
+---
+import { projects } from "@/data/projects";
+import { archivePage } from "@/data/work";
+
+const columns = archivePage.indexColumns;
+---
+
+<div class="index-wrap">
+   <table class="index" role="table">
+      <caption class="visually-hidden">{archivePage.indexCaption}</caption>
+      <thead role="rowgroup">
+         <tr role="row">
+            <th scope="col" role="columnheader">
+               {columns.project}
+            </th>
+            <th scope="col" role="columnheader">
+               {columns.discipline}
+            </th>
+            <th scope="col" role="columnheader">
+               {columns.role}
+            </th>
+            <th scope="col" role="columnheader">
+               {columns.stack}
+            </th>
+            <th scope="col" role="columnheader">
+               {columns.period}
+            </th>
+            <th scope="col" role="columnheader">
+               {columns.links}
+            </th>
+         </tr>
+      </thead>
+      <tbody role="rowgroup">
+         {projects.map((project) => (
+            <tr
+               role="row"
+               data-caps={project.capabilities.join(" ")}
+               style={`view-transition-name: row-${project.slug}`}
+            >
+               <th scope="row" role="rowheader" class="cell-project">
+                  <a class="link tap-target" href={project.url}>
+                     {project.name}
+                  </a>
+                  {project.team && <span class="cell-team">{project.team}</span>}
+               </th>
+               <td role="cell" class="cell-discipline" data-label={columns.discipline}>
+                  {project.discipline}
+               </td>
+               <td role="cell" class="cell-role" data-label={columns.role}>
+                  {project.role}
+               </td>
+               <td role="cell" class="cell-stack" data-label={columns.stack}>
+                  {project.stack.join(", ")}
+               </td>
+               <td role="cell" class="cell-period" data-label={columns.period}>
+                  {project.period}
+               </td>
+               <td role="cell" class="cell-links" data-label={columns.links}>
+                  <ul role="list">
+                     {project.links.map((link) => (
+                        <li>
+                           <a class="link" href={link.href}>
+                              {link.label}
+                              <span class="visually-hidden">, {project.name}</span>
+                           </a>
+                        </li>
+                     ))}
+                  </ul>
+               </td>
+            </tr>
+         ))}
+      </tbody>
+   </table>
+</div>
+
+<style>
+   .index-wrap {
+      container-type: inline-size;
+      container-name: index;
+   }
+
+   .index {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .index th,
+   .index td {
+      padding: var(--space-4) var(--space-4) var(--space-4) 0;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--rule);
+   }
+
+   .index thead th {
+      padding-block: var(--space-3);
+      font-size: var(--type-data);
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--rule-strong);
+   }
+
+   .cell-project {
+      width: 15%;
+      font-weight: 600;
+   }
+
+   .cell-team {
+      display: block;
+      font-size: var(--type-data);
+      font-weight: 400;
+      color: var(--text-muted);
+   }
+
+   .cell-discipline {
+      width: 12%;
+      color: var(--text);
+   }
+
+   .cell-role {
+      width: 30%;
+      color: var(--text-soft);
+   }
+
+   .cell-stack {
+      width: 18%;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-soft);
+   }
+
+   .cell-period {
+      width: 9%;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      white-space: nowrap;
+      color: var(--text-muted);
+   }
+
+   .cell-links ul {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .cell-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+   }
+
+   @container index (max-width: 56rem) {
+      .index thead {
+         position: absolute;
+         width: 1px;
+         height: 1px;
+         overflow: hidden;
+         clip-path: inset(50%);
+      }
+
+      .index,
+      .index tbody,
+      .index tr,
+      .index th,
+      .index td {
+         display: block;
+         width: auto;
+      }
+
+      .index tr {
+         display: grid;
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+         gap: var(--space-3) var(--space-5);
+         padding-block: var(--space-5);
+         border-bottom: 1px solid var(--rule);
+      }
+
+      .index th,
+      .index td {
+         padding: 0;
+         border: 0;
+      }
+
+      .index td::before {
+         content: attr(data-label);
+         display: block;
+         font-family: var(--font-sans);
+         font-size: var(--type-data);
+         color: var(--text-muted);
+      }
+
+      .cell-project,
+      .cell-role {
+         grid-column: 1 / -1;
+      }
+
+      .cell-project {
+         font-size: var(--type-body);
+      }
+
+      .cell-links {
+         grid-column: 1 / -1;
+      }
+
+      .cell-links ul {
+         display: flex;
+         flex-wrap: wrap;
+         gap: 0 var(--space-5);
+      }
+
+      .cell-links a {
+         min-height: 44px;
+      }
+   }
+
+   @container index (max-width: 29.9375rem) {
+      .index tr {
+         grid-template-columns: minmax(0, 1fr);
+      }
+   }
+</style>

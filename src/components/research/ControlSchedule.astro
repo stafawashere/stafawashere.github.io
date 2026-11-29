@@ -1,0 +1,211 @@
+---
+import type { Knob } from "@/data/research/study";
+import type { RunFrame } from "@/data/research/runs";
+import { controlLabels, readField } from "@/data/research/copy";
+import { VIEW_HEIGHT, VIEW_WIDTH, linePath, xFor } from "./plot";
+
+interface Props {
+   knobs: Knob[];
+   frames: RunFrame[];
+   peak: number;
+   headers: { name: string; inModel: string; role: string; atPeak: string; schedule: string };
+}
+
+const { knobs, frames, peak, headers } = Astro.props;
+
+const sparkFor = (knobName: string) => {
+   const control = controlLabels.find((entry) => entry.knob === knobName);
+
+   if (!control) {
+      return undefined;
+   }
+
+   const values = frames.map((row) => readField(row, control.key) ?? null);
+   const numbers = values.filter((value): value is number => value !== null);
+   const min = Math.min(...numbers);
+   const max = Math.max(...numbers);
+   const isFlat = max === min;
+   const domain = isFlat ? { min: min - 1, max: max + 1 } : { min, max };
+
+   return { path: linePath(values, domain), isFlat };
+};
+
+const peakX = xFor(peak, frames.length);
+const isMeasured = (text: string) => /^[\d−-]/.test(text);
+---
+
+<div class="schedule">
+   <table class="schedule-table">
+      <thead>
+         <tr>
+            <th scope="col">{headers.name}</th>
+            <th scope="col">{headers.inModel}</th>
+            <th scope="col">{headers.role}</th>
+            <th scope="col">{headers.schedule}</th>
+            <th scope="col">{headers.atPeak}</th>
+         </tr>
+      </thead>
+      <tbody>
+         {knobs.map((knob) => {
+            const spark = sparkFor(knob.name);
+
+            return (
+               <tr>
+                  <th scope="row" class="mono">
+                     {knob.name}
+                  </th>
+                  <td>{knob.inModel}</td>
+                  <td>{knob.role}</td>
+                  <td class="schedule-spark-cell" aria-hidden="true">
+                     {spark && (
+                        <svg
+                           class="schedule-spark"
+                           viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+                           preserveAspectRatio="none"
+                           data-flat={spark.isFlat ? "" : undefined}
+                        >
+                           <line
+                              class="schedule-peak"
+                              x1={peakX}
+                              x2={peakX}
+                              y1="0"
+                              y2={VIEW_HEIGHT}
+                           />
+                           <path class="schedule-line" d={spark.path} />
+                        </svg>
+                     )}
+                  </td>
+                  <td class:list={{ mono: isMeasured(knob.atPeak) }}>{knob.atPeak}</td>
+               </tr>
+            );
+         })}
+      </tbody>
+   </table>
+</div>
+
+<style>
+   .schedule {
+      container-type: inline-size;
+      overflow-x: auto;
+   }
+
+   .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .schedule-table th,
+   .schedule-table td {
+      padding: var(--space-3) var(--space-4) var(--space-3) 0;
+      border-bottom: var(--hairline) solid var(--rule);
+      text-align: start;
+      vertical-align: top;
+   }
+
+   .schedule-table thead th {
+      padding-block: 0 var(--space-2);
+      border-bottom-color: var(--rule-strong);
+      font-size: var(--type-data);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .schedule-table tbody th {
+      font-size: var(--type-data);
+      font-weight: 400;
+      color: var(--text);
+   }
+
+   .schedule-table td {
+      color: var(--text-soft);
+   }
+
+   .schedule-table td.mono {
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+
+   .schedule-spark-cell {
+      width: 8rem;
+      vertical-align: middle;
+   }
+
+   .schedule-spark {
+      display: block;
+      width: 8rem;
+      height: 28px;
+      overflow: visible;
+   }
+
+   .schedule-line {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+   }
+
+   .schedule-peak {
+      stroke: var(--rule-strong);
+      stroke-width: 1;
+      stroke-dasharray: 2 3;
+      vector-effect: non-scaling-stroke;
+   }
+
+   @container (max-width: 44rem) {
+      .schedule-table thead {
+         display: none;
+      }
+
+      .schedule-table,
+      .schedule-table tbody {
+         display: block;
+      }
+
+      .schedule-table tr {
+         display: grid;
+         grid-template-columns: minmax(0, 1fr) 6rem;
+         gap: var(--space-1) var(--space-4);
+         padding-block: var(--space-4);
+         border-bottom: var(--hairline) solid var(--rule);
+      }
+
+      .schedule-table th,
+      .schedule-table td {
+         padding: 0;
+         border: 0;
+      }
+
+      .schedule-table tr > :nth-child(1) {
+         grid-column: 1;
+         grid-row: 1;
+      }
+
+      .schedule-table tr > :nth-child(2) {
+         grid-column: 1 / -1;
+         grid-row: 3;
+      }
+
+      .schedule-table tr > :nth-child(3) {
+         grid-column: 1 / -1;
+         grid-row: 4;
+      }
+
+      .schedule-table tr > :nth-child(4) {
+         grid-column: 2;
+         grid-row: 1;
+         align-self: center;
+         width: auto;
+      }
+
+      .schedule-table tr > :nth-child(5) {
+         grid-column: 1 / -1;
+         grid-row: 2;
+      }
+
+      .schedule-spark {
+         width: 100%;
+      }
+   }
+</style>

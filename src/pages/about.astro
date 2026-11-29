@@ -1,0 +1,43 @@
+---
+import AboutClosing from "@/components/editorial/AboutClosing.astro";
+import AboutOpening from "@/components/editorial/AboutOpening.astro";
+import ApproachSection from "@/components/editorial/ApproachSection.astro";
+import CompetencyExplorer from "@/components/editorial/CompetencyExplorer.astro";
+import EducationRecord from "@/components/editorial/EducationRecord.astro";
+import JourneySection from "@/components/editorial/JourneySection.astro";
+import ServiceSection from "@/components/editorial/ServiceSection.astro";
+import Seam from "@/components/materials/Seam.astro";
+import { routeInfo } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { aboutStructuredData } from "@/lib/structured-data";
+
+const route = routeInfo("/about");
+---
+
+<BaseLayout
+   title={route.title}
+   description={route.description}
+   env="human"
+   ogType="profile"
+   structuredData={aboutStructuredData()}
+   footerSeamFrom="editorial"
+>
+   <AboutOpening />
+   <ApproachSection />
+   <ServiceSection />
+   <Seam from="human" to="editorial" at={3} />
+   <div class="about-record" data-env="editorial">
+      <JourneySection />
+      <EducationRecord />
+      <CompetencyExplorer />
+      <AboutClosing />
+   </div>
+</BaseLayout>
+
+<style>
+   .about-record {
+      margin-bottom: calc(var(--space-9) * -1);
+      padding-bottom: var(--space-9);
+      background: var(--surface);
+   }
+</style>

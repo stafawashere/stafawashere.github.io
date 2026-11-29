@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { materials, swatches } from "@/data/identity";
-import { figureFrames, rmseSeries } from "@/data/research";
+import { materialSpecs, pigments } from "@/components/system/content";
+import { figureFrames, rmseSeries } from "@/data/research/study";
 
 // Vitest returns CSS imports empty, so the token file is read from disk.
 const tokensUrl = new URL("../src/styles/tokens.css", import.meta.url);
 const tokensCss = readFileSync(tokensUrl, "utf8");
+const materialsUrl = new URL("../src/styles/materials.css", import.meta.url);
+const materialsCss = readFileSync(materialsUrl, "utf8");
 
 function tokenValue(token: string): string | undefined {
    const match = tokensCss.match(new RegExp(`${token}:\\s*(#[0-9a-fA-F]{6})`));
@@ -32,14 +34,14 @@ describe("research figure frames", () => {
 
 describe("identity sheet", () => {
    it("prints the same hex as the token each swatch paints with", () => {
-      for (const swatch of swatches) {
+      for (const swatch of pigments) {
          expect(tokenValue(swatch.token), swatch.name).toBe(swatch.hex.toLowerCase());
       }
    });
 
-   it("paints materials with tokens that exist", () => {
-      for (const material of materials) {
-         expect(tokenValue(material.token), material.name).toBeDefined();
+   it("documents materials with classes that exist", () => {
+      for (const material of materialSpecs) {
+         expect(materialsCss, material.name).toContain(`.${material.className}`);
       }
    });
 });

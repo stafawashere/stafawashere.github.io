@@ -1,125 +1,149 @@
-import type { Role, School, SkillGroup, WeeklyLoad } from "./types";
+import { linkNyc } from "./service";
+import type { ChronologyLane, ExperienceEntry, Role } from "./types";
 
-export const roles: Role[] = [
+export { family, linkNyc, muna } from "./service";
+export { schools, skills } from "./education";
+
+export const lanes: ChronologyLane[] = [
+   { id: "freelance", label: "Freelance" },
+   { id: "merge-box", label: "Merge Box" },
+   { id: "allusion", label: "Allusion" },
+   { id: "linknyc", label: "LinkNYC" },
+   { id: "research", label: "Research" },
+];
+
+export const experience: ExperienceEntry[] = [
    {
-      title: "Programmer, Live Operations",
-      org: "Merge Box · Roblox",
-      shortName: "Merge Box",
-      period: "Feb 2024–Aug 2026",
-      start: "2024-02",
-      end: "2026-08",
-      hoursPerWeek: 15,
-      summary:
-         "One of five developers on games with more than 78 million combined visits. I ran the weekly live update: debugging, patching exploits, adding gameplay mechanics and checking server performance.",
-      highlight: true,
-   },
-   {
+      id: "freelance",
+      lane: "freelance",
       title: "Freelance Programmer",
       org: "Self-employed",
-      shortName: "Freelance",
       period: "2021–Aug 2026",
       start: "2021",
       end: "2026-08",
       hoursPerWeek: 6,
       summary:
          "REST APIs, custom Discord bots, marketplace tools and full Roblox games for more than 100 clients. I scoped each job and maintained it after launch.",
-   },
-];
-
-export const linkNyc = {
-   program: "NYC DOE Workplace Challenge · with LinkNYC",
-   period: "Mar–Apr 2026",
-   title: "Security Analyst",
-   brief: "Team project securing the public Wi-Fi on LinkNYC kiosks.",
-   summary:
-      "Six-week team project securing public Wi-Fi across 1,700+ kiosks. We ranked threats P0 to P3, built a five-layer defense, wrote incident-response playbooks and presented to an industry stakeholder.",
-   kiosks: 1700,
-   kiosksPerDot: 10,
-   weeks: 6,
-   stages: [
-      { id: "rank", label: "Ranked threats", detail: "P0 to P3" },
-      { id: "defend", label: "Built the defense", detail: "Five layers deep" },
-      { id: "respond", label: "Wrote playbooks", detail: "Incident response" },
-      { id: "present", label: "Presented", detail: "To an industry stakeholder" },
-   ],
-   frameworks: ["NIST", "ISO 27001", "IEC 62443", "OWASP IoT"],
-};
-
-export const muna = {
-   title: "MUNA Manhattan Youth",
-   role: "Associate member",
-   period: "2022–present",
-   hoursPerWeek: 4,
-   summary:
-      "Plan weekly youth gatherings with the chapter president, run monthly events and record donations. I mentor 20 younger members, and helped renovate the chapter’s first Manhattan masjid before its opening for 50+ people.",
-   mentees: 20,
-   openingAttendance: "50+",
-};
-
-export const family = {
-   title: "Family responsibilities",
-   role: "Bengali-speaking household",
-   period: "Ongoing",
-   hoursPerWeek: 15,
-   summary:
-      "I handle English-language paperwork for a Bengali-speaking household (taxes, work filings, medical appointments, lease and bills) and care for a younger brother and grandmother.",
-   paperwork: ["Taxes", "Work filings", "Medical", "Lease", "Bills"],
-   caredFor: ["Younger brother", "Grandmother"],
-};
-
-export const HOURS_SCALE_MAX = 15;
-
-export const weeklyHours: WeeklyLoad[] = [
-   { label: "Merge Box live ops", when: "2024–26", hours: 15, tone: "work" },
-   { label: "Family responsibilities", when: "ongoing", hours: 15, tone: "care" },
-   { label: "Perception research", when: "2026–", hours: 10, tone: "work" },
-   { label: "Allusion", when: "2025–26", hours: 10, tone: "work" },
-   { label: "Freelance", when: "2021–26", hours: 6, tone: "work" },
-   { label: "MUNA youth chapter", when: "2022–", hours: 4, tone: "care" },
-];
-
-export const schools: School[] = [
-   {
-      name: "High School of Arts and Technology",
-      period: "Class of 2027",
-      summary:
-         "AP exams: Computer Science Principles 4, Precalculus 4, US History 4. Cumulative average 82.96 (weighted); junior spring 89.46, my strongest term.",
-   },
-   {
-      name: "Borough of Manhattan Community College",
-      period: "Sep 2025–May 2027 · FutureReady NYC dual enrollment",
-      summary:
-         "CSC 101, Principles of Information and Computer Science: grade 100. AP Computer Science A in progress.",
-   },
-];
-
-export const skills: SkillGroup[] = [
-   { label: "Languages", items: ["Python", "TypeScript", "JavaScript", "Lua (Roblox)", "SQL"] },
-   {
-      label: "Tools",
-      items: [
-         "PyTorch",
-         "Stable Diffusion",
-         "React",
-         "Next.js",
-         "Node.js",
-         "Express",
-         "Prisma",
-         "PostgreSQL",
-         "SQLite",
-         "Socket.IO",
-         "Tailwind CSS",
-         "Git",
+      contributions: [
+         "Built REST APIs, custom Discord bots, marketplace tools and full Roblox games",
+         "Worked with more than 100 clients",
+         "Scoped each job and maintained it after launch",
       ],
+      teamScope: "Solo, one client at a time",
+      isTeamWork: false,
+      related: [],
+      href: "/about#experience",
    },
    {
-      label: "Areas",
-      items: [
-         "Reverse engineering",
-         "game security and anti-cheat",
-         "WebSocket and REST APIs",
-         "computational experiments on perception",
+      id: "merge-box",
+      lane: "merge-box",
+      title: "Programmer, Live Operations",
+      org: "Merge Box · Roblox",
+      period: "Feb 2024–Aug 2026",
+      start: "2024-02",
+      end: "2026-08",
+      hoursPerWeek: 15,
+      summary:
+         "One of five developers on games with more than 78 million combined visits. I ran the weekly live update: debugging, patching exploits, adding gameplay mechanics and checking server performance.",
+      contributions: [
+         "Ran the weekly live update",
+         "Debugged and patched exploits",
+         "Added gameplay mechanics",
+         "Checked server performance",
       ],
+      teamScope: "One of five developers. The 78M+ visits belong to the whole team's games.",
+      isTeamWork: true,
+      related: [],
+      href: "/about#experience",
    },
-   { label: "Spoken", items: ["English", "Bengali (fluent)"] },
+   {
+      id: "allusion",
+      lane: "allusion",
+      title: "Security Researcher",
+      org: "Allusion",
+      period: "Jul 2025–Mar 2026",
+      start: "2025-07",
+      end: "2026-03",
+      hoursPerWeek: 10,
+      summary:
+         "Client-side research on Rivals, a competitive Roblox shooter. Six findings, each with a server-side fix, all reported and patched before publication.",
+      contributions: [
+         "Examined the anti-cheat, combat and rendering code from the client side",
+         "Wrote a server-side fix for each of six findings",
+         "All six reported and patched before publication",
+      ],
+      teamScope: "Solo",
+      isTeamWork: false,
+      related: ["allusion"],
+      href: "/work/allusion",
+   },
+   {
+      id: "linknyc",
+      lane: "linknyc",
+      title: linkNyc.title,
+      org: "NYC DOE Workplace Challenge with LinkNYC",
+      period: linkNyc.period,
+      start: "2026-03",
+      end: "2026-04",
+      summary: linkNyc.summary,
+      contributions: linkNyc.points,
+      teamScope: "Student team project. Every item here was done together.",
+      isTeamWork: true,
+      related: [],
+      href: "/about#experience",
+   },
+   {
+      id: "research",
+      lane: "research",
+      title: "Independent Researcher",
+      org: "Psychedelic Vision Study",
+      period: "Jun 2026–present",
+      start: "2026-06",
+      end: null,
+      hoursPerWeek: 10,
+      summary:
+         "Experiments on how a frozen Stable Diffusion 1.5 model responds to brain-inspired controls, published as a preprint with the code, frames and measurements.",
+      contributions: [
+         "Set the question, controls and pass/fail thresholds before the runs",
+         "Ran three seeds of 40 frames and reported every check, including the four that missed",
+         "Published the preprint on Zenodo with the code and recorded data",
+      ],
+      teamScope: "Solo, with AI tools for coding, research assistance and drafting",
+      isTeamWork: false,
+      related: ["psychedelic-vision-study"],
+      href: "/research/psychedelic-model",
+   },
 ];
+
+const legacyRoleOrder: { id: string; shortName: string; highlight?: boolean }[] = [
+   { id: "merge-box", shortName: "Merge Box", highlight: true },
+   { id: "freelance", shortName: "Freelance" },
+];
+
+export const roles: Role[] = legacyRoleOrder.map(({ id, shortName, highlight }) => {
+   const entry = experience.find((candidate) => candidate.id === id);
+
+   if (!entry?.end) {
+      throw new Error(`Missing finished experience entry ${id}`);
+   }
+
+   const role: Role = {
+      title: entry.title,
+      org: entry.org,
+      shortName,
+      period: entry.period,
+      start: entry.start,
+      end: entry.end,
+      summary: entry.summary,
+   };
+
+   if (entry.hoursPerWeek !== undefined) {
+      role.hoursPerWeek = entry.hoursPerWeek;
+   }
+
+   if (highlight) {
+      role.highlight = true;
+   }
+
+   return role;
+});

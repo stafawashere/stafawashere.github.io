@@ -1,0 +1,38 @@
+---
+import { Image } from "astro:assets";
+import mark from "@/assets/brand/mark.png";
+
+interface Props {
+   size?: number | undefined;
+   label?: string | undefined;
+   class?: string | undefined;
+   loading?: "eager" | "lazy" | undefined;
+}
+
+const { size = 32, label, class: className, loading = "eager" } = Astro.props;
+const aspectRatio = mark.width / mark.height;
+const renderedWidth = Math.round(size * aspectRatio);
+const isDecorative = !label;
+const pixelDensities = [1, 2, 3];
+---
+
+<Image
+   src={mark}
+   alt={label ?? ""}
+   width={renderedWidth}
+   height={size}
+   widths={pixelDensities.map((density) => renderedWidth * density)}
+   sizes={`${renderedWidth}px`}
+   format="webp"
+   loading={loading}
+   class:list={["mark", className]}
+   aria-hidden={isDecorative ? "true" : undefined}
+/>
+
+<style>
+   .mark {
+      flex: none;
+      display: block;
+      width: auto;
+   }
+</style>

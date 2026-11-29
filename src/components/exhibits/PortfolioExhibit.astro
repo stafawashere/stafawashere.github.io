@@ -1,0 +1,211 @@
+---
+import Mark from "@/components/identity/Mark.astro";
+import RegistrationMarks from "@/components/materials/RegistrationMarks.astro";
+import { pigments } from "@/components/system/content";
+import { projectBySlug } from "@/data/projects";
+import { exhibitLabels } from "@/data/work";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("portfolio");
+const labels = exhibitLabels.portfolio;
+const chamferSizes = ["--chamfer-s", "--chamfer-m", "--chamfer-l"];
+---
+
+<ExhibitFrame project={project} env="editorial" caption={labels.caption} shape="square">
+   <div class="spec">
+      <RegistrationMarks class="spec-mark" offset={10} length={12}>
+         <Mark size={112} />
+         <span class="dimension" aria-hidden="true"></span>
+      </RegistrationMarks>
+
+      <dl class="spec-table">
+         <div class="spec-row">
+            <dt>{labels.palette}</dt>
+            <dd>
+               <ul class="swatches" role="list">
+                  {pigments.map((pigment) => (
+                     <li style={`--swatch: var(${pigment.token})`} title={pigment.name}>
+                        <span class="visually-hidden">{pigment.name}</span>
+                     </li>
+                  ))}
+               </ul>
+            </dd>
+         </div>
+         <div class="spec-row">
+            <dt>{labels.type}</dt>
+            <dd>
+               <ul class="families" role="list">
+                  {labels.families.map((family) => (
+                     <li class={`family-${family.token}`}>
+                        <span class="specimen" aria-hidden="true">
+                           {labels.specimen}
+                        </span>
+                        <span class="family-name">{family.name}</span>
+                     </li>
+                  ))}
+               </ul>
+            </dd>
+         </div>
+         <div class="spec-row">
+            <dt>{labels.chamfer}</dt>
+            <dd>
+               <ul class="chamfers" role="list">
+                  {chamferSizes.map((token) => (
+                     <li style={`--size: var(${token})`}>
+                        <span class="chamfer-tile" aria-hidden="true"></span>
+                        <code>{token}</code>
+                     </li>
+                  ))}
+               </ul>
+            </dd>
+         </div>
+      </dl>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .spec {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1rem, 6cqi, 3rem);
+      padding: clamp(1rem, 6cqi, 3rem);
+      background:
+         linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 24px 24px,
+         linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / 24px 24px,
+         var(--surface-raised);
+   }
+
+   .spec :global(.spec-mark) {
+      padding: 12px;
+      color: var(--text);
+      background: var(--surface-raised);
+   }
+
+   .dimension {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: -22px;
+      border-top: 1px solid var(--rule-strong);
+   }
+
+   .dimension::before,
+   .dimension::after {
+      content: "";
+      position: absolute;
+      top: -5px;
+      height: 9px;
+      border-left: 1px solid var(--rule-strong);
+   }
+
+   .dimension::before {
+      left: 0;
+   }
+
+   .dimension::after {
+      right: 0;
+   }
+
+   .spec-table {
+      display: grid;
+      min-width: 0;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      background: var(--surface-raised);
+      box-shadow: 0 0 0 1px var(--rule-strong);
+   }
+
+   .spec-row {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .spec-row dt {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .swatches,
+   .families,
+   .chamfers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .swatches li {
+      width: 22px;
+      height: 22px;
+      background: var(--swatch);
+      box-shadow: inset 0 0 0 1px var(--rule-strong);
+   }
+
+   .families {
+      gap: var(--space-4);
+   }
+
+   .families li {
+      display: grid;
+      gap: 0.125rem;
+   }
+
+   .specimen {
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--text);
+   }
+
+   .family-sans .specimen {
+      font-family: var(--font-sans);
+      font-weight: 600;
+   }
+
+   .family-serif .specimen {
+      font-family: var(--font-serif);
+      font-style: italic;
+   }
+
+   .family-mono .specimen {
+      font-family: var(--font-mono);
+   }
+
+   .family-name {
+      font-size: var(--type-data);
+      color: var(--text-soft);
+   }
+
+   .chamfers {
+      align-items: end;
+      gap: var(--space-4);
+   }
+
+   .chamfers li {
+      display: grid;
+      gap: var(--space-1);
+      justify-items: start;
+   }
+
+   .chamfer-tile {
+      width: calc(var(--size) * 2.5);
+      height: calc(var(--size) * 2.5);
+      background: var(--text);
+      clip-path: polygon(0 0, calc(100% - var(--size)) 0, 100% var(--size), 100% 100%, 0 100%);
+   }
+
+   .chamfers code {
+      overflow-wrap: anywhere;
+      font-size: var(--type-data);
+      color: var(--text-soft);
+   }
+
+   @container art (max-width: 30rem) {
+      .spec {
+         grid-template-columns: minmax(0, 1fr);
+         justify-items: start;
+      }
+   }
+</style>

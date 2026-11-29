@@ -1,0 +1,186 @@
+---
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import type { Project } from "@/data/types";
+import { crumbs } from "./meta";
+
+export interface BriefItem {
+   label: string;
+   text?: string | undefined;
+   items?: readonly string[] | undefined;
+}
+
+interface Props {
+   project: Project;
+   kicker: string;
+   title: string;
+   lede: string;
+   brief: BriefItem[];
+   wideAside?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const { project, kicker, title, lede, brief, wideAside = false, class: className } = Astro.props;
+const hasAside = Astro.slots.has("aside");
+const hasActions = Astro.slots.has("actions");
+---
+
+<header class:list={["case-opening wrap", className]} id="brief">
+   <Breadcrumbs items={crumbs(project)} />
+   <div class:list={["opening-grid", { "has-aside": hasAside, "wide-aside": wideAside }]}>
+      <div class="opening-title">
+         <Kicker>{kicker}</Kicker>
+         <h1 class="t-headline">{title}</h1>
+         <p class="lede">{lede}</p>
+         {hasActions && (
+            <div class="opening-actions">
+               <slot name="actions" />
+            </div>
+         )}
+      </div>
+      {hasAside && (
+         <div class="opening-aside">
+            <slot name="aside" />
+         </div>
+      )}
+   </div>
+   <dl class="brief" style={`--brief-count: ${brief.length};`}>
+      {brief.map((entry) => (
+         <div class="brief-cell">
+            <dt>{entry.label}</dt>
+            <dd>
+               {entry.text && <p>{entry.text}</p>}
+               {entry.items && (
+                  <ul role="list" class="brief-list">
+                     {entry.items.map((item) => (
+                        <li>{item}</li>
+                     ))}
+                  </ul>
+               )}
+            </dd>
+         </div>
+      ))}
+   </dl>
+</header>
+
+<style>
+   .case-opening {
+      display: grid;
+      gap: var(--space-6);
+      padding-block: var(--space-4) var(--space-8);
+   }
+
+   .opening-grid {
+      display: grid;
+      gap: var(--space-7);
+      align-items: start;
+   }
+
+   .opening-title {
+      display: grid;
+      gap: var(--space-4);
+      max-width: 26em;
+   }
+
+   .opening-title h1 {
+      max-width: 12em;
+   }
+
+   .opening-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-5);
+      margin-top: var(--space-2);
+   }
+
+   .brief {
+      display: grid;
+      margin: 0;
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .brief-cell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+      padding-block: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .brief dt {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .brief dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .brief-list {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .brief-list li {
+      position: relative;
+      padding-left: 1.1em;
+   }
+
+   .brief-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 0.5em;
+      height: 1px;
+      background: var(--signal);
+   }
+
+   @media (max-width: 719px) {
+      .brief-list {
+         display: flex;
+         flex-wrap: wrap;
+         gap: var(--space-2) var(--space-5);
+      }
+   }
+
+   @media (min-width: 720px) {
+      .brief-cell {
+         grid-template-columns: minmax(9rem, 2fr) minmax(0, 7fr);
+         column-gap: var(--grid-gap);
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .opening-grid.has-aside {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: calc(var(--grid-gap) * 2);
+      }
+
+      .opening-grid.has-aside.wide-aside {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .brief {
+         grid-template-columns: repeat(var(--brief-count), minmax(0, 1fr));
+         column-gap: var(--grid-gap);
+      }
+
+      .brief-cell {
+         grid-template-columns: minmax(0, 1fr);
+         align-content: start;
+         border-bottom: 0;
+         padding-block: var(--space-4) 0;
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .opening-grid.has-aside.wide-aside {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+   }
+</style>

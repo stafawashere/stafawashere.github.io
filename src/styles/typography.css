@@ -1,0 +1,230 @@
+@font-face {
+   font-family: "Inter Tight Fallback";
+   src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+   size-adjust: 97.14%;
+   ascent-override: 99.73%;
+   descent-override: 24.83%;
+   line-gap-override: 0%;
+}
+
+@font-face {
+   font-family: "Instrument Serif Fallback";
+   src: local("Georgia"), local("Times New Roman");
+   size-adjust: 75.93%;
+   ascent-override: 130.39%;
+   descent-override: 40.83%;
+   line-gap-override: 0%;
+}
+
+body {
+   font-family: var(--font-sans);
+   font-size: var(--type-body);
+   line-height: var(--lh-body);
+   letter-spacing: var(--track-body);
+   font-kerning: normal;
+   font-optical-sizing: auto;
+   -webkit-font-smoothing: antialiased;
+   -moz-osx-font-smoothing: grayscale;
+   text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+   margin: 0;
+   font-weight: 600;
+   color: var(--text);
+   text-wrap: balance;
+}
+
+p,
+li,
+dd,
+figcaption,
+blockquote {
+   text-wrap: pretty;
+}
+
+p,
+blockquote,
+dl,
+dd,
+figure {
+   margin: 0;
+}
+
+strong,
+b {
+   font-weight: 600;
+}
+
+small {
+   font-size: var(--type-secondary);
+}
+
+abbr[title] {
+   text-decoration: underline dotted;
+   text-underline-offset: 0.2em;
+}
+
+code,
+kbd,
+samp,
+pre {
+   font-family: var(--font-mono);
+   font-size: max(0.875em, 0.75rem);
+   font-variant-ligatures: none;
+}
+
+.t-signature,
+.t-headline,
+.t-project {
+   font-family: var(--font-sans);
+   font-weight: 600;
+   color: var(--text);
+   text-wrap: balance;
+}
+
+.t-signature {
+   font-size: var(--type-signature);
+   line-height: var(--lh-signature);
+   letter-spacing: var(--track-signature);
+}
+
+.t-headline {
+   font-size: var(--type-headline);
+   line-height: var(--lh-headline);
+   letter-spacing: var(--track-headline);
+}
+
+.t-project {
+   font-size: var(--type-project);
+   line-height: var(--lh-project);
+   letter-spacing: var(--track-project);
+}
+
+.t-statement,
+.t-intro {
+   font-family: var(--font-serif);
+   font-weight: 400;
+   color: var(--text);
+   text-wrap: balance;
+}
+
+.t-statement {
+   font-size: var(--type-statement);
+   line-height: var(--lh-statement);
+   letter-spacing: var(--track-statement);
+}
+
+.t-intro {
+   font-size: var(--type-intro);
+   line-height: var(--lh-intro);
+   letter-spacing: var(--track-intro);
+   text-wrap: pretty;
+}
+
+.t-body {
+   font-size: var(--type-body);
+   line-height: var(--lh-body);
+   letter-spacing: var(--track-body);
+   color: var(--text-soft);
+}
+
+.t-secondary {
+   font-size: var(--type-secondary);
+   line-height: var(--lh-secondary);
+   letter-spacing: var(--track-secondary);
+   color: var(--text-muted);
+}
+
+.t-data,
+.t-annotation {
+   font-family: var(--font-mono);
+   font-weight: 400;
+   font-variant-numeric: tabular-nums slashed-zero;
+   font-variant-ligatures: none;
+}
+
+.t-data {
+   font-size: var(--type-data);
+   line-height: var(--lh-data);
+   letter-spacing: var(--track-data);
+}
+
+.t-annotation {
+   font-size: var(--type-annotation);
+   line-height: var(--lh-annotation);
+   letter-spacing: var(--track-annotation);
+   color: var(--text-muted);
+}
+
+.serif {
+   font-family: var(--font-serif);
+   font-weight: 400;
+}
+
+.serif em,
+em.serif,
+.t-statement em,
+.t-intro em {
+   font-style: italic;
+}
+
+.mono {
+   font-family: var(--font-mono);
+   font-variant-numeric: tabular-nums slashed-zero;
+   font-variant-ligatures: none;
+}
+
+.tabular {
+   font-variant-numeric: tabular-nums;
+}
+
+.kicker {
+   margin: 0;
+   font-family: var(--font-sans);
+   font-size: var(--type-kicker);
+   font-weight: 500;
+   font-style: normal;
+   line-height: 1.3;
+   letter-spacing: 0.005em;
+   text-transform: none;
+   color: var(--text-muted);
+}
+
+.kicker-data {
+   font-family: var(--font-mono);
+   font-size: var(--type-data);
+   font-weight: 400;
+   letter-spacing: 0.01em;
+   font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.lede {
+   max-width: 52ch;
+   font-family: var(--font-sans);
+   font-size: var(--type-lede);
+   font-weight: 400;
+   font-style: normal;
+   line-height: var(--lh-lede);
+   letter-spacing: var(--track-body);
+   color: var(--text-soft);
+}
+
+.identifier {
+   display: inline-block;
+   max-width: 100%;
+   overflow-wrap: anywhere;
+}
+
+.measure {
+   max-width: var(--measure);
+}
+
+.hang-punctuation {
+   hanging-punctuation: first last;
+}

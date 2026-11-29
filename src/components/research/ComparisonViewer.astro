@@ -1,0 +1,326 @@
+---
+export interface ComparedImage {
+   id?: string | undefined;
+   src: string;
+   srcset?: string | undefined;
+   width: number;
+   height: number;
+   alt: string;
+   label: string;
+   detail?: string | undefined;
+}
+
+interface Props {
+   primary: ComparedImage;
+   reference?: ComparedImage | undefined;
+   peers?: ComparedImage[] | undefined;
+   mode?: "single" | "wipe" | "peers" | undefined;
+   wipeLabel?: string | undefined;
+   wipePresets?: { value: number; label: string }[] | undefined;
+   wipePresetLabel?: string | undefined;
+   sizes?: string | undefined;
+   peerSizes?: string | undefined;
+   eager?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const {
+   primary,
+   reference,
+   peers = [],
+   mode = "single",
+   wipeLabel = "Wipe",
+   wipePresets = [],
+   wipePresetLabel = wipeLabel,
+   sizes = "(min-width: 1024px) 560px, 100vw",
+   peerSizes = "(min-width: 1024px) 33vw, 33vw",
+   eager = false,
+   class: className,
+} = Astro.props;
+
+const isPeers = mode === "peers";
+---
+
+<div
+   class:list={["comparison", className]}
+   data-comparison
+   data-compare-mode={mode}
+   style={`--wipe: 50%; --ratio: ${primary.width} / ${primary.height}`}
+>
+   <div class="comparison-stage" hidden={isPeers}>
+      <div class="comparison-frame">
+         <img
+            class="comparison-image"
+            src={primary.src}
+            srcset={primary.srcset}
+            sizes={sizes}
+            width={primary.width}
+            height={primary.height}
+            alt={primary.alt}
+            loading={eager ? "eager" : "lazy"}
+            fetchpriority={eager ? "high" : undefined}
+            decoding="async"
+            data-compare-primary
+         />
+         {reference && (
+            <div class="comparison-reference" data-compare-reference-wrap>
+               <img
+                  class="comparison-image"
+                  data-src={reference.src}
+                  data-srcset={reference.srcset}
+                  sizes={sizes}
+                  width={reference.width}
+                  height={reference.height}
+                  alt={reference.alt}
+                  data-compare-reference
+               />
+               <span class="comparison-handle" aria-hidden="true" />
+            </div>
+         )}
+         <span class="comparison-label comparison-label-primary mono" data-compare-primary-label>
+            {primary.label}
+         </span>
+         {reference && (
+            <span class="comparison-label comparison-label-reference mono">{reference.label}</span>
+         )}
+      </div>
+      {reference && (
+         <input
+            class="comparison-wipe"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label={wipeLabel}
+            data-compare-wipe
+         />
+      )}
+      {reference && wipePresets.length > 0 && (
+         <div
+            class="comparison-presets"
+            role="group"
+            aria-label={wipePresetLabel}
+            data-needs-js
+            hidden
+         >
+            {wipePresets.map((preset) => (
+               <button
+                  type="button"
+                  class="comparison-preset"
+                  data-wipe-preset={preset.value}
+                  aria-pressed={preset.value === 50 ? "true" : "false"}
+               >
+                  {preset.label}
+               </button>
+            ))}
+         </div>
+      )}
+   </div>
+
+   {peers.length > 0 && (
+      <ol class="comparison-peers" role="list" hidden={!isPeers} data-compare-peers>
+         {peers.map((peer) => (
+            <li class="comparison-peer" data-peer={peer.id}>
+               <div class="comparison-frame">
+                  <img
+                     class="comparison-image"
+                     data-src={peer.src}
+                     data-srcset={peer.srcset}
+                     sizes={peerSizes}
+                     width={peer.width}
+                     height={peer.height}
+                     alt={peer.alt}
+                     data-compare-peer
+                  />
+               </div>
+               <p class="comparison-peer-caption">
+                  <span class="comparison-peer-label">{peer.label}</span>
+                  <span class="comparison-peer-detail mono" data-compare-peer-detail>
+                     {peer.detail}
+                  </span>
+               </p>
+            </li>
+         ))}
+      </ol>
+   )}
+</div>
+
+<style>
+   .comparison {
+      min-width: 0;
+   }
+
+   .comparison-stage[hidden],
+   .comparison-peers[hidden] {
+      display: none;
+   }
+
+   .comparison-frame {
+      position: relative;
+      aspect-ratio: var(--ratio);
+      overflow: hidden;
+      background: var(--surface-inset);
+      box-shadow:
+         0 0 0 var(--hairline) var(--rule-strong),
+         0 18px 40px -24px var(--edge-shadow);
+   }
+
+   .comparison-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+   }
+
+   .comparison-reference {
+      position: absolute;
+      inset: 0;
+      display: none;
+      clip-path: inset(0 calc(100% - var(--wipe)) 0 0);
+   }
+
+   .comparison[data-compare-mode="wipe"] .comparison-reference {
+      display: block;
+   }
+
+   .comparison-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--wipe);
+      width: 2px;
+      transform: translateX(-1px);
+      background: var(--text);
+      box-shadow: 0 0 0 1px var(--surface);
+   }
+
+   .comparison-label {
+      position: absolute;
+      bottom: var(--space-3);
+      padding: 0.25rem 0.5rem;
+      background: var(--surface);
+      font-size: var(--type-data);
+      line-height: 1.3;
+      color: var(--text);
+   }
+
+   .comparison-label-primary {
+      right: var(--space-3);
+   }
+
+   .comparison-label-reference {
+      left: var(--space-3);
+      display: none;
+   }
+
+   .comparison[data-compare-mode="wipe"] .comparison-label-reference {
+      display: block;
+   }
+
+   .comparison-wipe {
+      display: none;
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      accent-color: var(--signal);
+   }
+
+   .comparison[data-compare-mode="wipe"] .comparison-wipe {
+      display: block;
+   }
+
+   .comparison-presets {
+      display: none;
+      flex-wrap: wrap;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .comparison[data-compare-mode="wipe"] .comparison-presets:not([hidden]) {
+      display: inline-flex;
+   }
+
+   .comparison-preset {
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+   }
+
+   .comparison-preset:hover {
+      color: var(--text);
+   }
+
+   .comparison-preset[aria-pressed="true"] {
+      background: var(--text);
+      color: var(--surface);
+   }
+
+   .comparison-preset:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+   }
+
+   @media (forced-colors: active) {
+      .comparison-preset[aria-pressed="true"] {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
+
+      .comparison-peer[data-active] .comparison-frame {
+         outline: 3px solid Highlight;
+         outline-offset: 2px;
+      }
+   }
+
+   .comparison-peers {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      grid-auto-flow: dense;
+      align-items: start;
+      gap: var(--space-4) var(--space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .comparison-peer {
+      display: grid;
+      gap: var(--space-2);
+      min-width: 0;
+   }
+
+   .comparison-peer[data-active] {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+   }
+
+   .comparison-peer:not([data-active]) {
+      grid-column: 2;
+   }
+
+   .comparison-peer[data-active] .comparison-frame {
+      box-shadow:
+         0 0 0 2px var(--signal),
+         0 18px 40px -24px var(--edge-shadow);
+   }
+
+   .comparison-peer-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 var(--space-2);
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .comparison-peer-detail {
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+</style>

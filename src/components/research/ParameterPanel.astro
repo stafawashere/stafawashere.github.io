@@ -1,0 +1,177 @@
+---
+import { formatValue } from "@/data/research/copy";
+
+export interface ParameterRow {
+   key: string;
+   label: string;
+   note?: string | undefined;
+   value: number | undefined;
+   digits: number;
+   range?: { min: number; max: number } | undefined;
+   emphasis?: boolean | undefined;
+}
+
+export interface ParameterGroup {
+   title: string;
+   tag?: string | undefined;
+   tagNote?: string | undefined;
+   rows: ParameterRow[];
+}
+
+interface Props {
+   groups: ParameterGroup[];
+   class?: string | undefined;
+}
+
+const { groups, class: className } = Astro.props;
+
+function fillOf(row: ParameterRow): string | undefined {
+   if (!row.range || row.value === undefined) {
+      return undefined;
+   }
+
+   const span = row.range.max - row.range.min || 1;
+   const share = Math.min(Math.max((row.value - row.range.min) / span, 0), 1);
+
+   return `--fill: ${share.toFixed(4)}`;
+}
+---
+
+<div class:list={["parameters", className]} data-parameters>
+   {groups.map((group) => (
+      <section class="parameter-group">
+         <h3 class="parameter-title">
+            <span>{group.title}</span>
+            {group.tag && (
+               <span class="parameter-tag" title={group.tagNote}>
+                  {group.tag}
+               </span>
+            )}
+         </h3>
+         <dl class="parameter-list">
+            {group.rows.map((row) => (
+               <div
+                  class="parameter-row"
+                  data-param={row.key}
+                  data-digits={row.digits}
+                  data-min={row.range?.min}
+                  data-max={row.range?.max}
+                  data-emphasis={row.emphasis ? "" : undefined}
+                  style={fillOf(row)}
+               >
+                  <dt class="parameter-name">
+                     <span>{row.label}</span>
+                     {row.note && <span class="parameter-note mono">{row.note}</span>}
+                  </dt>
+                  <dd class="parameter-value mono" data-param-value>
+                     {formatValue(row.value, row.digits)}
+                  </dd>
+                  {row.range && <span class="parameter-meter" aria-hidden="true" />}
+               </div>
+            ))}
+         </dl>
+      </section>
+   ))}
+</div>
+
+<style>
+   .parameters {
+      display: grid;
+      gap: var(--space-6);
+      min-width: 0;
+   }
+
+   .parameter-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: var(--hairline) solid var(--rule-strong);
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text);
+   }
+
+   .parameter-tag {
+      font-size: var(--type-data);
+      font-weight: 400;
+      color: var(--text-muted);
+      text-decoration: underline dotted;
+      text-underline-offset: 0.25em;
+   }
+
+   .parameter-list {
+      display: grid;
+      margin: 0;
+   }
+
+   .parameter-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--space-3);
+      padding-block: 0.5rem 0.625rem;
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .parameter-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 0.5em;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .parameter-note {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .parameter-value {
+      margin: 0;
+      font-size: var(--type-data);
+      font-variant-numeric: tabular-nums slashed-zero;
+      color: var(--text);
+   }
+
+   .parameter-row[data-emphasis] .parameter-value {
+      font-size: var(--type-secondary);
+      color: var(--accent);
+   }
+
+   .parameter-row:has(.parameter-meter) {
+      padding-bottom: 0.875rem;
+      border-bottom: 0;
+   }
+
+   .parameter-row:has(.parameter-meter)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: var(--surface-inset);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .parameter-meter {
+      position: absolute;
+      z-index: 1;
+      bottom: 0;
+      left: 0;
+      width: calc(var(--fill, 0) * 100%);
+      height: 3px;
+      background: var(--signal);
+      transition: width var(--dur-state) var(--ease-out);
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .parameter-meter {
+         transition: none;
+      }
+   }
+</style>

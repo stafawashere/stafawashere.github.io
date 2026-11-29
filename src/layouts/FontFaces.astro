@@ -1,0 +1,26 @@
+---
+import interTightVariable from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url";
+import serif400 from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import serif400Italic from "@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url";
+import mono400 from "@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url";
+
+const latinRange =
+   "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD";
+
+const faces = [
+   { family: "Inter Tight", weight: "100 900", style: "normal", url: interTightVariable },
+   { family: "Instrument Serif", weight: "400", style: "normal", url: serif400 },
+   { family: "Instrument Serif", weight: "400", style: "italic", url: serif400Italic },
+   { family: "Geist Mono", weight: "400", style: "normal", url: mono400 },
+];
+
+const fontFaceCss = faces
+   .map(
+      (face) =>
+         `@font-face{font-family:"${face.family}";font-style:${face.style};font-weight:${face.weight};font-display:swap;src:url("${face.url}") format("woff2");unicode-range:${latinRange};}`,
+   )
+   .join("");
+---
+
+<link rel="preload" href={interTightVariable} as="font" type="font/woff2" crossorigin />
+<Fragment set:html={`<style>${fontFaceCss}</style>`} />

@@ -1,0 +1,101 @@
+---
+import Chamfer from "@/components/materials/Chamfer.astro";
+import SystemSection from "./SystemSection.astro";
+import { sectionHeads } from "./content";
+
+const sizes = [
+   { size: "s", px: 8, use: "Buttons, tags, small pads" },
+   { size: "m", px: 14, use: "Panels and figures" },
+   { size: "l", px: 24, use: "Exhibits, portrait aperture, seams" },
+] as const;
+
+const corners = ["tr", "tl", "br", "tr-bl"] as const;
+---
+
+<SystemSection id="geometry" {...sectionHeads.geometry}>
+   <div class="sizes">
+      {sizes.map((item) => (
+         <figure class="size">
+            <Chamfer size={item.size} edge raised class="size-plate">
+               <div class="size-body">
+                  <span class="size-px t-data">{item.px}px</span>
+               </div>
+            </Chamfer>
+            <figcaption>
+               <code>--chamfer-{item.size}</code>
+               <span>{item.use}</span>
+            </figcaption>
+         </figure>
+      ))}
+   </div>
+
+   <div class="corners">
+      {corners.map((corner) => (
+         <figure class="corner">
+            <Chamfer size="l" corner={corner} fill="graphite">
+               <div class="corner-body" />
+            </Chamfer>
+            <figcaption class="t-data">corner="{corner}"</figcaption>
+         </figure>
+      ))}
+   </div>
+   <p class="note">
+      Default to top right. Bottom left pairs with top right only on objects that are meant to read
+      as a plug, never on text panels.
+   </p>
+</SystemSection>
+
+<style>
+   .sizes,
+   .corners {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: var(--space-6) var(--grid-gap);
+   }
+
+   .corners {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+   }
+
+   .size,
+   .corner {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .size-body {
+      display: grid;
+      align-items: end;
+      height: 8rem;
+      padding: var(--space-4);
+   }
+
+   .size-px {
+      color: var(--text-muted);
+   }
+
+   .size figcaption {
+      display: grid;
+      gap: var(--space-1);
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .size code {
+      color: var(--text);
+   }
+
+   .corner-body {
+      height: 6rem;
+   }
+
+   .corner figcaption {
+      color: var(--text-muted);
+   }
+
+   .note {
+      max-width: 62ch;
+      color: var(--text-soft);
+   }
+</style>

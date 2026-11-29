@@ -1,0 +1,297 @@
+---
+import CapabilityRail from "@/components/exhibits/CapabilityRail.astro";
+import Exhibition from "@/components/exhibits/Exhibition.astro";
+import TechnicalIndex from "@/components/exhibits/TechnicalIndex.astro";
+import { archivePage } from "@/data/work";
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import ViewToggle from "@/components/primitives/ViewToggle.astro";
+import { capabilities, projects } from "@/data/projects";
+import { routeInfo } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { workStructuredData } from "@/lib/structured-data";
+
+const route = routeInfo("/work");
+const total = projects.length;
+
+const filterRules = capabilities
+   .map((capability) => {
+      const byAttribute = `.archive[data-filter="${capability.id}"]`;
+      const byRadio = `.archive:not([data-enhanced]):has(input[name="c"][value="${capability.id}"]:checked)`;
+      const hidden = `[data-caps]:not([data-caps~="${capability.id}"])`;
+
+      return `${byAttribute} ${hidden}, ${byRadio} ${hidden} { display: none; }`;
+   })
+   .join("\n");
+---
+
+<BaseLayout
+   title={archivePage.title}
+   description={route.description}
+   structuredData={workStructuredData()}
+>
+   <style is:inline set:html={filterRules} />
+   <div class="archive" data-archive data-filter="all" data-view="exhibition" data-total={total}>
+      <header class="wrap archive-head">
+         <Breadcrumbs items={[{ label: "Index", href: "/" }, { label: archivePage.title }]} />
+         <div class="archive-title">
+            <Kicker>{archivePage.kicker}</Kicker>
+            <h1 class="t-headline">{archivePage.heading}</h1>
+         </div>
+         <p class="lede">{archivePage.lede}</p>
+      </header>
+
+      <div class="wrap archive-controls">
+         <CapabilityRail />
+         <ViewToggle
+            name="view"
+            label={archivePage.viewLabel}
+            options={archivePage.views}
+            value="exhibition"
+            class="archive-view"
+         />
+         <p class="archive-count" data-archive-count aria-live="polite">
+            {archivePage.resultLabel(total, total)}
+         </p>
+      </div>
+
+      <section class="wrap archive-exhibition" aria-labelledby="archive-exhibition-title">
+         <h2 class="visually-hidden" id="archive-exhibition-title">
+            {archivePage.views[0]?.label}
+         </h2>
+         <Exhibition />
+      </section>
+
+      <section class="wrap archive-index" aria-labelledby="archive-index-title">
+         <h2 class="visually-hidden" id="archive-index-title">
+            {archivePage.views[1]?.label}
+         </h2>
+         <TechnicalIndex />
+      </section>
+   </div>
+</BaseLayout>
+
+<script>
+   import { archivePage } from "@/data/work";
+
+   const archive = document.querySelector<HTMLElement>("[data-archive]");
+
+   function readState(root: HTMLElement) {
+      const params = new URL(window.location.href).searchParams;
+      const filterValues = Array.from(
+         root.querySelectorAll<HTMLInputElement>('input[name="c"]'),
+         (input) => input.value,
+      );
+      const viewValues = Array.from(
+         root.querySelectorAll<HTMLInputElement>('input[name="view"]'),
+         (input) => input.value,
+      );
+      const requestedFilter = params.get("c") ?? "all";
+      const requestedView = params.get("view") ?? "exhibition";
+
+      return {
+         filter: filterValues.includes(requestedFilter) ? requestedFilter : "all",
+         view: viewValues.includes(requestedView) ? requestedView : "exhibition",
+      };
+   }
+
+   function writeUrl(filter: string, view: string) {
+      const url = new URL(window.location.href);
+      const isAll = filter === "all";
+      const isExhibition = view === "exhibition";
+
+      if (isAll) {
+         url.searchParams.delete("c");
+      } else {
+         url.searchParams.set("c", filter);
+      }
+
+      if (isExhibition) {
+         url.searchParams.delete("view");
+      } else {
+         url.searchParams.set("view", view);
+      }
+
+      const isSameUrl = url.href === window.location.href;
+
+      if (!isSameUrl) {
+         window.history.pushState(null, "", url);
+      }
+   }
+
+   function countVisible(root: HTMLElement, filter: string) {
+      const slots = Array.from(root.querySelectorAll<HTMLElement>(".slot[data-caps]"));
+      const isAll = filter === "all";
+
+      return isAll
+         ? slots.length
+         : slots.filter((slot) => (slot.dataset.caps ?? "").split(" ").includes(filter)).length;
+   }
+
+   function applyState(root: HTMLElement, filter: string, view: string) {
+      const visible = countVisible(root, filter);
+      const total = Number(root.dataset.total);
+      const counter = root.querySelector<HTMLElement>("[data-archive-count]");
+
+      root.dataset.filter = filter;
+      root.dataset.view = view;
+      root.dataset.count = String(visible);
+
+      if (counter) {
+         counter.textContent = archivePage.resultLabel(visible, total);
+      }
+   }
+
+   function transition(update: () => void) {
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canTransition = typeof document.startViewTransition === "function";
+      const shouldAnimate = canTransition && !prefersReducedMotion;
+
+      if (!shouldAnimate) {
+         update();
+         return;
+      }
+
+      const html = document.documentElement;
+      html.classList.add("archive-reflow");
+      const reflow = document.startViewTransition(update);
+      reflow.finished.finally(() => html.classList.remove("archive-reflow"));
+   }
+
+   if (archive) {
+      const root = archive;
+      const initial = readState(root);
+      const setRadio = (name: string, value: string) => {
+         const input = root.querySelector<HTMLInputElement>(
+            `input[name="${name}"][value="${CSS.escape(value)}"]`,
+         );
+
+         if (input) {
+            input.checked = true;
+         }
+      };
+
+      setRadio("c", initial.filter);
+      applyState(root, initial.filter, initial.view);
+      root.dataset.enhanced = "";
+
+      window.addEventListener("popstate", () => {
+         const restored = readState(root);
+
+         setRadio("c", restored.filter);
+         transition(() => applyState(root, restored.filter, restored.view));
+      });
+
+      root.addEventListener("change", (event) => {
+         const input = event.target as HTMLInputElement;
+         const isControl = input.name === "c" || input.name === "view";
+
+         if (!isControl) {
+            return;
+         }
+
+         const filter =
+            root.querySelector<HTMLInputElement>('input[name="c"]:checked')?.value ?? "all";
+         const view =
+            root.querySelector<HTMLInputElement>('input[name="view"]:checked')?.value ??
+            "exhibition";
+
+         writeUrl(filter, view);
+         transition(() => applyState(root, filter, view));
+      });
+   }
+</script>
+
+<style>
+   .archive-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+      padding-block: var(--space-5) var(--space-7);
+   }
+
+   .archive-title {
+      display: grid;
+      gap: var(--space-3);
+   }
+
+   @media (min-width: 1024px) {
+      .archive-head {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         align-items: end;
+         column-gap: var(--grid-gap);
+      }
+
+      .archive-head > :global(.breadcrumbs) {
+         grid-column: 1 / -1;
+      }
+   }
+
+   .archive-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: var(--space-4) var(--space-5);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: var(--space-7);
+   }
+
+   .archive-count {
+      grid-column: 1 / -1;
+      order: 3;
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   @media (max-width: 719px) {
+      .archive-controls {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .archive-controls :global(.archive-view) {
+         order: -1;
+         justify-self: start;
+      }
+   }
+
+   .archive-exhibition,
+   .archive-index {
+      padding-bottom: var(--space-9);
+   }
+
+   .archive-index {
+      display: none;
+   }
+
+   .archive[data-enhanced][data-view="index"] .archive-exhibition,
+   .archive:not([data-enhanced]):has(input[name="view"][value="index"]:checked)
+      .archive-exhibition {
+      display: none;
+   }
+
+   .archive[data-enhanced][data-view="index"] .archive-index,
+   .archive:not([data-enhanced]):has(input[name="view"][value="index"]:checked) .archive-index {
+      display: block;
+   }
+
+   @media (min-width: 1024px) {
+      .archive[data-enhanced]:not([data-filter="all"]) :global(.slot),
+      .archive:not([data-enhanced]):has(input[name="c"]:not([value="all"]):checked) :global(.slot) {
+         grid-column: span 6;
+      }
+
+      .archive[data-count="1"] :global(.slot) {
+         grid-column: span 8;
+      }
+   }
+</style>
+
+<style is:global>
+   html.archive-reflow::view-transition-group(*),
+   html.archive-reflow::view-transition-old(*),
+   html.archive-reflow::view-transition-new(*) {
+      animation-duration: var(--dur-layout);
+      animation-timing-function: var(--ease-in-out);
+   }
+</style>

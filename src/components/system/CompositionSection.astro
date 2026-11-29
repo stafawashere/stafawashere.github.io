@@ -1,0 +1,219 @@
+---
+import { evidence } from "@/data/profile";
+import SystemSection from "./SystemSection.astro";
+import { compositionPatterns, sectionHeads } from "./content";
+---
+
+<SystemSection id="composition" {...sectionHeads.composition}>
+   <ol class="patterns" role="list">
+      {compositionPatterns.map((pattern) => (
+         <li class="pattern">
+            <div class:list={["schematic", `schematic-${pattern.id}`]} aria-hidden="true">
+               <span />
+               <span />
+               <span />
+               <span />
+               <span />
+            </div>
+            <p class="pattern-name">
+               {pattern.name} <code>.{pattern.className}</code>
+            </p>
+            <p class="pattern-rule">{pattern.rule}</p>
+         </li>
+      ))}
+   </ol>
+
+   <div class="live">
+      <p class="live-label">
+         Live <code>.comp-ledger</code> with the evidence from profile data
+      </p>
+      <ul class="comp-ledger" role="list">
+         {evidence.map((item) => (
+            <li>
+               <span class="ledger-figure">{item.value}</span>
+               <span class="ledger-claim">{item.claim}</span>
+               <span class="ledger-link t-secondary">{item.source}</span>
+            </li>
+         ))}
+      </ul>
+   </div>
+</SystemSection>
+
+<style>
+   .patterns {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+      gap: var(--space-7) var(--grid-gap);
+      margin: 0;
+      padding: 0;
+   }
+
+   .pattern {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2);
+   }
+
+   .schematic {
+      display: grid;
+      gap: 6px;
+      aspect-ratio: 16 / 10;
+      margin-bottom: var(--space-3);
+      padding: 12px;
+      background: var(--surface-inset);
+   }
+
+   .schematic span {
+      background: var(--titanium);
+   }
+
+   .schematic-split {
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: 10px 4px 4px 4px 1fr;
+   }
+
+   .schematic-split span:nth-child(1) {
+      grid-column: 1;
+      grid-row: 1;
+      background: var(--graphite);
+      width: 80%;
+   }
+
+   .schematic-split span:nth-child(2),
+   .schematic-split span:nth-child(3),
+   .schematic-split span:nth-child(4) {
+      grid-column: 1;
+   }
+
+   .schematic-split span:nth-child(5) {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      background: var(--amethyst);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+   }
+
+   .schematic-exhibit {
+      grid-template-rows: 1fr 4px;
+      padding-inline: 0;
+   }
+
+   .schematic-exhibit span:nth-child(1) {
+      background: var(--graphite);
+   }
+
+   .schematic-exhibit span:nth-child(2) {
+      width: 40%;
+      margin-left: 12px;
+   }
+
+   .schematic-exhibit span:nth-child(n + 3) {
+      display: none;
+   }
+
+   .schematic-spread {
+      grid-template-columns: 3fr 6fr 3fr;
+   }
+
+   .schematic-spread span:nth-child(2) {
+      background: var(--graphite);
+   }
+
+   .schematic-spread span:nth-child(1),
+   .schematic-spread span:nth-child(3) {
+      background: none;
+      border-top: 4px solid var(--titanium);
+      box-shadow: inset 0 14px 0 -10px var(--titanium);
+   }
+
+   .schematic-spread span:nth-child(n + 4) {
+      display: none;
+   }
+
+   .schematic-collection {
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: 1fr 1fr 1fr;
+   }
+
+   .schematic-collection span:nth-child(1) {
+      grid-row: span 2;
+      background: var(--graphite);
+   }
+
+   .schematic-collection span:nth-child(3) {
+      background: var(--amethyst);
+   }
+
+   .schematic-collection span:nth-child(5) {
+      display: none;
+   }
+
+   .schematic-narrative {
+      grid-template-columns: 1fr;
+      grid-auto-rows: 4px;
+      align-content: center;
+      padding-inline: 28%;
+   }
+
+   .schematic-narrative span:nth-child(1) {
+      height: 8px;
+      background: var(--plum);
+      margin-bottom: 4px;
+   }
+
+   .schematic-ledger {
+      grid-template-columns: 1fr 3fr;
+      grid-auto-rows: 1fr;
+   }
+
+   .schematic-ledger span {
+      grid-column: 1 / -1;
+      background: none;
+      border-top: 1px solid var(--rule-strong);
+      position: relative;
+   }
+
+   .schematic-ledger span::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 18%;
+      height: 6px;
+      background: var(--amethyst);
+   }
+
+   .schematic-ledger span::after {
+      content: "";
+      position: absolute;
+      left: 26%;
+      top: 7px;
+      width: 50%;
+      height: 4px;
+      background: var(--titanium);
+   }
+
+   .pattern-name {
+      font-weight: 600;
+   }
+
+   .pattern-name code {
+      margin-left: 0.4em;
+      font-weight: 400;
+      color: var(--text-muted);
+   }
+
+   .pattern-rule {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .live {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .live-label {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+</style>

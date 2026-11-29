@@ -1,0 +1,85 @@
+---
+import Chapter from "./Chapter.astro";
+import PhotoSlot from "./PhotoSlot.astro";
+import { serviceCopy } from "@/data/about";
+---
+
+<Chapter
+   id="service"
+   index={serviceCopy.index}
+   kicker={serviceCopy.kicker}
+   title={serviceCopy.title}
+>
+   <p class="service-lede">{serviceCopy.lede}</p>
+   <div class="service-list">
+      {serviceCopy.entries.map((entry) => (
+         <article class="service-entry" id={`service-${entry.id}`}>
+            <header class="service-head">
+               <h3 class="service-title">{entry.heading}</h3>
+               <p class="service-org">{entry.org}</p>
+            </header>
+            <p class="service-body">{entry.body}</p>
+            <p class="service-meta">
+               <span>{entry.period}</span>
+               <span aria-hidden="true">·</span>
+               <span>{entry.note}</span>
+            </p>
+         </article>
+      ))}
+   </div>
+   <PhotoSlot placement="service" />
+</Chapter>
+
+<style>
+   .service-lede {
+      max-width: 30ch;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .service-list {
+      display: grid;
+      gap: var(--space-7);
+   }
+
+   .service-entry {
+      display: grid;
+      gap: var(--space-3);
+      max-width: var(--measure);
+   }
+
+   .service-head {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .service-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+   }
+
+   .service-org {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .service-body {
+      font-size: var(--type-body);
+      line-height: 1.68;
+      color: var(--text-soft);
+   }
+
+   .service-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+</style>

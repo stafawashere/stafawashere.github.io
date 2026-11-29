@@ -1,0 +1,65 @@
+---
+interface Props {
+   offset?: number | undefined;
+   length?: number | undefined;
+   as?: "div" | "figure" | "span" | undefined;
+   class?: string | undefined;
+}
+
+const { offset = 8, length = 10, as: Tag = "div", class: className } = Astro.props;
+---
+
+<Tag
+   class:list={["registration", className]}
+   style={`--reg-offset: ${offset}px; --reg-length: ${length}px;`}
+>
+   <slot />
+   <span class="registration-mark registration-tl" aria-hidden="true"></span>
+   <span class="registration-mark registration-tr" aria-hidden="true"></span>
+   <span class="registration-mark registration-bl" aria-hidden="true"></span>
+   <span class="registration-mark registration-br" aria-hidden="true"></span>
+</Tag>
+
+<style>
+   .registration {
+      position: relative;
+      display: block;
+      margin: 0;
+   }
+
+   .registration-mark {
+      position: absolute;
+      width: var(--reg-length);
+      height: var(--reg-length);
+      border: 0 solid var(--rule-strong);
+      pointer-events: none;
+   }
+
+   .registration-tl {
+      top: calc(var(--reg-offset) * -1);
+      left: calc(var(--reg-offset) * -1);
+      border-top-width: 1px;
+      border-left-width: 1px;
+   }
+
+   .registration-tr {
+      top: calc(var(--reg-offset) * -1);
+      right: calc(var(--reg-offset) * -1);
+      border-top-width: 1px;
+      border-right-width: 1px;
+   }
+
+   .registration-bl {
+      bottom: calc(var(--reg-offset) * -1);
+      left: calc(var(--reg-offset) * -1);
+      border-bottom-width: 1px;
+      border-left-width: 1px;
+   }
+
+   .registration-br {
+      bottom: calc(var(--reg-offset) * -1);
+      right: calc(var(--reg-offset) * -1);
+      border-bottom-width: 1px;
+      border-right-width: 1px;
+   }
+</style>

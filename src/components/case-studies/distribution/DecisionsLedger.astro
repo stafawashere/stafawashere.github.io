@@ -1,0 +1,212 @@
+---
+import SectionHead from "@/components/primitives/SectionHead.astro";
+import {
+   approvalFlow,
+   bulkPricing,
+   decisions,
+   saleTransactions,
+} from "@/data/caseStudies/distribution";
+import DepthDisclosure from "../DepthDisclosure.astro";
+import SourceLink from "../SourceLink.astro";
+import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
+---
+
+<section id="decisions" class="decisions wrap" aria-labelledby="decisions-title">
+   <SectionHead id="decisions-title" title={distributionLabels.decisionsTitle} />
+   <ol role="list" class="comp-ledger decision-list">
+      {decisions.map((decision) => (
+         <li>
+            <p class="decision-title">{decision.title}</p>
+            <p class="ledger-claim">{decision.detail}</p>
+            <SourceLink
+               file={decision.source.file}
+               href={decision.source.href}
+               class="ledger-link"
+            />
+         </li>
+      ))}
+   </ol>
+
+   <div class="decision-depth">
+      <SectionHead
+         kicker={kitLabels.depth}
+         title={distributionLabels.depthTitle}
+         size="project"
+         as="h3"
+      />
+      <div>
+         <DepthDisclosure summary={distributionLabels.salesTitle}>
+            <div class="sales">
+               {saleTransactions.map((sale) => (
+                  <div class="sale">
+                     <p class="sale-action">{sale.action}</p>
+                     <ol role="list" class="sale-steps">
+                        {sale.steps.map((step) => (
+                           <li>{step}</li>
+                        ))}
+                     </ol>
+                     <p class="sale-note">{sale.note}</p>
+                     <SourceLink
+                        file={sale.source.file}
+                        lines={sale.source.lines}
+                        href={sale.source.href}
+                     />
+                  </div>
+               ))}
+            </div>
+         </DepthDisclosure>
+         <DepthDisclosure summary={distributionLabels.approvalTitle}>
+            <p class="states">
+               {approvalFlow.states.map((state) => (
+                  <code>{state}</code>
+               ))}
+            </p>
+            <ol role="list" class="flow-steps">
+               {approvalFlow.steps.map((step) => (
+                  <li>{step}</li>
+               ))}
+            </ol>
+            <SourceLink file={approvalFlow.source.file} href={approvalFlow.source.href} />
+         </DepthDisclosure>
+         <DepthDisclosure summary={distributionLabels.pricingTitle}>
+            <p>{bulkPricing.summary}</p>
+            <ul role="list" class="flow-steps">
+               {bulkPricing.rules.map((rule) => (
+                  <li>{rule}</li>
+               ))}
+            </ul>
+            <p class="pricing-history">{bulkPricing.history}</p>
+            <SourceLink file={bulkPricing.source.file} href={bulkPricing.source.href} />
+         </DepthDisclosure>
+      </div>
+   </div>
+</section>
+
+<style>
+   .decisions {
+      display: grid;
+      gap: var(--space-7);
+      padding-block: var(--space-8) var(--space-9);
+   }
+
+   .decision-title {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .decision-depth {
+      display: grid;
+      gap: var(--space-5);
+      max-width: 60rem;
+      padding-top: var(--space-6);
+   }
+
+   .sales {
+      display: grid;
+      gap: var(--space-5);
+   }
+
+   .sale {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .sale-action {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .sale-steps,
+   .flow-steps {
+      display: grid;
+      gap: var(--space-2);
+      counter-reset: item;
+   }
+
+   .sale-steps li,
+   .flow-steps li {
+      position: relative;
+      padding-left: 1.75rem;
+      counter-increment: item;
+   }
+
+   .sale-steps li::before,
+   .flow-steps li::before {
+      content: counter(item);
+      position: absolute;
+      left: 0;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      padding-top: 0.2em;
+   }
+
+   ul.flow-steps li::before {
+      content: "";
+      top: 0.75em;
+      width: 0.75rem;
+      height: 1px;
+      padding: 0;
+      background: var(--rule-strong);
+   }
+
+   .sale-note,
+   .pricing-history {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .states {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+   }
+
+   .states code {
+      padding: 0.3em 0.6em;
+      background: var(--surface-inset);
+      color: var(--text);
+   }
+
+   .states code + code::before {
+      content: "";
+      display: inline-block;
+      width: 1.5rem;
+      height: 1px;
+      margin-right: var(--space-3);
+      vertical-align: middle;
+      background: var(--rule-strong);
+   }
+
+   @media (min-width: 720px) {
+      .decision-list {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      }
+
+      .decision-list > li :global(.ledger-link) {
+         grid-column: 2;
+         justify-self: start;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .decision-list {
+         grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+      }
+
+      .decision-list > li :global(.ledger-link) {
+         grid-column: 3;
+         justify-self: end;
+      }
+
+      .decision-depth {
+         margin-inline-start: calc((100% + var(--grid-gap)) / 12 * 3);
+      }
+   }
+
+   @media (max-width: 719px) {
+      .decisions {
+         padding-block: var(--space-7) var(--space-8);
+      }
+   }
+</style>

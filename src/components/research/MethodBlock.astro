@@ -1,0 +1,96 @@
+---
+export interface MethodStep {
+   index?: string | undefined;
+   title?: string | undefined;
+   text: string;
+}
+
+interface Props {
+   steps: MethodStep[];
+   label?: string | undefined;
+   variant?: "numbered" | "titled" | undefined;
+   class?: string | undefined;
+}
+
+const { steps, label, variant = "numbered", class: className } = Astro.props;
+const indexOf = (step: MethodStep, position: number) =>
+   step.index ?? String(position + 1).padStart(2, "0");
+---
+
+<ol class:list={["method", className]} data-variant={variant} aria-label={label} role="list">
+   {steps.map((step, position) => (
+      <li class="method-step">
+         <span class="method-index mono" aria-hidden="true">
+            {indexOf(step, position)}
+         </span>
+         <div class="method-body">
+            {step.title && <h3 class="method-title">{step.title}</h3>}
+            <p class="method-text">{step.text}</p>
+         </div>
+      </li>
+   ))}
+</ol>
+
+<style>
+   .method {
+      container-type: inline-size;
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .method-step {
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      gap: var(--space-4);
+      padding-block: var(--space-4);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .method-step:last-child {
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .method-index {
+      padding-top: 0.3em;
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .method-body {
+      display: grid;
+      gap: var(--space-2);
+      max-width: var(--measure);
+   }
+
+   .method-title {
+      font-size: var(--type-body);
+      font-weight: 600;
+   }
+
+   .method-text {
+      color: var(--text-soft);
+      overflow-wrap: break-word;
+   }
+
+   @container (max-width: 30rem) {
+      .method-step {
+         grid-template-columns: 1.75rem minmax(0, 1fr);
+         gap: var(--space-3);
+      }
+   }
+
+   @container (min-width: 36rem) {
+      .method[data-variant="titled"] .method-body {
+         grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+         column-gap: var(--space-6);
+         max-width: none;
+      }
+
+      .method[data-variant="titled"] .method-title {
+         padding-top: 0.1em;
+         font-size: var(--type-secondary);
+      }
+   }
+</style>
