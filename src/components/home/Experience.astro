@@ -3,8 +3,10 @@ import SectionLabel from "@/components/ui/SectionLabel.astro";
 import { HOURS_SCALE_MAX, roles } from "@/data/experience";
 
 function parseStamp(stamp: string) {
-   const [year, month] = stamp.split("-").map(Number);
-   const hasMonth = month !== undefined;
+   const [yearText, monthText] = stamp.split("-");
+   const year = Number(yearText);
+   const hasMonth = monthText !== undefined;
+   const month = hasMonth ? Number(monthText) : 1;
 
    return { year, month, hasMonth };
 }
