@@ -219,6 +219,8 @@ export interface Annotation {
    shows: string;
    region: { x: number; y: number; width: number; height: number };
    phoneRegion?: { x: number; y: number; width: number; height: number };
+   // Where the number badge sits along the region edge, 0 to 1 from the left. Defaults to the middle.
+   badgeAt?: number;
 }
 
 export interface RouteInfo {
