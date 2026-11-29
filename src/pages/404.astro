@@ -1,50 +1,180 @@
 ---
+import { notFound } from "@/components/editorial/not-found-content";
+import Trace from "@/components/materials/Trace.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import { routeInfo } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const route = routeInfo("/404");
+const contactBefore = notFound.contact.split(notFound.email)[0] ?? "";
+const contactAfter = notFound.contact.split(notFound.email)[1] ?? "";
 ---
 
-<BaseLayout title="Not found">
-   <div class="wrap missing">
-      <span class="ss">Error 404 · no route</span>
-      <h1>This trace ends here.</h1>
-      <p>The page you asked for isn’t on this board.</p>
-      <a href="/" class="tap">
-         Back to the homepage
-      </a>
+<BaseLayout title={route.title} description={route.description} noindex>
+   <div class="missing wrap">
+      <header class="missing-head">
+         <p class="missing-status">
+            <span class="missing-code">{notFound.status}</span>
+            <span>{notFound.statusLabel}</span>
+         </p>
+         <div class="missing-trace" aria-hidden="true">
+            <Trace width={240} height={24} from={[0, 12]} to={[200, 12]} vias="start" />
+            <span class="missing-end"></span>
+         </div>
+         <h1 class="missing-title">{notFound.title}</h1>
+         <p class="missing-lede">{notFound.lede}</p>
+      </header>
+      <ul class="missing-routes" role="list">
+         {notFound.destinations.map((destination) => (
+            <li>
+               <a href={destination.href} class="missing-route">
+                  <span class="missing-label">{destination.label}</span>
+                  <span class="missing-description">{destination.description}</span>
+                  <Icon name="arrow-right" size={20} class="missing-icon" />
+               </a>
+            </li>
+         ))}
+      </ul>
+      <p class="missing-contact">
+         {contactBefore}
+         <a href={`mailto:${notFound.email}`}>{notFound.email}</a>
+         {contactAfter}
+      </p>
    </div>
 </BaseLayout>
 
 <style>
    .missing {
+      display: grid;
+      gap: var(--space-7) var(--grid-gap);
+      padding-block: var(--space-8);
+   }
+
+   .missing-head {
+      display: grid;
+      gap: var(--space-5);
+      align-content: start;
+   }
+
+   .missing-status {
       display: flex;
-      flex-direction: column;
-      gap: 20px;
-      padding-top: 120px;
-      padding-bottom: 160px;
+      gap: var(--space-3);
+      align-items: baseline;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
    }
 
-   .ss {
-      color: var(--ink-muted);
+   .missing-code {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      font-weight: 400;
+      color: var(--text);
    }
 
-   h1 {
-      font-size: 64px;
-      line-height: 0.95;
-      letter-spacing: -0.05em;
+   .missing-trace {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      width: 260px;
+      max-width: 100%;
+   }
+
+   .missing-end {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border: 1.5px dashed var(--rule-strong);
+   }
+
+   .missing-title {
+      font-size: var(--type-headline);
+      line-height: var(--lh-headline);
+      letter-spacing: var(--track-headline);
+   }
+
+   .missing-lede {
+      max-width: 40ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text-soft);
+   }
+
+   .missing-routes {
+      display: grid;
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .missing-route {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-1) var(--grid-gap);
+      align-items: center;
+      min-height: 64px;
+      padding-block: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .missing-label {
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
       font-weight: 600;
    }
 
-   p {
-      font-size: 18px;
-      color: var(--ink);
+   .missing-description {
+      grid-row: 2;
+      max-width: 60ch;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-muted);
    }
 
-   a {
-      font-weight: 600;
+   .missing-route :global(.missing-icon) {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      color: var(--accent);
+      transition: transform var(--dur-link) var(--ease-out);
    }
 
-   @media (max-width: 700px) {
-      h1 {
-         font-size: 42px;
+   .missing-route:hover .missing-label {
+      color: var(--accent);
+   }
+
+   .missing-route:hover :global(.missing-icon) {
+      transform: translateX(4px);
+   }
+
+   .missing-contact {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   @media (min-width: 1024px) {
+      .missing {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .missing-head {
+         grid-column: 1 / span 5;
+      }
+
+      .missing-routes,
+      .missing-contact {
+         grid-column: 7 / -1;
+      }
+
+      .missing-contact {
+         margin-top: calc(var(--space-6) * -1);
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .missing-route:hover :global(.missing-icon) {
+         transform: none;
       }
    }
 </style>

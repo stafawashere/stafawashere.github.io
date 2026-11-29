@@ -4,6 +4,15 @@ import portrait from "@/assets/images/portrait.webp";
 import SiteFooter from "@/components/navigation/SiteFooter.astro";
 import SiteHeader from "@/components/navigation/SiteHeader.astro";
 import { profile } from "@/data/profile";
+import {
+   OG_IMAGE_HEIGHT,
+   OG_IMAGE_WIDTH,
+   findRoute,
+   fullTitle,
+   legacyAnchors,
+   normalisePath,
+   ogImageFor,
+} from "@/lib/seo";
 import { getImage } from "astro:assets";
 import FontFaces from "./FontFaces.astro";
 
@@ -21,10 +30,13 @@ interface Props {
    footerSeamFrom?: Environment | undefined;
 }
 
+const currentPath = normalisePath(Astro.url.pathname);
+const routeDefaults = findRoute(currentPath);
+
 const {
    title,
-   description = profile.description,
-   ogImage,
+   description = routeDefaults?.description ?? profile.description,
+   ogImage = ogImageFor(currentPath),
    ogType = "website",
    env = "editorial",
    structuredData,
@@ -33,8 +45,9 @@ const {
    footerSeamFrom,
 } = Astro.props;
 
-const pageTitle = title ? `${title} · ${profile.name}` : profile.name;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const pageTitle = fullTitle(title);
+const canonical = new URL(currentPath, Astro.site);
+const isHome = currentPath === "/";
 const fallbackImage = await getImage({ src: portrait, width: 900, format: "jpg" });
 const socialImage = new URL(ogImage ?? fallbackImage.src, Astro.site);
 const hasWideImage = Boolean(ogImage);
@@ -67,7 +80,29 @@ const themeColor = env === "research" || env === "project" ? "#211c2a" : "#f5f2f
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={socialImage} />
+      {hasWideImage && <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />}
+      {hasWideImage && <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />}
+      <meta property="og:image:alt" content={pageTitle} />
+      <meta property="og:locale" content="en_US" />
       <meta name="twitter:card" content={hasWideImage ? "summary_large_image" : "summary"} />
+      <meta name="twitter:title" content={pageTitle} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={socialImage} />
+      <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+      {isHome && <script is:inline define:vars={{ legacyAnchors }}>
+         const legacyId = location.hash.slice(1);
+         const legacyTarget = legacyAnchors[legacyId];
+
+         if (legacyTarget) {
+            addEventListener("DOMContentLoaded", () => {
+               const hasOwnAnchor = document.getElementById(legacyId) !== null;
+
+               if (!hasOwnAnchor) {
+                  location.replace(legacyTarget);
+               }
+            });
+         }
+      </script>}
       {structuredItems.map((item) => (
          <script type="application/ld+json" set:html={JSON.stringify(item)} />
       ))}

@@ -1,0 +1,54 @@
+---
+interface Props {
+   index: string;
+   kicker: string;
+   title: string;
+   id: string;
+}
+
+const { index, kicker, title, id } = Astro.props;
+---
+
+<header class="chapter-head">
+   <p class="chapter-meta">
+      <span class="chapter-number">{index}</span>
+      <span>{kicker}</span>
+   </p>
+   <h2 id={id} class="chapter-title">
+      {title}
+   </h2>
+</header>
+
+<style>
+   .chapter-head {
+      display: grid;
+      gap: var(--space-3);
+      align-content: start;
+   }
+
+   .chapter-meta {
+      display: flex;
+      gap: var(--space-3);
+      align-items: baseline;
+      padding-top: var(--space-3);
+      border-top: var(--hairline) solid var(--rule-strong);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .chapter-number {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      font-weight: 400;
+   }
+
+   .chapter-title {
+      max-width: 14ch;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 1.6rem + 1.6vw, 3.25rem);
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+   }
+</style>

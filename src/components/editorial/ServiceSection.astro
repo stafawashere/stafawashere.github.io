@@ -1,0 +1,246 @@
+---
+import { HOURS_SCALE_MAX } from "@/data/experience";
+import Chapter from "./Chapter.astro";
+import PhotoSlot from "./PhotoSlot.astro";
+import { serviceCopy } from "./about-content";
+
+const { week } = serviceCopy;
+---
+
+<Chapter
+   id="service"
+   index={serviceCopy.index}
+   kicker={serviceCopy.kicker}
+   title={serviceCopy.title}
+>
+   <p class="service-lede">{serviceCopy.lede}</p>
+   <div class="service-list">
+      {serviceCopy.entries.map((entry) => (
+         <article class="service-entry" id={`service-${entry.id}`}>
+            <header class="service-head">
+               <h3 class="service-title">{entry.heading}</h3>
+               <p class="service-org">{entry.org}</p>
+            </header>
+            <p class="service-body">{entry.body}</p>
+            <p class="service-meta">
+               <span>{entry.period}</span>
+               <span aria-hidden="true">·</span>
+               <span>{entry.note}</span>
+            </p>
+         </article>
+      ))}
+   </div>
+   <PhotoSlot placement="service" />
+   <Fragment slot="aside">
+      <figure class="week">
+         <figcaption class="week-head">
+            <span class="week-title">{week.title}</span>
+            <span class="week-note">{week.note}</span>
+         </figcaption>
+         <table class="week-table">
+            <caption class="visually-hidden">
+               {week.title}.{week.note}
+            </caption>
+            <tbody>
+               {week.rows.map((row) => {
+                  const share = (row.hours / HOURS_SCALE_MAX) * 100;
+
+                  return (
+                     <tr data-tone={row.tone}>
+                        <th scope="row">
+                           <span class="week-label">{row.label}</span>
+                           <span class="week-when">{row.when}</span>
+                        </th>
+                        <td>
+                           <span class="week-hours">
+                              {row.hours}
+                              <span class="week-unit">{week.unit}</span>
+                           </span>
+                           <span class="week-bar" style={`--share: ${share}%`} aria-hidden="true" />
+                        </td>
+                     </tr>
+                  );
+               })}
+            </tbody>
+         </table>
+         <p class="week-key" aria-hidden="true">
+            <span data-tone="care">{week.care}</span>
+            <span data-tone="work">{week.work}</span>
+         </p>
+      </figure>
+   </Fragment>
+</Chapter>
+
+<style>
+   .service-lede {
+      max-width: 30ch;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .service-list {
+      display: grid;
+      gap: var(--space-7);
+   }
+
+   .service-entry {
+      display: grid;
+      gap: var(--space-3);
+      max-width: var(--measure);
+   }
+
+   .service-head {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .service-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+   }
+
+   .service-org {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .service-body {
+      font-size: var(--type-body);
+      line-height: 1.68;
+      color: var(--text-soft);
+   }
+
+   .service-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .week {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding: var(--space-5);
+      background: var(--surface-raised);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         2px 3px 10px var(--edge-shadow);
+   }
+
+   .week-head {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .week-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      line-height: 1.1;
+      color: var(--text);
+   }
+
+   .week-note {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-muted);
+   }
+
+   .week-table {
+      width: 100%;
+      border-collapse: collapse;
+   }
+
+   .week-table tr {
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .week-table th,
+   .week-table td {
+      padding-block: var(--space-3);
+      vertical-align: top;
+   }
+
+   .week-table th {
+      text-align: left;
+      font-weight: 400;
+   }
+
+   .week-label {
+      display: block;
+      font-size: var(--type-secondary);
+      line-height: 1.3;
+      color: var(--text);
+   }
+
+   .week-when {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+   }
+
+   .week-table td {
+      width: 38%;
+      padding-left: var(--space-3);
+   }
+
+   .week-hours {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+   }
+
+   .week-unit {
+      color: var(--text-muted);
+   }
+
+   .week-bar {
+      display: block;
+      height: 4px;
+      margin-top: var(--space-2);
+      background: linear-gradient(to right, var(--bar-ink) var(--share), var(--rule) var(--share));
+   }
+
+   tr[data-tone="care"],
+   .week-key [data-tone="care"] {
+      --bar-ink: var(--signal);
+   }
+
+   tr[data-tone="work"],
+   .week-key [data-tone="work"] {
+      --bar-ink: var(--text-soft);
+   }
+
+   .week-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+   }
+
+   .week-key span::before {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 4px;
+      margin-right: var(--space-2);
+      vertical-align: middle;
+      background: var(--bar-ink);
+   }
+
+   @media (max-width: 1023px) {
+      .week {
+         max-width: 34rem;
+      }
+   }
+</style>

@@ -1,0 +1,298 @@
+---
+import { resumeHeader, resumeSections } from "@/data/resume";
+import { displayUrl, plainPeriod, resumeCopy } from "./resume-content";
+
+const contactLinks = [
+   ...resumeHeader.contacts.map((contact) => ({ label: contact.label, href: contact.href })),
+   { label: "Website", href: resumeHeader.site },
+];
+---
+
+<article class="resume" aria-labelledby="resume-name">
+   <header class="resume-header">
+      <h1 id="resume-name" class="resume-name">
+         {resumeHeader.name}
+      </h1>
+      <p class="resume-line">{resumeHeader.line}</p>
+      <ul class="resume-contacts" role="list" aria-label={resumeCopy.contactsLabel}>
+         {contactLinks.map((contact) => (
+            <li>
+               <a href={contact.href}>
+                  <span class="visually-hidden">{contact.label}: </span>
+                  {displayUrl(contact.href)}
+               </a>
+            </li>
+         ))}
+      </ul>
+   </header>
+
+   {resumeSections.map((section) => (
+      <section class="resume-section" aria-labelledby={`resume-${section.id}`}>
+         <h2 id={`resume-${section.id}`} class="resume-section-title">
+            {section.title}
+         </h2>
+         {section.id === "skills" ? (
+            <dl class="resume-skills">
+               {section.items.map((item) => (
+                  <div>
+                     <dt>{item.title}:</dt>
+                     <dd>{item.bullets.join(", ")}</dd>
+                  </div>
+               ))}
+            </dl>
+         ) : (
+            <div class="resume-items">
+               {section.items.map((item) => (
+                  <div class="resume-item">
+                     <div class="resume-item-head">
+                        <h3 class="resume-item-title">
+                           <span class="resume-role">{item.title}</span>
+                           {item.org && <span class="resume-org">, {item.org}</span>}
+                        </h3>
+                        <p class="resume-period">
+                           {plainPeriod(item.period)}
+                           {item.meta && <span class="resume-meta"> | {item.meta}</span>}
+                        </p>
+                     </div>
+                     <ul class="resume-bullets">
+                        {item.bullets.map((bullet) => (
+                           <li>{bullet}</li>
+                        ))}
+                     </ul>
+                     {item.href && !item.href.startsWith("/about") && (
+                        <p class="resume-evidence">
+                           <span class="visually-hidden">{resumeCopy.evidenceLabel}: </span>
+                           <a href={item.href}>{displayUrl(item.href)}</a>
+                        </p>
+                     )}
+                  </div>
+               ))}
+            </div>
+         )}
+      </section>
+   ))}
+</article>
+
+<style>
+   .resume {
+      display: grid;
+      gap: var(--space-6);
+      color: var(--text);
+   }
+
+   .resume-header {
+      display: grid;
+      gap: var(--space-2);
+      padding-bottom: var(--space-5);
+      border-bottom: 2px solid var(--text);
+   }
+
+   .resume-name {
+      font-size: clamp(2rem, 1.7rem + 1.2vw, 2.75rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+   }
+
+   .resume-line {
+      font-size: var(--type-body);
+      color: var(--text-soft);
+   }
+
+   .resume-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-5);
+      margin-top: var(--space-2);
+      font-size: var(--type-secondary);
+   }
+
+   .resume-contacts a,
+   .resume-evidence a {
+      color: var(--accent);
+      text-decoration-color: var(--rule-strong);
+   }
+
+   .resume-section {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .resume-section-title {
+      padding-bottom: var(--space-2);
+      border-bottom: var(--hairline) solid var(--rule-strong);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+   }
+
+   .resume-items {
+      display: grid;
+      gap: var(--space-5);
+   }
+
+   .resume-item {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .resume-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-4);
+      align-items: baseline;
+   }
+
+   .resume-item-title {
+      font-size: var(--type-body);
+      line-height: 1.35;
+   }
+
+   .resume-org {
+      font-weight: 400;
+      color: var(--text-soft);
+   }
+
+   .resume-period {
+      font-size: var(--type-secondary);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      white-space: nowrap;
+   }
+
+   .resume-bullets {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      padding-left: 1.1em;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .resume-bullets li::marker {
+      color: var(--text-muted);
+   }
+
+   .resume-evidence {
+      font-size: var(--type-secondary);
+   }
+
+   .resume-skills {
+      display: grid;
+      gap: var(--space-2);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .resume-skills dt {
+      display: inline;
+      margin-right: 0.35em;
+      font-weight: 600;
+   }
+
+   .resume-skills dd {
+      display: inline;
+      margin: 0;
+      color: var(--text-soft);
+   }
+
+   @media (max-width: 479px) {
+      .resume-period {
+         white-space: normal;
+      }
+   }
+
+   @media print {
+      .resume {
+         gap: 9pt;
+         color: black;
+      }
+
+      .resume-header {
+         gap: 2pt;
+         padding-bottom: 6pt;
+         border-bottom: 1.5pt solid black;
+      }
+
+      .resume-name {
+         font-size: 20pt;
+         letter-spacing: -0.02em;
+      }
+
+      .resume-line {
+         font-size: 10pt;
+         color: black;
+      }
+
+      .resume-contacts {
+         gap: 0 12pt;
+         margin-top: 2pt;
+         font-size: 9pt;
+      }
+
+      .resume-contacts a,
+      .resume-evidence a {
+         color: black;
+         text-decoration: none;
+      }
+
+      .resume-section {
+         gap: 5pt;
+      }
+
+      .resume-section-title {
+         padding-bottom: 2pt;
+         border-bottom: 0.75pt solid black;
+         font-size: 9.5pt;
+         color: black;
+      }
+
+      .resume-items {
+         gap: 6pt;
+      }
+
+      .resume-item {
+         gap: 1.5pt;
+         break-inside: avoid;
+      }
+
+      .resume-item-title {
+         font-size: 10pt;
+         line-height: 1.25;
+      }
+
+      .resume-org,
+      .resume-bullets,
+      .resume-skills dd {
+         color: black;
+      }
+
+      .resume-period {
+         font-size: 9pt;
+         color: black;
+      }
+
+      .resume-bullets {
+         gap: 0.5pt;
+         font-size: 9pt;
+         line-height: 1.3;
+      }
+
+      .resume-bullets li::marker {
+         color: black;
+      }
+
+      .resume-evidence {
+         font-size: 8.5pt;
+      }
+
+      .resume-skills {
+         gap: 1.5pt;
+         font-size: 9pt;
+         line-height: 1.3;
+      }
+   }
+</style>
