@@ -31,6 +31,7 @@ export const workCopy = {
    archivePrefix: (count: number) => `${count} more in the archive:`,
    archiveAction: "See the full archive",
    caseStudyAction: "Case study",
+   sourceSuffix: ", source on GitHub",
    sheetLabels: { team: "Team", role: "My part", stack: "Stack" },
    allusionDiagram: {
       client: "Player's machine",
@@ -38,17 +39,26 @@ export const workCopy = {
       boundary: "Trust boundary",
       caption: "Each finding moved a decision from the client to the server.",
    },
-   diskyDiagram: {
-      client: "Disky",
-      gateway: "Discord Gateway",
-      opcodePrefix: "op",
-      caption: "The real connection order, from the source.",
-   },
    distributionDiagram: {
       caption: "One stock movement, in the order the code runs it.",
       transactionLabel: "Inside one transaction",
    },
-   trashyCaption: "Level art from the game.",
+   shhhnycDiagram: {
+      baselineLabel: "Complaint baseline, in weeks of evidence",
+      observedLabel: "Own 311 complaints, 60 days within 300 m",
+      priorLabel: "Borough prior",
+      sharesLabel: "Share of the score each part carries",
+      partLabel: "Score part",
+      productionLabel: "In production",
+      fittedLabel: "Fitted on 21 venues",
+      caption:
+         "From the repo's scoring_weights.json. On 21 venues the fit put all the weight on the live part, so production kept equal weights.",
+   },
+   webappReDiagram: {
+      stagesLabel: "The seven stages",
+      caption:
+         "Five stages reach the signed-in site. Reads go through, paced. A call that would change data waits at the gate for your approval.",
+   },
 };
 
 export const chronologyCopy = {

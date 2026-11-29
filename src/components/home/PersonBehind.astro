@@ -3,7 +3,7 @@ import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import { profile } from "@/data/profile";
 import { family, muna } from "@/data/service";
-import { personCopy } from "./content";
+import { personCopy } from "@/data/home";
 
 const passages = [
    { id: "family", title: family.title, meta: family.period, text: family.summary },
@@ -50,12 +50,12 @@ const passages = [
 
 <style>
    .person {
-      padding-block: var(--space-7);
+      padding-block: var(--space-6);
    }
 
    .person-grid {
       display: grid;
-      gap: var(--space-6);
+      gap: var(--space-5);
    }
 
    .person-title {
@@ -83,7 +83,7 @@ const passages = [
    }
 
    .passage {
-      margin-top: var(--space-6);
+      margin-top: var(--space-5);
    }
 
    .passage-title {
@@ -111,7 +111,7 @@ const passages = [
    .person-school {
       display: grid;
       gap: var(--space-1);
-      margin: var(--space-6) 0 0;
+      margin: var(--space-5) 0 0;
       padding-top: var(--space-4);
       border-top: 1px solid var(--rule);
       font-size: var(--type-secondary);
@@ -129,7 +129,7 @@ const passages = [
       align-items: center;
       gap: var(--space-3);
       min-height: 44px;
-      margin-top: var(--space-6);
+      margin-top: var(--space-5);
       font-family: var(--font-serif);
       font-size: var(--type-intro);
       color: var(--accent);

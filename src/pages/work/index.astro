@@ -2,12 +2,13 @@
 import CapabilityRail from "@/components/exhibits/CapabilityRail.astro";
 import Exhibition from "@/components/exhibits/Exhibition.astro";
 import TechnicalIndex from "@/components/exhibits/TechnicalIndex.astro";
-import { archivePage } from "@/components/exhibits/content";
+import { archivePage } from "@/data/work";
 import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
 import ViewToggle from "@/components/primitives/ViewToggle.astro";
 import { capabilities, projects } from "@/data/projects";
 import { routeInfo } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { workStructuredData } from "@/lib/structured-data";
 
 const route = routeInfo("/work");
 const total = projects.length;
@@ -23,7 +24,11 @@ const filterRules = capabilities
    .join("\n");
 ---
 
-<BaseLayout title={archivePage.title} description={route.description}>
+<BaseLayout
+   title={archivePage.title}
+   description={route.description}
+   structuredData={workStructuredData()}
+>
    <style is:inline set:html={filterRules} />
    <div class="archive" data-archive data-filter="all" data-view="exhibition" data-total={total}>
       <header class="wrap archive-head">
@@ -66,7 +71,7 @@ const filterRules = capabilities
 </BaseLayout>
 
 <script>
-   import { archivePage } from "@/components/exhibits/content";
+   import { archivePage } from "@/data/work";
 
    const archive = document.querySelector<HTMLElement>("[data-archive]");
 

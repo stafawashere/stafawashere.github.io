@@ -3,7 +3,7 @@ import Trace from "@/components/materials/Trace.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import { disciplines, systemsCore } from "@/data/disciplines";
 import { projectBySlug, projects } from "@/data/projects";
-import { mapCopy } from "./content";
+import { mapCopy } from "@/data/home";
 
 const signalId = (disciplineId: string) => `map-${disciplineId}`;
 const mappedSlugs = new Set(disciplines.flatMap((discipline) => discipline.projects));
@@ -212,7 +212,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
 
 <style>
    .systems {
-      padding-block: var(--space-7);
+      padding-block: var(--space-6);
    }
 
    .systems-grid {
@@ -315,7 +315,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       .readout {
          display: grid;
          gap: var(--space-5);
-         margin-top: var(--space-7);
+         margin-top: var(--space-5);
       }
 
       .readout-name {

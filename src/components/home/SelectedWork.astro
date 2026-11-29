@@ -4,26 +4,21 @@ import Button from "@/components/primitives/Button.astro";
 import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import { inventoryTransaction } from "@/data/caseStudies/distribution";
-import { lifecycle } from "@/data/caseStudies/disky";
+import { workCopy } from "@/data/home";
 import { projectBySlug, projectsByTier } from "@/data/projects";
 import { allusion, findings } from "@/data/security";
-import { workCopy } from "./content";
+import ShhhnycFigure from "./ShhhnycFigure.astro";
+import WebappReFigure from "./WebappReFigure.astro";
 
 const allusionProject = projectBySlug("allusion");
-const disky = projectBySlug("disky");
 const distribution = projectBySlug("distribution-network");
-const trashy = projectBySlug("trashy-apocalypse");
+const shhhnyc = projectBySlug("shhhnyc");
+const webappRe = projectBySlug("webapp-re");
 const supporting = projectsByTier("supporting");
-const protocolSteps = lifecycle.filter((step) => step.opcode !== null);
 const transactionSteps = inventoryTransaction.steps;
 const firstInside = transactionSteps.findIndex((step) => step.insideTransaction);
 const stepsBefore = transactionSteps.slice(0, firstInside);
 const stepsInside = transactionSteps.slice(firstInside);
-const sourceLink = (slug: string) =>
-   projectBySlug(slug).links.find((link) => link.kind === "source");
-const allusionSource = sourceLink("allusion");
-const trashySource = sourceLink("trashy-apocalypse");
-const isOutbound = (direction: string) => direction === "client-to-gateway";
 ---
 
 <section id="projects" class="work" aria-labelledby="work-title">
@@ -60,11 +55,6 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
                {allusionProject.caseStudy && (
                   <Button href={allusionProject.caseStudy} icon="arrow-right">
                      {workCopy.caseStudyAction}
-                  </Button>
-               )}
-               {allusionSource && (
-                  <Button href={allusionSource.href} variant="quiet" external>
-                     {allusionSource.label}
                   </Button>
                )}
             </div>
@@ -143,87 +133,37 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
             </div>
          </article>
 
-         <article class="disky" data-env="engineering" aria-labelledby="disky-name">
+         <article class="shhhnyc" data-env="engineering" aria-labelledby="shhhnyc-name">
             <p class="exhibit-kind">
-               {disky.kind} · {disky.period}
+               {shhhnyc.kind} · {shhhnyc.period}
             </p>
-            <h3 class="exhibit-name" id="disky-name">
-               <a href={disky.caseStudy ?? disky.url}>{disky.name}</a>
+            <h3 class="exhibit-name" id="shhhnyc-name">
+               <a href={shhhnyc.url}>
+                  {shhhnyc.name}
+                  <Icon name="arrow-up-right" size={20} />
+                  <span class="visually-hidden">{workCopy.sourceSuffix}</span>
+               </a>
             </h3>
-            <p class="exhibit-summary">{disky.summary}</p>
-            <figure class="protocol">
-               <div class="protocol-ends" aria-hidden="true">
-                  <span>{workCopy.diskyDiagram.client}</span>
-                  <span>{workCopy.diskyDiagram.gateway}</span>
-               </div>
-               <ol class="protocol-steps" role="list">
-                  {protocolSteps.map((step) => (
-                     <li
-                        class:list={[
-                           "protocol-step",
-                           isOutbound(step.direction) ? "protocol-out" : "protocol-in",
-                        ]}
-                     >
-                        <span class="protocol-op">
-                           {workCopy.diskyDiagram.opcodePrefix} {step.opcode}
-                        </span>
-                        <span class="protocol-name">{step.name}</span>
-                        <span class="visually-hidden">
-                           {isOutbound(step.direction)
-                              ? `${workCopy.diskyDiagram.client} to ${workCopy.diskyDiagram.gateway}`
-                              : `${workCopy.diskyDiagram.gateway} to ${workCopy.diskyDiagram.client}`}
-                        </span>
-                     </li>
-                  ))}
-               </ol>
-               <figcaption class="exhibit-caption">{workCopy.diskyDiagram.caption}</figcaption>
-            </figure>
+            <p class="exhibit-summary">{shhhnyc.summary}</p>
+            <ShhhnycFigure />
          </article>
       </div>
 
-      <article class="trashy" data-env="project" aria-labelledby="trashy-name">
-         {trashy.image && (
-            <div class="trashy-art">
-               <Image
-                  src={trashy.image.src}
-                  alt={trashy.image.alt}
-                  widths={[640, 1000, 1400]}
-                  sizes="(max-width: 1023px) 92vw, 860px"
-                  loading="lazy"
-                  class="trashy-image"
-               />
-            </div>
-         )}
-         <div class="trashy-sheet">
+      <article class="webapp-re material-ceramic" aria-labelledby="webapp-re-name">
+         <div class="webapp-re-text">
             <p class="exhibit-kind">
-               {trashy.kind} · {trashy.period}
+               {webappRe.kind} · {webappRe.period}
             </p>
-            <h3 class="exhibit-name" id="trashy-name">
-               {trashy.name}
+            <h3 class="exhibit-name" id="webapp-re-name">
+               <a href={webappRe.url}>
+                  {webappRe.name}
+                  <Icon name="arrow-up-right" size={20} />
+                  <span class="visually-hidden">{workCopy.sourceSuffix}</span>
+               </a>
             </h3>
-            <p class="exhibit-summary">{trashy.summary}</p>
-            <dl class="sheet">
-               {trashy.team && (
-                  <div>
-                     <dt>{workCopy.sheetLabels.team}</dt>
-                     <dd>{trashy.team}</dd>
-                  </div>
-               )}
-               <div>
-                  <dt>{workCopy.sheetLabels.role}</dt>
-                  <dd>{trashy.role}</dd>
-               </div>
-               <div>
-                  <dt>{workCopy.sheetLabels.stack}</dt>
-                  <dd>{trashy.stack.join(", ")}</dd>
-               </div>
-            </dl>
-            {trashySource && (
-               <Button href={trashySource.href} variant="quiet" external>
-                  {trashySource.label}
-               </Button>
-            )}
+            <p class="exhibit-summary">{webappRe.summary}</p>
          </div>
+         <WebappReFigure />
       </article>
 
       <p class="archive">
@@ -239,11 +179,11 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
 
 <style>
    .work {
-      padding-block: var(--space-7);
+      padding-block: var(--space-6);
    }
 
    .work-head {
-      margin-bottom: var(--space-6);
+      margin-bottom: var(--space-5);
    }
 
    .work-title {
@@ -270,6 +210,9 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
    }
 
    .exhibit-name a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3em;
       color: var(--text);
       text-decoration: none;
    }
@@ -442,7 +385,7 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
    .pair {
       display: grid;
       gap: var(--space-7);
-      margin-top: var(--space-7);
+      margin-top: var(--space-6);
    }
 
    .distribution-shot {
@@ -511,7 +454,7 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
       color: var(--accent);
    }
 
-   .disky {
+   .shhhnyc {
       padding: var(--space-6) var(--space-5);
       clip-path: polygon(
          0 0,
@@ -522,102 +465,11 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
       );
    }
 
-   .protocol {
-      margin: var(--space-6) 0 0;
-   }
-
-   .protocol-ends {
-      display: flex;
-      justify-content: space-between;
-      padding-bottom: var(--space-2);
-      font-size: var(--type-data);
-      font-weight: 600;
-      color: var(--text);
-   }
-
-   .protocol-steps {
-      position: relative;
+   .webapp-re {
       display: grid;
-      padding-block: var(--space-2);
-   }
-
-   .protocol-steps::before,
-   .protocol-steps::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--rule-strong);
-   }
-
-   .protocol-steps::before {
-      left: 1.5rem;
-   }
-
-   .protocol-steps::after {
-      right: 1.5rem;
-   }
-
-   .protocol-step {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: baseline;
-      gap: 0 var(--space-2);
-      margin-inline: 1.5rem;
-      padding: var(--space-2) var(--space-3) var(--space-1);
-      font-size: var(--type-data);
-   }
-
-   .protocol-step::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 1.5px;
-      background: var(--signal);
-   }
-
-   .protocol-step::after {
-      content: "";
-      position: absolute;
-      bottom: -3.5px;
-      width: 0;
-      height: 0;
-      border-block: 4px solid transparent;
-   }
-
-   .protocol-out::after {
-      right: 0;
-      border-left: 7px solid var(--signal);
-   }
-
-   .protocol-in::after {
-      left: 0;
-      border-right: 7px solid var(--signal);
-   }
-
-   .protocol-op {
-      flex: none;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      white-space: nowrap;
-   }
-
-   .protocol-name {
-      font-family: var(--font-mono);
-      font-weight: 400;
-      color: var(--text);
-      text-align: center;
-      text-wrap: balance;
-   }
-
-   .trashy {
-      display: grid;
-      margin-top: var(--space-7);
+      gap: var(--space-6);
+      margin-top: var(--space-6);
+      padding: var(--space-6) var(--space-5);
       clip-path: polygon(
          0 0,
          calc(100% - var(--chamfer-l)) 0,
@@ -627,54 +479,13 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
       );
    }
 
-   .trashy-art {
-      overflow: hidden;
-      aspect-ratio: 16 / 9;
-   }
-
-   .trashy-image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      image-rendering: pixelated;
-   }
-
-   .trashy-sheet {
-      padding: var(--space-6) var(--space-5);
-   }
-
-   .sheet {
-      display: grid;
-      margin: var(--space-5) 0 var(--space-3);
-      border-top: 1px solid var(--rule-strong);
-   }
-
-   .sheet div {
-      display: grid;
-      grid-template-columns: 6rem 1fr;
-      gap: var(--space-3);
-      padding-block: var(--space-3);
-      border-bottom: 1px solid var(--rule);
-      font-size: var(--type-data);
-      line-height: var(--lh-data);
-   }
-
-   .sheet dt {
-      color: var(--text-muted);
-   }
-
-   .sheet dd {
-      margin: 0;
-      color: var(--text-soft);
-   }
-
    .archive {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: var(--space-2) var(--space-4);
-      margin: var(--space-7) 0 0;
-      padding-top: var(--space-5);
+      margin: var(--space-6) 0 0;
+      padding-top: var(--space-4);
       border-top: 1px solid var(--rule-strong);
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
@@ -731,10 +542,13 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
    }
 
    @media (min-width: 720px) {
-      .allusion,
-      .disky,
-      .trashy-sheet {
+      .allusion {
          padding: var(--space-7);
+      }
+
+      .shhhnyc,
+      .webapp-re {
+         padding: var(--space-6);
       }
    }
 
@@ -756,22 +570,10 @@ const isOutbound = (direction: string) => direction === "client-to-gateway";
          column-gap: var(--grid-gap);
       }
 
-      .trashy {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      }
-
-      .trashy-art {
-         position: relative;
-         aspect-ratio: auto;
-      }
-
-      .trashy-image {
-         position: absolute;
-         inset: 0;
-      }
-
-      .trashy-sheet {
-         padding: var(--space-6);
+      .webapp-re {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+         column-gap: calc(var(--grid-gap) * 2);
+         align-items: start;
       }
    }
 </style>

@@ -73,27 +73,33 @@ export const exhibitLabels = {
       core: "One CPU core",
    },
    inspect: {
-      caption: "Two crops of one screenshot: the list of agent runs and the transcript it opens.",
+      caption:
+         "Crops of one screenshot: the list of agent runs and, on wider screens, the transcript it opens.",
       runs: "Agent runs",
+      runsAlt:
+         "The sidebar of Inspect Workflow listing agent runs, with how many thoughts and tool calls each one made and how long ago.",
       transcript: "Transcript",
    },
    webappRe: {
-      caption: "The plugin's stages on one line, and the gate that data-changing calls wait at.",
+      caption:
+         "The seven stages in order. Five of them reach the signed-in site, and any call that would change data stops at the gate until you approve it.",
+      stagesLabel: "Stages",
+   },
+   shhhnyc: {
+      caption:
+         "Weights from api/app/scoring/scoring_weights.json. The fit on 21 venues put everything on the live part, so production kept equal weights.",
+      partsLabel: "Score part",
+      productionLabel: "In production",
+      fittedLabel: "Fitted",
+      baselineLabel: "Complaint baseline",
+      observedLabel: "60 days of 311 complaints within 300 m",
+      priorLabel: "Borough prior, worth 4 weeks",
+      weeksUnit: "weeks",
+      fitLabel: "What didn't work",
    },
    sujood: {
       caption: "The eight positions of salah in order, as the site draws them.",
       sequence: "The positions in order",
-   },
-   taskbench: {
-      caption: "From a committed task file to a shell command, one click in the sidebar.",
-      file: "Task file",
-      sidebar: "Explorer sidebar",
-      run: "Shell",
-   },
-   ledger: {
-      caption: "The bot's record book: what it tracks, and the files that hold its commands.",
-      columns: ["Balance", "Who owes what", "Stock left"],
-      history: "History",
    },
    portfolio: {
       caption: "Parts of this site's identity system, rendered from its live tokens.",
@@ -108,3 +114,23 @@ export const exhibitLabels = {
       ],
    },
 };
+
+export interface ExhibitPlacement {
+   slug: string;
+   medium: number;
+   wide: number;
+}
+
+export const exhibitionLayout: ExhibitPlacement[] = [
+   { slug: "psychedelic-vision-study", medium: 12, wide: 8 },
+   { slug: "allusion", medium: 12, wide: 4 },
+   { slug: "distribution-network", medium: 12, wide: 7 },
+   { slug: "shhhnyc", medium: 6, wide: 5 },
+   { slug: "webapp-re", medium: 6, wide: 5 },
+   { slug: "disky", medium: 6, wide: 7 },
+   { slug: "trashy-apocalypse", medium: 6, wide: 7 },
+   { slug: "inspect-workflow", medium: 12, wide: 5 },
+   { slug: "spicetify", medium: 6, wide: 4 },
+   { slug: "sujood", medium: 6, wide: 4 },
+   { slug: "portfolio", medium: 12, wide: 4 },
+];

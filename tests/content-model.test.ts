@@ -4,8 +4,10 @@ import { disciplines } from "@/data/disciplines";
 import { experience, lanes } from "@/data/experience";
 import { evidenceLedger, headlineOptions } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { resumeSections } from "@/data/resume";
 import { findings } from "@/data/security";
 import { routes } from "@/data/site";
+import { exhibitionLayout } from "@/data/work";
 
 const projectSlugs = new Set(projects.map((project) => project.slug));
 const routePaths = new Set(routes.map((route) => route.path));
@@ -15,13 +17,60 @@ function pathOf(href: string): string {
 }
 
 describe("projects", () => {
-   it("has twelve projects split 2, 3 and 7 across the tiers", () => {
+   it("has eleven projects split 2, 3 and 6 across the tiers", () => {
       const countFor = (tier: string) => projects.filter((project) => project.tier === tier).length;
 
-      expect(projects).toHaveLength(12);
+      expect(projects).toHaveLength(11);
       expect(countFor("flagship")).toBe(2);
       expect(countFor("selected")).toBe(3);
-      expect(countFor("supporting")).toBe(7);
+      expect(countFor("supporting")).toBe(6);
+   });
+
+   it("states the project count in the archive description", () => {
+      const spelled = ["Ten", "Eleven", "Twelve", "Thirteen"];
+      const expected = spelled[projects.length - 10];
+      const description = routes.find((route) => route.path === "/work")?.description ?? "";
+
+      expect(description.startsWith(`${expected} projects`), description).toBe(true);
+   });
+
+   it("never links the Allusion repository from project, competency or resume data", () => {
+      const hrefs = [
+         ...projects.flatMap((project) => [project.url, ...project.links.map((link) => link.href)]),
+         ...competencies.flatMap((competency) => competency.proofs.map((proof) => proof.href)),
+         ...resumeSections.flatMap((section) => section.items.map((item) => item.href ?? "")),
+      ];
+      const repositoryLinks = hrefs.filter((href) =>
+         href.toLowerCase().includes("github.com/stafawashere/allusion"),
+      );
+
+      expect(hrefs.length).toBeGreaterThan(20);
+      expect(repositoryLinks).toEqual([]);
+   });
+
+   it("places every project once in the exhibition and fills every row", () => {
+      const placedSlugs = exhibitionLayout.map((placement) => placement.slug);
+      const rowsAreFull = (spans: number[]) => {
+         let used = 0;
+
+         for (const span of spans) {
+            used += span;
+
+            if (used > 12) {
+               return false;
+            }
+
+            if (used === 12) {
+               used = 0;
+            }
+         }
+
+         return used === 0;
+      };
+
+      expect([...placedSlugs].sort()).toEqual([...projectSlugs].sort());
+      expect(rowsAreFull(exhibitionLayout.map((placement) => placement.medium))).toBe(true);
+      expect(rowsAreFull(exhibitionLayout.map((placement) => placement.wide))).toBe(true);
    });
 
    it("uses each slug once", () => {

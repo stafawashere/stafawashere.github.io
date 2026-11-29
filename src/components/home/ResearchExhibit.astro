@@ -11,7 +11,7 @@ import {
    study,
 } from "@/data/research/study";
 import { RESEARCH_PATH } from "@/data/projects";
-import { researchCopy } from "./content";
+import { researchCopy } from "@/data/home";
 
 const chartWidth = 1200;
 const chartHeight = 150;
@@ -158,12 +158,12 @@ const chartSummary = marked
 
 <style>
    .research {
-      padding-block: var(--space-7);
+      padding-block: var(--space-6);
    }
 
    .research-head {
       display: grid;
-      gap: var(--space-6);
+      gap: var(--space-5);
    }
 
    .research-question {
@@ -196,7 +196,7 @@ const chartSummary = marked
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-5) var(--space-3);
-      margin: var(--space-7) 0 0;
+      margin: var(--space-5) 0 0;
    }
 
    .frame-peak {
@@ -323,7 +323,7 @@ const chartSummary = marked
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2) var(--space-5);
-      margin-top: var(--space-7);
+      margin-top: var(--space-5);
       font-size: var(--type-data);
       color: var(--text-muted);
    }
@@ -358,7 +358,7 @@ const chartSummary = marked
    .research-foot {
       display: grid;
       gap: var(--space-5);
-      margin-top: var(--space-7);
+      margin-top: var(--space-5);
       padding-top: var(--space-5);
       border-top: 1px solid var(--rule);
    }

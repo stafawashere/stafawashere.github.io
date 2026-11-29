@@ -7,7 +7,7 @@ import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import type { IconName } from "@/components/primitives/icons";
 import { contacts } from "@/data/profile";
-import { contactCopy } from "./content";
+import { contactCopy } from "@/data/home";
 
 const primary = contacts.find((contact) => contact.isPreferred) ?? contacts[0];
 const secondary = contacts.filter((contact) => contact !== primary);
@@ -87,7 +87,8 @@ if (!primary) {
 
 <style>
    .contact {
-      padding-block: var(--space-7);
+      padding-block: var(--space-6) 0;
+      margin-bottom: calc(var(--space-7) - var(--space-9));
    }
 
    .contact-grid {

@@ -2,16 +2,14 @@ import type { Competency, CompetencyProof } from "./types";
 
 const repositories: Record<string, { repository: string; branch: string }> = {
    "psychedelic-vision-study": { repository: "psychedelic-vision-study", branch: "main" },
-   allusion: { repository: "Allusion", branch: "main" },
    disky: { repository: "Disky", branch: "main" },
    "distribution-network": { repository: "dms", branch: "main" },
+   shhhnyc: { repository: "shhhNYC", branch: "main" },
    "trashy-apocalypse": { repository: "trashy-apocalypse", branch: "main" },
    spicetify: { repository: "spicetify-release", branch: "main" },
    "inspect-workflow": { repository: "inspectworkflow", branch: "main" },
    "webapp-re": { repository: "webapp-re", branch: "main" },
    sujood: { repository: "sujood.online", branch: "main" },
-   taskbench: { repository: "taskbench-extension", branch: "main" },
-   ledger: { repository: "ledger", branch: "master" },
    portfolio: { repository: "stafawashere.github.io", branch: "main" },
 };
 
@@ -44,7 +42,11 @@ export const competencies: Competency[] = [
          ),
          proof("inspect-workflow", "server.py", "A threaded HTTP server with server-sent events"),
          proof("trashy-apocalypse", "game.py", "The game window and scene setup"),
-         proof("ledger", "bot.py", "Bot startup, cog loading and hot reload"),
+         proof(
+            "shhhnyc",
+            "api/app/scoring/composite.py",
+            "The quiet score and its Gamma-Poisson complaint baseline",
+         ),
          proof(
             "webapp-re",
             "plugin/scripts/cdp_capture.py",
@@ -63,6 +65,11 @@ export const competencies: Competency[] = [
             "Typed service layer",
          ),
          proof("portfolio", "src/data/projects.ts", "The typed content model behind this site"),
+         proof(
+            "shhhnyc",
+            "web/components/Venue/ScoreBreakdown.tsx",
+            "The quiet score card on a venue page",
+         ),
       ],
    },
    {
@@ -71,20 +78,7 @@ export const competencies: Competency[] = [
       group: "language",
       proofs: [
          proof("spicetify", "extensions/arsked.js", "One shared core for twelve client extensions"),
-         proof("taskbench", "src/extension.js", "VS Code extension entry point"),
          proof("sujood", "scripts/build.js", "Static build for seven languages"),
-      ],
-   },
-   {
-      id: "lua",
-      name: "Lua (Roblox)",
-      group: "language",
-      proofs: [
-         proof(
-            "allusion",
-            "version-1-allusion/script.lua",
-            "The research build, one toggle per finding",
-         ),
       ],
    },
    {
@@ -119,6 +113,11 @@ export const competencies: Competency[] = [
             "src/app/api/reseller/sales/route.ts",
             "Role-checked API routes",
          ),
+         proof(
+            "shhhnyc",
+            "api/app/routes/venues.py",
+            "Venue, score and hourly endpoints in FastAPI",
+         ),
       ],
    },
    {
@@ -126,7 +125,6 @@ export const competencies: Competency[] = [
       name: "Reverse engineering",
       group: "practice",
       proofs: [
-         proof("allusion", "README.md", "Six findings in a game's client-side trust"),
          proof("webapp-re", "README.md", "Finding the private API behind a web app"),
          proof("spicetify", "README.md", "Fixing Spotify's changing layout from the outside"),
          proof(
@@ -137,10 +135,16 @@ export const competencies: Competency[] = [
       ],
    },
    {
-      id: "game-security",
-      name: "Game security",
+      id: "statistical-modelling",
+      name: "Statistical modelling",
       group: "practice",
-      proofs: [proof("allusion", "README.md", "Server-side fixes for each finding")],
+      proofs: [
+         proof(
+            "shhhnyc",
+            "api/scripts/fit_scoring_weights.py",
+            "A non-negative least-squares weight fit, kept out of production",
+         ),
+      ],
    },
    {
       id: "pytorch",
@@ -188,6 +192,11 @@ export const competencies: Competency[] = [
             "src/middleware.ts",
             "Role-based routing between two portals",
          ),
+         proof(
+            "shhhnyc",
+            "web/components/Map/MapView.tsx",
+            "The Mapbox map with its traffic and subway layers",
+         ),
       ],
    },
    {
@@ -206,7 +215,10 @@ export const competencies: Competency[] = [
       id: "postgresql",
       name: "PostgreSQL",
       group: "tool",
-      proofs: [proof("distribution-network", "prisma/schema.prisma", "The data model")],
+      proofs: [
+         proof("distribution-network", "prisma/schema.prisma", "The data model"),
+         proof("shhhnyc", "api/app/models/venue.py", "PostGIS geography points for every venue"),
+      ],
    },
    {
       id: "tailwind",
@@ -241,10 +253,7 @@ export const competencies: Competency[] = [
       id: "discord",
       name: "Discord API",
       group: "tool",
-      proofs: [
-         proof("disky", "objects.py", "57 Gateway event types"),
-         proof("ledger", "cogs/ledger/__init__.py", "Slash commands, buttons and forms"),
-      ],
+      proofs: [proof("disky", "objects.py", "57 Gateway event types")],
    },
    {
       id: "arcade",
