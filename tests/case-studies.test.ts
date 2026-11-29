@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { apiExample, diskyCaseStudy, lifecycle } from "@/data/caseStudies/disky";
+import { diskyCaseStudy, lifecycle } from "@/data/caseStudies/disky";
 import {
    inventoryTransaction,
    saleTransactions,
@@ -51,7 +51,7 @@ describe("Distribution Network disclosure", () => {
 
 describe("case study wording decisions", () => {
    it("describes Disky as a small client written to study the protocol, not a library", () => {
-      const diskyCopy = [diskyCaseStudy.lede, diskyCaseStudy.title, apiExample.caption];
+      const diskyCopy = [diskyCaseStudy.lede, diskyCaseStudy.title, diskyCaseStudy.terms];
 
       expect(diskyCaseStudy.lede).toMatch(/small Python client I wrote to study the protocol/);
 

@@ -1,5 +1,4 @@
 ---
-import ApiExample from "@/components/case-studies/disky/ApiExample.astro";
 import DiskyDepth from "@/components/case-studies/disky/DiskyDepth.astro";
 import EventAnatomy from "@/components/case-studies/disky/EventAnatomy.astro";
 import GatewayPlate from "@/components/case-studies/disky/GatewayPlate.astro";
@@ -19,8 +18,9 @@ const meta = caseMeta("disky");
 const sourceLink = meta.project.links.find((link) => link.kind === "source");
 const brief = [
    { label: diskyLabels.why, text: diskyCaseStudy.why },
+   { label: diskyLabels.termsTitle, text: diskyCaseStudy.terms },
    { label: kitLabels.role, text: meta.project.role },
-   { label: diskyLabels.built, items: meta.project.stack },
+   { label: diskyLabels.built, text: meta.project.stack.join(", ") },
 ];
 ---
 
@@ -54,7 +54,6 @@ const brief = [
    <Seam from="research" to="engineering" at={8} />
    <EventAnatomy />
    <Seam from="engineering" to="editorial" at={4} />
-   <ApiExample />
    <DiskyDepth />
    <NextCase current="disky" />
 </BaseLayout>

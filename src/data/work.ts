@@ -1,10 +1,12 @@
 import inspectSessionShot from "@/assets/images/projects/inspect-workflow-session.webp";
+import spicetifyAlbum from "@/assets/images/projects/spicetify-album.webp";
+import { projects } from "./projects";
 
 export const archivePage = {
    title: "Work",
    kicker: "Engineering archive",
-   heading: "Selected work",
-   lede: "Research, security, systems, products and the tools I built along the way. Each exhibit is made from the project itself: its screenshots, its recorded frames or the order its code runs in.",
+   heading: "Work",
+   lede: `All ${projects.length} projects: research, security, systems, products and the tools I built along the way. Each exhibit is made from the project itself: its screenshots, its recorded frames or the order its code runs in.`,
    allLabel: "All",
    filterLabel: "Filter by capability",
    viewLabel: "View",
@@ -59,7 +61,7 @@ export const exhibitLabels = {
       inside: "One transaction",
    },
    trashy: {
-      caption: "The level map at native pixel scale, with two details enlarged.",
+      caption: "The level map, with two details enlarged.",
       sheet: "Production sheet",
       level: "Level map",
       details: ["Drain", "Valve"],
@@ -68,6 +70,10 @@ export const exhibitLabels = {
    },
    spicetify: {
       caption: "The album-colored theme the extensions apply, beside what changed in the code.",
+      album: {
+         src: spicetifyAlbum,
+         alt: "An album header in Spotify with the extensions' album-colored theme: the cover, the title and the artist line.",
+      },
       before: "Before",
       after: "After",
       merged: "one file on a shared core",

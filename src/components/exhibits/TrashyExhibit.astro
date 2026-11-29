@@ -23,13 +23,17 @@ const titleBlock = [
 <ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
    <div class="sheet">
       {image && (
-         <div class="sheet-map">
-            <Crop src={image.src} alt={image.alt} region={fullMap} displayWidth={760} pixelated />
-            <span class="sheet-tag">{labels.level}</span>
-         </div>
-      )}
-      <div class="sheet-side">
-         {image && (
+         <div class="sheet-main">
+            <div class="sheet-map">
+               <Crop
+                  src={image.src}
+                  alt={image.alt}
+                  region={fullMap}
+                  displayWidth={760}
+                  pixelated
+               />
+               <span class="sheet-tag">{labels.level}</span>
+            </div>
             <ul class="details" role="list">
                {detailRegions.map((detail) => (
                   <li>
@@ -44,35 +48,42 @@ const titleBlock = [
                   </li>
                ))}
             </ul>
-         )}
-         <dl class="title-block">
-            <div class="title-row title-name">
-               <dt>{labels.sheet}</dt>
-               <dd>{project.name}</dd>
+         </div>
+      )}
+      <dl class="title-block">
+         <div class="title-row title-name">
+            <dt>{labels.sheet}</dt>
+            <dd>{project.name}</dd>
+         </div>
+         {titleBlock.map((row) => (
+            <div class="title-row">
+               <dt>{row.label}</dt>
+               <dd>{row.value}</dd>
             </div>
-            {titleBlock.map((row) => (
-               <div class="title-row">
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
-               </div>
-            ))}
-         </dl>
-      </div>
+         ))}
+      </dl>
    </div>
 </ExhibitFrame>
 
 <style>
    .sheet {
       display: grid;
-      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+         "map map"
+         "details block";
       gap: clamp(0.75rem, 2.5cqi, 1.5rem);
       padding: clamp(0.75rem, 2.5cqi, 1.5rem);
       background: var(--surface-inset);
    }
 
+   .sheet-main {
+      display: contents;
+   }
+
    .sheet-map {
+      grid-area: map;
       position: relative;
-      align-self: start;
       outline: 1px solid var(--rule-strong);
       outline-offset: 6px;
       margin: 6px;
@@ -89,15 +100,11 @@ const titleBlock = [
       color: var(--text-soft);
    }
 
-   .sheet-side {
-      display: grid;
-      align-content: space-between;
-      gap: var(--space-4);
-   }
-
    .details {
+      grid-area: details;
+      align-self: start;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 9rem));
       gap: var(--space-3);
       margin: 0;
       padding: 0;
@@ -117,7 +124,10 @@ const titleBlock = [
    }
 
    .title-block {
+      grid-area: block;
       display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-self: start;
       border: 1px solid var(--rule-strong);
       font-size: var(--type-data);
    }
@@ -133,6 +143,10 @@ const titleBlock = [
       border-top: 0;
    }
 
+   .title-row:nth-child(odd):not(:first-child) {
+      border-left: 1px solid var(--rule-strong);
+   }
+
    .title-row dt {
       font-size: var(--type-data);
       color: var(--text-muted);
@@ -140,6 +154,10 @@ const titleBlock = [
 
    .title-row dd {
       color: var(--text);
+   }
+
+   .title-name {
+      grid-column: 1 / -1;
    }
 
    .title-name dd {
@@ -150,18 +168,14 @@ const titleBlock = [
    @container art (max-width: 38.75rem) {
       .sheet {
          grid-template-columns: minmax(0, 1fr);
+         grid-template-areas:
+            "map"
+            "details"
+            "block";
       }
 
-      .title-block {
-         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .title-name {
-         grid-column: 1 / -1;
-      }
-
-      .title-row:nth-child(2) {
-         border-top: 0;
+      .details {
+         grid-template-columns: repeat(2, minmax(0, 6.5rem));
       }
    }
 </style>

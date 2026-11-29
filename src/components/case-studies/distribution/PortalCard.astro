@@ -1,5 +1,6 @@
 ---
 import type { Portal } from "@/data/caseStudies/distribution";
+import Kicker from "@/components/primitives/Kicker.astro";
 import { distributionLabels } from "@/data/caseStudies/labels";
 
 interface Props {
@@ -10,7 +11,7 @@ const { portal } = Astro.props;
 ---
 
 <article class="portal" data-portal={portal.id} aria-labelledby={`portal-${portal.id}`}>
-   <p class="portal-role">{portal.role}</p>
+   <Kicker>{distributionLabels.roles[portal.role]}</Kicker>
    <h3 class="t-project" id={`portal-${portal.id}`}>
       {portal.name}
    </h3>
@@ -18,13 +19,7 @@ const { portal } = Astro.props;
    <dl class="portal-facts">
       <div>
          <dt>{distributionLabels.pages}</dt>
-         <dd>
-            <ul role="list" class="portal-pages">
-               {portal.pages.map((page) => (
-                  <li>{page}</li>
-               ))}
-            </ul>
-         </dd>
+         <dd>{portal.pages.join(", ")}</dd>
       </div>
       <div>
          <dt>{distributionLabels.sees}</dt>
@@ -43,12 +38,6 @@ const { portal } = Astro.props;
 
    .portal[data-portal="reseller"] {
       border-top-color: var(--signal);
-   }
-
-   .portal-role {
-      font-family: var(--font-mono);
-      font-size: var(--type-data);
-      color: var(--text-muted);
    }
 
    .portal-audience {
@@ -79,18 +68,5 @@ const { portal } = Astro.props;
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
       color: var(--text-soft);
-   }
-
-   .portal-pages {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-   }
-
-   .portal-pages li {
-      padding: 0.3em 0.65em;
-      font-size: var(--type-secondary);
-      color: var(--text);
-      background: var(--surface-inset);
    }
 </style>

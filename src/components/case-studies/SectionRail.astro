@@ -138,6 +138,7 @@ const { name, sections } = Astro.props;
       display: inline-flex;
       align-items: center;
       gap: 0.5em;
+      min-width: 44px;
       min-height: 48px;
       font-size: var(--type-secondary);
       color: var(--text-muted);
@@ -188,6 +189,13 @@ const { name, sections } = Astro.props;
 
    .rail-link:focus-visible {
       outline-offset: -2px;
+   }
+
+   @media (forced-colors: active) {
+      .rail-link[aria-current] {
+         text-decoration: underline 2px;
+         text-underline-offset: 0.4em;
+      }
    }
 
    @media (min-width: 1024px) {

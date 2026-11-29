@@ -80,7 +80,7 @@ export const projects: Project[] = [
       slug: "allusion",
       name: "Allusion",
       tier: "flagship",
-      capabilities: ["security", "research"],
+      capabilities: ["security"],
       discipline: "Security",
       kind: "Security research",
       summary:
@@ -91,7 +91,7 @@ export const projects: Project[] = [
       stack: ["Lua (Roblox)"],
       evidence: [
          { label: "Findings reported", value: "6" },
-         { label: "Patched before publication", value: "6 of 6" },
+         { label: "Reported and patched before publication", value: "6 of 6" },
       ],
       links: [{ label: "Case study", href: "/work/allusion", kind: "case-study" }],
       url: "/work/allusion",
@@ -141,7 +141,7 @@ export const projects: Project[] = [
       slug: "shhhnyc",
       name: "shhhNYC",
       tier: "selected",
-      capabilities: ["systems", "research"],
+      capabilities: ["systems"],
       discipline: "Civic data",
       kind: "Data pipeline and map",
       summary:
@@ -277,7 +277,7 @@ export const projects: Project[] = [
       stack: ["JavaScript", "Bash", "Node.js", "Chrome DevTools Protocol"],
       evidence: [
          { label: "Extensions merged", value: "12 into one shared core" },
-         { label: "Idle cost patched", value: "About 8% of a core" },
+         { label: "Idle cost of a Spicetify bug, patched", value: "About 8% of a core" },
       ],
       links: [{ label: "Source", href: github("spicetify-release"), kind: "source" }],
       url: github("spicetify-release"),

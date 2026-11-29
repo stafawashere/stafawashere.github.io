@@ -15,6 +15,10 @@ const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
 const thumbRegion = (annotation: Annotation) => annotation.phoneRegion ?? annotation.region;
 const thumbStyle = (annotation: Annotation) =>
    `--thumb-max: ${Math.round(thumbRegion(annotation).width * image.src.width)}px`;
+
+// Badges sit on the top edge, away from the panel titles. A region at the very top has no room
+// above it, so its badge goes on the bottom edge.
+const badgeEdge = (annotation: Annotation) => (annotation.region.y < 0.03 ? "bottom" : "top");
 ---
 
 <section
@@ -33,14 +37,14 @@ const thumbStyle = (annotation: Annotation) =>
       />
    </div>
 
-   <div class="wrap-wide screen-body">
+   <div class="wrap screen-body">
       <figure class="screen">
          <div class="screen-frame">
             <Image
                src={image.src}
                alt={image.alt}
                widths={[800, 1200, 1600]}
-               sizes="(min-width: 1680px) 1560px, (min-width: 720px) calc(100vw - 5rem), 100vw"
+               sizes="(min-width: 1440px) 1320px, (min-width: 720px) calc(100vw - 5rem), 100vw"
                class="screen-image"
                loading="lazy"
             />
@@ -51,8 +55,9 @@ const thumbStyle = (annotation: Annotation) =>
                      href={`#note-${annotation.id}`}
                      id={`region-${annotation.id}`}
                      data-region={annotation.id}
+                     data-badge={badgeEdge(annotation)}
                      aria-label={`${position + 1}. ${annotation.label}`}
-                     style={`left: ${percent(annotation.region.x)}; top: ${percent(annotation.region.y)}; width: ${percent(annotation.region.width)}; height: ${percent(annotation.region.height)};`}
+                     style={`left: ${percent(annotation.region.x)}; top: ${percent(annotation.region.y)}; width: ${percent(annotation.region.width)}; height: ${percent(annotation.region.height)}; --badge-at: ${percent(annotation.badgeAt ?? 0.5)};`}
                   >
                      <span class="region-number" aria-hidden="true">
                         {position + 1}
@@ -209,8 +214,9 @@ const thumbStyle = (annotation: Annotation) =>
 
    .region-number {
       position: absolute;
-      top: -1px;
-      left: -1px;
+      top: 0;
+      left: var(--badge-at);
+      transform: translate(-50%, -50%);
       display: grid;
       place-items: center;
       min-width: 1.5rem;
@@ -222,6 +228,10 @@ const thumbStyle = (annotation: Annotation) =>
       color: var(--on-selection);
       background: var(--selection);
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+   }
+
+   .region[data-badge="bottom"] .region-number {
+      top: 100%;
    }
 
    .region:focus-visible {
@@ -308,6 +318,17 @@ const thumbStyle = (annotation: Annotation) =>
       padding-left: var(--space-3);
    }
 
+   @media (forced-colors: active) {
+      .note[aria-current="true"] {
+         border-left: 3px solid Highlight;
+      }
+
+      .screen-frame[data-focused] .region[data-lit] {
+         outline: 3px solid Highlight;
+         outline-offset: -3px;
+      }
+   }
+
    .note:focus-visible {
       outline-offset: -2px;
    }
@@ -317,16 +338,8 @@ const thumbStyle = (annotation: Annotation) =>
    }
 
    @media (max-width: 719px) {
-      .screen-body {
-         width: 100%;
-      }
-
       .screen {
          display: none;
-      }
-
-      .notes-block {
-         padding-inline: var(--gutter);
       }
 
       .note-thumb {

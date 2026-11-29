@@ -21,7 +21,7 @@ const liveLink = meta.project.links.find((link) => link.kind === "live");
 const brief = [
    { label: kitLabels.problem, text: distributionCaseStudy.problem },
    { label: kitLabels.role, text: meta.project.role },
-   { label: distributionLabels.built, items: meta.project.stack },
+   { label: distributionLabels.built, text: meta.project.stack.join(", ") },
 ];
 ---
 
@@ -37,10 +37,10 @@ const brief = [
       title={distributionCaseStudy.title}
       lede={distributionCaseStudy.lede}
       brief={brief}
+      wideAside
    >
       <OpeningShot
          slot="aside"
-         image={meta.project.image}
          evidence={meta.project.evidence}
          note={distributionCaseStudy.liveNote}
       />

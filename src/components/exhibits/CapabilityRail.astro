@@ -58,9 +58,12 @@ const options = [
       position: relative;
       display: inline-flex;
       align-items: baseline;
+      justify-content: center;
       gap: 0.375rem;
+      min-width: 44px;
       min-height: 44px;
-      padding-top: 0.75rem;
+      padding: 0.75rem 0.375rem 0;
+      margin-inline: -0.375rem;
       font-size: var(--type-secondary);
       font-weight: 500;
       color: var(--text-soft);
@@ -107,6 +110,19 @@ const options = [
    .rail-input:focus-visible + .rail-face,
    .rail-option:has(.rail-input:focus-visible) .rail-face {
       outline: 2px solid var(--focus);
-      outline-offset: -2px;
+      outline-offset: 0;
+   }
+
+   @media (forced-colors: active) {
+      .rail-option:has(.rail-input:checked) {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
+
+      .rail-input:checked + .rail-face,
+      .rail-input:checked + .rail-face .rail-count {
+         color: HighlightText;
+      }
    }
 </style>

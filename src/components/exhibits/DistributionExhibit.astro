@@ -1,5 +1,10 @@
 ---
-import { inventoryTransaction, screenshotAnnotations } from "@/data/caseStudies/distribution";
+import { Image } from "astro:assets";
+import {
+   inventoryTransaction,
+   movementsShot,
+   screenshotAnnotations,
+} from "@/data/caseStudies/distribution";
 import { projectBySlug } from "@/data/projects";
 import { exhibitLabels } from "@/data/work";
 import Crop from "./Crop.astro";
@@ -22,18 +27,20 @@ const insideSteps = inventoryTransaction.steps.filter((step) => step.insideTrans
    <div class="movement-art">
       {project.image && movements && (
          <div class="shot">
-            <Crop
+            <Image
                class="shot-wide"
-               src={project.image.src}
+               src={movementsShot.src}
                alt={`${labels.crop}. ${movements.shows}`}
-               region={movements.region}
-               displayWidth={720}
+               widths={[480, movementsShot.src.width]}
+               sizes={`(max-width: 719px) 92vw, ${movementsShot.src.width}px`}
+               loading="lazy"
+               decoding="async"
             />
             <Crop
                class="shot-narrow"
-               src={project.image.src}
+               src={movementsShot.src}
                alt={`${labels.crop}. ${movements.shows}`}
-               region={movements.phoneRegion ?? movements.region}
+               region={movementsShot.phoneRegion}
                displayWidth={420}
             />
          </div>
@@ -143,6 +150,12 @@ const insideSteps = inventoryTransaction.steps.filter((step) => step.insideTrans
       font-size: var(--type-data);
       color: var(--text-muted);
       overflow-wrap: anywhere;
+   }
+
+   .shot :global(.shot-wide) {
+      display: block;
+      width: 100%;
+      height: auto;
    }
 
    .shot :global(.shot-narrow) {
