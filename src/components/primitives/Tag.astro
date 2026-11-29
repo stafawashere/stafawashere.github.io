@@ -1,0 +1,49 @@
+---
+interface Props {
+   as?: "span" | "li" | undefined;
+   tone?: "default" | "accent" | "muted" | undefined;
+   class?: string | undefined;
+}
+
+const { as: Tag = "span", tone = "default", class: className } = Astro.props;
+---
+
+<Tag class:list={["tag", `tag-${tone}`, className]}>
+   <slot />
+</Tag>
+
+<style>
+   .tag {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45em;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0.005em;
+      color: var(--text-soft);
+      white-space: nowrap;
+   }
+
+   .tag::before {
+      content: "";
+      flex: none;
+      width: 5px;
+      height: 5px;
+      background: var(--rule-strong);
+      clip-path: polygon(0 0, 60% 0, 100% 40%, 100% 100%, 0 100%);
+      transform: translateY(-0.08em);
+   }
+
+   .tag-accent {
+      color: var(--accent);
+   }
+
+   .tag-accent::before {
+      background: var(--accent);
+   }
+
+   .tag-muted {
+      color: var(--text-muted);
+   }
+</style>

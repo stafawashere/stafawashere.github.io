@@ -1,0 +1,56 @@
+---
+interface Props {
+   variant?: "primary" | "mono" | "reversed" | undefined;
+   size?: number | undefined;
+   label?: string | undefined;
+   class?: string | undefined;
+}
+
+const { variant = "primary", size = 32, label, class: className } = Astro.props;
+const showsVias = size >= 22;
+const strokeWidth = size < 22 ? 5.5 : size < 40 ? 5 : 4.5;
+const legEnd = showsVias ? 46.75 : 52;
+const isDecorative = !label;
+---
+
+<svg
+   class:list={["mark", `mark-${variant}`, className]}
+   width={size}
+   height={size}
+   viewBox="0 0 64 64"
+   fill="none"
+   stroke="currentColor"
+   stroke-width={strokeWidth}
+   stroke-linejoin="bevel"
+   role={isDecorative ? undefined : "img"}
+   aria-hidden={isDecorative ? "true" : undefined}
+   aria-label={label}
+   focusable="false"
+>
+   <path d={`M10 ${legEnd}V12l11 22 11-22 11 22 11-22v${legEnd - 12}`}></path>
+   {showsVias && (
+      <>
+         <circle cx="10" cy="51" r="4.25" />
+         <circle cx="54" cy="51" r="4.25" />
+      </>
+   )}
+</svg>
+
+<style>
+   .mark {
+      flex: none;
+      display: block;
+   }
+
+   .mark-primary {
+      color: var(--accent);
+   }
+
+   .mark-mono {
+      color: var(--text);
+   }
+
+   .mark-reversed {
+      color: var(--ion);
+   }
+</style>

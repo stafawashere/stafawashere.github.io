@@ -1,0 +1,83 @@
+---
+import Kicker from "./Kicker.astro";
+
+interface Props {
+   kicker?: string | undefined;
+   title: string;
+   lede?: string | undefined;
+   as?: "h1" | "h2" | "h3" | undefined;
+   size?: "headline" | "project" | undefined;
+   align?: "split" | "stack" | undefined;
+   id?: string | undefined;
+   class?: string | undefined;
+}
+
+const {
+   kicker,
+   title,
+   lede,
+   as: Heading = "h2",
+   size = "headline",
+   align = "stack",
+   id,
+   class: className,
+} = Astro.props;
+const hasActions = Astro.slots.has("default");
+---
+
+<header class:list={["section-head", `section-head-${align}`, className]}>
+   <div class="section-head-text">
+      {kicker && <Kicker>{kicker}</Kicker>}
+      <Heading id={id} class:list={["section-head-title", `t-${size}`]}>
+         {title}
+      </Heading>
+   </div>
+   {lede && <p class="section-head-lede">{lede}</p>}
+   {hasActions && (
+      <div class="section-head-actions">
+         <slot />
+      </div>
+   )}
+</header>
+
+<style>
+   .section-head {
+      display: grid;
+      gap: var(--space-5);
+   }
+
+   .section-head-text {
+      display: grid;
+      gap: var(--space-3);
+   }
+
+   .section-head-lede {
+      max-width: 44ch;
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
+      color: var(--text-soft);
+   }
+
+   .section-head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      align-items: center;
+   }
+
+   @media (min-width: 1024px) {
+      .section-head-split {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: calc(var(--grid-gap) * 2);
+         align-items: end;
+      }
+
+      .section-head-split .section-head-lede {
+         padding-bottom: 0.35em;
+      }
+
+      .section-head-split .section-head-actions {
+         grid-column: 2;
+      }
+   }
+</style>

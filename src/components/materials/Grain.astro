@@ -1,0 +1,45 @@
+---
+interface Props {
+   material?: "porcelain" | "ceramic" | "brushed" | undefined;
+   strength?: number | undefined;
+   class?: string | undefined;
+}
+
+const { material = "porcelain", strength = 1, class: className } = Astro.props;
+const clampedStrength = Math.min(Math.max(strength, 0), 1);
+---
+
+<span
+   class:list={["grain-layer", `grain-${material}`, className]}
+   style={`opacity: ${clampedStrength};`}
+   aria-hidden="true"
+></span>
+
+<style>
+   .grain-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+   }
+
+   .grain-porcelain {
+      background-image: var(--texture-porcelain);
+   }
+
+   .grain-ceramic {
+      background-image: var(--texture-ceramic);
+   }
+
+   .grain-brushed {
+      background-image: var(--texture-brushed);
+      background-size: 400px 120px;
+      mix-blend-mode: soft-light;
+   }
+
+   @media (prefers-contrast: more) {
+      .grain-layer {
+         display: none;
+      }
+   }
+</style>

@@ -1,0 +1,56 @@
+---
+import { profile } from "@/data/profile";
+import Mark from "./Mark.astro";
+
+interface Props {
+   size?: "s" | "m" | "l" | undefined;
+   variant?: "primary" | "mono" | "reversed" | undefined;
+   showMark?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const { size = "m", variant = "primary", showMark = true, class: className } = Astro.props;
+const markSizes = { s: 22, m: 28, l: 48 };
+---
+
+<span class:list={["wordmark", `wordmark-${size}`, `wordmark-${variant}`, className]}>
+   {showMark && <Mark variant={variant} size={markSizes[size]} />}
+   <span class="wordmark-name">{profile.name}</span>
+</span>
+
+<style>
+   .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+   }
+
+   .wordmark-s {
+      font-size: 0.9375rem;
+      gap: 0.45em;
+   }
+
+   .wordmark-m {
+      font-size: 1.125rem;
+   }
+
+   .wordmark-l {
+      font-size: 2.25rem;
+      letter-spacing: -0.03em;
+      gap: 0.32em;
+   }
+
+   .wordmark-reversed {
+      color: var(--porcelain);
+   }
+
+   .wordmark-name {
+      padding-top: 0.06em;
+   }
+</style>

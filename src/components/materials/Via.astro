@@ -1,0 +1,51 @@
+---
+interface Props {
+   size?: number | undefined;
+   filled?: boolean | undefined;
+   signal?: string | undefined;
+   active?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const { size = 12, filled = false, signal, active = false, class: className } = Astro.props;
+---
+
+<svg
+   class:list={["via", { "via-filled": filled }, className]}
+   width={size}
+   height={size}
+   viewBox="0 0 12 12"
+   data-signal={signal}
+   data-active={active ? "" : undefined}
+   aria-hidden="true"
+   focusable="false"
+>
+   <circle cx="6" cy="6" r="4.25"></circle>
+</svg>
+
+<style>
+   .via {
+      flex: none;
+      display: inline-block;
+      overflow: visible;
+      vertical-align: middle;
+   }
+
+   .via circle {
+      fill: var(--surface);
+      stroke: var(--signal-idle);
+      stroke-width: 1.5;
+      transition:
+         fill var(--dur-state) var(--ease-out),
+         stroke var(--dur-state) var(--ease-out);
+   }
+
+   .via-filled circle {
+      fill: var(--signal-idle);
+   }
+
+   .via[data-active] circle {
+      stroke: var(--signal);
+      fill: var(--signal);
+   }
+</style>

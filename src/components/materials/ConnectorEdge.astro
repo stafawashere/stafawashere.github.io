@@ -1,0 +1,66 @@
+---
+interface Props {
+   pads?: number | undefined;
+   side?: "bottom" | "top" | "left" | "right" | undefined;
+   signals?: (string | undefined)[] | undefined;
+   active?: number[] | undefined;
+   class?: string | undefined;
+}
+
+const { pads = 6, side = "bottom", signals = [], active = [], class: className } = Astro.props;
+const padIndexes = Array.from({ length: pads }, (_, index) => index);
+---
+
+<div class:list={["connector-edge", `connector-edge-${side}`, className]} aria-hidden="true">
+   {padIndexes.map((index) => (
+      <span
+         class="connector-pad"
+         data-signal={signals[index]}
+         data-active={active.includes(index) ? "" : undefined}
+      />
+   ))}
+</div>
+
+<style>
+   .connector-edge {
+      --pad-long: 14px;
+      --pad-short: 7px;
+      --pad-gap: 6px;
+      display: flex;
+      gap: var(--pad-gap);
+   }
+
+   .connector-edge-left,
+   .connector-edge-right {
+      flex-direction: column;
+   }
+
+   .connector-pad {
+      flex: none;
+      width: var(--pad-short);
+      height: var(--pad-long);
+      background-color: var(--titanium);
+      background-image: var(--texture-brushed), var(--titanium-face);
+      background-size:
+         400px 120px,
+         100% 100%;
+      box-shadow:
+         inset 1px 1px 0 rgb(255 255 255 / 0.5),
+         inset -1px -1px 0 rgb(33 28 42 / 0.25);
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         box-shadow var(--dur-state) var(--ease-out);
+   }
+
+   .connector-edge-left .connector-pad,
+   .connector-edge-right .connector-pad {
+      width: var(--pad-long);
+      height: var(--pad-short);
+   }
+
+   .connector-pad[data-active] {
+      background-image: none;
+      background-color: var(--signal);
+      box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.35);
+   }
+</style>
