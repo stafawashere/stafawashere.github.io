@@ -1,17 +1,15 @@
 ---
+import { Image } from "astro:assets";
 import { projectBySlug } from "@/data/projects";
 import { exhibitLabels } from "@/data/work";
-import Crop from "./Crop.astro";
 import ExhibitFrame from "./ExhibitFrame.astro";
 
 const project = projectBySlug("spicetify");
 const labels = exhibitLabels.spicetify;
-const image = project.image;
 const [merged, idle] = project.evidence;
 
 const scriptCount = merged ? Number.parseInt(merged.value, 10) : 0;
 const idleShare = idle ? Number.parseFloat(idle.value.match(/(\d+(?:\.\d+)?)%/)?.[1] ?? "0") : 0;
-const albumHeader = { x: 0.345, y: 0.115, width: 0.29, height: 0.245 };
 
 const manifoldWidth = 240;
 const manifoldHeight = 132;
@@ -25,11 +23,16 @@ const lanes = Array.from({ length: scriptCount }, (_, index) => {
 
 <ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
    <div class="lab">
-      {image && (
-         <div class="lab-shot">
-            <Crop src={image.src} alt={image.alt} region={albumHeader} displayWidth={520} />
-         </div>
-      )}
+      <div class="lab-shot">
+         <Image
+            src={labels.album.src}
+            alt={labels.album.alt}
+            widths={[labels.album.src.width]}
+            sizes={`(max-width: 719px) 92vw, ${labels.album.src.width}px`}
+            loading="lazy"
+            decoding="async"
+         />
+      </div>
       <div class="lab-bench">
          {merged && (
             <figure class="bench-row">
@@ -94,6 +97,12 @@ const lanes = Array.from({ length: scriptCount }, (_, index) => {
    .lab-shot {
       align-self: center;
       box-shadow: 0 20px 44px -24px rgb(0 0 0 / 0.7);
+   }
+
+   .lab-shot :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
    }
 
    .lab-bench {

@@ -1,3 +1,4 @@
+import movementsCrop from "@/assets/images/projects/distribution-network-movements.webp";
 import type { Annotation } from "../types";
 
 const repository = "https://github.com/stafawashere/dms";
@@ -28,7 +29,7 @@ export interface Decision {
 
 export const distributionCaseStudy = {
    kicker: "Case study · Full-stack",
-   title: "Stock that can't drift from its history.",
+   title: "Stock that can't drift from its history",
    lede: "A web app for a distributor and the resellers who sell its stock. The distributor runs the catalog, inventory and sales. Each reseller logs into a portal that only ever shows their own stock and sales.",
    problem:
       "A distributor supplies several resellers and needs to know what each one holds. Every change to a reseller's count has to leave a record of how it happened, and each reseller should see only their own stock and sales.",
@@ -247,6 +248,21 @@ export const decisions: Decision[] = [
    },
 ];
 
+const movementsRegion = { x: 0.56, y: 0.617, width: 0.43, height: 0.367 };
+const movementsPhoneRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
+
+// distribution-network-movements.webp is movementsRegion cut out of the dashboard screenshot,
+// so the exhibit and the opening load that alone instead of the whole frame.
+export const movementsShot = {
+   src: movementsCrop,
+   phoneRegion: {
+      x: (movementsPhoneRegion.x - movementsRegion.x) / movementsRegion.width,
+      y: (movementsPhoneRegion.y - movementsRegion.y) / movementsRegion.height,
+      width: movementsPhoneRegion.width / movementsRegion.width,
+      height: movementsPhoneRegion.height / movementsRegion.height,
+   },
+};
+
 export const screenshotAnnotations: Annotation[] = [
    {
       id: "nav",
@@ -273,6 +289,7 @@ export const screenshotAnnotations: Annotation[] = [
       label: "Top products and resellers",
       shows: "Ranked by approved revenue.",
       region: { x: 0.12, y: 0.378, width: 0.87, height: 0.211 },
+      badgeAt: 0.3,
       phoneRegion: { x: 0.12, y: 0.378, width: 0.22, height: 0.211 },
    },
    {
@@ -285,8 +302,8 @@ export const screenshotAnnotations: Annotation[] = [
    {
       id: "movements",
       label: "Stock movements",
-      shows: "The history written in the same transaction as each stock change, with IN and OUT types.",
-      region: { x: 0.56, y: 0.617, width: 0.43, height: 0.367 },
-      phoneRegion: { x: 0.757, y: 0.652, width: 0.239, height: 0.21 },
+      shows: "Each IN and OUT row here was written in the same transaction as its stock change.",
+      region: movementsRegion,
+      phoneRegion: movementsPhoneRegion,
    },
 ];

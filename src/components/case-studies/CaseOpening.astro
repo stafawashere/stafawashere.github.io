@@ -16,17 +16,18 @@ interface Props {
    title: string;
    lede: string;
    brief: BriefItem[];
+   wideAside?: boolean | undefined;
    class?: string | undefined;
 }
 
-const { project, kicker, title, lede, brief, class: className } = Astro.props;
+const { project, kicker, title, lede, brief, wideAside = false, class: className } = Astro.props;
 const hasAside = Astro.slots.has("aside");
 const hasActions = Astro.slots.has("actions");
 ---
 
 <header class:list={["case-opening wrap", className]} id="brief">
    <Breadcrumbs items={crumbs(project)} />
-   <div class:list={["opening-grid", { "has-aside": hasAside }]}>
+   <div class:list={["opening-grid", { "has-aside": hasAside, "wide-aside": wideAside }]}>
       <div class="opening-title">
          <Kicker>{kicker}</Kicker>
          <h1 class="t-headline">{title}</h1>
@@ -160,6 +161,10 @@ const hasActions = Astro.slots.has("actions");
          column-gap: calc(var(--grid-gap) * 2);
       }
 
+      .opening-grid.has-aside.wide-aside {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
       .brief {
          grid-template-columns: repeat(var(--brief-count), minmax(0, 1fr));
          column-gap: var(--grid-gap);
@@ -170,6 +175,12 @@ const hasActions = Astro.slots.has("actions");
          align-content: start;
          border-bottom: 0;
          padding-block: var(--space-4) 0;
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .opening-grid.has-aside.wide-aside {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       }
    }
 </style>
