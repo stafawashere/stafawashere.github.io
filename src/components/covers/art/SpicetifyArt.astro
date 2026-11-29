@@ -1,5 +1,6 @@
 ---
-import theme from "@/assets/images/covers/spicetify-theme.webp";
+import controls from "@/assets/images/covers/spicetify-controls.webp";
+import player from "@/assets/images/covers/spicetify-player.webp";
 import { spicetifyCover, type CoverSize } from "@/data/covers";
 import CoverImage from "../CoverImage.astro";
 import { frames, type Box } from "../frames";
@@ -14,77 +15,133 @@ const frame = frames[size];
 
 const layouts = {
    hero: {
-      image: { x: -22, y: 0, width: 1644, height: 900 },
-      merge: { startX: 820, top: 56, bottom: 214, joinX: 1240, endX: 1500, numeralSize: 40 },
+      merge: { startX: 330, top: 128, bottom: 488, joinX: 940, endX: 1480 },
+      numeral: { x: 290, y: 352, size: 150 },
+      label: { size: 22 },
+      controls: { x: 96, y: 598, width: 1408 },
+      player: { x: 0, y: 800, width: 1600 },
    },
    feature: {
-      image: { x: -40, y: 0, width: 1644, height: 900 },
-      merge: { startX: 760, top: 46, bottom: 166, joinX: 1000, endX: 1150, numeralSize: 34 },
+      merge: { startX: 300, top: 120, bottom: 456, joinX: 760, endX: 1110 },
+      numeral: { x: 262, y: 330, size: 132 },
+      label: { size: 21 },
+      controls: { x: 48, y: 590, width: 1104 },
+      player: { x: 0, y: 818, width: 1200 },
    },
    compact: {
-      image: { x: -323, y: 56, width: 1500, height: 821 },
-      merge: { startX: 90, top: 690, bottom: 690, joinX: 0, endX: 0, numeralSize: 0 },
+      merge: { startX: 250, top: 150, bottom: 470, joinX: 520, endX: 740 },
+      numeral: { x: 214, y: 360, size: 150 },
+      label: { size: 0 },
+      controls: { x: 40, y: 560, width: 1480 },
+      player: { x: -120, y: 702, width: 1540 },
    },
 };
 
 const layout = layouts[size];
-const imageBox: Box = layout.image;
-const { merge } = layout;
-const showMerge = merge.joinX > 0;
+const { merge, numeral } = layout;
+const withHeight = (box: Omit<Box, "height">, aspect: number): Box => ({
+   ...box,
+   height: box.width / aspect,
+});
+const controlsBox = withHeight(layout.controls, controls.width / controls.height);
+const playerBox = withHeight(layout.player, player.width / player.height);
 const count = spicetifyCover.mergedExtensions;
 const joinY = (merge.top + merge.bottom) / 2;
 const strands = Array.from({ length: count }, (_, index) => {
    const y = merge.top + (index / (count - 1)) * (merge.bottom - merge.top);
-   const bend = merge.startX + (merge.joinX - merge.startX) * 0.55;
+   const bend = merge.startX + (merge.joinX - merge.startX) * 0.6;
 
-   return `M${merge.startX} ${y.toFixed(1)} C${bend} ${y.toFixed(1)} ${bend} ${joinY} ${merge.joinX} ${joinY}`;
+   return {
+      y,
+      path: `M${merge.startX} ${y.toFixed(1)} C${bend} ${y.toFixed(1)} ${bend} ${joinY} ${merge.joinX} ${joinY}`,
+   };
 });
+const showLabel = layout.label.size > 0;
 ---
 
 <div class="cover-art spicetify">
-   <CoverImage src={theme} frame={frame} box={imageBox} priority={priority} fit="fill" />
-   {showMerge && (
-      <svg
-         class="cover-layer"
-         viewBox={`0 0 ${frame.width} ${frame.height}`}
-         width={frame.width}
-         height={frame.height}
-         aria-hidden="true"
-      >
-         {strands.map((strand) => (
-            <path d={strand} class="strand" />
-         ))}
-         <line x1={merge.joinX} y1={joinY} x2={merge.endX} y2={joinY} class="core" />
-         <circle cx={merge.joinX} cy={joinY} r="9" class="join" />
-         <circle cx={merge.endX} cy={joinY} r="12" class="end" />
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      {strands.map((strand) => (
+         <g>
+            <path d={strand.path} class="strand" />
+            <circle cx={merge.startX} cy={strand.y} r="4" class="strand-end" />
+         </g>
+      ))}
+      <line x1={merge.joinX} y1={joinY} x2={merge.endX} y2={joinY} class="core" />
+      <circle cx={merge.joinX} cy={joinY} r="10" class="join" />
+      <circle cx={merge.endX} cy={joinY} r="16" class="end" />
+      <text x={numeral.x} y={numeral.y} font-size={numeral.size} text-anchor="end" class="numeral">
+         {count}
+      </text>
+      {showLabel && (
          <text
-            x={merge.startX - 22}
-            y={joinY + merge.numeralSize * 0.36}
-            font-size={merge.numeralSize}
-            text-anchor="end"
-            class="mono numeral"
+            x={merge.joinX + 24}
+            y={joinY - layout.label.size * 1.1}
+            font-size={layout.label.size}
+            class="mono merged-label"
          >
-            {count}
+            {spicetifyCover.mergedLabel}
          </text>
-      </svg>
-   )}
+      )}
+   </svg>
+   <CoverImage
+      src={controls}
+      frame={frame}
+      box={controlsBox}
+      priority={priority}
+      fit="fill"
+      class="spicetify-controls"
+   />
+   <CoverImage
+      src={player}
+      frame={frame}
+      box={playerBox}
+      priority={priority}
+      fit="fill"
+      class="spicetify-player"
+   />
 </div>
 
 <style>
    .spicetify {
-      background: #3b2418;
+      background: linear-gradient(
+         180deg,
+         #74491d 0%,
+         #5b3519 16%,
+         #3b2819 42%,
+         #30221a 72%,
+         #191714 100%
+      );
+   }
+
+   .spicetify :global(.spicetify-controls) {
+      mask-image: linear-gradient(90deg, transparent, #000 4%, #000 92%, transparent);
+   }
+
+   .spicetify :global(.spicetify-player) {
+      box-shadow: 0 -1px 0 rgb(255 255 255 / 0.06);
    }
 
    .spicetify .strand {
       fill: none;
       stroke: #f2b264;
-      stroke-width: 2;
-      opacity: 0.9;
+      stroke-width: 2.5;
+      opacity: 0.85;
+   }
+
+   .spicetify .strand-end {
+      fill: #f2b264;
    }
 
    .spicetify .core {
       stroke: #f2b264;
-      stroke-width: 6;
+      stroke-width: 8;
       stroke-linecap: round;
    }
 
@@ -95,5 +152,13 @@ const strands = Array.from({ length: count }, (_, index) => {
 
    .spicetify .numeral {
       fill: #fbe7cf;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+   }
+
+   .spicetify .merged-label {
+      fill: #fbe7cf;
+      opacity: 0.8;
+      letter-spacing: 0.04em;
    }
 </style>

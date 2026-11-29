@@ -36,18 +36,32 @@ export interface NextCase {
    title: string;
 }
 
-export function nextCase(slug: CaseSlug): NextCase {
+function neighbourCase(slug: CaseSlug, step: 1 | -1): NextCase {
    const studies = projects.filter((project) => project.slug in caseTitles);
    const currentIndex = studies.findIndex((project) => project.slug === slug);
-   const next = studies[(currentIndex + 1) % studies.length] ?? studies[0];
+   const neighbourIndex = (currentIndex + step + studies.length) % studies.length;
+   const neighbour = studies[neighbourIndex] ?? studies[0];
 
-   if (!next?.caseStudy) {
-      throw new Error(`No case study follows ${slug}`);
+   if (!neighbour?.caseStudy) {
+      throw new Error(`No case study next to ${slug}`);
    }
 
-   const copy = caseTitles[next.slug as CaseSlug];
+   const copy = caseTitles[neighbour.slug as CaseSlug];
 
-   return { project: next, href: next.caseStudy, kicker: copy.kicker, title: copy.title };
+   return {
+      project: neighbour,
+      href: neighbour.caseStudy,
+      kicker: copy.kicker,
+      title: copy.title,
+   };
+}
+
+export function nextCase(slug: CaseSlug): NextCase {
+   return neighbourCase(slug, 1);
+}
+
+export function previousCase(slug: CaseSlug): NextCase {
+   return neighbourCase(slug, -1);
 }
 
 export function crumbs(project: Project) {

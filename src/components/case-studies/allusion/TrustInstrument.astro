@@ -1,0 +1,932 @@
+---
+import Icon from "@/components/primitives/Icon.astro";
+import { allusionLabels } from "@/data/caseStudies/labels";
+import { findings } from "@/data/security";
+import type { Finding } from "@/data/types";
+
+const panelId = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
+const record = allusionLabels.record;
+const notes = allusionLabels.recordNotes;
+
+const recordFor = (finding: Finding) => [
+   { kind: "observed", label: record.observed, note: notes.observed, done: true },
+   { kind: "proposed", label: record.proposed, note: notes.proposed, done: true },
+   {
+      kind: "reported",
+      label: record.reported,
+      note: notes.reported,
+      done: finding.status.includes("reported"),
+   },
+   {
+      kind: "patched",
+      label: record.patched,
+      note: notes.patched,
+      done: finding.status.includes("patched"),
+   },
+];
+
+const flowsFor = (finding: Finding) => [
+   { key: "before", label: allusionLabels.flowBefore, diagram: finding.before },
+   { key: "after", label: allusionLabels.flowAfter, diagram: finding.after },
+];
+---
+
+<section
+   id="findings"
+   class="trust"
+   aria-labelledby="findings-title"
+   data-trust-instrument
+   style="view-transition-name: cover-allusion"
+>
+   <div class="wrap trust-head">
+      <h2 class="t-section" id="findings-title">
+         {allusionLabels.instrumentTitle}
+      </h2>
+      <p class="trust-hint">{allusionLabels.instrumentHint}</p>
+   </div>
+
+   <div class="trust-stage">
+      <div class="wrap trust-grid">
+         <div class="side side-client" data-env="research">
+            <div class="side-head">
+               <p class="side-name">{allusionLabels.client}</p>
+               <p class="side-note">{allusionLabels.clientNote}</p>
+            </div>
+            <ol class="claims" aria-label={allusionLabels.indexLabel} data-claims>
+               {findings.map((finding) => (
+                  <li class="claim-item" role="presentation">
+                     <a
+                        class="claim"
+                        href={`#${panelId(finding.id)}`}
+                        id={`tab-${panelId(finding.id)}`}
+                        data-finding={panelId(finding.id)}
+                        data-flow={finding.flow}
+                     >
+                        <span class="claim-id">{finding.id}</span>
+                        <span class="claim-quote">“{finding.claim}”</span>
+                        <span class="claim-trace" aria-hidden="true">
+                           <span class="claim-line" />
+                           <span class="claim-head" />
+                        </span>
+                        <span class="visually-hidden">, {finding.title}</span>
+                     </a>
+                  </li>
+               ))}
+            </ol>
+            <div class="trust-note">
+               <p>{allusionLabels.conceptual}</p>
+               <a class="link trust-limits" href="#limits">
+                  {allusionLabels.limitsLink}
+               </a>
+            </div>
+         </div>
+
+         <div class="side side-server" data-env="editorial">
+            <p class="boundary-tag" aria-hidden="true">
+               {allusionLabels.boundary}
+            </p>
+            <div class="side-head">
+               <p class="side-name">{allusionLabels.server}</p>
+               <p class="side-note">{allusionLabels.serverNote}</p>
+            </div>
+            <div class="panels" data-panels>
+               {findings.map((finding) => (
+                  <article
+                     class="panel"
+                     id={panelId(finding.id)}
+                     aria-labelledby={`${panelId(finding.id)}-title`}
+                  >
+                     <span class="panel-connector" aria-hidden="true" />
+                     <p class="panel-claim" data-env="research">
+                        <span class="panel-claim-id">{finding.id}</span>
+                        <span>“{finding.claim}”</span>
+                     </p>
+                     <header class="panel-head">
+                        <p class="panel-id">{finding.id}</p>
+                        <h3 class="panel-title" id={`${panelId(finding.id)}-title`}>
+                           {finding.title}
+                        </h3>
+                     </header>
+
+                     <ol class="record" aria-label={allusionLabels.recordLabel}>
+                        {recordFor(finding).map((step) => (
+                           <li class="record-step" data-kind={step.kind} data-done={step.done}>
+                              <span class="record-node" aria-hidden="true">
+                                 {step.done &&
+                                    step.kind !== "observed" &&
+                                    step.kind !== "proposed" && <Icon name="check" size={14} />}
+                              </span>
+                              <span class="record-name">{step.label}</span>
+                              <span class="record-note">{step.note}</span>
+                           </li>
+                        ))}
+                     </ol>
+
+                     <dl class="panel-facts">
+                        <div data-kind="observed">
+                           <dt>{allusionLabels.observedLabel}</dt>
+                           <dd>{finding.trusted}</dd>
+                        </div>
+                        <div data-kind="assumption">
+                           <dt>{allusionLabels.assumptionLabel}</dt>
+                           <dd>{finding.trustAssumption}</dd>
+                        </div>
+                        <div data-kind="proposed">
+                           <dt>{allusionLabels.proposedLabel}</dt>
+                           <dd>{finding.serverFix}</dd>
+                        </div>
+                     </dl>
+
+                     <div class="flows">
+                        {flowsFor(finding).map((flow) => (
+                           <figure
+                              class="flow"
+                              data-flow={flow.key}
+                              data-decides={flow.diagram.decides}
+                           >
+                              <figcaption class="flow-label">
+                                 <span>{flow.label}</span>
+                                 <span class="flow-decides">
+                                    {flow.diagram.decides === "client"
+                                       ? allusionLabels.clientDecides
+                                       : allusionLabels.serverDecides}
+                                 </span>
+                              </figcaption>
+                              <div class="flow-row">
+                                 <p class="flow-box" data-side="client">
+                                    <span class="flow-side">{allusionLabels.clientShort}</span>
+                                    {flow.diagram.client}
+                                 </p>
+                                 <ul class="flow-messages" role="list">
+                                    {flow.diagram.messages.map((message) => (
+                                       <li class="flow-message" data-from={message.from}>
+                                          <span class="flow-text">{message.message}</span>
+                                          <span class="flow-arrow" aria-hidden="true" />
+                                       </li>
+                                    ))}
+                                 </ul>
+                                 <p class="flow-box" data-side="server">
+                                    <span class="flow-side">{allusionLabels.serverShort}</span>
+                                    {flow.diagram.server}
+                                 </p>
+                              </div>
+                           </figure>
+                        ))}
+                     </div>
+
+                     <p class="panel-principle">{finding.principle}</p>
+                  </article>
+               ))}
+            </div>
+         </div>
+      </div>
+   </div>
+</section>
+
+<script>
+   function initTrustInstrument(root: HTMLElement) {
+      const list = root.querySelector<HTMLElement>("[data-claims]");
+      const panelsWrap = root.querySelector<HTMLElement>("[data-panels]");
+      const tabs = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-finding]"));
+      const panels = tabs
+         .map((tab) => document.getElementById(tab.dataset.finding ?? ""))
+         .filter((panel): panel is HTMLElement => panel !== null);
+      const wideQuery = window.matchMedia("(min-width: 900px)");
+
+      const hasTabs = tabs.length > 0;
+      const hasPanelPerTab = panels.length === tabs.length;
+      const canEnhance = hasTabs && hasPanelPerTab && list !== null && panelsWrap !== null;
+
+      if (!canEnhance || !list || !panelsWrap) {
+         return;
+      }
+
+      const claimList = list;
+      const panelHolder = panelsWrap;
+      let current = 0;
+
+      root.dataset.enhanced = "";
+      claimList.setAttribute("role", "tablist");
+      claimList.setAttribute("aria-orientation", "vertical");
+
+      tabs.forEach((tab, position) => {
+         const panel = panels[position];
+
+         tab.setAttribute("role", "tab");
+         tab.setAttribute("aria-controls", panel?.id ?? "");
+         panel?.setAttribute("role", "tabpanel");
+         panel?.setAttribute("aria-labelledby", tab.id);
+         panel?.setAttribute("tabindex", "0");
+      });
+
+      function alignPanel() {
+         const tab = tabs[current];
+         const panel = panels[current];
+
+         if (!tab || !panel || !wideQuery.matches) {
+            panelHolder.style.removeProperty("--panel-offset");
+            panel?.style.removeProperty("--connector-y");
+            return;
+         }
+
+         const holderTop = panelHolder.getBoundingClientRect().top - panelHolder.offsetTop;
+         const tabBox = tab.getBoundingClientRect();
+         const tabCenter = tabBox.top + tabBox.height / 2 - holderTop;
+         const restingConnector = 34;
+         const columnHeight = claimList.offsetTop + claimList.offsetHeight;
+         const latestOffset = Math.max(
+            0,
+            columnHeight - panel.offsetHeight - panelHolder.offsetTop,
+         );
+         const wantedOffset = tabCenter - restingConnector - panelHolder.offsetTop;
+         const offset = Math.min(Math.max(wantedOffset, 0), latestOffset);
+
+         panelHolder.style.setProperty("--panel-offset", `${offset}px`);
+         panel.style.setProperty(
+            "--connector-y",
+            `${tabCenter - panelHolder.offsetTop - offset}px`,
+         );
+      }
+
+      function select(position: number, options: { focus?: boolean; remember?: boolean } = {}) {
+         current = Math.min(Math.max(position, 0), tabs.length - 1);
+
+         tabs.forEach((tab, index) => {
+            const isSelected = index === current;
+
+            tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+            tab.tabIndex = isSelected ? 0 : -1;
+            panels[index]?.toggleAttribute("hidden", !isSelected);
+         });
+
+         alignPanel();
+
+         if (options.focus) {
+            tabs[current]?.focus();
+         }
+
+         const panel = panels[current];
+         const shouldRemember = options.remember === true && panel !== undefined;
+
+         if (shouldRemember) {
+            history.replaceState(history.state, "", `#${panel.id}`);
+         }
+      }
+
+      tabs.forEach((tab, position) => {
+         tab.addEventListener("click", (event) => {
+            event.preventDefault();
+            select(position, { remember: true });
+         });
+
+         tab.addEventListener("keydown", (event) => {
+            const moves: Record<string, number> = {
+               ArrowDown: position + 1,
+               ArrowRight: position + 1,
+               ArrowUp: position - 1,
+               ArrowLeft: position - 1,
+               Home: 0,
+               End: tabs.length - 1,
+            };
+            const target = moves[event.key];
+
+            if (target === undefined) {
+               return;
+            }
+
+            event.preventDefault();
+            const wrapped = (target + tabs.length) % tabs.length;
+            select(wrapped, { focus: true, remember: true });
+         });
+      });
+
+      const fromHash = panels.findIndex((panel) => `#${panel.id}` === window.location.hash);
+      select(fromHash >= 0 ? fromHash : 0);
+
+      wideQuery.addEventListener("change", alignPanel);
+      window.addEventListener("resize", alignPanel);
+      document.fonts?.ready.then(alignPanel);
+   }
+
+   document
+      .querySelectorAll<HTMLElement>("[data-trust-instrument]")
+      .forEach((root) => initTrustInstrument(root));
+</script>
+
+<style>
+   .trust {
+      overflow-x: clip;
+      padding-bottom: var(--space-6);
+   }
+
+   .trust-head {
+      display: grid;
+      gap: var(--space-3);
+      padding-bottom: var(--space-6);
+   }
+
+   .trust-hint {
+      max-width: 48ch;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 1024px) {
+      .trust-head {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         align-items: end;
+         column-gap: calc(var(--grid-gap) * 2);
+      }
+   }
+
+   .trust-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+   }
+
+   .side {
+      position: relative;
+      isolation: isolate;
+      background: var(--surface);
+      color: var(--text);
+   }
+
+   .side-client {
+      padding-block: var(--space-6);
+   }
+
+   .side-server {
+      padding-block: var(--space-6) var(--space-7);
+   }
+
+   .side::after {
+      content: "";
+      position: absolute;
+      inset: var(--bleed, 0 -100vmax);
+      z-index: -1;
+      background: var(--surface);
+   }
+
+   .side-head {
+      display: grid;
+      gap: var(--space-1);
+      margin-bottom: var(--space-5);
+   }
+
+   .side-name {
+      font-size: var(--type-body);
+      font-weight: 600;
+   }
+
+   .side-note {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .boundary-tag {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      z-index: 2;
+      translate: -50% -50%;
+      padding: 0.3rem 0.7rem;
+      border: var(--hairline) solid var(--signal);
+      border-radius: 999px;
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      white-space: nowrap;
+   }
+
+   .claims {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .claim {
+      position: relative;
+      display: grid;
+      align-content: center;
+      gap: var(--space-1);
+      min-height: 64px;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-control);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      color: var(--text-soft);
+      text-decoration: none;
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         box-shadow var(--dur-state) var(--ease-out),
+         color var(--dur-immediate) var(--ease-out);
+   }
+
+   .claim:hover {
+      color: var(--text);
+      box-shadow: inset 0 0 0 var(--hairline) var(--signal);
+   }
+
+   .claim[aria-selected="true"] {
+      color: var(--text);
+      background: color-mix(in srgb, var(--signal) 16%, transparent);
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .claim-id {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .claim[aria-selected="true"] .claim-id {
+      color: var(--signal);
+   }
+
+   .claim-quote {
+      font-family: var(--font-serif);
+      font-size: var(--type-secondary);
+      line-height: 1.2;
+      color: inherit;
+   }
+
+   .claim-trace {
+      display: none;
+   }
+
+   .panels {
+      display: grid;
+      gap: var(--space-7);
+   }
+
+   .trust[data-enhanced] .panels {
+      gap: 0;
+   }
+
+   .panel {
+      position: relative;
+      display: grid;
+      gap: var(--space-5);
+      min-width: 0;
+   }
+
+   .panel[hidden] {
+      display: none;
+   }
+
+   .panel:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 8px;
+   }
+
+   .panel-connector {
+      display: none;
+   }
+
+   .panel-claim {
+      display: flex;
+      gap: var(--space-3);
+      align-items: baseline;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: var(--space-4) var(--gutter);
+      background: var(--surface);
+      font-family: var(--font-serif);
+      font-size: var(--type-project);
+      line-height: 1.15;
+      color: var(--text);
+   }
+
+   .panel-claim-id {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--signal);
+   }
+
+   .panel-head {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .panel-id {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--accent);
+   }
+
+   .panel-title {
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+   }
+
+   .record {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3) var(--space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: record;
+   }
+
+   .record-step {
+      display: grid;
+      grid-template-columns: 1.5rem minmax(0, 1fr);
+      column-gap: var(--space-2);
+      align-items: center;
+   }
+
+   .record-node {
+      display: grid;
+      place-items: center;
+      grid-row: span 2;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      color: var(--on-action, #fff);
+   }
+
+   .record-step[data-kind="observed"] .record-node {
+      box-shadow: inset 0 0 0 2px var(--text);
+   }
+
+   .record-step[data-kind="proposed"] .record-node {
+      border: 1.5px dashed var(--accent);
+   }
+
+   .record-step[data-kind="reported"] .record-node,
+   .record-step[data-kind="patched"] .record-node {
+      background: var(--accent);
+   }
+
+   .record-step[data-done="false"] .record-node {
+      background: none;
+      box-shadow: inset 0 0 0 1px var(--rule-strong);
+   }
+
+   .record-name {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .record-note {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .panel-facts {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+   }
+
+   .panel-facts div {
+      display: grid;
+      gap: var(--space-1);
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--rule-strong);
+   }
+
+   .panel-facts div[data-kind="proposed"] {
+      border-left: 2px dashed var(--accent);
+   }
+
+   .panel-facts dt {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .panel-facts dd {
+      margin: 0;
+      font-size: var(--type-body);
+      line-height: var(--lh-secondary);
+      color: var(--text);
+   }
+
+   .flows {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .flow {
+      display: grid;
+      gap: var(--space-2);
+      margin: 0;
+      padding: var(--space-3);
+      border-radius: var(--radius-control);
+      background: var(--surface-inset);
+   }
+
+   .flow-label {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .flow-decides {
+      font-family: var(--font-mono);
+      font-weight: 400;
+   }
+
+   .flow[data-decides="server"] .flow-decides {
+      color: var(--accent);
+   }
+
+   .flow-row {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .flow-box {
+      display: grid;
+      gap: 0.15rem;
+      padding: var(--space-2) var(--space-3);
+      border-radius: 2px;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .flow-box[data-side="client"] {
+      background: var(--graphite, #30283e);
+      color: #f2eff6;
+   }
+
+   .flow-box[data-side="server"] {
+      background: var(--surface-raised);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      color: var(--text);
+   }
+
+   .flow[data-decides="client"] .flow-box[data-side="client"],
+   .flow[data-decides="server"] .flow-box[data-side="server"] {
+      box-shadow: inset 0 0 0 2px var(--accent);
+   }
+
+   .flow-side {
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      opacity: 0.75;
+   }
+
+   .flow-messages {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .flow-message {
+      display: grid;
+      gap: 0.15rem;
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-soft);
+   }
+
+   .flow-arrow {
+      position: relative;
+      display: block;
+      height: 1.5px;
+      background: currentColor;
+   }
+
+   .flow-arrow::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -1px;
+      width: 7px;
+      height: 7px;
+      border-top: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      translate: 0 -50%;
+      rotate: 45deg;
+   }
+
+   .flow-message[data-from="server"] .flow-arrow::after {
+      right: auto;
+      left: -1px;
+      rotate: -135deg;
+   }
+
+   .panel-principle {
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .trust-note {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-2);
+      margin-top: var(--space-6);
+      max-width: 34ch;
+      line-height: 1.5;
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .trust-limits {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+   }
+
+   @media (min-width: 640px) {
+      .flow-row {
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+         align-items: center;
+         gap: var(--space-3);
+      }
+
+      .record {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+   }
+
+   @media (min-width: 900px) {
+      .trust-grid {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+
+      .side-client {
+         padding-right: var(--space-5);
+         --bleed: 0 0 0 -100vmax;
+      }
+
+      .side-server {
+         padding-left: clamp(1.5rem, 4vw, 3.5rem);
+         --bleed: 0 -100vmax 0 0;
+      }
+
+      .side-server::before {
+         content: "";
+         position: absolute;
+         inset: 0 auto 0 0;
+         width: 3px;
+         background: var(--signal);
+      }
+
+      .boundary-tag {
+         top: 0;
+         left: 0;
+         translate: -50% -50%;
+      }
+
+      .side-head {
+         min-height: 4.5rem;
+      }
+
+      .claims {
+         grid-template-columns: minmax(0, 1fr);
+         gap: 0;
+      }
+
+      .claim {
+         grid-template-columns: 2.75rem minmax(0, auto) minmax(2rem, 1fr);
+         align-items: center;
+         column-gap: var(--space-3);
+         min-height: 76px;
+         margin-right: calc(var(--space-5) * -1);
+         padding: 0 0 0 var(--space-3);
+         border-radius: var(--radius-control) 0 0 var(--radius-control);
+         box-shadow: none;
+      }
+
+      .claim:hover {
+         box-shadow: none;
+         background: color-mix(in srgb, var(--signal) 8%, transparent);
+      }
+
+      .claim[aria-selected="true"] {
+         box-shadow: inset 2px 0 0 var(--signal);
+      }
+
+      .claim-quote {
+         display: block;
+         font-family: var(--font-serif);
+         font-size: clamp(1.25rem, 0.9rem + 0.8vw, 1.75rem);
+         line-height: 1.15;
+         color: inherit;
+      }
+
+      .claim-trace {
+         position: relative;
+         display: block;
+         align-self: center;
+         height: 12px;
+      }
+
+      .claim-line {
+         position: absolute;
+         left: 0;
+         right: 0;
+         top: 50%;
+         height: 1.5px;
+         background: var(--signal-idle, var(--rule-strong));
+         transition: background-color var(--dur-state) var(--ease-out);
+      }
+
+      .claim-head {
+         position: absolute;
+         top: 50%;
+         right: 0;
+         width: 9px;
+         height: 9px;
+         border-top: 1.5px solid var(--signal-idle, var(--rule-strong));
+         border-right: 1.5px solid var(--signal-idle, var(--rule-strong));
+         translate: 0 -50%;
+         rotate: 45deg;
+      }
+
+      .claim[data-flow="toClient"] .claim-head {
+         right: auto;
+         left: 0;
+         rotate: -135deg;
+      }
+
+      .claim[data-flow="toClient"] .claim-line {
+         background: repeating-linear-gradient(
+            90deg,
+            var(--signal-idle, var(--rule-strong)) 0 6px,
+            transparent 6px 10px
+         );
+      }
+
+      .claim[aria-selected="true"] .claim-line {
+         background: var(--signal);
+      }
+
+      .claim[aria-selected="true"][data-flow="toClient"] .claim-line {
+         background: repeating-linear-gradient(90deg, var(--signal) 0 6px, transparent 6px 10px);
+      }
+
+      .claim[aria-selected="true"] .claim-head {
+         border-color: var(--signal);
+      }
+
+      .panel-claim {
+         display: none;
+      }
+
+      .trust[data-enhanced] .panels {
+         margin-top: var(--panel-offset, 0px);
+         transition: margin-top var(--dur-connected) var(--ease-in-out);
+      }
+
+      .trust[data-enhanced] .panel-connector {
+         position: absolute;
+         display: block;
+         top: var(--connector-y, 34px);
+         left: calc(clamp(1.5rem, 4vw, 3.5rem) * -1);
+         width: calc(clamp(1.5rem, 4vw, 3.5rem) - var(--space-3));
+         height: 1.5px;
+         background: var(--signal);
+      }
+
+      .trust[data-enhanced] .panel-connector::after {
+         content: "";
+         position: absolute;
+         right: -5px;
+         top: 50%;
+         width: 9px;
+         height: 9px;
+         border-radius: 50%;
+         background: var(--signal);
+         translate: 0 -50%;
+      }
+
+      .panel-head {
+         min-height: 68px;
+         align-content: center;
+      }
+   }
+
+   @media (max-width: 899px) {
+      .side-server::after {
+         border-top: 3px solid var(--signal);
+      }
+
+      .trust-note {
+         margin-top: var(--space-4);
+      }
+
+      .trust[data-enhanced] .side-server .side-head,
+      .trust[data-enhanced] .panel-claim {
+         display: none;
+      }
+   }
+</style>

@@ -1,5 +1,5 @@
 ---
-import { shhhnycCover, type CoverSize } from "@/data/covers";
+import { coverNotes, shhhnycCover, type CoverSize } from "@/data/covers";
 import { frames } from "../frames";
 
 interface Props {
@@ -160,6 +160,11 @@ const ringLabel = {
                   {shhhnycCover.centerLabel}
                </text>
             </>
+         )}
+         {!layout.showText && (
+            <text x="40" y="76" font-size="32" class="mono note">
+               {coverNotes.illustrativeLabel}
+            </text>
          )}
       </g>
 
