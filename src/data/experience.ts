@@ -24,29 +24,42 @@ export const linkNyc = {
    program: "NYC DOE Workplace Challenge · with LinkNYC",
    period: "Mar–Apr 2026",
    title: "Security Analyst",
+   brief: "Team project securing the public Wi-Fi on LinkNYC kiosks.",
    summary:
       "Six-week team project securing public Wi-Fi across 1,700+ kiosks. We ranked threats P0 to P3, built a five-layer defense, wrote incident-response playbooks and presented to an industry stakeholder.",
-   frameworks: ["NIST · ISO 27001", "IEC 62443 · OWASP IoT"],
+   kiosks: 1700,
+   kiosksPerDot: 10,
+   weeks: 6,
+   stages: [
+      { id: "rank", label: "Ranked threats", detail: "P0 to P3" },
+      { id: "defend", label: "Built the defense", detail: "Five layers deep" },
+      { id: "respond", label: "Wrote playbooks", detail: "Incident response" },
+      { id: "present", label: "Presented", detail: "To an industry stakeholder" },
+   ],
+   frameworks: ["NIST", "ISO 27001", "IEC 62443", "OWASP IoT"],
 };
 
-export const service: Role[] = [
-   {
-      title: "Associate Member, MUNA Manhattan Youth",
-      org: "MUNA",
-      period: "2022–present",
-      hoursPerWeek: 4,
-      summary:
-         "Plan weekly youth gatherings with the chapter president, run monthly events and record donations. I mentor 20 younger members, and helped renovate the chapter’s first Manhattan masjid before its opening for 50+ people.",
-   },
-   {
-      title: "Family responsibilities",
-      org: "Home",
-      period: "Ongoing",
-      hoursPerWeek: 15,
-      summary:
-         "I handle English-language paperwork for a Bengali-speaking household (taxes, work filings, medical appointments, lease and bills) and care for a younger brother and grandmother.",
-   },
-];
+export const muna = {
+   title: "MUNA Manhattan Youth",
+   role: "Associate member",
+   period: "2022–present",
+   hoursPerWeek: 4,
+   summary:
+      "Plan weekly youth gatherings with the chapter president, run monthly events and record donations. I mentor 20 younger members, and helped renovate the chapter’s first Manhattan masjid before its opening for 50+ people.",
+   mentees: 20,
+   openingAttendance: "50+",
+};
+
+export const family = {
+   title: "Family responsibilities",
+   role: "Bengali-speaking household",
+   period: "Ongoing",
+   hoursPerWeek: 15,
+   summary:
+      "I handle English-language paperwork for a Bengali-speaking household (taxes, work filings, medical appointments, lease and bills) and care for a younger brother and grandmother.",
+   paperwork: ["Taxes", "Work filings", "Medical", "Lease", "Bills"],
+   caredFor: ["Younger brother", "Grandmother"],
+};
 
 export const HOURS_SCALE_MAX = 15;
 
