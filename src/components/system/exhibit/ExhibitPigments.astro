@@ -47,20 +47,32 @@ import { exhibitSections, pigmentGroups } from "../content";
 
    .chip {
       display: grid;
-      grid-template-columns: 4rem minmax(0, 1fr);
+      grid-template-columns: 3.5rem auto minmax(0, 1fr);
       align-content: start;
-      column-gap: var(--space-4);
+      align-items: baseline;
+      column-gap: var(--space-2);
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
    }
 
-   .chip > :not(.chip-color) {
+   .chip-name {
       grid-column: 2;
    }
 
+   .chip-hex {
+      grid-column: 3;
+      justify-self: start;
+   }
+
+   .chip-role {
+      grid-column: 2 / -1;
+   }
+
    .chip-color {
-      grid-row: 1 / span 3;
+      grid-row: 1 / span 2;
+      align-self: start;
       display: block;
+      margin-right: var(--space-2);
       aspect-ratio: 1;
       border-radius: var(--radius-control);
       box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
@@ -84,12 +96,15 @@ import { exhibitSections, pigmentGroups } from "../content";
          gap: var(--space-1);
       }
 
-      .chip > :not(.chip-color) {
+      .chip-name,
+      .chip-hex,
+      .chip-role {
          grid-column: auto;
       }
 
       .chip-color {
          grid-row: auto;
+         margin-right: 0;
          aspect-ratio: 4 / 3;
          margin-bottom: var(--space-2);
       }

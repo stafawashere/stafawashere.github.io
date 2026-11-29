@@ -1,8 +1,9 @@
 import { competencies } from "@/data/competencies";
 import { education, skills } from "@/data/education";
-import { experience } from "@/data/experience";
+import { doseNote, experience } from "@/data/experience";
 import { headlineOptions, hero, profile } from "@/data/profile";
 import { capabilities, projectBySlug, projects, projectsByCapability } from "@/data/projects";
+import { landingCopy } from "@/data/research/copy";
 import { citation, outcomes, scoreboardSection } from "@/data/research/study";
 import { findings } from "@/data/security";
 import { family, linkNyc, muna } from "@/data/service";
@@ -106,9 +107,14 @@ export interface Narrative {
    title: string;
    lead: string;
    paragraphs: string[];
+   pullQuote: string;
    links: NarrativeLink[];
    env: "editorial" | "human";
 }
+
+const thresholdSentence = "I fixed the pass and fail thresholds before the runs.";
+const teamCreditSentence = "The visit count belongs to the whole team.";
+const masjidClause = `helped renovate the chapter’s first Manhattan masjid before its opening for ${muna.openingAttendance} people`;
 
 export const opening = {
    kicker: "About",
@@ -133,10 +139,15 @@ export const narratives: Narrative[] = [
       paragraphs: [
          `${disky.name} started because I wanted to see what goes over the wire. I wrote a Discord client that talks to the Gateway over a raw WebSocket and to the REST API over plain HTTP, with no wrapper library. It parses ${eventTypes} event types. It does not resume a dropped session yet, and the case study says so.`,
          "The research came out of the same habit. I’m interested in how sensory evidence, expectation and feedback shape what we see, and a diffusion model is a system where I can change those things directly and measure what happens.",
-         `Since ${monthYear(research.start)} I have been testing whether brain-inspired controls can turn one forest-road photo into organized geometry in a frozen Stable Diffusion 1.5 model, and then bring the road back. I fixed the pass and fail thresholds before the runs. ${returned.text.split(".")[0]}. ${failed.text} In the end ${lowerFirst(scoreboardSection.title)}. I published it as a preprint on ${citation.publisher} in ${monthYear(citation.datePublished)}, with the code, frames and measurements.`,
+         `Since ${monthYear(research.start)} I have been testing whether brain-inspired controls can turn one forest-road photo into organized geometry in a frozen Stable Diffusion 1.5 model, and then bring the road back. ${thresholdSentence} ${returned.text.split(".")[0]}. ${failed.text} In the end ${lowerFirst(scoreboardSection.title)}. I published it as a preprint on ${citation.publisher} in ${monthYear(citation.datePublished)}, with the code, frames and measurements. It has not been peer reviewed. I call the project the ${study.name}, but ${lowerFirst(doseNote)}`,
       ],
+      pullQuote: thresholdSentence,
       links: [
-         { label: "The study", href: study.url, note: "Preprint, code and data" },
+         {
+            label: "The study",
+            href: study.url,
+            note: `${landingCopy.preprintStatus}. Code and data`,
+         },
          {
             label: disky.name,
             href: disky.caseStudy ?? disky.url,
@@ -152,10 +163,11 @@ export const narratives: Narrative[] = [
       env: "editorial",
       lead: `I started freelancing in ${freelance.start}, building ${lowerFirst(freelance.summary)}`,
       paragraphs: [
-         `In ${monthYear(mergeBox.start)} I joined ${mergeBox.org.replace(" · ", " on ")} as ${lowerFirst(mergeBox.summary)} The visit count belongs to the whole team.`,
+         `In ${monthYear(mergeBox.start)} I joined ${mergeBox.org.replace(" · ", " on ")} as ${lowerFirst(mergeBox.summary)} ${teamCreditSentence}`,
          `For ${allusion.name} I studied Rivals, a competitive Roblox shooter, from the client side and found ${spelled(findingCount)} places where the server trusted the player’s machine. I wrote a server-side fix for each one, and all ${spelled(findingCount)} were reported and patched before publication. In ${monthYear(linkNycEntry.start)} I joined a ${spelled(linkNyc.weeks)}-week student team challenge on securing LinkNYC’s public Wi-Fi.`,
          `I’m in the ${school.period.toLowerCase()} at ${school.name}, and I take college courses at ${college.shortName} through ${college.program ?? "dual enrollment"}.`,
       ],
+      pullQuote: teamCreditSentence,
       links: [
          { label: "Résumé", href: "/resume", note: "The full record, also as a PDF" },
          {
@@ -174,9 +186,10 @@ export const narratives: Narrative[] = [
       env: "human",
       lead: `Outside of software I help run ${muna.title}, where I have been an ${muna.role.toLowerCase()} since ${munaSince}.`,
       paragraphs: [
-         `I plan weekly youth gatherings with the chapter president, run monthly events and record donations. I mentor ${muna.mentees} younger members, and I helped renovate the chapter’s first Manhattan masjid before its opening for ${muna.openingAttendance} people. It takes about ${muna.hoursPerWeek}\u00a0hours a week.`,
+         `I plan weekly youth gatherings with the chapter president, run monthly events and record donations. I mentor ${muna.mentees} younger members, and I ${masjidClause}. It takes about ${muna.hoursPerWeek}\u00a0hours a week.`,
          `${family.summary} That takes about ${family.hoursPerWeek}\u00a0hours a week.`,
       ],
+      pullQuote: `I ${masjidClause}.`,
       links: [],
    },
 ];

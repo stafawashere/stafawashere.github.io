@@ -91,7 +91,9 @@ const portraitSizes = "(max-width: 719px) 44vw, (max-width: 1023px) 30vw, 360px"
       aspect-ratio: 1;
       overflow: hidden;
       border-radius: var(--radius-control);
-      background: var(--surface-inset);
+      background:
+         radial-gradient(130% 110% at 12% 6%, var(--ivory-lift) 0%, transparent 58%),
+         var(--surface-inset);
    }
 
    .frame-assembly {
@@ -118,6 +120,22 @@ const portraitSizes = "(max-width: 719px) 44vw, (max-width: 1023px) 30vw, 360px"
       position: absolute;
       inset: 18% 14% 0;
       padding: 10%;
+      background: radial-gradient(90% 80% at 24% 14%, #fdfcfb 0%, #f4f1ed 55%, #ebe6e0 100%);
+      box-shadow:
+         inset 1px 1px 0 rgb(255 255 255 / 0.95),
+         1px 1px 0 #e2dcd5,
+         2px 2px 0 #dad3cb,
+         3px 3px 0 #d2cbc2,
+         4px 4px 0 #cbc3b9,
+         7px 9px 5px -2px rgb(64 50 44 / 0.2),
+         16px 22px 30px -10px rgb(64 50 44 / 0.22);
+   }
+
+   .plate :global(.aperture-well) {
+      box-shadow:
+         inset 3px 3px 0 rgb(74 58 52 / 0.16),
+         inset 3px 6px 12px -2px rgb(74 58 52 / 0.3),
+         inset -1px -1px 0 rgb(255 255 255 / 0.95);
    }
 
    .frame-assembly .plate {
@@ -131,7 +149,9 @@ const portraitSizes = "(max-width: 719px) 44vw, (max-width: 1023px) 30vw, 360px"
 
    .step-caption {
       display: grid;
-      gap: var(--space-1);
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--space-1) var(--space-2);
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
       color: var(--text-soft);
@@ -144,6 +164,10 @@ const portraitSizes = "(max-width: 719px) 44vw, (max-width: 1023px) 30vw, 360px"
    .step-name {
       font-weight: 600;
       color: var(--text);
+   }
+
+   .step-caption > :last-child {
+      grid-column: 1 / -1;
    }
 
    @media (min-width: 1024px) {

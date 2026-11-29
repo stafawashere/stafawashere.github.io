@@ -215,6 +215,7 @@ const isExternal = (href: string) => href.startsWith("http");
       display: inline-flex;
       align-items: center;
       min-height: 44px;
+      min-width: 44px;
    }
 
    .tools-note {
@@ -270,8 +271,10 @@ const isExternal = (href: string) => href.startsWith("http");
       display: inline-flex;
       flex-wrap: wrap;
       gap: 0 var(--space-2);
+      align-content: center;
       align-items: baseline;
-      padding-block: var(--space-1);
+      min-height: 44px;
+      padding-block: var(--space-2);
    }
 
    .tool-file {
