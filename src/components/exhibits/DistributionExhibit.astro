@@ -14,7 +14,7 @@ const narrowRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
 ---
 
 <ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
-   <div class="ledger-art">
+   <div class="movement-art">
       {project.image && movements && (
          <div class="shot">
             <Crop
@@ -61,7 +61,7 @@ const narrowRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
 </ExhibitFrame>
 
 <style>
-   .ledger-art {
+   .movement-art {
       display: grid;
       gap: clamp(1rem, 4cqi, 2rem);
       padding: clamp(1rem, 4cqi, 2.5rem);
