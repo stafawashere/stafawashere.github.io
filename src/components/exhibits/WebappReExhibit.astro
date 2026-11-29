@@ -9,7 +9,13 @@ const labels = exhibitLabels.webappRe;
 const workflow = webappReWorkflow;
 ---
 
-<ExhibitFrame project={project} env="research" caption={labels.caption} shape="tall">
+<ExhibitFrame
+   project={project}
+   env="editorial"
+   ground="inset"
+   caption={labels.caption}
+   shape="tall"
+>
    <div class="workflow">
       <p class="site-label" aria-hidden="true">
          {workflow.site}
@@ -67,7 +73,7 @@ const workflow = webappReWorkflow;
 
    .site-label {
       justify-self: end;
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 600;
       color: var(--signal);
    }
@@ -142,7 +148,7 @@ const workflow = webappReWorkflow;
    }
 
    .stage-does {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       line-height: var(--lh-annotation);
       color: var(--text-soft);
    }
@@ -167,7 +173,7 @@ const workflow = webappReWorkflow;
 
    .stage-offline {
       font-family: var(--font-mono);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       line-height: var(--lh-annotation);
       text-align: end;
       color: var(--text-muted);
@@ -179,7 +185,7 @@ const workflow = webappReWorkflow;
       margin: 0;
       padding-top: var(--space-3);
       border-top: 1px solid var(--rule-strong);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       line-height: var(--lh-annotation);
    }
 
@@ -212,11 +218,11 @@ const workflow = webappReWorkflow;
    }
 
    .terms {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
-   @container art (min-width: 600px) {
+   @container art (min-width: 37.5rem) {
       .legend {
          grid-template-columns: 1fr 1fr;
          column-gap: var(--space-5);

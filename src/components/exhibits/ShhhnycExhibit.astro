@@ -74,7 +74,7 @@ const fitLine = `n = ${fit.venues} · R² ${fit.r2.toFixed(2)} · Spearman ${fit
 
    .block-label {
       margin-bottom: var(--space-3);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 600;
       text-align: start;
       color: var(--text-soft);
@@ -85,7 +85,7 @@ const fitLine = `n = ${fit.venues} · R² ${fit.r2.toFixed(2)} · Spearman ${fit
       grid-template-columns: var(--observed) 1fr;
       height: 32px;
       font-family: var(--font-mono);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-variant-numeric: tabular-nums;
    }
 
@@ -117,7 +117,7 @@ const fitLine = `n = ${fit.venues} · R² ${fit.r2.toFixed(2)} · Spearman ${fit
       margin: var(--space-2) 0 0;
       padding: 0;
       list-style: none;
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-soft);
    }
 
@@ -141,9 +141,13 @@ const fitLine = `n = ${fit.venues} · R² ${fit.r2.toFixed(2)} · Spearman ${fit
 
    .formula {
       margin-top: var(--space-3);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
       overflow-wrap: anywhere;
+   }
+
+   .formula code {
+      font-size: 1em;
    }
 
    .weights {
@@ -154,7 +158,7 @@ const fitLine = `n = ${fit.venues} · R² ${fit.r2.toFixed(2)} · Spearman ${fit
 
    .weights thead th {
       padding-bottom: var(--space-2);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 400;
       text-align: start;
       color: var(--text-muted);
@@ -206,7 +210,7 @@ const fitLine = `n = ${fit.venues} · R² ${fit.r2.toFixed(2)} · Spearman ${fit
 
    .weight {
       font-family: var(--font-mono);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-variant-numeric: tabular-nums;
       color: var(--text-soft);
    }
@@ -218,7 +222,7 @@ const fitLine = `n = ${fit.venues} · R² ${fit.r2.toFixed(2)} · Spearman ${fit
    .fit-line {
       margin-top: calc(var(--space-3) * -1);
       font-family: var(--font-mono);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 </style>

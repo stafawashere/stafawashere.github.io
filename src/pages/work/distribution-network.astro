@@ -2,7 +2,7 @@
 import AnnotatedScreen from "@/components/case-studies/distribution/AnnotatedScreen.astro";
 import DecisionsLedger from "@/components/case-studies/distribution/DecisionsLedger.astro";
 import PortalsRoles from "@/components/case-studies/distribution/PortalsRoles.astro";
-import StockPair from "@/components/case-studies/distribution/StockPair.astro";
+import OpeningShot from "@/components/case-studies/distribution/OpeningShot.astro";
 import TransactionExhibit from "@/components/case-studies/distribution/TransactionExhibit.astro";
 import CaseOpening from "@/components/case-studies/CaseOpening.astro";
 import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
@@ -38,19 +38,20 @@ const brief = [
       lede={distributionCaseStudy.lede}
       brief={brief}
    >
-      <StockPair
+      <OpeningShot
          slot="aside"
+         image={meta.project.image}
          evidence={meta.project.evidence}
          note={distributionCaseStudy.liveNote}
       />
-      {liveLink && (
-         <Button slot="actions" href={liveLink.href} external>
-            {liveLink.label}
+      {sourceLink && (
+         <Button slot="actions" href={sourceLink.href} external>
+            {sourceLink.label}
          </Button>
       )}
-      {sourceLink && (
-         <Button slot="actions" variant="line" href={sourceLink.href} external>
-            {sourceLink.label}
+      {liveLink && (
+         <Button slot="actions" variant="line" href={liveLink.href} external>
+            {liveLink.label}
          </Button>
       )}
    </CaseOpening>

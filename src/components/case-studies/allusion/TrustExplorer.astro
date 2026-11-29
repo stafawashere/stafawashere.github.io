@@ -39,14 +39,13 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
          </div>
 
          <ol class="index" aria-label={allusionLabels.indexLabel} data-index>
-            {findings.map((finding, position) => (
+            {findings.map((finding) => (
                <li class="index-item" role="presentation">
                   <a
                      class="index-row"
                      href={`#${slug(finding.id)}`}
                      id={`tab-${slug(finding.id)}`}
                      data-finding={slug(finding.id)}
-                     aria-selected={position === 0 ? "true" : "false"}
                   >
                      <span class="index-client" data-env="research">
                         <span class="index-id">{finding.id}</span>
@@ -64,11 +63,7 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
 
          <div class="panels">
             {findings.map((finding) => (
-               <article
-                  class="panel"
-                  id={slug(finding.id)}
-                  aria-labelledby={`${slug(finding.id)}-title`}
-               >
+               <div class="panel" id={slug(finding.id)}>
                   <div class="panel-claim" data-env="research">
                      <p class="panel-label">{allusionLabels.claimLabel}</p>
                      <p class="panel-quote">“{finding.claim}”</p>
@@ -125,7 +120,7 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
                         <dd>{finding.disclosure}</dd>
                      </div>
                   </dl>
-               </article>
+               </div>
             ))}
          </div>
       </div>
@@ -142,7 +137,11 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
       const narrowQuery = window.matchMedia("(max-width: 759px)");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-      if (!index || tabs.length === 0 || panels.length !== tabs.length) {
+      const hasTabs = tabs.length > 0;
+      const hasPanelPerTab = panels.length === tabs.length;
+      const canEnhance = hasTabs && hasPanelPerTab;
+
+      if (index === null || !canEnhance) {
          return;
       }
 
@@ -412,10 +411,8 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
    .panel-boundary span {
       position: relative;
       padding: 0.35em 0.8em;
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       color: var(--text);
       box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
    }
@@ -439,7 +436,7 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
    .panel-label,
    .panel-facts dt,
    .panel-record dt {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 600;
       letter-spacing: 0.02em;
       color: var(--text-muted);
@@ -568,10 +565,8 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
          left: 50%;
          transform: translateX(-50%);
          padding: 0.35em 0.8em;
-         font-size: var(--type-annotation);
+         font-size: var(--type-data);
          font-weight: 600;
-         letter-spacing: 0.06em;
-         text-transform: uppercase;
          color: var(--text);
          box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
          white-space: nowrap;

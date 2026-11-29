@@ -49,9 +49,9 @@ const exhibits = exhibitionLayout.map((placement) => {
 ---
 
 <div class="exhibition">
-   {exhibits.map(({ slug, caps, style, Component }) => (
+   {exhibits.map(({ slug, caps, style, Component }, index) => (
       <div class="slot" data-slot={slug} data-caps={caps} style={style}>
-         <Component />
+         <Component eager={index === 0} />
       </div>
    ))}
 </div>
@@ -60,12 +60,16 @@ const exhibits = exhibitionLayout.map((placement) => {
    .exhibition {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: start;
       gap: var(--space-8) var(--grid-gap);
    }
 
    .slot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-row: span 3;
+      grid-template-rows: subgrid;
       grid-column: span 12;
+      row-gap: 0;
       min-width: 0;
    }
 

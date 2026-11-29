@@ -33,10 +33,12 @@ const cropWidth = src.width * region.width;
 const cropHeight = src.height * region.height;
 const scale = 1 / region.width;
 const neededWidth = Math.min(src.width, Math.round(displayWidth * scale * 2));
-const widths = [Math.round(neededWidth / 2), neededWidth].filter(
-   (width, index, list) => list.indexOf(width) === index,
-);
-const sizes = `${Math.round(displayWidth * scale)}px`;
+const candidateWidths = [480, 800, 1200, neededWidth];
+const widths = candidateWidths
+   .filter((width) => width <= neededWidth)
+   .filter((width, index, list) => list.indexOf(width) === index);
+const phoneViewportShare = Math.round(92 * scale);
+const sizes = `(max-width: 719px) ${phoneViewportShare}vw, ${Math.round(displayWidth * scale)}px`;
 const style = [
    `--crop-ratio: ${cropWidth} / ${cropHeight}`,
    `--crop-scale: ${scale * 100}%`,

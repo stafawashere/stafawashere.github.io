@@ -72,6 +72,11 @@ const columns = archivePage.indexColumns;
 </div>
 
 <style>
+   .index-wrap {
+      container-type: inline-size;
+      container-name: index;
+   }
+
    .index {
       width: 100%;
       border-collapse: collapse;
@@ -157,7 +162,7 @@ const columns = archivePage.indexColumns;
       min-height: 44px;
    }
 
-   @media (max-width: 1023px) {
+   @container index (max-width: 56rem) {
       .index thead {
          position: absolute;
          width: 1px;
@@ -193,7 +198,7 @@ const columns = archivePage.indexColumns;
          content: attr(data-label);
          display: block;
          font-family: var(--font-sans);
-         font-size: var(--type-annotation);
+         font-size: var(--type-data);
          color: var(--text-muted);
       }
 
@@ -221,7 +226,7 @@ const columns = archivePage.indexColumns;
       }
    }
 
-   @media (max-width: 479px) {
+   @container index (max-width: 29.9375rem) {
       .index tr {
          grid-template-columns: minmax(0, 1fr);
       }

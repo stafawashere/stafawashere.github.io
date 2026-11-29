@@ -104,8 +104,9 @@ const options = [
       color: var(--accent);
    }
 
-   .rail-input:focus-visible + .rail-face {
+   .rail-input:focus-visible + .rail-face,
+   .rail-option:has(.rail-input:focus-visible) .rail-face {
       outline: 2px solid var(--focus);
-      outline-offset: 4px;
+      outline-offset: -2px;
    }
 </style>

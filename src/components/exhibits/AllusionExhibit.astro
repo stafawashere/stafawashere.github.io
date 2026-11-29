@@ -67,7 +67,7 @@ const rows = findings.map((finding) => ({
    .trust-head {
       display: grid;
       grid-template-columns: var(--boundary-x) 1fr;
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       letter-spacing: var(--track-annotation);
       color: var(--text-muted);
    }
@@ -98,7 +98,7 @@ const rows = findings.map((finding) => ({
 
    .claim-id {
       font-family: var(--font-mono);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
@@ -112,7 +112,7 @@ const rows = findings.map((finding) => ({
    }
 
    .claim-title {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       line-height: var(--lh-annotation);
       color: var(--text-soft);
    }
@@ -154,7 +154,7 @@ const rows = findings.map((finding) => ({
       border-top-style: dashed;
    }
 
-   @container art (max-width: 460px) {
+   @container art (max-width: 28.75rem) {
       .trust {
          --boundary-x: 70%;
       }

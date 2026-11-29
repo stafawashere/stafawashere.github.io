@@ -1,28 +1,31 @@
 ---
-import type { EvidenceItem } from "@/data/types";
+import Crop from "@/components/exhibits/Crop.astro";
+import { screenshotAnnotations } from "@/data/caseStudies/distribution";
 import { distributionLabels } from "@/data/caseStudies/labels";
+import type { EvidenceItem, ProjectImage } from "@/data/types";
 
 interface Props {
+   image?: ProjectImage | undefined;
    evidence: EvidenceItem[];
    note: string;
 }
 
-const { evidence, note } = Astro.props;
-const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
+const { image, evidence, note } = Astro.props;
+const movements = screenshotAnnotations.find((annotation) => annotation.id === "movements");
 ---
 
 <figure class="pair">
-   <div class="pair-plate raised chamfer" data-chamfer="l">
-      <p class="pair-label">{distributionLabels.transactionInside}</p>
-      <ul role="list" class="pair-rows">
-         {rows.map((row) => (
-            <li>
-               <span>{row}</span>
-               <span class="pair-state">{distributionLabels.written}</span>
-            </li>
-         ))}
-      </ul>
-   </div>
+   {image && movements && (
+      <div class="pair-shot">
+         <Crop
+            src={image.src}
+            alt={`${distributionLabels.openingShot}. ${movements.shows}`}
+            region={movements.phoneRegion ?? movements.region}
+            displayWidth={382}
+            eager
+         />
+      </div>
+   )}
    <figcaption>
       <dl class="pair-evidence">
          {evidence.map((item) => (
@@ -43,57 +46,11 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
       margin: 0;
    }
 
-   .pair-plate {
-      position: relative;
-      display: grid;
-      gap: var(--space-3);
-      padding: var(--space-5);
-   }
-
-   .pair-label {
-      font-size: var(--type-secondary);
-      font-weight: 600;
-      color: var(--accent);
-   }
-
-   .pair-rows {
-      position: relative;
-      display: grid;
-      gap: var(--space-2);
-      padding-left: var(--space-5);
-   }
-
-   .pair-rows::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0.75rem;
-      bottom: 0.75rem;
-      width: var(--space-3);
-      border: 1.5px solid var(--accent);
-      border-right: 0;
-   }
-
-   .pair-rows li {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-      min-height: 48px;
-      padding: var(--space-2) var(--space-4);
-      font-weight: 500;
-      background: var(--surface);
+   .pair-shot {
+      max-width: 382px;
       box-shadow:
-         inset 1px 1px 0 var(--edge-highlight),
-         inset 0 0 0 var(--hairline) var(--rule-strong);
-   }
-
-   .pair-state {
-      padding: 0.25em 0.6em;
-      font-size: var(--type-annotation);
-      font-weight: 600;
-      color: var(--on-selection);
-      background: var(--selection);
+         0 0 0 1px var(--rule-strong),
+         0 18px 36px -24px rgb(41 36 50 / 0.55);
    }
 
    .pair-evidence {

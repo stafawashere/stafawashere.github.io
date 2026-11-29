@@ -1,8 +1,9 @@
 ---
 import { Image } from "astro:assets";
+import Crop from "@/components/exhibits/Crop.astro";
 import SectionHead from "@/components/primitives/SectionHead.astro";
 import { distributionCaseStudy, screenshotAnnotations } from "@/data/caseStudies/distribution";
-import type { ProjectImage } from "@/data/types";
+import type { Annotation, ProjectImage } from "@/data/types";
 import { distributionLabels } from "@/data/caseStudies/labels";
 
 interface Props {
@@ -11,6 +12,9 @@ interface Props {
 
 const { image } = Astro.props;
 const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
+const thumbRegion = (annotation: Annotation) => annotation.phoneRegion ?? annotation.region;
+const thumbStyle = (annotation: Annotation) =>
+   `--thumb-max: ${Math.round(thumbRegion(annotation).width * image.src.width)}px`;
 ---
 
 <section
@@ -38,7 +42,7 @@ const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
                widths={[800, 1200, 1600]}
                sizes="(min-width: 1680px) 1560px, (min-width: 720px) calc(100vw - 5rem), 100vw"
                class="screen-image"
-               loading="eager"
+               loading="lazy"
             />
             <div class="regions">
                {screenshotAnnotations.map((annotation, position) => (
@@ -75,6 +79,14 @@ const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
                      <span class="note-number">{position + 1}</span>
                      <span class="note-label">{annotation.label}</span>
                      <span class="note-text">{annotation.shows}</span>
+                     <div class="note-thumb" style={thumbStyle(annotation)}>
+                        <Crop
+                           src={image.src}
+                           alt=""
+                           region={thumbRegion(annotation)}
+                           displayWidth={360}
+                        />
+                     </div>
                   </a>
                </li>
             ))}
@@ -90,7 +102,9 @@ const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
       const regions = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-region]"));
       let pinned: string | null = null;
 
-      if (!frame || notes.length === 0) {
+      const hasNotes = notes.length > 0;
+
+      if (frame === null || !hasNotes) {
          return;
       }
 
@@ -202,7 +216,7 @@ const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
       min-width: 1.5rem;
       height: 1.5rem;
       padding-inline: 0.35rem;
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--on-selection);
@@ -298,25 +312,30 @@ const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
       outline-offset: -2px;
    }
 
+   .note-thumb {
+      display: none;
+   }
+
    @media (max-width: 719px) {
       .screen-body {
          width: 100%;
       }
 
       .screen {
-         position: sticky;
-         top: 108px;
-         z-index: 2;
+         display: none;
       }
 
       .notes-block {
          padding-inline: var(--gutter);
       }
 
-      .region-number {
-         min-width: 1.125rem;
-         height: 1.125rem;
-         padding-inline: 0.2rem;
+      .note-thumb {
+         display: block;
+         grid-column: 2;
+         width: 100%;
+         max-width: var(--thumb-max);
+         margin-top: var(--space-3);
+         box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
       }
    }
 

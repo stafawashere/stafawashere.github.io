@@ -10,10 +10,15 @@ const labels = exhibitLabels.distribution;
 const movements = screenshotAnnotations.find((annotation) => annotation.id === "movements");
 const outsideSteps = inventoryTransaction.steps.filter((step) => !step.insideTransaction);
 const insideSteps = inventoryTransaction.steps.filter((step) => step.insideTransaction);
-const narrowRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
 ---
 
-<ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
+<ExhibitFrame
+   project={project}
+   env="editorial"
+   ground="inset"
+   caption={labels.caption}
+   shape="wide"
+>
    <div class="movement-art">
       {project.image && movements && (
          <div class="shot">
@@ -28,7 +33,7 @@ const narrowRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
                class="shot-narrow"
                src={project.image.src}
                alt={`${labels.crop}. ${movements.shows}`}
-               region={narrowRegion}
+               region={movements.phoneRegion ?? movements.region}
                displayWidth={420}
             />
          </div>
@@ -135,7 +140,7 @@ const narrowRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
    .source {
       padding-left: var(--space-4);
       font-family: var(--font-mono);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
       overflow-wrap: anywhere;
    }
@@ -144,7 +149,7 @@ const narrowRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
       display: none;
    }
 
-   @container art (max-width: 560px) {
+   @container art (max-width: 35rem) {
       .shot :global(.shot-wide) {
          display: none;
       }
