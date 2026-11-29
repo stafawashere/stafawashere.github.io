@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { routes, siteName } from "@/data/site";
+import { caseStudyStructuredData } from "@/lib/structured-data";
 import {
    findRoute,
    fullTitle,
@@ -82,5 +83,30 @@ describe("titles", () => {
       expect(fullTitle(undefined)).toBe(siteName);
       expect(fullTitle(siteName)).toBe(siteName);
       expect(pageName(`About${suffix}`)).toBe("About");
+   });
+});
+
+describe("case study structured data", () => {
+   function aboutNode(slug: string): Record<string, unknown> {
+      const graph = caseStudyStructuredData(slug)["@graph"] as Record<string, unknown>[];
+      const article = graph.find((node) => node["@type"] === "TechArticle");
+
+      return article?.["about"] as Record<string, unknown>;
+   }
+
+   it("lists languages, not libraries, for published code", () => {
+      expect(aboutNode("disky")["programmingLanguage"]).toEqual(["Python"]);
+      expect(aboutNode("distribution-network")["programmingLanguage"]).toEqual([
+         "TypeScript",
+         "SQL",
+      ]);
+   });
+
+   it("does not describe Allusion as published source code", () => {
+      const allusion = aboutNode("allusion");
+
+      expect(allusion["@type"]).toBe("CreativeWork");
+      expect(allusion).not.toHaveProperty("programmingLanguage");
+      expect(allusion).not.toHaveProperty("codeRepository");
    });
 });
