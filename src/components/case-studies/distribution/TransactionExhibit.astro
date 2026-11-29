@@ -34,7 +34,12 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
                         <div class="step-body">
                            <p class="step-label">{step.label}</p>
                            <p class="step-detail">{step.detail}</p>
-                           <code class="step-code">{step.code}</code>
+                           <details class="step-code" data-open-wide>
+                              <summary class="step-code-summary">
+                                 {distributionLabels.stepCode}
+                              </summary>
+                              <code>{step.code}</code>
+                           </details>
                         </div>
                      </li>
                   ))}
@@ -51,7 +56,12 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
                         <div class="step-body">
                            <p class="step-label">{step.label}</p>
                            <p class="step-detail">{step.detail}</p>
-                           <code class="step-code">{step.code}</code>
+                           <details class="step-code" data-open-wide>
+                              <summary class="step-code-summary">
+                                 {distributionLabels.stepCode}
+                              </summary>
+                              <code>{step.code}</code>
+                           </details>
                         </div>
                      </li>
                   ))}
@@ -108,6 +118,10 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
       </div>
    </div>
 </section>
+
+<script>
+   import "@/scripts/open-wide";
+</script>
 
 <style>
    .transaction {
@@ -207,11 +221,36 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
    }
 
    .step-code {
-      margin-top: var(--space-2);
       font-size: var(--type-data);
       line-height: var(--lh-data);
       color: var(--text-soft);
+   }
+
+   .step-code code {
+      display: block;
+      margin-top: var(--space-1);
       overflow-wrap: anywhere;
+   }
+
+   .step-code-summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-family: var(--font-sans);
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+   }
+
+   @media (min-width: 720px) {
+      .step-code {
+         margin-top: var(--space-2);
+      }
+
+      .step-code[open] > .step-code-summary {
+         display: none;
+      }
    }
 
    .steps-note {
@@ -392,6 +431,12 @@ const rows = [distributionLabels.movementRow, distributionLabels.inventoryRow];
          align-self: start;
          position: sticky;
          top: 132px;
+      }
+   }
+
+   @media (max-width: 719px) {
+      .transaction {
+         padding-block: var(--space-7) var(--space-8);
       }
    }
 </style>
