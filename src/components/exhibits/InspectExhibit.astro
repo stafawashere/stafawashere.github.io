@@ -1,30 +1,46 @@
 ---
+import { Image } from "astro:assets";
 import { projectBySlug } from "@/data/projects";
 import { exhibitLabels } from "@/data/work";
-import Crop from "./Crop.astro";
 import ExhibitFrame from "./ExhibitFrame.astro";
 
 const project = projectBySlug("inspect-workflow");
 const labels = exhibitLabels.inspect;
-const image = project.image;
-const runsRegion = { x: 0, y: 0.09, width: 0.17, height: 0.255 };
-const transcriptRegion = { x: 0.265, y: 0.185, width: 0.38, height: 0.42 };
+const runsImage = project.image;
+const sessionImage = labels.session;
 ---
 
-<ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
+<ExhibitFrame
+   project={project}
+   env="editorial"
+   ground="inset"
+   caption={labels.caption}
+   shape="wide"
+>
    <div class="reader">
-      {image && (
-         <>
-            <div class="reader-runs">
-               <Crop src={image.src} alt={labels.runsAlt} region={runsRegion} displayWidth={360} />
-               <span class="reader-tag">{labels.runs}</span>
-            </div>
-            <span class="reader-link" aria-hidden="true"></span>
-            <div class="reader-transcript">
-               <Crop src={image.src} alt={image.alt} region={transcriptRegion} displayWidth={560} />
-               <span class="reader-tag">{labels.transcript}</span>
-            </div>
-         </>
+      <div class="reader-session">
+         <Image
+            src={sessionImage.src}
+            alt={sessionImage.alt}
+            widths={[482]}
+            sizes="(max-width: 719px) 92vw, 482px"
+            loading="lazy"
+            decoding="async"
+         />
+         <span class="reader-tag">{labels.session.label}</span>
+      </div>
+      {runsImage && (
+         <div class="reader-runs">
+            <Image
+               src={runsImage.src}
+               alt={runsImage.alt}
+               widths={[271]}
+               sizes="271px"
+               loading="lazy"
+               decoding="async"
+            />
+            <span class="reader-tag">{labels.runs}</span>
+         </div>
       )}
       <dl class="reader-facts">
          {project.evidence.map((item) => (
@@ -40,44 +56,41 @@ const transcriptRegion = { x: 0.265, y: 0.185, width: 0.38, height: 0.42 };
 <style>
    .reader {
       display: grid;
-      grid-template-columns: minmax(0, 0.9fr) 2.5rem minmax(0, 2.6fr);
+      grid-template-columns: minmax(0, 271px) minmax(0, 1fr);
       grid-template-areas:
-         "runs link transcript"
-         "facts facts transcript";
-      align-items: start;
-      gap: var(--space-4) 0;
+         "session session"
+         "runs facts";
+      align-content: start;
+      gap: var(--space-5) var(--space-5);
       padding: clamp(1rem, 4cqi, 2.5rem);
-      background: var(--surface-inset);
+   }
+
+   .reader-session {
+      grid-area: session;
+      max-width: 482px;
+      display: grid;
+      gap: var(--space-2);
    }
 
    .reader-runs {
       grid-area: runs;
       display: grid;
+      align-content: start;
       gap: var(--space-2);
    }
 
-   .reader-transcript {
-      grid-area: transcript;
-      display: grid;
-      gap: var(--space-2);
-   }
-
-   .reader-runs :global(.crop),
-   .reader-transcript :global(.crop) {
-      box-shadow: 0 0 0 1px var(--rule);
-   }
-
-   .reader-link {
-      grid-area: link;
-      align-self: start;
-      margin-top: 22%;
-      height: 0;
-      border-top: 1.5px solid var(--signal);
+   .reader img {
+      display: block;
+      width: 100%;
+      height: auto;
+      box-shadow:
+         0 0 0 1px var(--rule-strong),
+         0 10px 24px -16px rgb(41 36 50 / 0.5);
    }
 
    .reader-tag {
       font-family: var(--font-mono);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
@@ -85,31 +98,31 @@ const transcriptRegion = { x: 0.265, y: 0.185, width: 0.38, height: 0.42 };
       grid-area: facts;
       align-self: end;
       display: grid;
-      gap: var(--space-3);
-      padding-right: var(--space-4);
+      gap: var(--space-4);
+      margin: 0;
       font-size: var(--type-data);
    }
 
    .reader-facts dt {
       color: var(--text-muted);
-      font-size: var(--type-annotation);
    }
 
    .reader-facts dd {
+      margin: 0;
       color: var(--text);
    }
 
-   @container art (max-width: 560px) {
+   @container art (max-width: 26.25rem) {
       .reader {
          grid-template-columns: minmax(0, 1fr);
          grid-template-areas:
+            "session"
             "runs"
             "facts";
       }
 
-      .reader-transcript,
-      .reader-link {
-         display: none;
+      .reader-runs {
+         max-width: 271px;
       }
    }
 </style>
