@@ -1,0 +1,148 @@
+---
+interface Props {
+   as?: "div" | "figure" | "section" | "article" | "span" | undefined;
+   size?: "s" | "m" | "l" | undefined;
+   corner?: "tr" | "tl" | "br" | "bl" | "tr-bl" | undefined;
+   edge?: boolean | undefined;
+   raised?: boolean | undefined;
+   fill?: "raised" | "inset" | "ground" | "graphite" | "ceramic" | "none" | undefined;
+   class?: string | undefined;
+}
+
+const {
+   as: Tag = "div",
+   size = "m",
+   corner = "tr",
+   edge = false,
+   raised = false,
+   fill = "raised",
+   class: className,
+} = Astro.props;
+---
+
+<Tag
+   class:list={[
+      "chamfer-frame",
+      `chamfer-fill-${fill}`,
+      { "chamfer-raised": raised, "chamfer-edged": edge, "material-graphite": fill === "graphite" },
+      className,
+   ]}
+   data-chamfer-size={size}
+   data-chamfer-corner={corner}
+>
+   <div class="chamfer-plate">
+      <slot />
+   </div>
+</Tag>
+
+<style>
+   .chamfer-frame {
+      --chamfer: var(--chamfer-m);
+      --plate-fill: var(--surface-raised);
+      --plate-edge: var(--rule-strong);
+      --plate-shape: polygon(
+         0 0,
+         calc(100% - var(--chamfer)) 0,
+         100% var(--chamfer),
+         100% 100%,
+         0 100%
+      );
+      position: relative;
+      display: block;
+      margin: 0;
+      background: none !important;
+   }
+
+   .chamfer-frame[data-chamfer-size="s"] {
+      --chamfer: var(--chamfer-s);
+   }
+
+   .chamfer-frame[data-chamfer-size="l"] {
+      --chamfer: var(--chamfer-l);
+   }
+
+   .chamfer-frame[data-chamfer-corner="tl"] {
+      --plate-shape: polygon(var(--chamfer) 0, 100% 0, 100% 100%, 0 100%, 0 var(--chamfer));
+   }
+
+   .chamfer-frame[data-chamfer-corner="br"] {
+      --plate-shape: polygon(
+         0 0,
+         100% 0,
+         100% calc(100% - var(--chamfer)),
+         calc(100% - var(--chamfer)) 100%,
+         0 100%
+      );
+   }
+
+   .chamfer-frame[data-chamfer-corner="bl"] {
+      --plate-shape: polygon(
+         0 0,
+         100% 0,
+         100% 100%,
+         var(--chamfer) 100%,
+         0 calc(100% - var(--chamfer))
+      );
+   }
+
+   .chamfer-frame[data-chamfer-corner="tr-bl"] {
+      --plate-shape: polygon(
+         0 0,
+         calc(100% - var(--chamfer)) 0,
+         100% var(--chamfer),
+         100% 100%,
+         var(--chamfer) 100%,
+         0 calc(100% - var(--chamfer))
+      );
+   }
+
+   .chamfer-fill-inset {
+      --plate-fill: var(--surface-inset);
+   }
+
+   .chamfer-fill-ground {
+      --plate-fill: var(--surface);
+   }
+
+   .chamfer-fill-graphite {
+      --plate-fill: var(--graphite);
+   }
+
+   .chamfer-fill-ceramic {
+      --plate-fill: var(--ceramic);
+   }
+
+   .chamfer-fill-none {
+      --plate-fill: transparent;
+   }
+
+   .chamfer-plate {
+      position: relative;
+      isolation: isolate;
+      height: 100%;
+      background: var(--plate-fill);
+      clip-path: var(--plate-shape);
+   }
+
+   .chamfer-edged > .chamfer-plate {
+      background: var(--plate-edge);
+   }
+
+   .chamfer-edged > .chamfer-plate::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      z-index: -1;
+      background: var(--plate-fill);
+      clip-path: var(--plate-shape);
+   }
+
+   .chamfer-raised {
+      filter: drop-shadow(1px 1px 0 color-mix(in srgb, var(--edge-shadow) 80%, transparent))
+         drop-shadow(2px 4px 6px var(--edge-shadow));
+   }
+
+   .chamfer-raised > .chamfer-plate {
+      box-shadow: inset 1px 1px 0 var(--edge-highlight);
+   }
+</style>

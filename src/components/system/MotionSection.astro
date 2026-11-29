@@ -1,0 +1,631 @@
+---
+import { Image } from "astro:assets";
+import distribution from "@/assets/images/projects/distribution-network.webp";
+import Trace from "@/components/materials/Trace.astro";
+import Via from "@/components/materials/Via.astro";
+import Button from "@/components/primitives/Button.astro";
+import CopyButton from "@/components/primitives/CopyButton.astro";
+import DataValue from "@/components/primitives/DataValue.astro";
+import Disclosure from "@/components/primitives/Disclosure.astro";
+import TextLink from "@/components/primitives/TextLink.astro";
+import ViewToggle from "@/components/primitives/ViewToggle.astro";
+import { contacts } from "@/data/profile";
+import contrast from "./contrast.json";
+import SystemSection from "./SystemSection.astro";
+import { easingTokens, motionRules, motionTokens } from "./content";
+
+const email = contacts.find((contact) => contact.glyph === "mail");
+const editorialText = contrast.filter(
+   (row) => row.env === "editorial" && row.ground === "surface" && row.min === 4.5,
+);
+const maxRatio = Math.max(...editorialText.map((row) => row.ratio));
+const ratioCycle = contrast
+   .filter((row) => row.token === "accent" && row.ground === "surface")
+   .map((row) => ({ env: row.env, ratio: row.ratio.toFixed(2) }));
+const firstRatio = ratioCycle[0];
+const archiveItems = [
+   "Allusion",
+   "Disky",
+   "Distribution Network",
+   "Spicetify",
+   "webapp-re",
+   "Inspect",
+];
+
+const curvePath = (value: string) => {
+   const [x1, y1, x2, y2] = (value.match(/[\d.]+/g) ?? []).map(Number);
+
+   return `M0 60 C${(x1 ?? 0) * 100} ${60 - (y1 ?? 0) * 60} ${(x2 ?? 0) * 100} ${60 - (y2 ?? 0) * 60} 100 0`;
+};
+---
+
+<SystemSection
+   id="motion"
+   kicker="Motion"
+   title="Responsive, not animated"
+   lede="Six durations and one easing family, shared by every component. Press Run to see each duration side by side."
+>
+   <div class="tokens" data-motion-tokens>
+      <div class="tokens-head">
+         <Button variant="line" icon="play" data-motion-run>
+            Run
+         </Button>
+      </div>
+      <ol class="token-list" role="list">
+         {motionTokens.map((token) => (
+            <li class="token" style={`--demo-duration: var(${token.token});`}>
+               <code>{token.token}</code>
+               <span class="token-ms t-data">{token.ms}ms</span>
+               <span class="token-use">{token.use}</span>
+               <span class="track" aria-hidden="true">
+                  <span class="runner" />
+               </span>
+            </li>
+         ))}
+      </ol>
+      <ul class="curves" role="list">
+         {easingTokens.map((easing) => (
+            <li class="curve">
+               <svg viewBox="0 0 100 60" aria-hidden="true">
+                  <path class="curve-axis" d="M0 0V60H100" />
+                  <path class="curve-line" d={curvePath(easing.value)} />
+               </svg>
+               <code>{easing.token}</code>
+               <span class="t-data">{easing.value}</span>
+               <span class="token-use">{easing.use}</span>
+            </li>
+         ))}
+      </ul>
+      <ul class="motion-rules" role="list">
+         {motionRules.map((rule) => (
+            <li>{rule}</li>
+         ))}
+      </ul>
+   </div>
+
+   <h3 class="micro-title">Microinteractions</h3>
+   <ol class="micro" role="list">
+      <li class="micro-item">
+         <p class="micro-name">Text links</p>
+         <p class="micro-demo">
+            An underline that <TextLink href="#motion">extends along its trace</TextLink> on hover.
+         </p>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">Buttons</p>
+         <div class="micro-demo micro-row">
+            <Button>Press</Button>
+            <Button variant="line">Press</Button>
+         </div>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">Project previews</p>
+         <a class="preview micro-demo" href="#motion">
+            <span class="preview-frame">
+               <Image src={distribution} alt="" width={480} class="preview-image" loading="lazy" />
+            </span>
+            <span class="preview-title">Distribution Network</span>
+         </a>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">External links</p>
+         <div class="micro-demo micro-row">
+            <TextLink href="https://github.com/stafawashere" external>
+               Source
+            </TextLink>
+            <Button variant="quiet" href="https://github.com/stafawashere" external>
+               Repository
+            </Button>
+         </div>
+      </li>
+      <li class="micro-item micro-wide">
+         <p class="micro-name">Archive filters</p>
+         <div class="micro-demo archive">
+            <ViewToggle
+               name="demo-view"
+               label="Archive view"
+               options={[
+                  { value: "grid", label: "Exhibition", icon: "grid" },
+                  { value: "list", label: "Index", icon: "list" },
+               ]}
+            />
+            <ul class="archive-items" role="list">
+               {archiveItems.map((item) => (
+                  <li>{item}</li>
+               ))}
+            </ul>
+         </div>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">Copy buttons</p>
+         <div class="micro-demo micro-stack">
+            {email && <span class="t-secondary">{email.value}</span>}
+            {email && <CopyButton value={email.value} label="Copy email" />}
+         </div>
+      </li>
+      <li class="micro-item micro-wide">
+         <p class="micro-name">Research figures</p>
+         <div class="micro-demo figure-sync">
+            <svg class="bars" viewBox="0 0 120 64" aria-hidden="true">
+               {editorialText.map((row, index) => (
+                  <rect
+                     class="bar"
+                     data-signal={`bar-${row.token}`}
+                     x={index * 30 + 4}
+                     y={64 - (row.ratio / maxRatio) * 60}
+                     width="20"
+                     height={(row.ratio / maxRatio) * 60}
+                  />
+               ))}
+            </svg>
+            <table class="sync-table">
+               <caption class="visually-hidden">Text contrast on Porcelain</caption>
+               <tbody>
+                  {editorialText.map((row) => (
+                     <tr data-signal-source={`bar-${row.token}`} tabindex="0">
+                        <th scope="row">{row.token}</th>
+                        <td class="t-data">{row.ratio.toFixed(2)}</td>
+                     </tr>
+                  ))}
+               </tbody>
+            </table>
+         </div>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">Number displays</p>
+         <div class="micro-demo micro-stack" data-number-demo>
+            {firstRatio && (
+               <DataValue
+                  value={firstRatio.ratio}
+                  unit=":1"
+                  label={`Accent on ${firstRatio.env}`}
+                  size="headline"
+               />
+            )}
+            <Button variant="line" icon="arrow-right" data-number-next>
+               Next environment
+            </Button>
+            <script
+               type="application/json"
+               data-number-values
+               set:html={JSON.stringify(ratioCycle)}
+            />
+         </div>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">Focus indicators</p>
+         <div class="micro-demo micro-row">
+            <Button data-state="focus">Focused</Button>
+            <a class="link focus-sample" href="#motion">
+               Focused link
+            </a>
+         </div>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">Navigation</p>
+         <div class="micro-demo nav-sample" aria-hidden="true">
+            <span class="nav-sample-item">Index</span>
+            <span class="nav-sample-item nav-sample-on">Work</span>
+            <span class="nav-sample-item">Research</span>
+         </div>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">Expandable content</p>
+         <div class="micro-demo">
+            <Disclosure summary="Why the height animates">
+               <p>
+                  Opening content should push the page, not cover it. The height changes over 260ms
+                  and the text is readable the moment it appears.
+               </p>
+            </Disclosure>
+         </div>
+      </li>
+      <li class="micro-item">
+         <p class="micro-name">Signals</p>
+         <div class="micro-demo signal-mini">
+            <button class="signal-pad" type="button" data-signal-source="mini">
+               Hover me
+            </button>
+            <Trace
+               width={160}
+               height={40}
+               from={[0, 30]}
+               to={[160, 10]}
+               signal="mini"
+               vias="none"
+            />
+            <Via size={14} signal="mini" />
+         </div>
+      </li>
+   </ol>
+</SystemSection>
+
+<script>
+   document.querySelectorAll<HTMLElement>("[data-motion-tokens]").forEach((block) => {
+      const run = block.querySelector<HTMLButtonElement>("[data-motion-run]");
+
+      run?.addEventListener("click", () => {
+         block.toggleAttribute("data-play");
+      });
+   });
+
+   document.querySelectorAll<HTMLElement>("[data-number-demo]").forEach((demo) => {
+      const source = demo.querySelector("[data-number-values]")?.textContent ?? "[]";
+      const values = JSON.parse(source) as { env: string; ratio: string }[];
+      const figure = demo.querySelector(".data-value-figure");
+      const label = demo.querySelector(".data-value-label");
+      let index = 0;
+
+      demo.querySelector("[data-number-next]")?.addEventListener("click", () => {
+         index = (index + 1) % values.length;
+         const next = values[index];
+
+         const valueNode = figure?.firstChild;
+
+         if (!next || !valueNode || !label) {
+            return;
+         }
+
+         valueNode.textContent = next.ratio;
+         label.textContent = `Accent on ${next.env}`;
+      });
+   });
+</script>
+
+<style>
+   .tokens {
+      display: grid;
+      gap: var(--space-6);
+   }
+
+   .token-list {
+      margin: 0;
+      padding: 0;
+   }
+
+   .token {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-2) var(--space-4);
+      align-items: center;
+      padding-block: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .token code {
+      font-size: var(--type-data);
+   }
+
+   .token-use {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .track {
+      grid-column: 1 / -1;
+      position: relative;
+      height: 12px;
+      background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat;
+   }
+
+   .runner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 12px;
+      height: 12px;
+      background: var(--signal);
+      clip-path: polygon(0 0, 65% 0, 100% 35%, 100% 100%, 0 100%);
+      transition: left var(--demo-duration) var(--ease-out);
+   }
+
+   [data-play] .runner {
+      left: calc(100% - 12px);
+   }
+
+   .curves {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: var(--space-6) var(--grid-gap);
+      margin: 0;
+      padding: 0;
+   }
+
+   .curve {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .curve svg {
+      width: 100%;
+      max-width: 200px;
+      margin-bottom: var(--space-3);
+      fill: none;
+   }
+
+   .curve-axis {
+      stroke: var(--rule-strong);
+      stroke-width: 1;
+   }
+
+   .curve-line {
+      stroke: var(--signal);
+      stroke-width: 2;
+   }
+
+   .curve code {
+      font-size: var(--type-data);
+   }
+
+   .motion-rules {
+      display: grid;
+      gap: var(--space-3);
+      max-width: 68ch;
+      margin: 0;
+      padding: 0;
+      color: var(--text-soft);
+   }
+
+   .motion-rules li {
+      padding-left: var(--space-5);
+      border-left: 2px solid var(--rule);
+   }
+
+   .micro-title {
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+   }
+
+   .micro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      margin: 0;
+      padding: 0;
+      border-top: var(--hairline) solid var(--rule);
+      border-left: var(--hairline) solid var(--rule);
+   }
+
+   .micro-item {
+      border-right: var(--hairline) solid var(--rule);
+      border-bottom: var(--hairline) solid var(--rule);
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+      padding: var(--space-5);
+      background: var(--surface);
+   }
+
+   .micro-name {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   .micro-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4);
+   }
+
+   .micro-stack {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-3);
+   }
+
+   .preview {
+      display: grid;
+      gap: var(--space-3);
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .preview-frame {
+      display: block;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: var(--surface-inset);
+   }
+
+   .preview :global(.preview-image) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: 30% 40%;
+      transition:
+         transform var(--dur-layout) var(--ease-out),
+         filter var(--dur-layout) var(--ease-out);
+      filter: saturate(0.9);
+   }
+
+   .preview:hover :global(.preview-image),
+   .preview:focus-visible :global(.preview-image) {
+      transform: scale(1.03);
+      filter: saturate(1);
+   }
+
+   .preview-title {
+      justify-self: start;
+      font-weight: 600;
+      background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+      transition: background-size var(--dur-link) var(--ease-out);
+   }
+
+   .preview:hover .preview-title {
+      background-size: 100% 1px;
+   }
+
+   .archive {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .archive-items {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+   }
+
+   .archive-items li {
+      padding: var(--space-4) var(--space-3);
+      background: var(--surface-inset);
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      transition: padding var(--dur-layout) var(--ease-in-out);
+   }
+
+   .archive:has(input[value="list"]:checked) .archive-items {
+      grid-template-columns: 1fr;
+      gap: 0;
+   }
+
+   .archive:has(input[value="list"]:checked) .archive-items li {
+      padding-block: var(--space-2);
+      background: none;
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .figure-sync {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-5);
+      align-items: end;
+   }
+
+   .bars {
+      width: 100%;
+      max-width: 220px;
+   }
+
+   .bar {
+      fill: var(--titanium);
+      transition: fill var(--dur-state) var(--ease-out);
+   }
+
+   .bar[data-active] {
+      fill: var(--signal);
+   }
+
+   .sync-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--type-secondary);
+   }
+
+   .sync-table tr {
+      cursor: default;
+   }
+
+   .sync-table th,
+   .sync-table td {
+      padding: 0.45rem 0;
+      border-bottom: var(--hairline) solid var(--rule);
+      font-weight: 400;
+      text-align: start;
+   }
+
+   .sync-table td {
+      text-align: end;
+   }
+
+   .sync-table tr[data-signal-active] th {
+      color: var(--accent);
+   }
+
+   .focus-sample {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+   }
+
+   .nav-sample {
+      display: flex;
+      gap: var(--space-6);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.9375rem;
+      font-weight: 500;
+   }
+
+   .nav-sample-item {
+      position: relative;
+   }
+
+   .nav-sample-item::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: calc(-1 * var(--space-4) - 4px);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
+   }
+
+   .nav-sample-on {
+      color: var(--accent);
+   }
+
+   .nav-sample-on::after {
+      background: var(--signal);
+      box-shadow: none;
+   }
+
+   .nav-sample-on::before {
+      content: "";
+      position: absolute;
+      left: 3.25px;
+      top: calc(100% + 4px);
+      width: 1.5px;
+      height: calc(var(--space-4) - 4px);
+      background: var(--signal);
+   }
+
+   .signal-mini {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-2);
+   }
+
+   .signal-pad {
+      min-height: 44px;
+      padding: 0 0.75rem;
+      border: 0;
+      background: var(--surface-inset);
+      box-shadow: inset 0 0 0 1px var(--rule-strong);
+      font-size: var(--type-secondary);
+      font-weight: 500;
+   }
+
+   .signal-pad[data-signal-active] {
+      box-shadow: inset 0 0 0 1px var(--signal);
+   }
+
+   @media (min-width: 720px) {
+      .micro {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .token {
+         grid-template-columns: 12rem 5rem minmax(0, 1fr) minmax(0, 2fr);
+      }
+
+      .track {
+         grid-column: auto;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .micro {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .micro-wide {
+         grid-column: span 2;
+      }
+   }
+</style>

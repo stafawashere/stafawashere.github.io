@@ -1,0 +1,152 @@
+---
+import { offsetPolyline, routeAt45, toPath, type Point } from "./route";
+
+interface Props {
+   width: number;
+   height: number;
+   from?: Point | undefined;
+   to?: Point | undefined;
+   points?: Point[] | undefined;
+   bend?: number | undefined;
+   lanes?: number | undefined;
+   pitch?: number | undefined;
+   signal?: string | undefined;
+   active?: boolean | undefined;
+   layer?: "on" | "under" | undefined;
+   vias?: "both" | "start" | "end" | "none" | undefined;
+   fit?: "meet" | "slice" | undefined;
+   label?: string | undefined;
+   class?: string | undefined;
+}
+
+const {
+   width,
+   height,
+   from = [0, height / 2],
+   to = [width, height / 2],
+   points,
+   bend = 0.5,
+   lanes = 1,
+   pitch = 6,
+   signal,
+   active = false,
+   layer = "on",
+   vias = "both",
+   fit = "meet",
+   label,
+   class: className,
+} = Astro.props;
+
+const spine = points ?? routeAt45(from, to, bend);
+const centreLane = Math.floor(lanes / 2);
+const laneOffsets = Array.from({ length: lanes }, (_, index) => (index - centreLane) * pitch);
+const lanePaths = laneOffsets.map((offset) => toPath(offsetPolyline(spine, offset)));
+const signalPath = toPath(spine);
+const startPoint = spine[0];
+const endPoint = spine[spine.length - 1];
+const showsStartVia = vias === "both" || vias === "start";
+const showsEndVia = vias === "both" || vias === "end";
+const isDecorative = !label;
+---
+
+<svg
+   class:list={["trace", `trace-${layer}`, className]}
+   viewBox={`0 0 ${width} ${height}`}
+   preserveAspectRatio={`xMidYMid ${fit}`}
+   data-signal={signal}
+   data-active={active ? "" : undefined}
+   role={isDecorative ? undefined : "img"}
+   aria-hidden={isDecorative ? "true" : undefined}
+   aria-label={label}
+   focusable="false"
+>
+   <g class="trace-lanes">
+      {lanePaths.map((path) => (
+         <path d={path} />
+      ))}
+   </g>
+   <path class="trace-signal" d={signalPath} pathLength="1"></path>
+   {showsStartVia && startPoint && (
+      <circle class="trace-via trace-via-start" cx={startPoint[0]} cy={startPoint[1]} r="3.5" />
+   )}
+   {showsEndVia && endPoint && (
+      <circle class="trace-via trace-via-end" cx={endPoint[0]} cy={endPoint[1]} r="3.5" />
+   )}
+</svg>
+
+<script>
+   import { initSignals } from "@/scripts/signal";
+
+   initSignals();
+</script>
+
+<style>
+   .trace {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      fill: none;
+      stroke-linejoin: miter;
+      stroke-linecap: butt;
+   }
+
+   .trace-lanes {
+      stroke: var(--signal-idle);
+      stroke-width: var(--trace-width);
+      vector-effect: non-scaling-stroke;
+   }
+
+   .trace-lanes path {
+      vector-effect: non-scaling-stroke;
+   }
+
+   .trace-under .trace-lanes {
+      opacity: 0.55;
+   }
+
+   .trace-signal {
+      stroke: var(--signal);
+      stroke-width: 2.25px;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      opacity: 0;
+      transition: opacity var(--dur-state) var(--ease-out);
+   }
+
+   .trace-via {
+      fill: var(--surface);
+      stroke: var(--signal-idle);
+      stroke-width: var(--trace-width);
+      vector-effect: non-scaling-stroke;
+      transition:
+         fill var(--dur-state) var(--ease-out),
+         stroke var(--dur-state) var(--ease-out);
+   }
+
+   .trace[data-active] .trace-signal {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      animation: signal-pass var(--dur-signal) var(--ease-signal);
+   }
+
+   .trace[data-active] .trace-via {
+      stroke: var(--signal);
+   }
+
+   .trace[data-active] .trace-via-end {
+      fill: var(--signal);
+      transition-delay: calc(var(--dur-signal) * 0.8);
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .trace[data-active] .trace-signal {
+         animation: none;
+      }
+
+      .trace[data-active] .trace-via-end {
+         transition-delay: 0s;
+      }
+   }
+</style>

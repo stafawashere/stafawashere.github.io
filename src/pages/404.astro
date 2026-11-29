@@ -1,18 +1,16 @@
 ---
-import BaseLayout from "@/components/layout/BaseLayout.astro";
-import SiteHeader from "@/components/layout/SiteHeader.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout title="Not found">
-   <SiteHeader />
-   <main id="main" class="wrap missing">
+   <div class="wrap missing">
       <span class="ss">Error 404 · no route</span>
       <h1>This trace ends here.</h1>
       <p>The page you asked for isn’t on this board.</p>
       <a href="/" class="tap">
          Back to the homepage
       </a>
-   </main>
+   </div>
 </BaseLayout>
 
 <style>

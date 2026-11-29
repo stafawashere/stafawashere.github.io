@@ -1,5 +1,5 @@
 ---
-import BaseLayout from "@/components/layout/BaseLayout.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import FramesSection from "@/components/research/FramesSection.astro";
 import NextNav from "@/components/research/NextNav.astro";
 import PaperBody from "@/components/research/PaperBody.astro";
@@ -13,11 +13,11 @@ const crumbs = [{ label: "Research", href: "/#research" }, { label: study.id }];
 <BaseLayout title={study.title} description={researchPage.description}>
    <TopBar {crumbs} />
 
-   <main id="main">
+   <div>
       <TitleSection />
       <FramesSection />
       <PaperBody />
-   </main>
+   </div>
 
    <NextNav />
 </BaseLayout>

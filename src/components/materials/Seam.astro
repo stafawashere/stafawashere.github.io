@@ -1,0 +1,82 @@
+---
+type Environment = "editorial" | "engineering" | "research" | "human" | "project";
+
+interface Props {
+   from: Environment;
+   to: Environment;
+   at?: number | undefined;
+   flip?: boolean | undefined;
+   step?: "s" | "m" | "l" | undefined;
+   class?: string | undefined;
+}
+
+const { from, to, at = 7, flip = false, step = "l", class: className } = Astro.props;
+const column = Math.min(Math.max(at, 1), 11);
+---
+
+<div
+   class:list={["seam", { "seam-flip": flip }, className]}
+   data-env={from}
+   data-step={step}
+   style={`--seam-column: ${column};`}
+   aria-hidden="true"
+>
+   <div class="seam-plate" data-env={to}></div>
+</div>
+
+<style>
+   .seam {
+      --step: var(--chamfer-l);
+      --seam-x: calc(
+         max(var(--gutter), (100% - var(--wrap-max)) / 2) +
+            (min(100% - 2 * var(--gutter), var(--wrap-max)) + var(--grid-gap)) / 12 *
+            var(--seam-column) - var(--grid-gap) / 2
+      );
+      --seam-shape: polygon(
+         0 var(--step),
+         calc(var(--seam-x) - var(--step) / 2) var(--step),
+         calc(var(--seam-x) + var(--step) / 2) 0,
+         100% 0,
+         100% 100%,
+         0 100%
+      );
+      position: relative;
+      height: calc(var(--step) * 2);
+      background: var(--surface);
+   }
+
+   .seam[data-step="s"] {
+      --step: var(--chamfer-s);
+   }
+
+   .seam[data-step="m"] {
+      --step: var(--chamfer-m);
+   }
+
+   .seam-flip {
+      transform: scaleX(-1);
+   }
+
+   .seam-plate {
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+      clip-path: var(--seam-shape);
+   }
+
+   .seam-plate::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--edge-highlight);
+      clip-path: var(--seam-shape);
+   }
+
+   .seam-plate::after {
+      content: "";
+      position: absolute;
+      inset: 1px 0 0;
+      background: var(--surface);
+      clip-path: var(--seam-shape);
+   }
+</style>

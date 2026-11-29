@@ -1,6 +1,5 @@
 ---
-import BaseLayout from "@/components/layout/BaseLayout.astro";
-import SiteHeader from "@/components/layout/SiteHeader.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import Contact from "@/components/home/Contact.astro";
 import EducationSkills from "@/components/home/EducationSkills.astro";
 import Evidence from "@/components/home/Evidence.astro";
@@ -13,8 +12,7 @@ import Service from "@/components/home/Service.astro";
 ---
 
 <BaseLayout>
-   <SiteHeader />
-   <main id="main">
+   <div>
       <Hero />
       <Evidence />
       <ResearchFeature />
@@ -24,5 +22,5 @@ import Service from "@/components/home/Service.astro";
       <Service />
       <EducationSkills />
       <Contact />
-   </main>
+   </div>
 </BaseLayout>
