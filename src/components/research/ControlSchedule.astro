@@ -1,7 +1,7 @@
 ---
 import type { Knob } from "@/data/research/study";
 import type { RunFrame } from "@/data/research/runs";
-import { controlLabels, readField } from "./copy";
+import { controlLabels, readField } from "@/data/research/copy";
 import { VIEW_HEIGHT, VIEW_WIDTH, linePath, xFor } from "./plot";
 
 interface Props {
@@ -31,6 +31,7 @@ const sparkFor = (knobName: string) => {
 };
 
 const peakX = xFor(peak, frames.length);
+const isMeasured = (text: string) => /^[\d−-]/.test(text);
 ---
 
 <div class="schedule">
@@ -74,7 +75,7 @@ const peakX = xFor(peak, frames.length);
                         </svg>
                      )}
                   </td>
-                  <td class="mono">{knob.atPeak}</td>
+                  <td class:list={{ mono: isMeasured(knob.atPeak) }}>{knob.atPeak}</td>
                </tr>
             );
          })}

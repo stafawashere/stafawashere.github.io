@@ -1,12 +1,14 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { trailFor } from "@/lib/breadcrumbs";
+import { researchStructuredData } from "@/lib/structured-data";
 import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
 import Button from "@/components/primitives/Button.astro";
 import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import MethodBlock from "@/components/research/MethodBlock.astro";
-import { landingCopy, studyCopy } from "@/components/research/copy";
+import { landingCopy, studyCopy } from "@/data/research/copy";
 import { RESEARCH_PATH } from "@/data/projects";
 import {
    citation,
@@ -24,11 +26,7 @@ import {
 import { routeInfo } from "@/data/site";
 
 const route = routeInfo("/research");
-const homeRoute = routeInfo("/");
-const crumbs = [
-   { label: homeRoute.navLabel ?? "", href: homeRoute.path },
-   { label: route.navLabel ?? "" },
-];
+const crumbs = trailFor("/research");
 const passed = scoreboard.filter((check) => check.verdict === "pass").length;
 
 const studies = [
@@ -39,8 +37,8 @@ const studies = [
       summary: study.question,
       frames: figureFrames,
       meta: [
-         { label: studyCopy.published, value: citation.datePublished },
-         { label: landingCopy.doi, value: citation.doi, href: citation.doiUrl },
+         { label: studyCopy.published, value: citation.datePublished, isData: true },
+         { label: landingCopy.doi, value: citation.doi, href: citation.doiUrl, isData: true },
          { label: landingCopy.version, value: `${citation.type} ${citation.version}` },
          { label: landingCopy.license, value: citation.paperLicense.name },
       ],
@@ -51,7 +49,11 @@ const studies = [
 const isExternal = (href: string) => href.startsWith("http");
 ---
 
-<BaseLayout title={route.navLabel} description={route.description}>
+<BaseLayout
+   title={route.title}
+   description={route.description}
+   structuredData={researchStructuredData(crumbs)}
+>
    <header class="lab-head" data-env="editorial">
       <div class="wrap lab-head-grid">
          <Breadcrumbs items={crumbs} />
@@ -94,7 +96,7 @@ const isExternal = (href: string) => href.startsWith("http");
                               sizes="(min-width: 1024px) 18vw, 30vw"
                               loading="lazy"
                            />
-                           <figcaption class="mono">{frame.caption}</figcaption>
+                           <figcaption>{frame.caption}</figcaption>
                         </figure>
                      ))}
                   </div>
@@ -116,7 +118,7 @@ const isExternal = (href: string) => href.startsWith("http");
                         {entry.meta.map((item) => (
                            <div>
                               <dt>{item.label}</dt>
-                              <dd class="mono">
+                              <dd class:list={{ mono: item.isData }}>
                                  {item.href ? (
                                     <a class="link" href={item.href}>
                                        {item.value}
@@ -163,7 +165,8 @@ const isExternal = (href: string) => href.startsWith("http");
                   <a
                      class="lab-material"
                      href={item.href}
-                     rel={isExternal(item.href) ? "noopener" : undefined}
+                     target={isExternal(item.href) ? "_blank" : undefined}
+                     rel={isExternal(item.href) ? "noopener noreferrer" : undefined}
                   >
                      <span class="lab-material-label">{item.label}</span>
                      <span class="lab-material-note">{item.note}</span>
@@ -172,6 +175,9 @@ const isExternal = (href: string) => href.startsWith("http");
                         size={18}
                         class="lab-material-icon"
                      />
+                     {isExternal(item.href) && (
+                        <span class="visually-hidden"> (opens in a new tab)</span>
+                     )}
                   </a>
                </li>
             ))}
@@ -201,7 +207,7 @@ const isExternal = (href: string) => href.startsWith("http");
 
 <style>
    .lab-head {
-      padding-block: var(--space-6) var(--space-8);
+      padding-block: var(--space-4) var(--space-8);
       background: var(--surface);
    }
 
@@ -249,7 +255,7 @@ const isExternal = (href: string) => href.startsWith("http");
    }
 
    .lab-h2 {
-      font-size: var(--type-secondary);
+      font-size: var(--type-kicker);
       font-weight: 500;
       color: var(--text-muted);
    }

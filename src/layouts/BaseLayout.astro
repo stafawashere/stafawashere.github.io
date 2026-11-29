@@ -3,6 +3,7 @@ import "@/styles/global.css";
 import portrait from "@/assets/images/portrait.webp";
 import SiteFooter from "@/components/navigation/SiteFooter.astro";
 import SiteHeader from "@/components/navigation/SiteHeader.astro";
+import { themeColors } from "@/data/brand";
 import { profile } from "@/data/profile";
 import {
    OG_IMAGE_HEIGHT,
@@ -56,7 +57,8 @@ const structuredItems = structuredData
       ? structuredData
       : [structuredData]
    : [];
-const themeColor = env === "research" || env === "project" ? "#211c2a" : "#f5f2f7";
+const isDarkGround = env === "research" || env === "project";
+const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
 ---
 
 <!doctype html>

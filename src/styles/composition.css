@@ -348,8 +348,14 @@
 }
 
 @media (min-width: 720px) {
-   .comp-ledger > * {
+   .comp-ledger {
       grid-template-columns: minmax(8rem, 3fr) minmax(0, 7fr) auto;
+      column-gap: var(--grid-gap);
+   }
+
+   .comp-ledger > * {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
       align-items: baseline;
    }
 

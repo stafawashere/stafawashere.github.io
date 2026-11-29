@@ -1,11 +1,15 @@
 ---
 import { resumeHeader, resumeSections } from "@/data/resume";
-import { displayUrl, plainPeriod, resumeCopy } from "./resume-content";
+import { displayUrl, plainPeriod, resumeCopy } from "@/data/resumePage";
+import { service } from "@/data/service";
 
 const contactLinks = [
    ...resumeHeader.contacts.map((contact) => ({ label: contact.label, href: contact.href })),
    { label: "Website", href: resumeHeader.site },
 ];
+const titleOnlyIds = new Set(service.filter((entry) => entry.titleOnly).map((entry) => entry.id));
+const headingFor = (item: { id: string; title: string; org?: string | undefined }) =>
+   titleOnlyIds.has(item.id) ? { title: item.org ?? item.title, org: undefined } : item;
 ---
 
 <article class="resume" aria-labelledby="resume-name">
@@ -46,8 +50,10 @@ const contactLinks = [
                   <div class="resume-item">
                      <div class="resume-item-head">
                         <h3 class="resume-item-title">
-                           <span class="resume-role">{item.title}</span>
-                           {item.org && <span class="resume-org">, {item.org}</span>}
+                           <span class="resume-role">{headingFor(item).title}</span>
+                           {headingFor(item).org && (
+                              <span class="resume-org">, {headingFor(item).org}</span>
+                           )}
                         </h3>
                         <p class="resume-period">
                            {plainPeriod(item.period)}

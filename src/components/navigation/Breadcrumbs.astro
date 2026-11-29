@@ -1,22 +1,22 @@
 ---
-interface Crumb {
-   label: string;
-   href?: string;
-}
+import type { Crumb } from "@/lib/breadcrumbs";
 
 interface Props {
    items: Crumb[];
+   specimen?: boolean | undefined;
    class?: string | undefined;
 }
 
-const { items, class: className } = Astro.props;
+const { items, specimen = false, class: className } = Astro.props;
+const Wrapper = specimen ? "div" : "nav";
 ---
 
-<nav class:list={["breadcrumbs", className]} aria-label="Breadcrumb">
+<Wrapper class:list={["breadcrumbs", className]} aria-label={specimen ? undefined : "Breadcrumb"}>
    <ol role="list">
       {items.map((item, index) => {
          const isLast = index === items.length - 1;
          const hasLink = Boolean(item.href) && !isLast;
+         const marksCurrentPage = isLast && !specimen;
 
          return (
             <li>
@@ -25,7 +25,7 @@ const { items, class: className } = Astro.props;
                      {item.label}
                   </a>
                ) : (
-                  <span class="crumb-current" aria-current={isLast ? "page" : undefined}>
+                  <span class="crumb-current" aria-current={marksCurrentPage ? "page" : undefined}>
                      {item.label}
                   </span>
                )}
@@ -33,7 +33,7 @@ const { items, class: className } = Astro.props;
          );
       })}
    </ol>
-</nav>
+</Wrapper>
 
 <style>
    .breadcrumbs ol {

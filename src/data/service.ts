@@ -75,6 +75,7 @@ export const service: ServiceEntry[] = [
       id: "family",
       title: family.title,
       role: family.role,
+      titleOnly: true,
       period: family.period,
       hoursPerWeek: family.hoursPerWeek,
       summary: family.summary,

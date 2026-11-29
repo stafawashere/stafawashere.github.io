@@ -3,16 +3,17 @@ import { Image } from "astro:assets";
 import mark from "@/assets/brand/mark.png";
 
 interface Props {
-   variant?: "primary" | "mono" | "reversed" | undefined;
    size?: number | undefined;
    label?: string | undefined;
    class?: string | undefined;
+   loading?: "eager" | "lazy" | undefined;
 }
 
-const { variant = "primary", size = 32, label, class: className } = Astro.props;
+const { size = 32, label, class: className, loading = "eager" } = Astro.props;
 const aspectRatio = mark.width / mark.height;
 const renderedWidth = Math.round(size * aspectRatio);
 const isDecorative = !label;
+const pixelDensities = [1, 2, 3];
 ---
 
 <Image
@@ -20,9 +21,11 @@ const isDecorative = !label;
    alt={label ?? ""}
    width={renderedWidth}
    height={size}
-   densities={[1, 2, 3]}
+   widths={pixelDensities.map((density) => renderedWidth * density)}
+   sizes={`${renderedWidth}px`}
    format="webp"
-   class:list={["mark", `mark-${variant}`, className]}
+   loading={loading}
+   class:list={["mark", className]}
    aria-hidden={isDecorative ? "true" : undefined}
 />
 

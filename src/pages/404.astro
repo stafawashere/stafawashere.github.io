@@ -1,5 +1,5 @@
 ---
-import { notFound } from "@/components/editorial/not-found-content";
+import { notFound } from "@/data/notFound";
 import Trace from "@/components/materials/Trace.astro";
 import Icon from "@/components/primitives/Icon.astro";
 import { routeInfo } from "@/data/site";
@@ -60,7 +60,7 @@ const contactAfter = notFound.contact.split(notFound.email)[1] ?? "";
       display: flex;
       gap: var(--space-3);
       align-items: baseline;
-      font-size: 0.875rem;
+      font-size: var(--type-kicker);
       font-weight: 500;
       color: var(--text-muted);
    }

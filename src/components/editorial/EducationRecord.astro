@@ -1,7 +1,7 @@
 ---
 import { education } from "@/data/education";
 import Chapter from "./Chapter.astro";
-import { educationCopy } from "./about-content";
+import { educationCopy } from "@/data/about";
 
 function splitResult(detail: string) {
    const [course, result] = detail.split(/:\s(?=[^:]+$)/);
@@ -111,7 +111,7 @@ function splitResult(detail: string) {
    .record-results caption {
       padding-bottom: var(--space-2);
       text-align: left;
-      font-size: 0.875rem;
+      font-size: var(--type-kicker);
       font-weight: 500;
       color: var(--text-muted);
    }

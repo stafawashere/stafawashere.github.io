@@ -8,7 +8,7 @@ import {
 } from "@/data/caseStudies/distribution";
 import DepthDisclosure from "../DepthDisclosure.astro";
 import SourceLink from "../SourceLink.astro";
-import { distributionLabels, kitLabels } from "../labels";
+import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
 ---
 
 <section id="decisions" class="decisions wrap" aria-labelledby="decisions-title">
@@ -179,7 +179,7 @@ import { distributionLabels, kitLabels } from "../labels";
    }
 
    @media (min-width: 720px) {
-      .decision-list > li {
+      .decision-list {
          grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
       }
 
@@ -190,7 +190,7 @@ import { distributionLabels, kitLabels } from "../labels";
    }
 
    @media (min-width: 1024px) {
-      .decision-list > li {
+      .decision-list {
          grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
       }
 

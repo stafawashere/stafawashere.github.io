@@ -52,15 +52,23 @@ export function ogImageFor(pathname: string): string | undefined {
    return hasImage ? `/og/${ogImageName(path)}.png` : undefined;
 }
 
-export function fullTitle(title: string | undefined): string {
-   if (!title) {
-      return siteName;
+const titleSuffix = ` · ${siteName}`;
+
+export function pageName(title: string): string {
+   let name = title.trim();
+
+   while (name.endsWith(titleSuffix)) {
+      name = name.slice(0, -titleSuffix.length).trimEnd();
    }
 
-   const suffix = ` · ${siteName}`;
-   const alreadyBranded = title === siteName || title.endsWith(suffix);
+   return name;
+}
 
-   return alreadyBranded ? title : `${title}${suffix}`;
+export function fullTitle(title: string | undefined): string {
+   const name = title ? pageName(title) : "";
+   const isSiteName = name === "" || name === siteName;
+
+   return isSiteName ? siteName : `${name}${titleSuffix}`;
 }
 
 export const indexableRoutes = routes.filter((route) => route.path !== "/404");

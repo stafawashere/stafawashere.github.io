@@ -1,6 +1,6 @@
 ---
 import type { RunFrame } from "@/data/research/runs";
-import { formatValue, readField, type ControlKey, type MetricKey } from "./copy";
+import { formatValue, readField, type ControlKey, type MetricKey } from "@/data/research/copy";
 
 export interface FrameColumn {
    key: MetricKey | ControlKey | "minute" | "frame";
@@ -15,10 +15,19 @@ interface Props {
    rows: RunFrame[];
    highlight?: number[] | undefined;
    derivedMark?: string | undefined;
+   seed?: number | undefined;
    class?: string | undefined;
 }
 
-const { caption, columns, rows, highlight = [], derivedMark = "*", class: className } = Astro.props;
+const {
+   caption,
+   columns,
+   rows,
+   highlight = [],
+   derivedMark = "*",
+   seed,
+   class: className,
+} = Astro.props;
 
 const cellOf = (row: RunFrame, column: FrameColumn) => {
    if (column.key === "frame") {
@@ -31,13 +40,20 @@ const cellOf = (row: RunFrame, column: FrameColumn) => {
 };
 ---
 
-<div class:list={["frame-table", className]} tabindex="0" role="region" aria-label={caption}>
+<div
+   class:list={["frame-table", className]}
+   tabindex="0"
+   role="region"
+   aria-label={caption}
+   data-frame-table
+   data-seed={seed}
+>
    <table>
       <caption class="visually-hidden">{caption}</caption>
       <thead>
          <tr>
             {columns.map((column) => (
-               <th scope="col">
+               <th scope="col" data-key={column.key}>
                   {column.label}
                   {column.derived && <sup class="frame-table-mark">{derivedMark}</sup>}
                </th>
@@ -49,11 +65,9 @@ const cellOf = (row: RunFrame, column: FrameColumn) => {
             <tr data-highlight={highlight.includes(row.frame) ? "" : undefined}>
                {columns.map((column, index) =>
                   index === 0 ? (
-                     <th scope="row" class="mono">
-                        {cellOf(row, column)}
-                     </th>
+                     <th scope="row">{cellOf(row, column)}</th>
                   ) : (
-                     <td class="mono">{cellOf(row, column)}</td>
+                     <td>{cellOf(row, column)}</td>
                   ),
                )}
             </tr>
@@ -62,7 +76,7 @@ const cellOf = (row: RunFrame, column: FrameColumn) => {
    </table>
 </div>
 
-<style>
+<style is:global>
    .frame-table {
       max-width: 100%;
       max-height: 28rem;
@@ -75,22 +89,24 @@ const cellOf = (row: RunFrame, column: FrameColumn) => {
       outline-offset: 2px;
    }
 
-   table {
+   .frame-table table {
       min-width: 100%;
       border-collapse: collapse;
       font-size: var(--type-data);
       font-variant-numeric: tabular-nums slashed-zero;
+      font-variant-ligatures: none;
    }
 
-   th,
-   td {
+   .frame-table th,
+   .frame-table td {
+      font-family: var(--font-mono);
       padding: 0.4rem 0.75rem;
       border-bottom: var(--hairline) solid var(--rule);
       text-align: end;
       white-space: nowrap;
    }
 
-   thead th {
+   .frame-table thead th {
       position: sticky;
       top: 0;
       z-index: 1;
@@ -101,7 +117,7 @@ const cellOf = (row: RunFrame, column: FrameColumn) => {
       color: var(--text-muted);
    }
 
-   tbody th {
+   .frame-table tbody th {
       position: sticky;
       left: 0;
       background: var(--surface-raised);
@@ -109,17 +125,17 @@ const cellOf = (row: RunFrame, column: FrameColumn) => {
       color: var(--text);
    }
 
-   td {
+   .frame-table td {
       color: var(--text-soft);
    }
 
-   tr[data-highlight] th,
-   tr[data-highlight] td {
+   .frame-table tr[data-highlight] th,
+   .frame-table tr[data-highlight] td {
       color: var(--text);
       font-weight: 500;
    }
 
-   tr[data-highlight] th {
+   .frame-table tr[data-highlight] th {
       box-shadow: inset 2px 0 0 var(--accent);
    }
 

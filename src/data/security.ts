@@ -8,7 +8,7 @@ export const allusion = {
    hoursPerWeek: 10,
    headline: "The server let the client tell it what happened.",
    context: "Client-side research on Rivals, a competitive Roblox shooter.",
-   writeupUrl: "https://github.com/stafawashere/Allusion",
+   linkSource: false,
    disclosure:
       "All six reported to the Rivals developers and patched before the research went public",
 };

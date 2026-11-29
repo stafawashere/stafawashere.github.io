@@ -5,14 +5,15 @@ import EventAnatomy from "@/components/case-studies/disky/EventAnatomy.astro";
 import GatewayPlate from "@/components/case-studies/disky/GatewayPlate.astro";
 import SequenceViewer from "@/components/case-studies/disky/SequenceViewer.astro";
 import CaseOpening from "@/components/case-studies/CaseOpening.astro";
-import { diskyLabels, kitLabels } from "@/components/case-studies/labels";
-import { caseMeta } from "@/components/case-studies/meta";
+import { diskyLabels, kitLabels } from "@/data/caseStudies/labels";
+import { caseMeta, crumbs } from "@/components/case-studies/meta";
 import NextCase from "@/components/case-studies/NextCase.astro";
 import SectionRail from "@/components/case-studies/SectionRail.astro";
 import Seam from "@/components/materials/Seam.astro";
 import Button from "@/components/primitives/Button.astro";
 import { diskyCaseStudy } from "@/data/caseStudies/disky";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { caseStudyStructuredData } from "@/lib/structured-data";
 
 const meta = caseMeta("disky");
 const sourceLink = meta.project.links.find((link) => link.kind === "source");
@@ -23,7 +24,12 @@ const brief = [
 ];
 ---
 
-<BaseLayout title={meta.title} description={meta.description} ogType="article">
+<BaseLayout
+   title={meta.title}
+   description={meta.description}
+   ogType="article"
+   structuredData={caseStudyStructuredData(meta.project.slug, crumbs(meta.project))}
+>
    <CaseOpening
       project={meta.project}
       kicker={diskyCaseStudy.kicker}

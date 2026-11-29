@@ -3,7 +3,7 @@ import Icon from "@/components/primitives/Icon.astro";
 import SectionHead from "@/components/primitives/SectionHead.astro";
 import { lifecycle } from "@/data/caseStudies/disky";
 import SourceLink from "../SourceLink.astro";
-import { diskyLabels } from "../labels";
+import { diskyLabels } from "@/data/caseStudies/labels";
 
 const stepLabel = (step: (typeof lifecycle)[number]) =>
    step.opcode === null ? step.name : `OP ${step.opcode} · ${step.name}`;

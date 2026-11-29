@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import portrait from "@/assets/images/portrait.webp";
 import Kicker from "@/components/primitives/Kicker.astro";
-import { opening } from "./about-content";
+import { opening } from "@/data/about";
 ---
 
 <header class="opening">
@@ -188,6 +188,21 @@ import { opening } from "./about-content";
       .opening-text {
          padding-inline: 0;
          padding-block: var(--space-7);
+      }
+   }
+
+   @media (min-width: 1024px) and (max-width: 1279px) {
+      .opening-text {
+         gap: var(--space-4);
+         padding-block: var(--space-6);
+      }
+
+      .opening-headline {
+         font-size: clamp(2.5rem, 1rem + 3.4vw, 3.75rem);
+      }
+
+      .opening-chapters ol {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
    }
 

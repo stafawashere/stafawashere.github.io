@@ -1,5 +1,8 @@
 import { getImage } from "astro:assets";
 import {
+   BUMP_MIN,
+   EARLY_DETAIL_MIN,
+   EARLY_DETAIL_THROUGH_FRAME,
    FINAL_FRAME,
    PEAK_FRAME,
    RETURN_DETAIL_MIN,
@@ -7,18 +10,16 @@ import {
    frameImage,
    frameLabel,
    runs,
-   type RunFrame,
 } from "@/data/research/runs";
 import { knobs } from "@/data/research/study";
 import {
-   controlLabels,
-   metricLabels,
+   metricLabel,
    plottedMetrics,
    readField,
    viewerCopy,
    type ControlKey,
    type MetricKey,
-} from "./copy";
+} from "@/data/research/copy";
 import type { PlotThreshold } from "./QuantPlot.astro";
 
 export interface FrameSource {
@@ -28,19 +29,12 @@ export interface FrameSource {
    height: number;
 }
 
-export interface ViewerSeed {
-   seed: number;
-   frames: Omit<RunFrame, "image">[];
-   images: FrameSource[];
-}
-
 export interface ViewerPayload {
    count: number;
-   peak: number;
    final: number;
-   seeds: ViewerSeed[];
-   metrics: { key: MetricKey; digits: number }[];
-   controls: { key: ControlKey; digits: number }[];
+   rmseDigits: number;
+   widths: [number, number];
+   seeds: { seed: number; images: [string, string][] }[];
 }
 
 const SMALL_WIDTH = 256;
@@ -57,29 +51,29 @@ export async function frameSource(seed: number, frame: number): Promise<FrameSou
    };
 }
 
-function withoutImagePath(row: RunFrame): Omit<RunFrame, "image"> {
-   const values: Partial<RunFrame> = { ...row };
-   delete values.image;
+async function imagePair(seed: number, frame: number): Promise<[string, string]> {
+   const original = frameImage(seed, frame);
+   const small = await getImage({ src: original, width: SMALL_WIDTH, format: "webp" });
 
-   return values as Omit<RunFrame, "image">;
+   return [original.src, small.src];
 }
 
 export async function buildViewerPayload(): Promise<ViewerPayload> {
    const seeds = await Promise.all(
       runs.map(async (run) => ({
          seed: run.seed,
-         frames: run.frames.map(withoutImagePath),
-         images: await Promise.all(run.frames.map((row) => frameSource(run.seed, row.frame))),
+         images: await Promise.all(run.frames.map((row) => imagePair(run.seed, row.frame))),
       })),
    );
+   const firstRun = runs[0];
+   const fullWidth = firstRun ? frameImage(firstRun.seed, 0).width : SMALL_WIDTH;
 
    return {
-      count: runs[0]?.frames.length ?? 0,
-      peak: PEAK_FRAME,
+      count: firstRun?.frames.length ?? 0,
       final: FINAL_FRAME,
+      rmseDigits: metricLabel("rmse").digits,
+      widths: [SMALL_WIDTH, fullWidth],
       seeds,
-      metrics: metricLabels.map((metric) => ({ key: metric.key, digits: metric.digits })),
-      controls: controlLabels.map((control) => ({ key: control.key, digits: control.digits })),
    };
 }
 
@@ -111,7 +105,16 @@ export function thresholdsFor(metric: MetricKey): PlotThreshold[] {
             label: `${viewerCopy.threshold} ≥ ${RETURN_DETAIL_MIN}, ${viewerCopy.judgedAt}`,
             at: judgedAt,
          },
+         {
+            value: EARLY_DETAIL_MIN,
+            label: `${viewerCopy.earlyThreshold} > ${EARLY_DETAIL_MIN} ${viewerCopy.throughFrame} ${frameLabel(EARLY_DETAIL_THROUGH_FRAME)}`,
+            through: EARLY_DETAIL_THROUGH_FRAME,
+         },
       ];
+   }
+
+   if (metric === "bump") {
+      return [{ value: BUMP_MIN, label: `${viewerCopy.bumpThreshold} > ${BUMP_MIN}` }];
    }
 
    return [];

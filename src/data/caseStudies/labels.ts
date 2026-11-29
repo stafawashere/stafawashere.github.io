@@ -44,7 +44,6 @@ export const allusionLabels = {
       "Pick a finding. The diagram shows who made the decision before the fix and where the check sits after it.",
    lessons: "Lessons",
    limits: "Limits",
-   writeup: "Write-up and source",
 };
 
 export const diskyLabels = {

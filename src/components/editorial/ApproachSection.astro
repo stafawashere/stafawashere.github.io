@@ -2,7 +2,7 @@
 import TextLink from "@/components/primitives/TextLink.astro";
 import Chapter from "./Chapter.astro";
 import PhotoSlot from "./PhotoSlot.astro";
-import { approach, perception } from "./about-content";
+import { approach, perception } from "@/data/about";
 
 const mottoParts = approach.motto.split("·").map((part) => part.trim());
 ---
@@ -74,7 +74,7 @@ const mottoParts = approach.motto.split("·").map((part) => part.trim());
    }
 
    .motto figcaption {
-      font-size: 0.875rem;
+      font-size: var(--type-kicker);
       font-weight: 500;
       color: var(--text-muted);
    }
