@@ -71,16 +71,25 @@ export const contacts: Contact[] = [
       label: "Email",
       value: "contact@mahfujmustafa.dev",
       href: "mailto:contact@mahfujmustafa.dev",
+      glyph: "mail",
+      isPreferred: true,
    },
-   { label: "GitHub", value: "github.com/stafawashere", href: "https://github.com/stafawashere" },
+   {
+      label: "GitHub",
+      value: "github.com/stafawashere",
+      href: "https://github.com/stafawashere",
+      glyph: "github",
+   },
    {
       label: "LinkedIn",
       value: "in/mahfujm527",
       href: "https://www.linkedin.com/in/mahfujm527/",
+      glyph: "linkedin",
    },
    {
       label: "ORCID",
       value: "0009-0002-1782-2580",
       href: "https://orcid.org/0009-0002-1782-2580",
+      glyph: "orcid",
    },
 ];
