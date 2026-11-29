@@ -9,6 +9,7 @@ import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import MethodBlock from "@/components/research/MethodBlock.astro";
 import { landingCopy, studyCopy } from "@/data/research/copy";
+import { profile } from "@/data/profile";
 import { RESEARCH_PATH } from "@/data/projects";
 import {
    citation,
@@ -20,7 +21,6 @@ import {
    outcomes,
    researchPage,
    scoreboardSection,
-   study,
 } from "@/data/research/study";
 import { routeInfo } from "@/data/site";
 
@@ -73,7 +73,7 @@ const isExternal = (href: string) => href.startsWith("http");
                      {citation.title}
                   </a>
                </h2>
-               <p class="lab-study-summary">{study.question}</p>
+               <p class="lab-study-summary">{researchPage.result}</p>
 
                <div class="lab-verdict">
                   <p class="lab-verdict-title">{scoreboardSection.title}</p>
@@ -96,8 +96,17 @@ const isExternal = (href: string) => href.startsWith("http");
                         <dt>{item.label}</dt>
                         <dd class:list={{ mono: item.isData }}>
                            {item.href ? (
-                              <a class="link identifier tap-target" href={item.href}>
-                                 {item.value}
+                              <a class="link tap-target" href={item.href}>
+                                 {item.value.split("/").map((part, index) => (
+                                    <>
+                                       {index > 0 && (
+                                          <>
+                                             /<wbr />
+                                          </>
+                                       )}
+                                       {part}
+                                    </>
+                                 ))}
                               </a>
                            ) : (
                               item.value
@@ -199,26 +208,35 @@ const isExternal = (href: string) => href.startsWith("http");
          <h2 class="lab-h2" id="questions-title">
             {landingCopy.questionsTitle}
          </h2>
-         <table class="lab-ledger lab-ledger-questions">
-            <thead>
-               <tr>
-                  <th scope="col">{landingCopy.questionColumns.question}</th>
-                  <th scope="col">{landingCopy.questionColumns.context}</th>
-                  <th scope="col">{landingCopy.questionColumns.status}</th>
-               </tr>
-            </thead>
-            <tbody>
-               {openQuestions.map((item) => (
+         <div class="lab-questions">
+            <table class="lab-ledger lab-ledger-questions">
+               <thead>
                   <tr>
-                     <th scope="row" class="lab-question">
-                        {item.question}
-                     </th>
-                     <td>{item.context}</td>
-                     <td class="lab-ledger-status">{item.status}</td>
+                     <th scope="col">{landingCopy.questionColumns.question}</th>
+                     <th scope="col">{landingCopy.questionColumns.context}</th>
+                     <th scope="col">{landingCopy.questionColumns.status}</th>
                   </tr>
-               ))}
-            </tbody>
-         </table>
+               </thead>
+               <tbody>
+                  {openQuestions.map((item) => (
+                     <tr>
+                        <th scope="row" class="lab-question">
+                           {item.question}
+                        </th>
+                        <td>{item.context}</td>
+                        <td class="lab-ledger-status">{item.status}</td>
+                     </tr>
+                  ))}
+               </tbody>
+            </table>
+            <p class="lab-contact">
+               {studyCopy.contactLead}{" "}
+               <a class="link" href={`mailto:${profile.email}`}>
+                  {profile.email}
+               </a>
+               .
+            </p>
+         </div>
       </div>
    </section>
 </BaseLayout>
@@ -510,6 +528,18 @@ const isExternal = (href: string) => href.startsWith("http");
    .lab-question {
       font-weight: 500;
       color: var(--text);
+   }
+
+   .lab-questions {
+      display: grid;
+      gap: var(--space-5);
+      min-width: 0;
+   }
+
+   .lab-contact {
+      max-width: var(--measure);
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
    }
 
    @media (max-width: 719px) {
