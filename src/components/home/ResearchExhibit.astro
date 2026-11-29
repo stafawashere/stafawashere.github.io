@@ -1,0 +1,427 @@
+---
+import { Image } from "astro:assets";
+import Button from "@/components/primitives/Button.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import { FINAL_FRAME, PEAK_FRAME, frameLabel, getFrame, getRun } from "@/data/research/runs";
+import {
+   figureFrames,
+   researchMeta,
+   researchPage,
+   scoreboardSection,
+   study,
+} from "@/data/research/study";
+import { RESEARCH_PATH } from "@/data/projects";
+import { researchCopy } from "./content";
+
+const chartWidth = 1200;
+const chartHeight = 150;
+const frames = getRun(0).frames;
+const lastIndex = frames.length - 1;
+const peakRmse = Math.max(...frames.map((frame) => frame.rmse));
+const xOf = (frame: number) => (frame / lastIndex) * chartWidth;
+const yOfDose = (dose: number) => chartHeight - dose * (chartHeight - 12);
+const yOfRmse = (rmse: number) => chartHeight - (rmse / peakRmse) * (chartHeight - 12);
+const dosePoints = frames.map((frame) => `${xOf(frame.frame)},${yOfDose(frame.dose)}`);
+const doseArea = `M0,${chartHeight} L${dosePoints.join(" L")} L${chartWidth},${chartHeight} Z`;
+const rmseLine = `M${frames.map((frame) => `${xOf(frame.frame)},${yOfRmse(frame.rmse)}`).join(" L")}`;
+const runsMeta = researchMeta.find((item) => item.label === "Main runs");
+const marked = [0, PEAK_FRAME, FINAL_FRAME].map((frameNumber) => {
+   const frame = getFrame(0, frameNumber);
+
+   return {
+      frame: frameNumber,
+      label: frameLabel(frameNumber),
+      minute: frame.minute,
+      rmse: frame.rmse.toFixed(4),
+      dose: frame.dose.toFixed(2),
+      left: `${(frameNumber / lastIndex) * 100}%`,
+      top: `${(yOfRmse(frame.rmse) / chartHeight) * 100}%`,
+   };
+});
+const chartSummary = marked
+   .map((point) => `frame ${point.label}: dose ${point.dose}, pixel error ${point.rmse}`)
+   .join("; ");
+---
+
+<section id="research" class="research" data-env="research" aria-labelledby="research-question">
+   <div class="wrap">
+      <div class="research-head">
+         <div class="research-question-block">
+            <Kicker>{researchCopy.kicker}</Kicker>
+            <h2 class="research-question" id="research-question">
+               {study.question}
+            </h2>
+         </div>
+         <div class="research-outcome">
+            <p class="research-outcome-label">{researchCopy.outcomeLabel}</p>
+            <p class="research-outcome-text">{researchPage.lede}</p>
+         </div>
+      </div>
+
+      <ol class="frames" role="list" aria-label={researchCopy.framesLabel}>
+         {figureFrames.map((figure) => {
+            const recorded = getFrame(0, figure.frame);
+
+            return (
+               <li class:list={["frame", { "frame-peak": figure.peak }]}>
+                  <figure>
+                     <Image
+                        src={figure.src}
+                        alt={figure.alt}
+                        widths={[320, 512]}
+                        sizes="(max-width: 719px) 92vw, 31vw"
+                        loading="lazy"
+                        class="frame-image"
+                     />
+                     <figcaption class="frame-caption">
+                        <span>{figure.caption}</span>
+                        <span class="frame-rmse">
+                           <abbr title="Root mean square error">RMSE</abbr>{" "}
+                           {recorded.rmse.toFixed(4)}
+                        </span>
+                     </figcaption>
+                  </figure>
+               </li>
+            );
+         })}
+      </ol>
+
+      <figure class="arc">
+         <div class="arc-plot" aria-hidden="true">
+            <svg
+               class="arc-svg"
+               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+               preserveAspectRatio="none"
+            >
+               <path class="arc-dose" d={doseArea}></path>
+               <path class="arc-rmse" d={rmseLine}></path>
+               {marked.map((point) => (
+                  <line
+                     class="arc-mark"
+                     x1={xOf(point.frame)}
+                     x2={xOf(point.frame)}
+                     y1={0}
+                     y2={chartHeight}
+                  />
+               ))}
+            </svg>
+            {marked.map((point) => (
+               <span class="arc-point" style={`left: ${point.left}; top: ${point.top};`} />
+            ))}
+            {marked.map((point) => (
+               <span class="arc-label" style={`left: ${point.left};`}>
+                  {point.label}
+               </span>
+            ))}
+         </div>
+         <figcaption class="arc-caption">
+            <span class="arc-title">{researchCopy.arcLabel}</span>
+            <span class="arc-legend">
+               <span class="legend-dose" aria-hidden="true"></span>
+               {researchCopy.doseLegend}
+            </span>
+            <span class="arc-legend">
+               <span class="legend-rmse" aria-hidden="true"></span>
+               {researchCopy.rmseLegend}
+            </span>
+            <span class="visually-hidden">{chartSummary}</span>
+         </figcaption>
+      </figure>
+
+      <div class="research-foot">
+         <dl class="research-facts">
+            {runsMeta && (
+               <div>
+                  <dt>{runsMeta.label}</dt>
+                  <dd>{runsMeta.value}</dd>
+               </div>
+            )}
+            <div>
+               <dt>{scoreboardSection.label.replace(/^§\d+ · /, "")}</dt>
+               <dd>{scoreboardSection.title}</dd>
+            </div>
+         </dl>
+         <div class="research-actions">
+            <Button href={RESEARCH_PATH} icon="arrow-right">
+               {researchCopy.studyAction}
+            </Button>
+            <Button href={study.doiUrl} variant="line" external>
+               {researchCopy.paperAction}
+            </Button>
+            <Button href={study.sourceUrl} variant="quiet" external>
+               {researchCopy.sourceAction}
+            </Button>
+         </div>
+      </div>
+   </div>
+</section>
+
+<style>
+   .research {
+      padding-block: var(--space-7);
+   }
+
+   .research-head {
+      display: grid;
+      gap: var(--space-6);
+   }
+
+   .research-question {
+      margin: var(--space-4) 0 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: var(--type-statement);
+      line-height: var(--lh-statement);
+      letter-spacing: var(--track-statement);
+      text-wrap: balance;
+      max-width: 30ch;
+   }
+
+   .research-outcome-label {
+      margin: 0;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--accent);
+   }
+
+   .research-outcome-text {
+      margin: var(--space-3) 0 0;
+      max-width: 48ch;
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
+      color: var(--text-soft);
+   }
+
+   .frames {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5) var(--space-3);
+      margin: var(--space-7) 0 0;
+   }
+
+   .frame-peak {
+      grid-column: 1 / -1;
+      grid-row: 1;
+   }
+
+   @media (max-width: 719px) {
+      .frame:not(.frame-peak) .frame-caption {
+         flex-direction: column;
+         gap: var(--space-1);
+         font-size: var(--type-data);
+      }
+   }
+
+   .frame figure {
+      margin: 0;
+   }
+
+   .frame-image {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      box-shadow:
+         0 0 0 1px var(--rule),
+         4px 6px 16px -6px var(--edge-shadow);
+   }
+
+   .frame-peak .frame-image {
+      box-shadow:
+         0 0 0 1px var(--signal),
+         4px 6px 16px -6px var(--edge-shadow);
+   }
+
+   .frame-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-top: var(--space-3);
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .frame-rmse {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums slashed-zero;
+   }
+
+   .frame-rmse abbr {
+      text-decoration: none;
+   }
+
+   .frame-peak .frame-rmse {
+      color: var(--accent);
+   }
+
+   .arc {
+      margin: var(--space-6) 0 0;
+   }
+
+   .arc-plot {
+      position: relative;
+      height: 6rem;
+      border-bottom: 1px solid var(--rule-strong);
+   }
+
+   .arc-svg {
+      width: 100%;
+      height: 100%;
+   }
+
+   .arc-dose {
+      fill: color-mix(in srgb, var(--signal) 14%, transparent);
+      stroke: color-mix(in srgb, var(--signal) 40%, transparent);
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+   }
+
+   .arc-rmse {
+      fill: none;
+      stroke: var(--text);
+      stroke-width: 1.5px;
+      vector-effect: non-scaling-stroke;
+   }
+
+   .arc-mark {
+      stroke: var(--rule-strong);
+      stroke-width: 1px;
+      stroke-dasharray: 2 3;
+      vector-effect: non-scaling-stroke;
+   }
+
+   .arc-point {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 2px var(--text);
+   }
+
+   .arc-label {
+      position: absolute;
+      bottom: -1.75rem;
+      translate: -50% 0;
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .arc-label:first-of-type {
+      translate: 0 0;
+   }
+
+   .arc-label:last-of-type {
+      translate: -100% 0;
+   }
+
+   .arc-caption {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-5);
+      margin-top: var(--space-7);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .arc-title {
+      flex-basis: 100%;
+      color: var(--text-soft);
+   }
+
+   .arc-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+   }
+
+   .legend-dose,
+   .legend-rmse {
+      width: 18px;
+      height: 10px;
+   }
+
+   .legend-dose {
+      background: color-mix(in srgb, var(--signal) 30%, transparent);
+      box-shadow: inset 0 1px 0 var(--signal);
+   }
+
+   .legend-rmse {
+      height: 2px;
+      background: var(--text);
+   }
+
+   .research-foot {
+      display: grid;
+      gap: var(--space-5);
+      margin-top: var(--space-7);
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--rule);
+   }
+
+   .research-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-7);
+      margin: 0;
+   }
+
+   .research-facts dt {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .research-facts dd {
+      margin: var(--space-1) 0 0;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   .research-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-5);
+      align-items: center;
+   }
+
+   @media (min-width: 720px) {
+      .frames {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+         column-gap: var(--space-5);
+      }
+
+      .frame-peak {
+         grid-column: auto;
+         grid-row: auto;
+      }
+
+      .arc-caption {
+         flex-wrap: nowrap;
+      }
+
+      .arc-title {
+         flex: 1;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .research-head {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: calc(var(--grid-gap) * 3);
+         align-items: end;
+      }
+
+      .research-foot {
+         grid-template-columns: auto 1fr;
+         align-items: center;
+      }
+
+      .research-actions {
+         justify-content: flex-end;
+      }
+   }
+</style>
