@@ -1,63 +1,273 @@
 ---
-import SectionHeading from "@/components/ui/SectionHeading.astro";
-import { roles } from "@/data/experience";
+import SectionLabel from "@/components/ui/SectionLabel.astro";
+import { HOURS_SCALE_MAX, roles } from "@/data/experience";
+
+function parseStamp(stamp: string) {
+   const [year, month] = stamp.split("-").map(Number);
+   const hasMonth = month !== undefined;
+
+   return { year, month, hasMonth };
+}
+
+function startInYears(stamp: string) {
+   const { year, month, hasMonth } = parseStamp(stamp);
+
+   return hasMonth ? year + (month - 1) / 12 : year;
+}
+
+function endInYears(stamp: string) {
+   const { year, month, hasMonth } = parseStamp(stamp);
+
+   return hasMonth ? year + month / 12 : year + 1;
+}
+
+const firstYear = Math.min(...roles.map((role) => parseStamp(role.start).year));
+const lastYear = Math.max(...roles.map((role) => parseStamp(role.end).year));
+const spanInYears = lastYear + 1 - firstYear;
+
+const years = Array.from({ length: spanInYears }, (_unused, offset) => firstYear + offset);
+
+const percentAlongAxis = (yearValue: number) => ((yearValue - firstYear) / spanInYears) * 100;
+
+const lanes = roles.map((role, position) => {
+   const startsAt = percentAlongAxis(startInYears(role.start));
+   const endsAt = percentAlongAxis(endInYears(role.end));
+   const load = (role.hoursPerWeek ?? 0) / HOURS_SCALE_MAX;
+   const startIsApproximate = !parseStamp(role.start).hasMonth;
+
+   return {
+      ...role,
+      code: `R.0${position + 1}`,
+      startsAt,
+      width: endsAt - startsAt,
+      load,
+      startIsApproximate,
+   };
+});
 ---
 
-<section id="experience" class="wrap experience">
-   <SectionHeading
-      index="04"
-      label="Experience"
-      title="Shipping to real players and paying clients."
-      maxCh={18}
-   />
-   <div class="lane">
-      {roles.map((role) => (
-         <article class="role">
-            <span class:list={["pad", { highlight: role.highlight }]} aria-hidden="true" />
-            <div class="ss meta">
-               <span class="period">{role.period}</span>
-               {role.hoursPerWeek && <span>~{role.hoursPerWeek} hrs/week</span>}
-            </div>
-            <h3 class="title">{role.title}</h3>
-            <span class="org">{role.org}</span>
-            <p class="summary">{role.summary}</p>
-         </article>
-      ))}
+<section id="experience" class="experience on-dark" aria-labelledby="experience-title">
+   <div class="grain grain-layer" aria-hidden="true"></div>
+   <div class="wrap inner">
+      <header class="top">
+         <div class="lead">
+            <SectionLabel index="04" label="Experience" tone="dark" />
+            <h2 id="experience-title" class="h2">Shipping to real players and paying clients.</h2>
+         </div>
+         <p class="ss legend">
+            <span>{firstYear}–Aug {lastYear}</span>
+            <span>Bar height = hours per week</span>
+         </p>
+      </header>
+
+      <div class="timeline" aria-hidden="true">
+         <div class="years">
+            {years.map((year) => (
+               <span class="ss year" style={`--at: ${percentAlongAxis(year)}%`}>
+                  {year}
+               </span>
+            ))}
+         </div>
+         <div class="plot" style={`--columns: ${spanInYears}`}>
+            {lanes.map((lane) => (
+               <div class="lane">
+                  <span
+                     class:list={[
+                        "bar",
+                        { highlight: lane.highlight, approximate: lane.startIsApproximate },
+                     ]}
+                     style={`--start: ${lane.startsAt}%; --width: ${lane.width}%; --load: ${lane.load}`}
+                  >
+                     <span class="fill" />
+                     <span class="ss bar-label">
+                        {lane.code} · {lane.shortName}
+                     </span>
+                     <span class="ss bar-hours">{lane.hoursPerWeek} h/wk</span>
+                  </span>
+               </div>
+            ))}
+         </div>
+      </div>
+
+      <div class="roles">
+         {lanes.map((lane) => (
+            <article class:list={["role", { highlight: lane.highlight }]}>
+               <div class="ss meta">
+                  <span class="code">
+                     <span class="key" aria-hidden="true" />
+                     {lane.code}
+                  </span>
+                  <span class="period">{lane.period}</span>
+               </div>
+               <h3 class="title">{lane.title}</h3>
+               <span class="org">{lane.org}</span>
+               <p class="summary">{lane.summary}</p>
+               {lane.hoursPerWeek && <span class="ss hours">~{lane.hoursPerWeek} hrs/week</span>}
+            </article>
+         ))}
+      </div>
    </div>
 </section>
 
 <style>
    .experience {
+      --dark-rule: rgba(240, 237, 245, 0.14);
+      --dark-rule-strong: rgba(240, 237, 245, 0.32);
+      --lane-muted: #6f6688;
+
       position: relative;
-      padding-top: 120px;
+      margin-top: 120px;
+      background: var(--graphite-deep);
+   }
+
+   .inner {
+      position: relative;
+      padding-top: 104px;
+      padding-bottom: 104px;
+   }
+
+   .top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+   }
+
+   .lead {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+   }
+
+   .h2 {
+      max-width: 18ch;
+      font-size: 56px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+   }
+
+   .legend {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--on-dark-muted);
+   }
+
+   .timeline {
+      border-top: 1.5px solid var(--on-dark);
+      border-bottom: 1px solid var(--dark-rule-strong);
+   }
+
+   .years {
+      position: relative;
+      height: 40px;
+   }
+
+   .year {
+      position: absolute;
+      left: var(--at);
+      top: 14px;
+      padding-left: 8px;
+      font-size: 11px;
+      color: var(--on-dark-muted);
+   }
+
+   .plot {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 28px 0 32px;
+      background-image: linear-gradient(to right, var(--dark-rule) 1px, transparent 1px);
+      background-size: calc(100% / var(--columns)) 100%;
+      border-top: 1px solid var(--dark-rule);
+      border-right: 1px solid var(--dark-rule);
    }
 
    .lane {
+      position: relative;
+      height: 64px;
+   }
+
+   .bar {
+      --bar-tone: var(--lane-muted);
+
+      position: absolute;
+      left: var(--start);
+      bottom: 0;
+      width: var(--width);
+      height: calc(8px + var(--load) * 26px);
+   }
+
+   .bar.highlight {
+      --bar-tone: var(--violet-glow);
+   }
+
+   .fill {
+      position: absolute;
+      inset: 0;
+      background: var(--bar-tone);
+   }
+
+   .approximate .fill {
+      mask-image: linear-gradient(to right, transparent, #000 8%);
+   }
+
+   .bar::before,
+   .bar::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 1px;
+      height: 8px;
+      background: var(--bar-tone);
+   }
+
+   .bar::before {
+      left: 0;
+   }
+
+   .bar::after {
+      right: 0;
+   }
+
+   .bar.approximate::before {
+      display: none;
+   }
+
+   .bar-label {
+      position: absolute;
+      left: 10px;
+      bottom: calc(100% + 10px);
+      font-size: 11px;
+      white-space: nowrap;
+      color: var(--on-dark);
+   }
+
+   .bar-hours {
+      position: absolute;
+      left: calc(100% + 12px);
+      bottom: 0;
+      font-size: 10px;
+      white-space: nowrap;
+      color: var(--on-dark-soft);
+   }
+
+   .roles {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 24px;
+      margin-top: 48px;
    }
 
    .role {
-      position: relative;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding-top: 24px;
-      border-top: 1.5px solid var(--graphite);
-   }
-
-   .pad {
-      position: absolute;
-      left: 0;
-      top: -5px;
-      width: 9px;
-      height: 9px;
-      background: var(--graphite);
-   }
-
-   .pad.highlight {
-      background: var(--violet-signal);
    }
 
    .meta {
@@ -65,15 +275,33 @@ import { roles } from "@/data/experience";
       justify-content: space-between;
       gap: 12px;
       font-size: 11px;
-      color: var(--ink);
+      color: var(--on-dark-muted);
    }
 
-   .period {
-      color: var(--violet-link);
+   .code {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--on-dark);
+   }
+
+   .key {
+      width: 14px;
+      height: 8px;
+      background: var(--lane-muted);
+   }
+
+   .highlight .key {
+      background: var(--violet-glow);
+   }
+
+   .highlight .period {
+      color: var(--violet-mist);
    }
 
    .title {
-      font-size: 28px;
+      margin-top: 8px;
+      font-size: 30px;
       letter-spacing: -0.025em;
       font-weight: 600;
    }
@@ -81,19 +309,48 @@ import { roles } from "@/data/experience";
    .org {
       font-size: 16px;
       font-weight: 500;
-      color: var(--ink);
+      color: var(--on-dark-soft);
    }
 
    .summary {
+      max-width: 52ch;
       font-size: 16px;
       line-height: 1.55;
-      color: var(--ink);
+      color: var(--on-dark-soft);
+   }
+
+   .hours {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--on-dark-muted);
    }
 
    @media (max-width: 700px) {
-      .lane {
+      .inner {
+         padding-top: 72px;
+         padding-bottom: 72px;
+      }
+
+      .h2 {
+         font-size: 38px;
+      }
+
+      .legend {
+         align-items: flex-start;
+      }
+
+      .year {
+         padding-left: 4px;
+         font-size: 9px;
+      }
+
+      .bar-hours {
+         display: none;
+      }
+
+      .roles {
          grid-template-columns: 1fr;
-         row-gap: 28px;
+         row-gap: 40px;
       }
    }
 </style>
