@@ -30,7 +30,7 @@ const hasActions = Astro.slots.has("actions");
       <div class="opening-title">
          <Kicker>{kicker}</Kicker>
          <h1 class="t-headline">{title}</h1>
-         <p class="t-intro opening-lede">{lede}</p>
+         <p class="lede">{lede}</p>
          {hasActions && (
             <div class="opening-actions">
                <slot name="actions" />
@@ -85,11 +85,6 @@ const hasActions = Astro.slots.has("actions");
       max-width: 12em;
    }
 
-   .opening-lede {
-      max-width: 34ch;
-      color: var(--text-soft);
-   }
-
    .opening-actions {
       display: flex;
       flex-wrap: wrap;
@@ -142,6 +137,14 @@ const hasActions = Astro.slots.has("actions");
       width: 0.5em;
       height: 1px;
       background: var(--signal);
+   }
+
+   @media (max-width: 719px) {
+      .brief-list {
+         display: flex;
+         flex-wrap: wrap;
+         gap: var(--space-2) var(--space-5);
+      }
    }
 
    @media (min-width: 720px) {

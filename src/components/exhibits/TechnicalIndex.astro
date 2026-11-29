@@ -38,7 +38,9 @@ const columns = archivePage.indexColumns;
                style={`view-transition-name: row-${project.slug}`}
             >
                <th scope="row" role="rowheader" class="cell-project">
-                  <a href={project.url}>{project.name}</a>
+                  <a class="link tap-target" href={project.url}>
+                     {project.name}
+                  </a>
                   {project.team && <span class="cell-team">{project.team}</span>}
                </th>
                <td role="cell" class="cell-discipline" data-label={columns.discipline}>
@@ -103,18 +105,6 @@ const columns = archivePage.indexColumns;
    .cell-project {
       width: 15%;
       font-weight: 600;
-   }
-
-   .cell-project a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 28px;
-      color: var(--text);
-      text-decoration: none;
-   }
-
-   .cell-project a:hover {
-      color: var(--accent);
    }
 
    .cell-team {

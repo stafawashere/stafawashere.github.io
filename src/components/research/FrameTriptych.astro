@@ -53,7 +53,7 @@ const markOf = (index: number) => String.fromCharCode(97 + index);
                   </div>
                </dl>
                {href && (
-                  <a class="link triptych-link" href={href}>
+                  <a class="link tap-target triptych-link" href={href}>
                      {linkLabel}
                      <span class="visually-hidden">, {entry.caption}</span>
                   </a>
@@ -125,9 +125,6 @@ const markOf = (index: number) => String.fromCharCode(97 + index);
 
    .triptych-link {
       justify-self: start;
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
       font-size: var(--type-secondary);
    }
 

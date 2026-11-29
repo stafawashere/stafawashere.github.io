@@ -21,7 +21,9 @@ import { closing } from "@/data/about";
    </ul>
    <p class="closing-contact">
       <span class="closing-contact-label">{closing.contactLabel}</span>
-      <a href={`mailto:${closing.email}`}>{closing.email}</a>
+      <a class="link" href={`mailto:${closing.email}`}>
+         {closing.email}
+      </a>
       <CopyButton value={closing.email} label={closing.copyLabel} />
    </p>
 </section>

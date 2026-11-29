@@ -2,6 +2,7 @@
 import { notFound } from "@/data/notFound";
 import Trace from "@/components/materials/Trace.astro";
 import Icon from "@/components/primitives/Icon.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
 import { routeInfo } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -13,16 +14,13 @@ const contactAfter = notFound.contact.split(notFound.email)[1] ?? "";
 <BaseLayout title={route.title} description={route.description} noindex>
    <div class="missing wrap">
       <header class="missing-head">
-         <p class="missing-status">
-            <span class="missing-code">{notFound.status}</span>
-            <span>{notFound.statusLabel}</span>
-         </p>
+         <Kicker>{`${notFound.status} ${notFound.statusLabel}`}</Kicker>
          <div class="missing-trace" aria-hidden="true">
             <Trace width={240} height={24} from={[4, 12]} to={[200, 12]} vias="start" />
             <span class="missing-end"></span>
          </div>
-         <h1 class="missing-title">{notFound.title}</h1>
-         <p class="missing-lede">{notFound.lede}</p>
+         <h1 class="t-headline">{notFound.title}</h1>
+         <p class="lede">{notFound.lede}</p>
       </header>
       <ul class="missing-routes" role="list">
          {notFound.destinations.map((destination) => (
@@ -58,22 +56,6 @@ const contactAfter = notFound.contact.split(notFound.email)[1] ?? "";
       align-content: start;
    }
 
-   .missing-status {
-      display: flex;
-      gap: var(--space-3);
-      align-items: baseline;
-      font-size: var(--type-kicker);
-      font-weight: 500;
-      color: var(--text-muted);
-   }
-
-   .missing-code {
-      font-family: var(--font-mono);
-      font-size: var(--type-data);
-      font-weight: 400;
-      color: var(--text);
-   }
-
    .missing-trace {
       display: flex;
       align-items: center;
@@ -87,20 +69,6 @@ const contactAfter = notFound.contact.split(notFound.email)[1] ?? "";
       width: 10px;
       height: 10px;
       border: 1.5px dashed var(--rule-strong);
-   }
-
-   .missing-title {
-      font-size: var(--type-headline);
-      line-height: var(--lh-headline);
-      letter-spacing: var(--track-headline);
-   }
-
-   .missing-lede {
-      max-width: 40ch;
-      font-family: var(--font-serif);
-      font-size: var(--type-intro);
-      line-height: var(--lh-intro);
-      color: var(--text-soft);
    }
 
    .missing-routes {

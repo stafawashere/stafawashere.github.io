@@ -23,7 +23,7 @@ const crumbs = trailFor("/resume");
       <aside class="resume-tools">
          <Breadcrumbs items={crumbs} />
          <Kicker>{resumeCopy.kicker}</Kicker>
-         <p class="resume-lede">{resumeCopy.lede}</p>
+         <p class="lede">{resumeCopy.lede}</p>
          <div class="resume-actions">
             <Button
                href={resumeCopy.download.href}
@@ -61,13 +61,6 @@ const crumbs = trailFor("/resume");
       display: grid;
       gap: var(--space-4);
       align-content: start;
-   }
-
-   .resume-lede {
-      max-width: 34ch;
-      font-size: var(--type-body);
-      line-height: var(--lh-body);
-      color: var(--text-soft);
    }
 
    .resume-actions {
