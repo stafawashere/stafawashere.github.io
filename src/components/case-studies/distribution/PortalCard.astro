@@ -1,0 +1,96 @@
+---
+import type { Portal } from "@/data/caseStudies/distribution";
+import { distributionLabels } from "../labels";
+
+interface Props {
+   portal: Portal;
+}
+
+const { portal } = Astro.props;
+---
+
+<article class="portal" data-portal={portal.id} aria-labelledby={`portal-${portal.id}`}>
+   <p class="portal-role">{portal.role}</p>
+   <h3 class="t-project" id={`portal-${portal.id}`}>
+      {portal.name}
+   </h3>
+   <p class="portal-audience">{portal.audience}</p>
+   <dl class="portal-facts">
+      <div>
+         <dt>{distributionLabels.pages}</dt>
+         <dd>
+            <ul role="list" class="portal-pages">
+               {portal.pages.map((page) => (
+                  <li>{page}</li>
+               ))}
+            </ul>
+         </dd>
+      </div>
+      <div>
+         <dt>{distributionLabels.sees}</dt>
+         <dd>{portal.sees}</dd>
+      </div>
+   </dl>
+</article>
+
+<style>
+   .portal {
+      display: grid;
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+      border-top: 2px solid var(--text);
+   }
+
+   .portal[data-portal="reseller"] {
+      border-top-color: var(--signal);
+   }
+
+   .portal-role {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .portal-audience {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .portal-facts {
+      display: grid;
+      gap: var(--space-4);
+      margin: var(--space-3) 0 0;
+   }
+
+   .portal-facts div {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .portal-facts dt {
+      font-size: var(--type-annotation);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+   }
+
+   .portal-facts dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .portal-pages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+   }
+
+   .portal-pages li {
+      padding: 0.3em 0.65em;
+      font-size: var(--type-secondary);
+      color: var(--text);
+      background: var(--surface-inset);
+   }
+</style>

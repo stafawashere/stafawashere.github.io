@@ -1,0 +1,199 @@
+---
+import Seam from "@/components/materials/Seam.astro";
+import Button from "@/components/primitives/Button.astro";
+import { allusion, caseStudy } from "@/data/security";
+import { allusionLabels } from "../labels";
+
+const { lessons, limitations, principle } = caseStudy.closing;
+---
+
+<section id="authority" class="authority" data-env="engineering" aria-labelledby="authority-title">
+   <div class="wrap authority-inner">
+      <div class="authority-plate" aria-hidden="true">
+         <span class="plate-side">{allusionLabels.clientShort}</span>
+         <span class="plate-boundary"></span>
+         <span class="plate-side plate-server">{allusionLabels.serverShort}</span>
+      </div>
+      <p class="authority-kicker">{allusionLabels.principle}</p>
+      <h2 class="t-headline" id="authority-title">
+         {principle.name}
+      </h2>
+      <p class="t-statement authority-statement">{principle.statement}</p>
+   </div>
+</section>
+
+<Seam from="engineering" to="editorial" at={9} />
+
+<section id="lessons" class="lessons wrap" aria-labelledby="lessons-title">
+   <h2 class="visually-hidden" id="lessons-title">
+      {allusionLabels.lessons}
+   </h2>
+   <div class="lessons-grid">
+      <div class="lessons-column">
+         <h3 class="t-project">{allusionLabels.lessons}</h3>
+         <ol role="list" class="lesson-list">
+            {lessons.map((lesson) => (
+               <li>{lesson}</li>
+            ))}
+         </ol>
+      </div>
+      <div class="lessons-column">
+         <h3 class="t-project">{allusionLabels.limits}</h3>
+         <ul role="list" class="limit-list">
+            {limitations.map((limit) => (
+               <li>{limit}</li>
+            ))}
+         </ul>
+      </div>
+   </div>
+   <aside class="framing inset chamfer" data-chamfer="s">
+      <p class="framing-text">{caseStudy.framing}</p>
+      <p class="framing-disclosure">{allusion.disclosure}.</p>
+      <Button variant="line" href={allusion.writeupUrl} external>
+         {allusionLabels.writeup}
+      </Button>
+   </aside>
+</section>
+
+<style>
+   .authority {
+      padding-block: var(--space-9);
+   }
+
+   .authority-inner {
+      display: grid;
+      gap: var(--space-4);
+      justify-items: start;
+   }
+
+   .authority-plate {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: var(--space-4);
+      width: min(100%, 26rem);
+      margin-bottom: var(--space-5);
+      font-size: var(--type-annotation);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+   }
+
+   .plate-boundary {
+      position: relative;
+      height: 2px;
+      background: linear-gradient(90deg, var(--rule-strong) 0 50%, var(--signal) 50% 100%);
+   }
+
+   .plate-boundary::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -10px;
+      height: 22px;
+      border-left: 2px dashed var(--signal);
+   }
+
+   .plate-server {
+      color: var(--text);
+   }
+
+   .authority-kicker {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .authority-statement {
+      max-width: 24em;
+      margin-top: var(--space-3);
+      color: var(--text-soft);
+   }
+
+   .lessons {
+      display: grid;
+      gap: var(--space-8);
+      padding-block: var(--space-8) var(--space-9);
+   }
+
+   .lessons-grid {
+      display: grid;
+      gap: var(--space-7);
+   }
+
+   .lessons-column {
+      display: grid;
+      align-content: start;
+      gap: var(--space-5);
+   }
+
+   .lesson-list,
+   .limit-list {
+      display: grid;
+      border-top: var(--hairline) solid var(--rule-strong);
+      counter-reset: lesson;
+   }
+
+   .lesson-list li,
+   .limit-list li {
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      padding-block: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+      color: var(--text-soft);
+   }
+
+   .lesson-list li {
+      counter-increment: lesson;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .lesson-list li::before {
+      content: counter(lesson);
+      padding-top: 0.35em;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .limit-list li::before {
+      content: "";
+      width: 0.75rem;
+      height: 1px;
+      margin-top: 0.8em;
+      background: var(--rule-strong);
+   }
+
+   .framing {
+      display: grid;
+      gap: var(--space-4);
+      justify-items: start;
+      max-width: 52rem;
+      padding: var(--space-6);
+   }
+
+   .framing-text {
+      font-size: var(--type-body);
+      color: var(--text);
+   }
+
+   .framing-disclosure {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   @media (min-width: 1024px) {
+      .lessons-grid {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: calc(var(--grid-gap) * 3);
+      }
+
+      .framing {
+         margin-inline-start: calc((100% + var(--grid-gap)) / 12 * 3);
+      }
+   }
+</style>
