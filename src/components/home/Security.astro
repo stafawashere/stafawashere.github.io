@@ -19,19 +19,19 @@ import { allusion, findings } from "@/data/security";
             </p>
             <p class="context">{allusion.context}</p>
             <div class="controls">
-               <div class="switch" role="group" aria-label="Show the server's behaviour" hidden>
-                  <button type="button" data-view="before" aria-pressed="false">
-                     Before the report
-                  </button>
-                  <button type="button" data-view="after" aria-pressed="true">
-                     After the patch
-                  </button>
+               <div class="rail" role="group" aria-label="Pick a finding" hidden>
+                  {findings.map((finding, index) => (
+                     <button
+                        type="button"
+                        data-index={index}
+                        aria-label={`${finding.id}: ${finding.title}`}
+                     >
+                        {String(index + 1).padStart(2, "0")}
+                     </button>
+                  ))}
                </div>
                <p class="ss tally" aria-live="polite">
-                  <span class="when-before">0 of {findings.length} checked on the server</span>
-                  <span class="when-after">
-                     {findings.length} of {findings.length} checked on the server
-                  </span>
+                  <span class="tally-count">{findings.length}</span> of {findings.length} patched
                </p>
             </div>
          </div>
@@ -53,40 +53,54 @@ import { allusion, findings } from "@/data/security";
          </div>
 
          <ol class="trace">
-            {findings.map((finding, index) => (
-               <li class="exchange" data-flow={finding.flow} style={`--delay: ${index * 0.4}s`}>
-                  <div class="client">
-                     <span class="ss id">{finding.id}</span>
-                     <h3 class="title">{finding.title}</h3>
-                     <p class="claim serif">
-                        <span class="visually-hidden">The client effectively said: </span>
-                        {`“${finding.claim}”`}
-                     </p>
-                     <p class="how">{finding.clientControl}</p>
-                  </div>
+            {findings.map((finding, index) => {
+               const isLast = index === findings.length - 1;
+               const nextLabel = isLast ? "Start over" : "Next finding";
 
-                  <div class="wire" aria-hidden="true">
-                     <svg viewBox="0 0 168 24" width="168" height="24">
-                        <line class="lead" x1="0" y1="12" x2="84" y2="12" />
-                        <line class="through" x1="84" y1="12" x2="160" y2="12" />
-                        <path class="head" d="M153 7 L161 12 L153 17" />
-                        <rect class="gate" x="78" y="6" width="12" height="12" />
-                        <circle class="packet" cx="6" cy="12" r="3.5" />
-                     </svg>
-                  </div>
+               return (
+                  <li class="exchange" data-view="after" data-flow={finding.flow}>
+                     <div class="client">
+                        <span class="ss id">
+                           {finding.id}
+                           <span class="of">/ {String(findings.length).padStart(2, "0")}</span>
+                        </span>
+                        <h3 class="title">{finding.title}</h3>
+                        <p class="claim serif">
+                           <span class="visually-hidden">The client effectively said: </span>
+                           {`“${finding.claim}”`}
+                        </p>
+                        <p class="how">{finding.clientControl}</p>
+                     </div>
 
-                  <div class="server">
-                     <div class="verdict when-before">
-                        <span class="ss stamp">Trusted</span>
-                        <p>{finding.trusted}</p>
+                     <div class="wire" aria-hidden="true">
+                        <svg viewBox="0 0 168 24" width="168" height="24">
+                           <line class="lead" x1="0" y1="12" x2="84" y2="12" />
+                           <line class="through" x1="84" y1="12" x2="160" y2="12" />
+                           <path class="head" d="M153 7 L161 12 L153 17" />
+                           <rect class="gate" x="78" y="6" width="12" height="12" />
+                           <circle class="packet" cx="6" cy="12" r="3.5" />
+                        </svg>
                      </div>
-                     <div class="verdict when-after">
-                        <span class="ss stamp">Patched · fix I reported</span>
-                        <p>{finding.serverFix}</p>
+
+                     <div class="server">
+                        <div class="verdict when-before">
+                           <span class="ss stamp">Trusted</span>
+                           <p>{finding.trusted}</p>
+                           <button type="button" class="step" data-step="patch" hidden>
+                              Show the patch <span aria-hidden="true">→</span>
+                           </button>
+                        </div>
+                        <div class="verdict when-after">
+                           <span class="ss stamp">Patched · fix I reported</span>
+                           <p>{finding.serverFix}</p>
+                           <button type="button" class="step" data-step="next" hidden>
+                              {nextLabel} <span aria-hidden="true">→</span>
+                           </button>
+                        </div>
                      </div>
-                  </div>
-               </li>
-            ))}
+                  </li>
+               );
+            })}
          </ol>
 
          <footer class="foot">
@@ -102,22 +116,95 @@ import { allusion, findings } from "@/data/security";
 
 <script>
    const section = document.querySelector<HTMLElement>("#security");
-   const switchGroup = section?.querySelector<HTMLElement>(".switch");
-   const buttons = section?.querySelectorAll<HTMLButtonElement>(".switch button") ?? [];
+   const rail = section?.querySelector<HTMLElement>(".rail");
+   const tallyCount = section?.querySelector<HTMLElement>(".tally-count");
 
-   if (section && switchGroup) {
-      switchGroup.hidden = false;
+   if (section && rail && tallyCount) {
+      const exchanges = [...section.querySelectorAll<HTMLElement>(".exchange")];
+      const railButtons = [...rail.querySelectorAll<HTMLButtonElement>("button")];
+      const stepButtons = section.querySelectorAll<HTMLButtonElement>(".step");
+      const patchedIndexes = new Set<number>();
+      let currentIndex = 0;
 
-      for (const button of buttons) {
-         button.addEventListener("click", () => {
-            const view = button.dataset.view ?? "after";
-            section.dataset.view = view;
+      const syncRail = () => {
+         railButtons.forEach((button, index) => {
+            const isCurrent = index === currentIndex;
+            const isPatched = patchedIndexes.has(index);
+            const baseLabel = button.dataset.label ?? button.getAttribute("aria-label") ?? "";
 
-            for (const other of buttons) {
-               other.setAttribute("aria-pressed", String(other === button));
+            button.dataset.label = baseLabel;
+            button.setAttribute("aria-label", isPatched ? `${baseLabel}, patched` : baseLabel);
+            button.classList.toggle("patched", isPatched);
+
+            if (isCurrent) {
+               button.setAttribute("aria-current", "step");
+            } else {
+               button.removeAttribute("aria-current");
             }
          });
+
+         tallyCount.textContent = String(patchedIndexes.size);
+      };
+
+      const showFinding = (index: number) => {
+         currentIndex = index;
+
+         exchanges.forEach((exchange, position) => {
+            const isActive = position === index;
+            exchange.classList.toggle("active", isActive);
+            exchange.inert = !isActive;
+         });
+
+         section.dataset.view = exchanges[index]?.dataset.view;
+         syncRail();
+      };
+
+      const patchFinding = (index: number) => {
+         const exchange = exchanges[index];
+
+         if (!exchange) {
+            return;
+         }
+
+         exchange.dataset.view = "after";
+         section.dataset.view = "after";
+         patchedIndexes.add(index);
+         syncRail();
+      };
+
+      const focusStep = (index: number, step: "patch" | "next") => {
+         const target = exchanges[index]?.querySelector<HTMLButtonElement>(`[data-step="${step}"]`);
+         target?.focus({ preventScroll: true });
+      };
+
+      for (const exchange of exchanges) {
+         exchange.dataset.view = "before";
       }
+
+      for (const button of stepButtons) {
+         button.hidden = false;
+
+         button.addEventListener("click", () => {
+            if (button.dataset.step === "patch") {
+               patchFinding(currentIndex);
+               focusStep(currentIndex, "next");
+               return;
+            }
+
+            const nextIndex = (currentIndex + 1) % exchanges.length;
+            const nextIsPatched = patchedIndexes.has(nextIndex);
+            showFinding(nextIndex);
+            focusStep(nextIndex, nextIsPatched ? "next" : "patch");
+         });
+      }
+
+      for (const button of railButtons) {
+         button.addEventListener("click", () => showFinding(Number(button.dataset.index)));
+      }
+
+      rail.hidden = false;
+      section.classList.add("stepped");
+      showFinding(0);
 
       const observer = new IntersectionObserver(
          (entries) =>
@@ -239,45 +326,65 @@ import { allusion, findings } from "@/data/security";
    }
 
    .tally {
-      display: grid;
       font-size: 10.5px;
       color: var(--ink-muted);
    }
 
-   .tally > span {
-      grid-area: 1 / 1;
+   .rail {
+      display: flex;
    }
 
-   .switch {
-      display: inline-flex;
-      padding: 3px;
-      border: 1px solid var(--graphite);
-   }
-
-   .switch[hidden] {
+   .rail[hidden] {
       display: none;
    }
 
-   .switch button {
-      min-height: 40px;
-      padding: 0 16px;
-      border: 0;
+   .rail button {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      margin-left: -1px;
+      border: 1px solid var(--graphite);
       background: transparent;
       color: var(--graphite);
-      font: 500 14px/1 var(--font-sans);
+      font: 500 12px/1 var(--font-mono);
       cursor: pointer;
       transition:
          background-color var(--dur-fast) ease,
          color var(--dur-fast) ease;
    }
 
-   .switch button[aria-pressed="true"] {
+   .rail button:first-child {
+      margin-left: 0;
+   }
+
+   .rail button:hover:not([aria-current]) {
+      background: var(--substrate);
+   }
+
+   .rail button[aria-current="step"] {
+      z-index: 1;
       background: var(--graphite);
       color: var(--on-dark);
    }
 
-   .switch button[aria-pressed="false"]:hover {
-      background: var(--substrate);
+   .rail button.patched::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border: 1px solid var(--violet-link);
+      background: var(--ceramic);
+   }
+
+   .rail button.patched[aria-current="step"]::after {
+      border-color: var(--violet-glow);
+      background: var(--violet-glow);
+   }
+
+   .rail button:focus-visible {
+      z-index: 2;
    }
 
    .lanes {
@@ -287,8 +394,9 @@ import { allusion, findings } from "@/data/security";
    }
 
    .client-lane {
-      color: var(--on-dark-muted);
+      padding-right: 32px;
       padding-bottom: 12px;
+      color: var(--on-dark-muted);
       border-bottom: 1.5px solid var(--on-dark);
    }
 
@@ -298,10 +406,6 @@ import { allusion, findings } from "@/data/security";
       padding-left: 32px;
       color: var(--ink-muted);
       border-bottom: 1.5px solid var(--graphite);
-   }
-
-   .client-lane {
-      padding-right: 32px;
    }
 
    .pill {
@@ -316,7 +420,6 @@ import { allusion, findings } from "@/data/security";
    }
 
    .server-lane > span,
-   .tally > span,
    .server > .verdict {
       grid-area: 1 / 1;
       transition:
@@ -324,8 +427,10 @@ import { allusion, findings } from "@/data/security";
          transform var(--dur-signal) var(--ease-signal);
    }
 
-   [data-view="after"] .when-before,
-   [data-view="before"] .when-after {
+   .security[data-view="after"] .lanes .when-before,
+   .security[data-view="before"] .lanes .when-after,
+   .exchange[data-view="after"] .when-before,
+   .exchange[data-view="before"] .when-after {
       opacity: 0;
       visibility: hidden;
       transform: translateY(6px);
@@ -335,6 +440,28 @@ import { allusion, findings } from "@/data/security";
       margin: 0;
       padding: 0;
       list-style: none;
+   }
+
+   .stepped .trace {
+      display: grid;
+   }
+
+   .stepped .exchange {
+      grid-area: 1 / 1;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(16px);
+      transition:
+         opacity var(--dur-signal) var(--ease-signal),
+         transform var(--dur-signal) var(--ease-signal),
+         visibility 0s linear var(--dur-signal);
+   }
+
+   .stepped .exchange.active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
    }
 
    .exchange {
@@ -352,6 +479,11 @@ import { allusion, findings } from "@/data/security";
    .id {
       font-size: 11px;
       color: var(--violet-mist);
+   }
+
+   .of {
+      margin-left: 0.5em;
+      color: var(--on-dark-muted);
    }
 
    .title {
@@ -421,28 +553,28 @@ import { allusion, findings } from "@/data/security";
       transition: opacity var(--dur-signal) var(--ease-signal);
    }
 
-   [data-view="after"] .head {
+   .exchange[data-view="after"] .head {
       opacity: 0;
    }
 
-   [data-view="after"] .through {
+   .exchange[data-view="after"] .through {
       stroke: var(--rule);
       stroke-dasharray: 3 4;
    }
 
-   [data-view="before"] .gate {
+   .exchange[data-view="before"] .gate {
       opacity: 0;
    }
 
-   .live .packet {
-      animation: 2.6s var(--ease-signal) var(--delay) infinite;
+   .live .exchange.active .packet {
+      animation: 2.6s var(--ease-signal) infinite;
    }
 
-   .live[data-view="before"] .packet {
+   .live .exchange.active[data-view="before"] .packet {
       animation-name: pass-through;
    }
 
-   .live[data-view="after"] .packet {
+   .live .exchange.active[data-view="after"] .packet {
       animation-name: stopped-at-gate;
    }
 
@@ -521,6 +653,50 @@ import { allusion, findings } from "@/data/security";
       border: 1px solid var(--violet-link);
    }
 
+   .step {
+      align-self: flex-start;
+      min-height: 44px;
+      margin-top: 10px;
+      padding: 0 18px;
+      border: 1px solid var(--graphite);
+      background: var(--graphite);
+      color: var(--on-dark);
+      font: 500 14px/1 var(--font-sans);
+      cursor: pointer;
+      transition:
+         background-color var(--dur-fast) ease,
+         color var(--dur-fast) ease;
+   }
+
+   .step[hidden] {
+      display: none;
+   }
+
+   .step:hover {
+      background: transparent;
+      color: var(--graphite);
+   }
+
+   .step span {
+      display: inline-block;
+      margin-left: 4px;
+      transition: transform var(--dur-fast) ease;
+   }
+
+   .step:hover span {
+      transform: translateX(3px);
+   }
+
+   .when-after .step {
+      background: transparent;
+      color: var(--graphite);
+   }
+
+   .when-after .step:hover {
+      background: var(--graphite);
+      color: var(--on-dark);
+   }
+
    .foot {
       align-items: center;
       padding-top: 22px;
@@ -576,7 +752,7 @@ import { allusion, findings } from "@/data/security";
       }
 
       .top {
-         padding-bottom: 40px;
+         padding-bottom: 32px;
       }
 
       .client-side {
@@ -592,17 +768,21 @@ import { allusion, findings } from "@/data/security";
          padding-left: 0;
       }
 
-      .switch {
+      .rail {
          flex: 1 1 100%;
       }
 
-      .switch button {
+      .rail button {
          flex: 1;
-         padding: 0 10px;
+         width: auto;
       }
 
       .exchange {
          margin-bottom: 16px;
+      }
+
+      .stepped .exchange {
+         margin-bottom: 0;
       }
 
       .client {
@@ -647,11 +827,12 @@ import { allusion, findings } from "@/data/security";
          transition: opacity var(--dur-signal) var(--ease-signal);
       }
 
-      [data-view="before"] .wire::after {
+      .exchange[data-view="before"] .wire::after {
          opacity: 0;
       }
 
       .server {
+         align-items: start;
          padding: 20px;
          border: 1px solid var(--titanium);
          background: rgba(255, 255, 255, 0.35);
