@@ -14,7 +14,7 @@ export const disciplines: Discipline[] = [
       field: "Security and protocols",
       approach:
          "I watch what a system really sends and accepts, and only then decide what it should trust.",
-      projects: ["allusion", "disky", "webapp-re", "spicetify"],
+      projects: ["allusion", "webapp-re", "disky", "spicetify"],
    },
    {
       id: "perception",
@@ -30,7 +30,7 @@ export const disciplines: Discipline[] = [
       field: "APIs and applications",
       approach:
          "I put the rules where they can't be skipped, like a stock change and its history in one transaction.",
-      projects: ["distribution-network", "disky", "inspect-workflow", "ledger"],
+      projects: ["distribution-network", "shhhnyc", "disky", "inspect-workflow"],
    },
    {
       id: "product-engineering",
@@ -38,13 +38,6 @@ export const disciplines: Discipline[] = [
       field: "Usability and performance",
       approach:
          "I build for the person using it, and measure before calling something faster or easier.",
-      projects: [
-         "distribution-network",
-         "sujood",
-         "taskbench",
-         "spicetify",
-         "trashy-apocalypse",
-         "portfolio",
-      ],
+      projects: ["distribution-network", "sujood", "spicetify", "trashy-apocalypse", "portfolio"],
    },
 ];

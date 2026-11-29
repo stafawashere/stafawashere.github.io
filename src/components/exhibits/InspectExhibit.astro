@@ -1,6 +1,6 @@
 ---
 import { projectBySlug } from "@/data/projects";
-import { exhibitLabels } from "./content";
+import { exhibitLabels } from "@/data/work";
 import Crop from "./Crop.astro";
 import ExhibitFrame from "./ExhibitFrame.astro";
 
@@ -16,7 +16,7 @@ const transcriptRegion = { x: 0.265, y: 0.185, width: 0.38, height: 0.42 };
       {image && (
          <>
             <div class="reader-runs">
-               <Crop src={image.src} alt="" region={runsRegion} displayWidth={200} />
+               <Crop src={image.src} alt={labels.runsAlt} region={runsRegion} displayWidth={360} />
                <span class="reader-tag">{labels.runs}</span>
             </div>
             <span class="reader-link" aria-hidden="true"></span>
@@ -103,11 +103,11 @@ const transcriptRegion = { x: 0.265, y: 0.185, width: 0.38, height: 0.42 };
       .reader {
          grid-template-columns: minmax(0, 1fr);
          grid-template-areas:
-            "transcript"
+            "runs"
             "facts";
       }
 
-      .reader-runs,
+      .reader-transcript,
       .reader-link {
          display: none;
       }

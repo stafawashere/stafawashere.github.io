@@ -2,7 +2,7 @@
 import Kicker from "@/components/primitives/Kicker.astro";
 import { experience } from "@/data/experience";
 import { projectBySlug } from "@/data/projects";
-import { chronologyCopy } from "./content";
+import { chronologyCopy } from "@/data/home";
 
 const monthIndex = (value: string) => {
    const [year = "0", month = "1"] = value.split("-");
@@ -118,13 +118,13 @@ const rows = ordered.map((entry) => {
 
 <style>
    .chronology {
-      padding-block: var(--space-7);
+      padding-block: var(--space-6);
    }
 
    .chronology-head {
       display: grid;
       gap: var(--space-4);
-      margin-bottom: var(--space-6);
+      margin-bottom: var(--space-5);
    }
 
    .chronology-title {

@@ -477,5 +477,5 @@ export const sideNotes: SideNote[] = [
 export const nextProject = {
    kicker: "Next · Security research",
    title: "Allusion",
-   href: "/#security",
+   href: "/work/allusion",
 };

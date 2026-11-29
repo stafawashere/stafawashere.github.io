@@ -2,7 +2,7 @@
 import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import { evidenceLedger } from "@/data/profile";
-import { ledgerCopy } from "./content";
+import { ledgerCopy } from "@/data/home";
 ---
 
 <section class="ledger" aria-labelledby="ledger-title">
@@ -37,7 +37,7 @@ import { ledgerCopy } from "./content";
 
 <style>
    .ledger {
-      padding-block: 0 var(--space-7);
+      padding-block: 0 var(--space-6);
    }
 
    .ledger-head {
@@ -66,7 +66,7 @@ import { ledgerCopy } from "./content";
       display: grid;
       grid-template-rows: auto auto 1fr auto;
       align-content: start;
-      padding: var(--space-5) 0 var(--space-4);
+      padding: var(--space-4) 0 var(--space-4);
       border-bottom: 1px solid var(--rule);
    }
 

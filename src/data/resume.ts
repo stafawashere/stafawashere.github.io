@@ -86,7 +86,11 @@ const allusionEntry = experienceById("allusion");
 const supportingProjects = projectsByTier("supporting").filter(
    (project) => project.slug !== "portfolio",
 );
-const supportingNames = supportingProjects.map((project) => `${project.name}: ${project.summary}`);
+const supportingNames = supportingProjects.map((project) => {
+   const name = project.team ? `${project.name} (${project.team})` : project.name;
+
+   return `${name}: ${project.summary}`;
+});
 const earliestSupportingStart = [...supportingProjects]
    .sort((first, second) => first.start.localeCompare(second.start))
    .at(0)
@@ -141,9 +145,9 @@ export const resumeSections: ResumeSection[] = [
       id: "projects",
       title: "Selected projects",
       items: [
-         fromProject(projectBySlug("disky"), "Author"),
          fromProject(projectBySlug("distribution-network"), "Full-stack developer"),
-         fromProject(projectBySlug("trashy-apocalypse"), "Lead programmer"),
+         fromProject(projectBySlug("shhhnyc"), "Developer"),
+         fromProject(projectBySlug("webapp-re"), "Author"),
          {
             id: "tools",
             title: "Developer tools and smaller projects",

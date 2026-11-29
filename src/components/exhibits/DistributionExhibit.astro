@@ -1,7 +1,7 @@
 ---
 import { inventoryTransaction, screenshotAnnotations } from "@/data/caseStudies/distribution";
 import { projectBySlug } from "@/data/projects";
-import { exhibitLabels } from "./content";
+import { exhibitLabels } from "@/data/work";
 import Crop from "./Crop.astro";
 import ExhibitFrame from "./ExhibitFrame.astro";
 
@@ -10,6 +10,7 @@ const labels = exhibitLabels.distribution;
 const movements = screenshotAnnotations.find((annotation) => annotation.id === "movements");
 const outsideSteps = inventoryTransaction.steps.filter((step) => !step.insideTransaction);
 const insideSteps = inventoryTransaction.steps.filter((step) => step.insideTransaction);
+const narrowRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
 ---
 
 <ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
@@ -17,10 +18,18 @@ const insideSteps = inventoryTransaction.steps.filter((step) => step.insideTrans
       {project.image && movements && (
          <div class="shot">
             <Crop
+               class="shot-wide"
                src={project.image.src}
                alt={`${labels.crop}. ${movements.shows}`}
                region={movements.region}
                displayWidth={720}
+            />
+            <Crop
+               class="shot-narrow"
+               src={project.image.src}
+               alt={`${labels.crop}. ${movements.shows}`}
+               region={narrowRegion}
+               displayWidth={420}
             />
          </div>
       )}
@@ -131,7 +140,19 @@ const insideSteps = inventoryTransaction.steps.filter((step) => step.insideTrans
       overflow-wrap: anywhere;
    }
 
+   .shot :global(.shot-narrow) {
+      display: none;
+   }
+
    @container art (max-width: 560px) {
+      .shot :global(.shot-wide) {
+         display: none;
+      }
+
+      .shot :global(.shot-narrow) {
+         display: block;
+      }
+
       .transaction {
          grid-template-columns: minmax(0, 1fr);
       }

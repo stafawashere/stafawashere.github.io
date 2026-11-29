@@ -16,7 +16,7 @@ export const routes: RouteInfo[] = [
       navLabel: "Work",
       title: "Work · Mahfuj Mustafa",
       description:
-         "Twelve projects by Mahfuj Mustafa, from security research and a raw Discord protocol library to a full-stack inventory app and a diffusion-model study.",
+         "Eleven projects by Mahfuj Mustafa, from security research and a New York noise-data pipeline to a full-stack inventory app and a diffusion-model study.",
    },
    {
       path: "/work/allusion",

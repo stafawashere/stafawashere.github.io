@@ -1,48 +1,56 @@
 ---
-import { projects } from "@/data/projects";
+import { projectBySlug } from "@/data/projects";
+import { exhibitionLayout } from "@/data/work";
 import AllusionExhibit from "./AllusionExhibit.astro";
 import DiskyExhibit from "./DiskyExhibit.astro";
 import DistributionExhibit from "./DistributionExhibit.astro";
 import InspectExhibit from "./InspectExhibit.astro";
-import LedgerExhibit from "./LedgerExhibit.astro";
 import PortfolioExhibit from "./PortfolioExhibit.astro";
 import ResearchExhibit from "./ResearchExhibit.astro";
+import ShhhnycExhibit from "./ShhhnycExhibit.astro";
 import SpicetifyExhibit from "./SpicetifyExhibit.astro";
 import SujoodExhibit from "./SujoodExhibit.astro";
-import TaskbenchExhibit from "./TaskbenchExhibit.astro";
 import TrashyExhibit from "./TrashyExhibit.astro";
 import WebappReExhibit from "./WebappReExhibit.astro";
 
 const exhibitBySlug = {
    "psychedelic-vision-study": ResearchExhibit,
    allusion: AllusionExhibit,
-   disky: DiskyExhibit,
    "distribution-network": DistributionExhibit,
-   "trashy-apocalypse": TrashyExhibit,
-   spicetify: SpicetifyExhibit,
-   "inspect-workflow": InspectExhibit,
+   shhhnyc: ShhhnycExhibit,
    "webapp-re": WebappReExhibit,
+   disky: DiskyExhibit,
+   "trashy-apocalypse": TrashyExhibit,
+   "inspect-workflow": InspectExhibit,
+   spicetify: SpicetifyExhibit,
    sujood: SujoodExhibit,
-   taskbench: TaskbenchExhibit,
-   ledger: LedgerExhibit,
    portfolio: PortfolioExhibit,
 } as const;
 
-const exhibits = projects.map((project) => ({
-   slug: project.slug,
-   caps: project.capabilities.join(" "),
-   Component: exhibitBySlug[project.slug as keyof typeof exhibitBySlug],
-}));
+const exhibits = exhibitionLayout.map((placement) => {
+   const project = projectBySlug(placement.slug);
+   const Component = exhibitBySlug[placement.slug as keyof typeof exhibitBySlug];
+
+   if (!Component) {
+      throw new Error(`No exhibit for ${placement.slug}`);
+   }
+
+   return {
+      slug: project.slug,
+      caps: project.capabilities.join(" "),
+      style: [
+         `view-transition-name: exhibit-${project.slug}`,
+         `--span-medium: ${placement.medium}`,
+         `--span-wide: ${placement.wide}`,
+      ].join("; "),
+      Component,
+   };
+});
 ---
 
 <div class="exhibition">
-   {exhibits.map(({ slug, caps, Component }) => (
-      <div
-         class="slot"
-         data-slot={slug}
-         data-caps={caps}
-         style={`view-transition-name: exhibit-${slug}`}
-      >
+   {exhibits.map(({ slug, caps, style, Component }) => (
+      <div class="slot" data-slot={slug} data-caps={caps} style={style}>
          <Component />
       </div>
    ))}
@@ -52,7 +60,6 @@ const exhibits = projects.map((project) => ({
    .exhibition {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-auto-flow: row dense;
       align-items: start;
       gap: var(--space-8) var(--grid-gap);
    }
@@ -67,37 +74,14 @@ const exhibits = projects.map((project) => ({
    }
 
    @media (min-width: 720px) and (max-width: 1023px) {
-      [data-slot="spicetify"],
-      [data-slot="webapp-re"],
-      [data-slot="taskbench"],
-      [data-slot="ledger"] {
-         grid-column: span 6;
+      .slot {
+         grid-column: span var(--span-medium);
       }
    }
 
    @media (min-width: 1024px) {
-      [data-slot="psychedelic-vision-study"],
-      [data-slot="trashy-apocalypse"],
-      [data-slot="sujood"],
-      [data-slot="portfolio"] {
-         grid-column: span 8;
-      }
-
-      [data-slot="allusion"],
-      [data-slot="spicetify"],
-      [data-slot="taskbench"],
-      [data-slot="ledger"] {
-         grid-column: span 4;
-      }
-
-      [data-slot="disky"],
-      [data-slot="webapp-re"] {
-         grid-column: span 5;
-      }
-
-      [data-slot="distribution-network"],
-      [data-slot="inspect-workflow"] {
-         grid-column: span 7;
+      .slot {
+         grid-column: span var(--span-wide);
       }
    }
 </style>
