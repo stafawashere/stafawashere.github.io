@@ -2,13 +2,6 @@
 import { Image } from "astro:assets";
 import portrait from "@/assets/images/portrait.webp";
 import { profile } from "@/data/profile";
-
-const ringCenterX = 260;
-const ringCenterY = 272;
-const ringRadius = 178;
-const ringTop = ringCenterY - ringRadius;
-
-const ringTickAngles = Array.from({ length: 24 }, (_, index) => index * 15);
 ---
 
 <figure class="human-layer">
@@ -30,18 +23,12 @@ const ringTickAngles = Array.from({ length: 24 }, (_, index) => index * 15);
          <circle cx="59" cy="220" r="3"></circle>
       </g>
 
-      <g class="ring" stroke="var(--violet-signal)" stroke-width="1">
-         <circle cx={ringCenterX} cy={ringCenterY} r={ringRadius} fill="none"></circle>
-         {ringTickAngles.map((angle) => (
-            <line
-               x1={ringCenterX}
-               y1={ringTop}
-               x2={ringCenterX}
-               y2={ringTop + 6}
-               transform={`rotate(${angle} ${ringCenterX} ${ringCenterY})`}
-            ></line>
-         ))}
-      </g>
+      <path
+         d="M0 216L40 176H520"
+         fill="none"
+         stroke="var(--violet-signal)"
+         stroke-width="1.6"
+      ></path>
 
       <text x="506" y="214" transform="rotate(90 506 214)" class="serial">
          MM-00 · NYC · REV.01
@@ -118,11 +105,6 @@ const ringTickAngles = Array.from({ length: 24 }, (_, index) => index * 15);
       clip-path: polygon(0 8.6%, 7.7% 0, 100% 0, 100% 87%, 88.5% 100%, 0 100%);
    }
 
-   .ring {
-      opacity: 0.7;
-      animation: ring-in 900ms var(--ease-signal) 200ms both;
-   }
-
    .portrait {
       position: absolute;
       left: 0;
@@ -131,18 +113,6 @@ const ringTickAngles = Array.from({ length: 24 }, (_, index) => index * 15);
       height: auto;
       clip-path: polygon(0 0, 100% 0, 100% 88.3%, 88.5% 100%, 0 100%);
       filter: contrast(1.03) saturate(0.97);
-   }
-
-   @keyframes ring-in {
-      from {
-         opacity: 0;
-      }
-   }
-
-   @media (prefers-reduced-motion: reduce) {
-      .ring {
-         animation: none;
-      }
    }
 
    @media (max-width: 1024px) {
