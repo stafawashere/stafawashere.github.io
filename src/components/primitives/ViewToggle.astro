@@ -66,11 +66,14 @@ const selected = value ?? options[0]?.value;
       }
    }
 
+   function defaultValueOf(toggle: HTMLFieldSetElement) {
+      return toggle.querySelector<HTMLInputElement>("input")?.value ?? "";
+   }
+
    function syncToUrl(toggle: HTMLFieldSetElement, value: string) {
       const url = new URL(window.location.href);
       const name = toggle.dataset.viewToggle ?? "";
-      const defaultValue = toggle.querySelector<HTMLInputElement>("input")?.value;
-      const isDefault = value === defaultValue;
+      const isDefault = value === defaultValueOf(toggle);
 
       if (isDefault) {
          url.searchParams.delete(name);
@@ -78,7 +81,11 @@ const selected = value ?? options[0]?.value;
          url.searchParams.set(name, value);
       }
 
-      window.history.replaceState(window.history.state, "", url);
+      const isSameUrl = url.href === window.location.href;
+
+      if (!isSameUrl) {
+         window.history.pushState(window.history.state, "", url);
+      }
    }
 
    document.querySelectorAll<HTMLFieldSetElement>("[data-view-toggle]").forEach((toggle) => {
@@ -98,6 +105,18 @@ const selected = value ?? options[0]?.value;
             syncToUrl(toggle, input.value);
          }
       });
+
+      if (shouldSync) {
+         window.addEventListener("popstate", () => {
+            const restored = new URL(window.location.href).searchParams.get(name);
+            const value = restored ?? defaultValueOf(toggle);
+            const hasChanged = value !== toggle.dataset.value;
+
+            if (hasChanged) {
+               applyValue(toggle, value, true);
+            }
+         });
+      }
    });
 </script>
 
