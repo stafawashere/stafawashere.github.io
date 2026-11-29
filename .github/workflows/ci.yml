@@ -26,6 +26,7 @@ jobs:
          - run: npm run format:check
          - run: npm test
          - run: npm run build
+         - run: npm run check:site
          - name: Publish dist to gh-pages
            if: github.event_name == 'push' && vars.DEPLOY_PAGES == 'true'
            run: |

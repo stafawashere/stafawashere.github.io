@@ -28,6 +28,13 @@ function option(name, fallback) {
 
 const distDir = resolve(option("dist", "dist"));
 const pendingPaths = new Set((option("pending", "") ?? "").split(",").filter(Boolean));
+const siteDataFile = resolve(import.meta.dirname, "../src/data/site.ts");
+
+async function expectedRoutes() {
+   const source = await readFile(siteDataFile, "utf8");
+
+   return [...source.matchAll(/^\s+path: "(\/[^"]*)",$/gm)].map((match) => match[1]);
+}
 
 async function walk(directory) {
    const entries = await readdir(directory, { withFileTypes: true });
@@ -186,9 +193,29 @@ function checkTitle(html, problems) {
    }
 }
 
-const files = (await walk(distDir)).filter((file) => file.endsWith(".html"));
+const builtFiles = await walk(distDir).catch(() => []);
+const files = builtFiles.filter((file) => file.endsWith(".html"));
 const failures = [];
 let blockCount = 0;
+
+const routePaths = await expectedRoutes();
+const builtPaths = new Set(files.map(pagePath));
+const missingRoutes = routePaths.filter((path) => !builtPaths.has(path));
+
+if (routePaths.length === 0) {
+   failures.push({ path: "src/data/site.ts", problems: ["no route paths found"] });
+}
+
+if (files.length === 0) {
+   failures.push({
+      path: relative(process.cwd(), distDir) || distDir,
+      problems: ["no HTML pages"],
+   });
+}
+
+for (const path of missingRoutes) {
+   failures.push({ path, problems: ["route is in src/data/site.ts but was not built"] });
+}
 
 for (const file of files.sort()) {
    const path = pagePath(file);
