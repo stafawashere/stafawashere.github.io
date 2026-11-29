@@ -23,7 +23,7 @@ const domain = domainOf(
    latticeProbe.images.map((entry) => entry.mirror),
    [injectedIn],
 );
-const ticks = [domain.min, 0, renderedMean, injectedIn];
+const ticks = [...new Set([domain.min, 0, injectedIn])];
 const leftOf = (value: number) => `${(fraction(value, domain) * 100).toFixed(2)}%`;
 const format = (value: number) => formatValue(value, mirror.digits);
 ---
@@ -65,7 +65,7 @@ const format = (value: number) => formatValue(value, mirror.digits);
          </div>
       </div>
       <div class="lattice-axis mono" aria-hidden="true">
-         {[...new Set(ticks)].map((tick) => (
+         {ticks.map((tick) => (
             <span style={`left: ${leftOf(tick)}`}>{format(tick)}</span>
          ))}
       </div>
@@ -78,7 +78,7 @@ const format = (value: number) => formatValue(value, mirror.digits);
             <div class="lattice-image">
                <Image
                   src={latticeImage(entry.name)}
-                  alt={`${entry.meaning} ${viewerCopy.seed} ${entry.seed}.`}
+                  alt={`${viewerCopy.seed} ${entry.seed} ${injectedLabel.toLowerCase()} output, ${mirror.label.toLowerCase()} ${format(entry.mirror)}`}
                   widths={[160, 320]}
                   sizes="(min-width: 1024px) 160px, 25vw"
                   loading="lazy"
@@ -211,6 +211,10 @@ const format = (value: number) => formatValue(value, mirror.digits);
       transform: translateX(-50%);
    }
 
+   .lattice-axis span:first-child {
+      transform: none;
+   }
+
    .lattice-axis span:last-child {
       transform: translateX(-100%);
    }
@@ -254,12 +258,22 @@ const format = (value: number) => formatValue(value, mirror.digits);
       display: flex;
       justify-content: space-between;
       gap: var(--space-2);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-soft);
    }
 
    .lattice-caption .mono {
       color: var(--text);
+   }
+
+   @media (max-width: 599px) {
+      .lattice-strip {
+         padding-top: calc(var(--space-6) + 1.4em);
+      }
+
+      .lattice-in .lattice-flag {
+         bottom: calc(100% + 1.4em);
+      }
    }
 
    @media (max-width: 479px) {

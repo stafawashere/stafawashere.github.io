@@ -5,6 +5,7 @@ export interface OutcomeRow {
    header: string;
    cells: string[];
    verdict: OutcomeVerdict;
+   apart?: boolean | undefined;
 }
 
 interface Props {
@@ -33,20 +34,25 @@ const {
    class: className,
 } = Astro.props;
 
-const passed = rows.filter((row) => row.verdict === "pass").length;
+const countedRows = rows.filter((row) => !row.apart);
+const apartRows = rows.filter((row) => row.apart);
+const passed = countedRows.filter((row) => row.verdict === "pass").length;
 ---
 
 <div class:list={["outcomes", className]}>
    {tally && (
       <p class="outcomes-tally">
          <span class="outcomes-cells" aria-hidden="true">
-            {rows.map((row) => (
+            {countedRows.map((row) => (
                <span class="outcomes-cell" data-verdict={row.verdict} />
+            ))}
+            {apartRows.map((row) => (
+               <span class="outcomes-cell outcomes-cell-apart" data-verdict={row.verdict} />
             ))}
          </span>
          <span class="outcomes-count">
             <span class="mono">
-               {passed}/{rows.length}
+               {passed}/{countedRows.length}
             </span>{" "}
             {tallyLabel}
          </span>
@@ -66,7 +72,7 @@ const passed = rows.filter((row) => row.verdict === "pass").length;
          </thead>
          <tbody>
             {rows.map((row) => (
-               <tr data-verdict={row.verdict}>
+               <tr data-verdict={row.verdict} data-apart={row.apart ? "" : undefined}>
                   <td class="outcomes-verdict">
                      <span class="outcomes-glyph" aria-hidden="true" />
                      <span>{row.verdict === "pass" ? passLabel : missLabel}</span>
@@ -116,11 +122,24 @@ const passed = rows.filter((row) => row.verdict === "pass").length;
       box-shadow: none;
    }
 
+   .outcomes-cell-apart {
+      margin-left: var(--space-3);
+      width: 14px;
+      height: 14px;
+      align-self: center;
+   }
+
+   .outcomes-table tr[data-apart] > * {
+      border-top: var(--hairline) solid var(--rule-strong);
+      color: var(--text-muted);
+   }
+
    .outcomes-count .mono {
       color: var(--text);
    }
 
    .outcomes-scroll {
+      container-type: inline-size;
       overflow-x: auto;
    }
 
@@ -142,7 +161,7 @@ const passed = rows.filter((row) => row.verdict === "pass").length;
    .outcomes-table thead th {
       padding-block: 0 var(--space-2);
       border-bottom-color: var(--rule-strong);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 500;
       color: var(--text-muted);
    }
@@ -182,7 +201,7 @@ const passed = rows.filter((row) => row.verdict === "pass").length;
       color: var(--accent);
    }
 
-   @media (max-width: 719px) {
+   @container (max-width: 44rem) {
       .outcomes-table thead {
          display: none;
       }

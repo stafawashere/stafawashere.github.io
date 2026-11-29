@@ -8,6 +8,7 @@ import {
    frameLabel,
    getFrame,
    hasReturned,
+   minuteLabel,
    runs,
    seeds,
 } from "@/data/research/runs";
@@ -28,7 +29,6 @@ import {
    frameSource,
    knobFor,
    plotted,
-   rangeOf,
    seriesFor,
    thresholdsFor,
    xTicks,
@@ -63,7 +63,6 @@ const controlGroup: ParameterGroup = {
       note: knobFor(control.knob)?.name,
       value: readField(row, control.key),
       digits: control.digits,
-      range: control.key === "depth" ? undefined : rangeOf(control.key),
    })),
 };
 
@@ -109,7 +108,7 @@ const metricCss = plotted
    )
    .join("");
 const frameAlt = (seedValue: number, frameValue: number) =>
-   `${viewerCopy.seed} ${seedValue}, ${viewerCopy.frame.toLowerCase()} ${frameLabel(frameValue)}`;
+   `${viewerCopy.seed} ${seedValue}, ${viewerCopy.frame.toLowerCase()} ${frameLabel(frameValue)} ${viewerCopy.of} ${frameLabel(FINAL_FRAME)}, ${viewerCopy.minute.toLowerCase()} ${minuteLabel(getFrame(seedValue, frameValue))}`;
 const rmseNote = fieldNotes.rmse?.formula;
 ---
 
@@ -121,7 +120,10 @@ const rmseNote = fieldNotes.rmse?.formula;
    data-frame={frame}
    data-missing={viewerCopy.notRecorded}
    data-frame-word={viewerCopy.frame}
-   data-minute-word={viewerCopy.minuteUnit}
+   data-minute-word={viewerCopy.minute}
+   data-of-word={viewerCopy.of}
+   data-reference-word={viewerCopy.reference}
+   data-wipe-word={viewerCopy.wipeShown}
    data-seed-word={viewerCopy.seed}
    id={id}
    aria-labelledby={`${id}-title`}
@@ -165,7 +167,7 @@ const rmseNote = fieldNotes.rmse?.formula;
             }}
             reference={{
                ...referenceSource,
-               alt: frameAlt(seed, 0),
+               alt: `${viewerCopy.reference}: ${frameAlt(seed, 0)}`,
                label: `F${frameLabel(0)}`,
             }}
             peers={runs.map((run, index) => {
@@ -180,6 +182,8 @@ const rmseNote = fieldNotes.rmse?.formula;
                };
             })}
             wipeLabel={viewerCopy.wipe}
+            wipePresets={viewerCopy.wipePresets}
+            wipePresetLabel={viewerCopy.wipePresetGroup}
             sizes="(min-width: 1024px) 40vw, (min-width: 720px) 50vw, 100vw"
             eager
          />
@@ -197,14 +201,16 @@ const rmseNote = fieldNotes.rmse?.formula;
                <dt>{viewerCopy.frame}</dt>
                <dd class="mono">
                   <span data-readout="frame">{frameLabel(frame)}</span>
-                  <span class="readout-of">of {frameLabel(FINAL_FRAME)}</span>
+                  <span class="readout-of">
+                     {viewerCopy.of} {frameLabel(FINAL_FRAME)}
+                  </span>
                </dd>
             </div>
             <div class="readout-cell">
                <dt>{viewerCopy.minute}</dt>
                <dd class="mono">
                   <span data-readout="minute" data-digits="1">
-                     {formatValue(row.minute, 1)}
+                     {minuteLabel(row)}
                   </span>
                   <span class="readout-of">{viewerCopy.minuteUnit}</span>
                </dd>
@@ -268,6 +274,7 @@ const rmseNote = fieldNotes.rmse?.formula;
             count={payload.count}
             value={frame}
             label={viewerCopy.scrubber}
+            jumpsLabel={viewerCopy.jumpGroup}
             jumps={jumps}
             playLabel={viewerCopy.play}
             pauseLabel={viewerCopy.pause}
@@ -393,7 +400,7 @@ const rmseNote = fieldNotes.rmse?.formula;
    }
 
    .readout-cell dt {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
       white-space: nowrap;
    }
@@ -410,7 +417,7 @@ const rmseNote = fieldNotes.rmse?.formula;
    .readout-of,
    .readout-short {
       margin-left: 0.25em;
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
@@ -449,13 +456,8 @@ const rmseNote = fieldNotes.rmse?.formula;
       min-width: 0;
    }
 
-   .viewer-plot-head {
-      overflow-x: auto;
-      scrollbar-width: none;
-   }
-
    .viewer-plot-head :global(.view-toggle) {
-      min-width: max-content;
+      flex-wrap: wrap;
    }
 
    .viewer-plot-head :global(.view-toggle-face) {
@@ -493,8 +495,8 @@ const rmseNote = fieldNotes.rmse?.formula;
    }
 
    .viewer-derived {
-      font-size: var(--type-annotation);
-      line-height: var(--lh-annotation);
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
       color: var(--text-muted);
       overflow-wrap: anywhere;
    }
@@ -554,10 +556,6 @@ const rmseNote = fieldNotes.rmse?.formula;
 
       .viewer-switches {
          justify-content: end;
-      }
-
-      .viewer-scrub {
-         padding-left: 3.25rem;
       }
 
       .viewer-controls,

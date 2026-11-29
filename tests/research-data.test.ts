@@ -10,8 +10,10 @@ import {
    hasReturned,
    latticeImage,
    latticeProbe,
+   minuteLabel,
    runs,
 } from "@/data/research/runs";
+import { scoreTally } from "@/data/research/study";
 
 describe("recorded runs", () => {
    it("holds three seeds with frames 0 to 39 in order", () => {
@@ -62,5 +64,33 @@ describe("recorded runs", () => {
       const published = JSON.parse(readFileSync("public/research/forest-road-runs.json", "utf8"));
 
       expect(published).toEqual(runsJson);
+   });
+});
+
+describe("displayed minutes", () => {
+   it("show the stored minute of every frame to one decimal", () => {
+      for (const storedSeed of runsJson.seeds) {
+         const run = runs.find((entry) => entry.seed === storedSeed.seed);
+
+         for (const storedFrame of storedSeed.frames) {
+            const row = run?.frames[storedFrame.frame];
+            const shown = row ? Number(minuteLabel(row)) : Number.NaN;
+
+            expect(Math.abs(shown - storedFrame.minute)).toBeLessThanOrEqual(0.05);
+         }
+      }
+   });
+
+   it("rounds frames 6 and 7 the way runs.json holds them", () => {
+      expect(minuteLabel(getFrame(0, 6))).toBe("1.8");
+      expect(minuteLabel(getFrame(0, 7))).toBe("2.2");
+   });
+});
+
+describe("scoreboard tally", () => {
+   it("counts the implementation check apart from the five scientific checks", () => {
+      expect(scoreTally.scientificTotal).toBe(5);
+      expect(scoreTally.scientificPassed).toBe(1);
+      expect(scoreTally.implementationPassed).toBe(true);
    });
 });

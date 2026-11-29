@@ -85,6 +85,7 @@ const isMeasured = (text: string) => /^[\d−-]/.test(text);
 
 <style>
    .schedule {
+      container-type: inline-size;
       overflow-x: auto;
    }
 
@@ -106,7 +107,7 @@ const isMeasured = (text: string) => /^[\d−-]/.test(text);
    .schedule-table thead th {
       padding-block: 0 var(--space-2);
       border-bottom-color: var(--rule-strong);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 500;
       color: var(--text-muted);
    }
@@ -152,7 +153,7 @@ const isMeasured = (text: string) => /^[\d−-]/.test(text);
       vector-effect: non-scaling-stroke;
    }
 
-   @media (max-width: 719px) {
+   @container (max-width: 44rem) {
       .schedule-table thead {
          display: none;
       }

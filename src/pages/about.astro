@@ -24,12 +24,20 @@ const route = routeInfo("/about");
 >
    <AboutOpening />
    <ApproachSection />
-   <JourneySection />
    <ServiceSection />
    <Seam from="human" to="editorial" at={3} />
-   <div data-env="editorial">
+   <div class="about-record" data-env="editorial">
+      <JourneySection />
       <EducationRecord />
       <CompetencyExplorer />
       <AboutClosing />
    </div>
 </BaseLayout>
+
+<style>
+   .about-record {
+      margin-bottom: calc(var(--space-9) * -1);
+      padding-bottom: var(--space-9);
+      background: var(--surface);
+   }
+</style>

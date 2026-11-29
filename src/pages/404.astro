@@ -18,7 +18,7 @@ const contactAfter = notFound.contact.split(notFound.email)[1] ?? "";
             <span>{notFound.statusLabel}</span>
          </p>
          <div class="missing-trace" aria-hidden="true">
-            <Trace width={240} height={24} from={[0, 12]} to={[200, 12]} vias="start" />
+            <Trace width={240} height={24} from={[4, 12]} to={[200, 12]} vias="start" />
             <span class="missing-end"></span>
          </div>
          <h1 class="missing-title">{notFound.title}</h1>
@@ -37,7 +37,9 @@ const contactAfter = notFound.contact.split(notFound.email)[1] ?? "";
       </ul>
       <p class="missing-contact">
          {contactBefore}
-         <a href={`mailto:${notFound.email}`}>{notFound.email}</a>
+         <a class="link" href={`mailto:${notFound.email}`}>
+            {notFound.email}
+         </a>
          {contactAfter}
       </p>
    </div>

@@ -113,7 +113,7 @@ const markOf = (index: number) => String.fromCharCode(97 + index);
    }
 
    .triptych-values dt {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
@@ -125,6 +125,9 @@ const markOf = (index: number) => String.fromCharCode(97 + index);
 
    .triptych-link {
       justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       font-size: var(--type-secondary);
    }
 

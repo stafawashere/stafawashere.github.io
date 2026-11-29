@@ -262,9 +262,3 @@ export const competencies: Competency[] = [
       proofs: [proof("trashy-apocalypse", "scenes/gameplay.py", "The gameplay scene")],
    },
 ];
-
-export function competenciesForProject(slug: string): Competency[] {
-   return competencies.filter((competency) =>
-      competency.proofs.some((entry) => entry.project === slug),
-   );
-}

@@ -1,9 +1,9 @@
 import { competencies } from "@/data/competencies";
 import { education } from "@/data/education";
-import { experience, weeklyHours } from "@/data/experience";
+import { experience } from "@/data/experience";
 import { headlineOptions, hero, profile } from "@/data/profile";
 import { projectBySlug, projects } from "@/data/projects";
-import { citation, outcomes } from "@/data/research/study";
+import { citation, outcomes, scoreboardSection } from "@/data/research/study";
 import { findings } from "@/data/security";
 import { family, linkNyc, muna } from "@/data/service";
 import type { ExperienceEntry, HeadlineOption } from "@/data/types";
@@ -55,9 +55,8 @@ if (!school || !college) {
 
 const findingCount = findings.length;
 const eventTypes = evidenceValue("disky", "Gateway event types parsed");
-const returned = outcomes.find((outcome) => outcome.verdict === "Returned");
-const failed = outcomes.find((outcome) => outcome.verdict === "Failed");
-const checksPassed = evidenceValue("psychedelic-vision-study", "Pre-set checks passed");
+const returned = outcomes.find((outcome) => outcome.id === "returned");
+const failed = outcomes.find((outcome) => outcome.id === "geometry");
 const freelance = entry("freelance");
 const mergeBox = entry("merge-box");
 const research = entry("research");
@@ -103,8 +102,8 @@ export const opening = {
    portraitAlt: `Portrait of ${profile.name}: curly dark hair, black rectangular glasses, black blazer over a white open-collar shirt.`,
    chapters: [
       { href: "#approach", index: "01", label: "How I approach problems" },
-      { href: "#experience", index: "02", label: "How I got here" },
-      { href: "#service", index: "03", label: "Outside of software" },
+      { href: "#service", index: "02", label: "Outside of software" },
+      { href: "#experience", index: "03", label: "How I got here" },
       { href: "#education", index: "04", label: "Education" },
       { href: "#skills", index: "05", label: "Skills, with proof" },
    ],
@@ -120,32 +119,32 @@ export const approach = {
       `For Allusion I studied Rivals, a competitive Roblox shooter, from the client side and found ${spelled(findingCount)} places where the server trusted the player’s machine. I wrote a server-side fix for each one and reported all ${spelled(findingCount)} to the developers. They patched every one before I published anything.`,
       `Disky started because I wanted to see what goes over the wire. I wrote a Discord client that talks to the Gateway over a raw WebSocket and to the REST API over plain HTTP, with no wrapper library. It parses ${eventTypes} event types. It does not resume a dropped session yet, and the case study says so.`,
    ],
-   motto: profile.motto,
-   mottoLabel: "How I sum it up",
 };
 
 export const perception = {
    kicker: "From software to perception",
    paragraphs: [
       "The research came out of the same habit. I’m interested in how sensory evidence, expectation and feedback shape what we see, and a diffusion model is a system where I can change those things directly and measure what happens.",
-      `I gave a frozen Stable Diffusion 1.5 model one forest-road photo and asked whether brain-inspired controls could turn it into organized geometry and then bring the road back. I fixed the pass and fail thresholds before the runs. ${returned.text.split(".")[0]}. ${failed.text} In the end ${checksPassed} pre-set checks passed, and the paper reports every one, including the misses.`,
+      `I gave a frozen Stable Diffusion 1.5 model one forest-road photo and asked whether brain-inspired controls could turn it into organized geometry and then bring the road back. I fixed the pass and fail thresholds before the runs. ${returned.text.split(".")[0]}. ${failed.text} In the end ${lowerFirst(scoreboardSection.title)}. The paper reports every check, including the misses.`,
       `I published it as a preprint on ${citation.publisher} in ${monthYear(citation.datePublished)}, with the code, frames and measurements.`,
    ],
    link: { label: "Read the study", href: projectBySlug("psychedelic-vision-study").url },
 };
 
 export const journey = {
-   index: "02",
+   index: "03",
    kicker: "Development",
    title: "How I got here",
    paragraphs: [
       `I started freelancing in ${freelance.start}, building ${lowerFirst(freelance.summary)}`,
       `In ${monthYear(mergeBox.start)} I joined ${mergeBox.org.replace(" · ", " on ")} as ${lowerFirst(mergeBox.summary)} The visit count belongs to the whole team.`,
-      `From ${allusion.start.slice(0, 4)} my time moved toward security and research: Allusion, a ${spelled(linkNyc.weeks)}-week team project on LinkNYC’s public Wi-Fi, and since ${monthYear(research.start)} the perception study.`,
+      `From ${allusion.start.slice(0, 4)} my time moved toward security and research: Allusion, a ${spelled(linkNyc.weeks)}-week student team challenge on LinkNYC’s public Wi-Fi, and since ${monthYear(research.start)} the perception study.`,
    ],
    timelineLabel: "Roles and projects, oldest first",
-   teamLabel: "Team",
-   soloLabel: "Solo",
+   legendSolo: "Solid bar: solo work",
+   legendTeam: "Outline: team work",
+   presentLabel: "now",
+   hoursLabel: (hours: number) => `About ${hours} hours a week while it ran`,
 };
 
 export const educationCopy = {
@@ -160,19 +159,11 @@ export const educationCopy = {
 };
 
 export const serviceCopy = {
-   index: "03",
+   index: "02",
    kicker: "Responsibility",
    title: "Outside of software",
-   lede: "A good part of my week has nothing to do with code.",
+   lede: "What I do alongside school and software, each with its own dates and hours.",
    entries: [
-      {
-         id: "linknyc",
-         heading: linkNyc.title,
-         org: linkNyc.program,
-         period: linkNyc.period,
-         body: linkNyc.summary,
-         note: "Team project",
-      },
       {
          id: "muna",
          heading: muna.title,
@@ -190,14 +181,6 @@ export const serviceCopy = {
          note: `About ${family.hoursPerWeek} hours a week`,
       },
    ],
-   week: {
-      title: "A typical week",
-      note: "Approximate hours, the same figures as on my resume.",
-      unit: "hrs",
-      rows: weeklyHours,
-      care: "Care and community",
-      work: "Work and research",
-   },
 };
 
 const proofCount = competencies.reduce((total, competency) => total + competency.proofs.length, 0);
@@ -217,7 +200,9 @@ export const skillsCopy = {
    fileLabel: "File",
    tableSummary: "All skills and proof files as a table",
    tableHeaders: ["Skill", "Project", "File", "What it shows"],
-   noProof: "Also on my resume without a linked proof file",
+   noProofTitle: "Listed only",
+   noProof: "On my resume, with no public file to link yet",
+   newTab: "(opens in a new tab)",
 };
 
 export const closing = {

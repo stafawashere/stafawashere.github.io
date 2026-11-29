@@ -3,20 +3,16 @@ import type { ServiceEntry } from "./types";
 export const linkNyc = {
    program: "NYC DOE Workplace Challenge · with LinkNYC",
    period: "Mar–Apr 2026",
-   title: "Security Analyst",
-   brief: "Team project securing the public Wi-Fi on LinkNYC kiosks.",
+   title: "Student team, security track",
    summary:
-      "Six-week team project securing public Wi-Fi across 1,700+ kiosks. We ranked threats P0 to P3, built a five-layer defense, wrote incident-response playbooks and presented to an industry stakeholder.",
-   kiosks: 1700,
-   kiosksPerDot: 10,
+      "A six-week student team challenge on securing the public Wi-Fi across 1,700+ LinkNYC kiosks. We ranked threats P0 to P3, proposed a five-layer defense plan, wrote incident-response playbooks and presented the plan to an industry stakeholder.",
    weeks: 6,
-   stages: [
-      { id: "rank", label: "Ranked threats", detail: "P0 to P3" },
-      { id: "defend", label: "Built the defense", detail: "Five layers deep" },
-      { id: "respond", label: "Wrote playbooks", detail: "Incident response" },
-      { id: "present", label: "Presented", detail: "To an industry stakeholder" },
+   points: [
+      "We ranked threats P0 to P3",
+      "We proposed a five-layer defense plan, mapped to NIST, ISO 27001, IEC 62443 and OWASP IoT",
+      "We wrote incident-response playbooks",
+      "We presented the plan to an industry stakeholder",
    ],
-   frameworks: ["NIST", "ISO 27001", "IEC 62443", "OWASP IoT"],
 };
 
 export const muna = {
@@ -50,10 +46,8 @@ export const service: ServiceEntry[] = [
       summary: linkNyc.summary,
       isTeamWork: true,
       points: [
-         "Six-week team project on the public Wi-Fi across 1,700+ kiosks",
-         "Ranked threats P0 to P3",
-         "Built a five-layer defense benchmarked against NIST, ISO 27001, IEC 62443 and OWASP IoT",
-         "Wrote incident-response playbooks and presented to an industry stakeholder",
+         "Six-week student team challenge on the public Wi-Fi across 1,700+ kiosks",
+         ...linkNyc.points,
       ],
    },
    {

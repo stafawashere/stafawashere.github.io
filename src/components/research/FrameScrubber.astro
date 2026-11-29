@@ -12,6 +12,7 @@ interface Props {
    label: string;
    valueText?: string | undefined;
    jumps?: ScrubJump[] | undefined;
+   jumpsLabel?: string | undefined;
    playLabel?: string | undefined;
    pauseLabel?: string | undefined;
    formatIndex?: ((index: number) => string) | undefined;
@@ -25,6 +26,7 @@ const {
    label,
    valueText,
    jumps = [],
+   jumpsLabel = label,
    playLabel,
    pauseLabel,
    formatIndex = (index: number) => String(index),
@@ -74,7 +76,6 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
             type="button"
             class="scrubber-play"
             data-scrubber-play
-            aria-pressed="false"
             data-play-label={playLabel}
             data-pause-label={pauseLabel}
          >
@@ -84,7 +85,7 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
          </button>
       )}
       {jumps.length > 0 && (
-         <div class="scrubber-jumps" role="group" aria-label={label}>
+         <div class="scrubber-jumps" role="group" aria-label={jumpsLabel}>
             {jumps.map((jump) => (
                <button
                   type="button"
@@ -208,7 +209,7 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
       left: 0;
       display: flex;
       justify-content: space-between;
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
@@ -265,16 +266,16 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
    }
 
    .scrubber-jump-index {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       opacity: 0.75;
    }
 
    .scrubber-play :global(.scrubber-pause-icon),
-   .scrubber-play[aria-pressed="true"] :global(.scrubber-play-icon) {
+   .scrubber-play[data-playing] :global(.scrubber-play-icon) {
       display: none;
    }
 
-   .scrubber-play[aria-pressed="true"] :global(.scrubber-pause-icon) {
+   .scrubber-play[data-playing] :global(.scrubber-pause-icon) {
       display: inline-block;
    }
 

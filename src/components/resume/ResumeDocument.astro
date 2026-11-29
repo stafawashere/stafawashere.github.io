@@ -56,8 +56,8 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
                            )}
                         </h3>
                         <p class="resume-period">
-                           {plainPeriod(item.period)}
-                           {item.meta && <span class="resume-meta"> | {item.meta}</span>}
+                           <span>{plainPeriod(item.period)}</span>
+                           {item.meta && <span class="resume-meta">{item.meta}</span>}
                         </p>
                      </div>
                      <ul class="resume-bullets">
@@ -115,7 +115,9 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
    .resume-contacts a,
    .resume-evidence a {
       color: var(--accent);
-      text-decoration-color: var(--rule-strong);
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      text-underline-offset: 0.18em;
    }
 
    .resume-section {
@@ -128,8 +130,6 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
       border-bottom: var(--hairline) solid var(--rule-strong);
       font-size: 0.875rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       color: var(--text);
    }
 
@@ -162,10 +162,17 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
    }
 
    .resume-period {
+      display: grid;
+      justify-items: end;
       font-size: var(--type-secondary);
+      line-height: 1.35;
       font-variant-numeric: tabular-nums;
       color: var(--text-muted);
       white-space: nowrap;
+   }
+
+   .resume-meta {
+      font-size: var(--type-data);
    }
 
    .resume-bullets {
@@ -207,6 +214,7 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
 
    @media (max-width: 479px) {
       .resume-period {
+         justify-items: start;
          white-space: normal;
       }
    }
@@ -279,6 +287,7 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
       .resume-period {
          font-size: 9pt;
          color: black;
+         line-height: 1.2;
       }
 
       .resume-bullets {
