@@ -4,7 +4,10 @@ export const roles: Role[] = [
    {
       title: "Programmer, Live Operations",
       org: "Merge Box · Roblox",
+      shortName: "Merge Box",
       period: "Feb 2024–Aug 2026",
+      start: "2024-02",
+      end: "2026-08",
       hoursPerWeek: 15,
       summary:
          "One of five developers on games with more than 78 million combined visits. I ran the weekly live update: debugging, patching exploits, adding gameplay mechanics and checking server performance.",
@@ -13,7 +16,10 @@ export const roles: Role[] = [
    {
       title: "Freelance Programmer",
       org: "Self-employed",
+      shortName: "Freelance",
       period: "2021–Aug 2026",
+      start: "2021",
+      end: "2026-08",
       hoursPerWeek: 6,
       summary:
          "REST APIs, custom Discord bots, marketplace tools and full Roblox games for more than 100 clients. I scoped each job and maintained it after launch.",
