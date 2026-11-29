@@ -23,7 +23,7 @@ export interface OpcodeRow {
 
 export const diskyCaseStudy = {
    kicker: "Case study · Network protocols",
-   title: "How Disky talks to Discord's Gateway.",
+   title: "How Disky talks to Discord's Gateway",
    lede: "Disky is a small Python client I wrote to study the protocol: what the official Discord client sends over the Gateway, without discord.py or any other wrapper. It opens the WebSocket itself, keeps it alive and turns every message into an event you can check.",
    why: "I built it because I wanted to see exactly what goes over the wire when the official client connects, instead of trusting a library to hide it.",
    gateway: "wss://gateway.discord.gg/?v=9&encoding=json",
@@ -183,32 +183,12 @@ export const eventHandling = {
    eventTypeCount: 57,
    opcodePropertyCount: 5,
    countNote:
-      "objects.py defines 62 properties: 57 for dispatch event names, from READY to MESSAGE_POLL_VOTE_REMOVE, and 5 for opcodes (HEARTBEAT, HEARTBEAT_DATA, HEARTBEAT_ACK, RECONNECT, INVALID_SESSION). The 57 claim matches the code.",
+      "objects.py defines 62 properties: 57 for dispatch event names, from READY to MESSAGE_POLL_VOTE_REMOVE, and 5 for opcodes (HEARTBEAT, HEARTBEAT_DATA, HEARTBEAT_ACK, RECONNECT, INVALID_SESSION).",
    matching:
       "Each event property checks whether its name appears inside the event type string. That keeps the code short, but a longer name also matches a shorter one inside it: MESSAGE_DELETE is true for MESSAGE_DELETE_BULK, and MESSAGE_REACTION_REMOVE is true for MESSAGE_REACTION_REMOVE_ALL.",
    callback:
       "Your code registers one async function with event_listener.set_callback. The session awaits it for every dispatch, and for READY only the first time.",
    source: { file: "objects.py", href: fileUrl("objects.py") },
-};
-
-export const apiExample = {
-   language: "python",
-   code: [
-      "from diskyv2 import Client",
-      "",
-      'client = Client(token="YOUR_TOKEN", log_to_console=True)',
-      "",
-      "async def on_event(event):",
-      "   if event.MESSAGE_CREATE:",
-      '      print(event.data["content"])',
-      "",
-      "client.event_listener.set_callback(on_event)",
-      "client.start()",
-   ].join("\n"),
-   caption: "Print every new message. Copied from the repository README, section Using it.",
-   source: { file: "README.md", href: `${repository}#using-it` },
-   install:
-      "The code imports itself as diskyv2, so the README clones it into a folder with that name.",
 };
 
 export const restCalls = [
