@@ -374,16 +374,16 @@ export const figureFrames: FigureFrame[] = [
 ];
 
 export const tocEntries: TocEntry[] = [
-   { id: "question", index: "§1", label: "Question" },
-   { id: "knobs", index: "§2", label: "Model controls" },
-   { id: "rules", index: "§3", label: "Experiment" },
-   { id: "scoreboard", index: "§4", label: "Results" },
-   { id: "finding", index: "§5", label: "Follow-up tests" },
-   { id: "limits", index: "§6", label: "Limits" },
+   { id: "question", index: "01", label: "Question" },
+   { id: "knobs", index: "02", label: "Model controls" },
+   { id: "rules", index: "03", label: "Experiment" },
+   { id: "scoreboard", index: "04", label: "Results" },
+   { id: "finding", index: "05", label: "Follow-up tests" },
+   { id: "limits", index: "06", label: "Limits" },
 ];
 
 export const questionSection = {
-   label: "§1 · Question",
+   label: "Question",
    title: "How do you turn down an expectation in Stable Diffusion?",
    paragraphs: [
       "The words “dirt road” tell the model what to expect. The photograph tells it where the wheel tracks run and where the branches cross. Carhart-Harris and Friston’s REBUS hypothesis proposes that psychedelics can loosen the influence of high-level beliefs. I borrowed that idea by keeping the caption fixed and turning down its guidance scale. A separate control sets how much of the photograph reaches each frame.",
@@ -392,7 +392,7 @@ export const questionSection = {
 };
 
 export const knobsSection = {
-   label: "§2 · Model controls",
+   label: "Model controls",
    title: "Five brain-inspired controls in the image model",
 };
 
@@ -430,7 +430,7 @@ export const knobs: Knob[] = [
 ];
 
 export const rulesSection = {
-   label: "§3 · Experiment",
+   label: "Experiment",
    title: "One road, one caption, three starting seeds",
 };
 
@@ -520,7 +520,7 @@ export const scoreTally = {
 };
 
 export const scoreboardSection = {
-   label: "§4 · Results",
+   label: "Results",
    title: `${scientificCount} scientific checks passed, ${implementationClause}`,
    paperQuote: "Of the six deliverable checks, return and implementation integrity passed.",
    paperSource: "The paper counts it this way",
@@ -529,7 +529,7 @@ export const scoreboardSection = {
 };
 
 export const findingSection = {
-   label: "§5 · Follow-up tests",
+   label: "Follow-up tests",
    title: "What happened when I added structure or motion?",
    paragraphs: [
       "The peak spacing ranged from 20.5 to 46.5 pixels across seeds, and even a flat gray input produced repeating texture. A separate log-polar warp failed to increase the expected measures of radial order on either the flat field or the forest road.",
@@ -551,7 +551,7 @@ export const findingSection = {
 };
 
 export const limitsSection = {
-   label: "§6 · Limits",
+   label: "Limits",
    statement: "The three-seed result comes from one photograph.",
    items: [
       "The aligned source photo was available at every frame. In the one jittered-input run, final fine-detail match dropped to 0.686.",

@@ -57,7 +57,10 @@ export const projects: Project[] = [
          { label: "Recorded runs", value: "3 seeds, 40 frames each" },
          { label: "Return test", value: "Passed at all 3 seeds" },
          { label: "Mean final pixel error", value: "0.0277" },
-         { label: "Pre-set checks passed", value: "2 of 6" },
+         {
+            label: "Pre-set checks",
+            value: "1 of 5 scientific checks passed, plus the implementation check",
+         },
          { label: "Preprint", value: "Zenodo, Nov 2026" },
       ],
       links: [
@@ -89,7 +92,6 @@ export const projects: Project[] = [
       evidence: [
          { label: "Findings reported", value: "6" },
          { label: "Patched before publication", value: "6 of 6" },
-         { label: "Time", value: "About 10\u00a0hrs/week" },
       ],
       links: [{ label: "Case study", href: "/work/allusion", kind: "case-study" }],
       url: "/work/allusion",
