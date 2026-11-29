@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { materialSpecs, pigments } from "@/components/system/content";
-import { figureFrames, rmseSeries } from "@/data/research";
+import { figureFrames, rmseSeries } from "@/data/research/study";
 
 // Vitest returns CSS imports empty, so the token file is read from disk.
 const tokensUrl = new URL("../src/styles/tokens.css", import.meta.url);

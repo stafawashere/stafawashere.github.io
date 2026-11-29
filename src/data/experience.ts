@@ -1,5 +1,5 @@
-import { family, linkNyc, muna } from "./service";
-import type { ChronologyLane, ExperienceEntry, Role, WeeklyLoad } from "./types";
+import { linkNyc } from "./service";
+import type { ChronologyLane, ExperienceEntry, Role } from "./types";
 
 export { family, linkNyc, muna } from "./service";
 export { schools, skills } from "./education";
@@ -147,27 +147,3 @@ export const roles: Role[] = legacyRoleOrder.map(({ id, shortName, highlight }) 
 
    return role;
 });
-
-export const HOURS_SCALE_MAX = 15;
-
-const timedWork: WeeklyLoad[] = experience.flatMap((entry) =>
-   entry.hoursPerWeek === undefined
-      ? []
-      : [
-           {
-              label: entry.org,
-              when: entry.period,
-              hours: entry.hoursPerWeek,
-              tone: "work" as const,
-           },
-        ],
-);
-
-const timedCare: WeeklyLoad[] = [family, muna].map((entry) => ({
-   label: entry.title,
-   when: entry.period,
-   hours: entry.hoursPerWeek,
-   tone: "care" as const,
-}));
-
-export const weeklyHours: WeeklyLoad[] = [...timedWork, ...timedCare];
