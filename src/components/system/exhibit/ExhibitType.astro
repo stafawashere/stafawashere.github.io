@@ -1,0 +1,101 @@
+---
+import NameDisplay from "@/components/identity/NameDisplay.astro";
+import { opening } from "@/data/about";
+import ExhibitSection from "./ExhibitSection.astro";
+import { exhibitSections, monoSample, typeSpecimens } from "../content";
+---
+
+<ExhibitSection id="type" {...exhibitSections.type}>
+   <div class="specimens">
+      {typeSpecimens.map((specimen) => (
+         <figure class:list={["specimen", `specimen-${specimen.sample}`]}>
+            <div class="specimen-sample">
+               {specimen.sample === "name" && (
+                  <NameDisplay as="p" layout="stacked" size="headline" />
+               )}
+               {specimen.sample === "serif" && <p class="serif-sample">{opening.headline}.</p>}
+               {specimen.sample === "mono" && <p class="mono-sample">{monoSample}</p>}
+            </div>
+            <figcaption>
+               <span class="specimen-family">{specimen.family}</span>
+               <span class="t-data">{specimen.weight}</span>
+               <span class="specimen-voice">{specimen.voice}</span>
+            </figcaption>
+         </figure>
+      ))}
+   </div>
+</ExhibitSection>
+
+<style>
+   .specimens {
+      display: grid;
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .specimen {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding-block: var(--space-5) var(--space-6);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .specimen:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+   }
+
+   .specimen-sample {
+      min-width: 0;
+      color: var(--text);
+   }
+
+   .serif-sample {
+      max-width: 18ch;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: var(--type-statement);
+      line-height: var(--lh-statement);
+      letter-spacing: var(--track-statement);
+      text-wrap: balance;
+   }
+
+   .mono-sample {
+      font-family: var(--font-mono);
+      font-size: var(--type-intro);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+   }
+
+   .specimen figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-1) var(--space-3);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .specimen-family {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .specimen-voice {
+      flex-basis: 100%;
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 1024px) {
+      .specimen {
+         grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+         column-gap: var(--grid-gap);
+         align-items: end;
+      }
+
+      .specimen figcaption {
+         display: grid;
+         padding-bottom: var(--space-2);
+      }
+   }
+</style>

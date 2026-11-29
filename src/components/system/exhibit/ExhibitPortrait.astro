@@ -1,0 +1,159 @@
+---
+import { Image } from "astro:assets";
+import portrait from "@/assets/images/portrait.webp";
+import { opening } from "@/data/about";
+import ExhibitSection from "./ExhibitSection.astro";
+import { exhibitSections, portraitSteps } from "../content";
+
+const [cutoutStep, plateStep, assemblyStep] = portraitSteps;
+const portraitSizes = "(max-width: 719px) 44vw, (max-width: 1023px) 30vw, 360px";
+---
+
+<ExhibitSection id="portrait" {...exhibitSections.portrait}>
+   <ol class="steps" role="list">
+      <li class="step step-cutout">
+         <div class="frame frame-cutout">
+            <Image
+               src={portrait}
+               alt={opening.portraitAlt}
+               widths={[320, 480, 720]}
+               sizes={portraitSizes}
+               loading="lazy"
+               class="cutout"
+            />
+         </div>
+         <p class="step-caption">
+            <span class="t-data">{cutoutStep?.step}</span>
+            <span class="step-name">{cutoutStep?.name}</span>
+            <span>{cutoutStep?.caption}</span>
+         </p>
+      </li>
+
+      <li class="step step-plate">
+         <div class="frame frame-plate" aria-hidden="true">
+            <div class="material-ceramic depth-raised plate">
+               <div class="aperture plate-aperture" data-cut>
+                  <div class="aperture-well"></div>
+               </div>
+            </div>
+         </div>
+         <p class="step-caption">
+            <span class="t-data">{plateStep?.step}</span>
+            <span class="step-name">{plateStep?.name}</span>
+            <span>{plateStep?.caption}</span>
+         </p>
+      </li>
+
+      <li class="step step-assembly">
+         <div class="frame frame-assembly">
+            <div class="material-ceramic depth-raised plate" aria-hidden="true">
+               <div class="aperture plate-aperture" data-cut>
+                  <div class="aperture-well"></div>
+               </div>
+            </div>
+            <Image
+               src={portrait}
+               alt=""
+               widths={[320, 480, 720]}
+               sizes={portraitSizes}
+               loading="lazy"
+               class="assembled raised-drop"
+            />
+         </div>
+         <p class="step-caption">
+            <span class="t-data">{assemblyStep?.step}</span>
+            <span class="step-name">{assemblyStep?.name}</span>
+            <span>{assemblyStep?.caption}</span>
+         </p>
+      </li>
+   </ol>
+</ExhibitSection>
+
+<style>
+   .steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6) var(--grid-gap);
+   }
+
+   .step {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3);
+   }
+
+   .step-assembly {
+      grid-column: 1 / -1;
+   }
+
+   .frame {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: var(--radius-control);
+      background: var(--surface-inset);
+   }
+
+   .frame-assembly {
+      aspect-ratio: 5 / 4;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .frame :global(img) {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 92%;
+      height: auto;
+      transform: translateX(-50%);
+   }
+
+   .frame-assembly :global(img) {
+      width: 66%;
+   }
+
+   .plate {
+      position: absolute;
+      inset: 18% 14% 0;
+      padding: 10%;
+   }
+
+   .frame-assembly .plate {
+      inset: 14% 22% 0;
+      padding: 7%;
+   }
+
+   .plate-aperture {
+      height: 100%;
+   }
+
+   .step-caption {
+      display: grid;
+      gap: var(--space-1);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .step-caption .t-data {
+      color: var(--text-muted);
+   }
+
+   .step-name {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   @media (min-width: 1024px) {
+      .steps {
+         grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 6fr);
+         align-items: end;
+      }
+
+      .step-assembly {
+         grid-column: auto;
+      }
+   }
+</style>

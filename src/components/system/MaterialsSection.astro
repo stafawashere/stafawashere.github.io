@@ -1,57 +1,73 @@
 ---
 import ConnectorEdge from "@/components/materials/ConnectorEdge.astro";
 import Trace from "@/components/materials/Trace.astro";
-import Button from "@/components/primitives/Button.astro";
 import SystemSection from "./SystemSection.astro";
-import { edgeChoice, lightRules, materialSpecs, sectionHeads } from "./content";
+import { depthLevels, edgeChoice, lightRules, materialSpecs, sectionHeads } from "./content";
+
+const flatMaterials = ["material-porcelain", "material-ceramic", "material-mineral"];
 ---
 
 <SystemSection id="materials" env="engineering" {...sectionHeads.materials}>
    <div class="specimens">
-      {materialSpecs.map((material) => (
-         <figure class="specimen">
-            <div class:list={["swatch", `swatch-${material.className}`]}>
-               {material.className === "material-graphite" && (
-                  <div class="material-graphite graphite-demo">
-                     <Trace
-                        width={240}
-                        height={120}
-                        from={[0, 92]}
-                        to={[240, 36]}
-                        lanes={3}
-                        layer="under"
-                        vias="none"
-                     />
-                     <ConnectorEdge pads={5} class="graphite-pads" />
-                  </div>
-               )}
-               {material.className === "material-titanium" && (
-                  <div class="material-titanium titanium-demo">
-                     <ConnectorEdge pads={7} />
-                  </div>
-               )}
-               {material.className === "material-glass" && (
-                  <div class="glass-demo">
-                     <Trace
-                        width={240}
-                        height={120}
-                        from={[0, 90]}
-                        to={[240, 30]}
-                        lanes={3}
-                        active
-                        vias="both"
-                     />
-                     <span class="material-glass glass-pane" />
-                  </div>
-               )}
-               {(material.className === "material-porcelain" ||
-                  material.className === "material-ceramic") && (
-                  <div class:list={[material.className, "flat-demo"]} />
-               )}
-            </div>
+      {materialSpecs.map((material) => {
+         const isFlat = flatMaterials.includes(material.className);
+
+         return (
+            <figure class="specimen">
+               <div class:list={["swatch", `swatch-${material.className}`]}>
+                  {material.className === "material-graphite" && (
+                     <div class="material-graphite grain graphite-demo">
+                        <Trace
+                           width={240}
+                           height={120}
+                           from={[0, 92]}
+                           to={[240, 36]}
+                           lanes={3}
+                           layer="under"
+                           vias="none"
+                        />
+                        <ConnectorEdge pads={5} class="graphite-pads" />
+                     </div>
+                  )}
+                  {material.className === "material-alloy" && (
+                     <div class="material-alloy alloy-demo">
+                        <ConnectorEdge pads={7} />
+                     </div>
+                  )}
+                  {material.className === "material-glass" && (
+                     <div class="glass-demo">
+                        <Trace
+                           width={240}
+                           height={120}
+                           from={[0, 90]}
+                           to={[240, 30]}
+                           lanes={3}
+                           active
+                           vias="both"
+                        />
+                        <span class="material-glass glass-pane" />
+                     </div>
+                  )}
+                  {isFlat && <div class:list={[material.className, "flat-demo"]} />}
+               </div>
+               <figcaption>
+                  <span class="specimen-name">{material.name}</span>
+                  <code class="t-data">.{material.className}</code>
+                  <span class="specimen-rule">{material.rule}</span>
+               </figcaption>
+            </figure>
+         );
+      })}
+   </div>
+
+   <div class="depths" data-env="editorial">
+      {depthLevels.map((level) => (
+         <figure class="depth">
+            <div class:list={[level.className, "depth-plate"]} />
             <figcaption>
-               <span class="specimen-name">{material.name}</span>
-               <span class="specimen-rule">{material.rule}</span>
+               <span class="specimen-name">{level.name}</span>
+               <code class="t-data">.{level.className}</code>
+               <span class="specimen-rule">{level.use}</span>
             </figcaption>
          </figure>
       ))}
@@ -63,10 +79,10 @@ import { edgeChoice, lightRules, materialSpecs, sectionHeads } from "./content";
             <path d="M4 4 54 39" />
             <path d="M46 38.5h8.5V30" />
          </svg>
-         <div class="raised light-plate">
+         <div class="depth-raised light-plate">
             <span>Raised</span>
          </div>
-         <div class="inset light-plate">
+         <div class="depth-engraved light-plate">
             <span class="t-data">Engraved</span>
          </div>
       </div>
@@ -75,14 +91,6 @@ import { edgeChoice, lightRules, materialSpecs, sectionHeads } from "./content";
             <li>{rule}</li>
          ))}
       </ul>
-   </div>
-
-   <div class="titanium-edge">
-      <Button href="#materials">Resume edge</Button>
-      <p>
-         The solid action sits on a 3px titanium edge, like a contact seated in its socket. Pressing
-         it shortens the edge by a pixel.
-      </p>
    </div>
 
    <p class="choice">{edgeChoice}</p>
@@ -124,7 +132,7 @@ import { edgeChoice, lightRules, materialSpecs, sectionHeads } from "./content";
       left: var(--space-5);
    }
 
-   .titanium-demo {
+   .alloy-demo {
       display: grid;
       place-content: center;
       justify-items: center;
@@ -205,12 +213,30 @@ import { edgeChoice, lightRules, materialSpecs, sectionHeads } from "./content";
       border-left: 2px solid var(--rule-strong);
    }
 
-   .titanium-edge {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-5);
-      color: var(--text-soft);
+   .depths {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6) var(--grid-gap);
+      padding: var(--space-6);
+      background: var(--surface);
+   }
+
+   .depth {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .depth-plate {
+      height: 5rem;
+      background: var(--surface);
+   }
+
+   .depth figcaption {
+      display: grid;
+      gap: var(--space-1);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
    }
 
    .choice {
@@ -225,17 +251,16 @@ import { edgeChoice, lightRules, materialSpecs, sectionHeads } from "./content";
    }
 
    @media (min-width: 1024px) {
+      .depths {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
       .specimens {
          grid-template-columns: repeat(6, minmax(0, 1fr));
       }
 
       .specimen {
          grid-column: span 2;
-      }
-
-      .specimen:nth-child(4),
-      .specimen:nth-child(5) {
-         grid-column: span 3;
       }
 
       .light {

@@ -15,6 +15,7 @@ export const ogRoutes = [
    "/about",
    "/resume",
    "/system",
+   "/system/reference",
    "/404",
 ] as const;
 

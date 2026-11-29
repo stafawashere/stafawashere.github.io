@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { env, label } = Astro.props;
-const variants = ["solid", "line", "quiet"] as const;
+const variants = ["solid", "ink", "line", "quiet"] as const;
 const states = [
    { label: "Default", state: undefined },
    { label: "Hover", state: "hover" },
@@ -48,13 +48,13 @@ const states = [
                {states.map((state) => (
                   <span>
                      <Button variant={variant} data-state={state.state}>
-                        Resume
+                        Résumé
                      </Button>
                   </span>
                ))}
                <span>
                   <Button variant={variant} disabled>
-                     Resume
+                     Résumé
                   </Button>
                </span>
             </>
@@ -65,7 +65,7 @@ const states = [
             Read the study
          </Button>
          <Button href="#components" variant="line" download>
-            Resume PDF
+            Résumé PDF
          </Button>
          <Button href="https://github.com/stafawashere" variant="quiet" external>
             GitHub
@@ -107,7 +107,7 @@ const states = [
          <p class="bench-title">DataValue</p>
          <div class="bench-row bench-baseline">
             {evidence[0] && <DataValue value={evidence[0].value} label={evidence[0].source} />}
-            <DataValue value="340" unit="ms" size="data" label="Signal" />
+            <DataValue value="300" unit="ms" size="data" label="Signal" />
             {evidence[2] && <DataValue value={evidence[2].value} size="headline" />}
          </div>
       </div>
