@@ -120,6 +120,7 @@ const format = (value: number) => formatValue(value, mirror.digits);
 
 <style>
    .lattice {
+      container: lattice / inline-size;
       display: grid;
       gap: var(--space-6);
       padding: var(--space-5);
@@ -242,6 +243,7 @@ const format = (value: number) => formatValue(value, mirror.digits);
 
    .lattice-image {
       position: relative;
+      min-width: 0;
       aspect-ratio: 1;
       overflow: hidden;
       box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
@@ -292,7 +294,27 @@ const format = (value: number) => formatValue(value, mirror.digits);
       }
    }
 
-   @media (min-width: 1280px) {
+   @container lattice (max-width: 30rem) {
+      .lattice-strip {
+         padding-top: calc(var(--space-6) + 1.4em);
+      }
+
+      .lattice-in .lattice-flag {
+         bottom: calc(100% + 1.4em);
+      }
+
+      .lattice-row {
+         grid-template-columns: minmax(0, 1fr);
+         gap: var(--space-1);
+      }
+
+      .lattice-axis,
+      .lattice-axis-label {
+         margin-left: 0;
+      }
+   }
+
+   @container lattice (min-width: 34rem) {
       .lattice-tiles {
          grid-template-columns: repeat(8, minmax(0, 1fr));
       }
