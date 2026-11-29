@@ -279,6 +279,7 @@ const templates = {
 .big{font-size:78px}`,
       body: `
 <ol class="ops">${disky.opcodes
+         .filter((row) => row.inDisky !== "Not implemented")
          .map(
             (row) =>
                `<li><span class="op">${row.opcode}</span><span>${escapeHtml(row.name)}</span><span class="dir">${row.direction === "client-to-gateway" ? "client &#8594; gateway" : "gateway &#8594; client"}</span></li>`,
