@@ -66,10 +66,14 @@ export interface SkillGroup {
    items: string[];
 }
 
+export type ContactGlyph = "mail" | "github" | "linkedin" | "orcid";
+
 export interface Contact {
    label: string;
    value: string;
    href: string;
+   glyph: ContactGlyph;
+   isPreferred?: boolean;
 }
 
 export interface RmseSample {
