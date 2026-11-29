@@ -2,6 +2,7 @@
 import Wordmark from "@/components/identity/Wordmark.astro";
 import Seam from "@/components/materials/Seam.astro";
 import { contacts, profile } from "@/data/profile";
+import { chromeCopy } from "@/data/site";
 import { currentItem, footerNav } from "./nav";
 
 type Environment = "editorial" | "engineering" | "research" | "human" | "project";
@@ -18,14 +19,14 @@ const isExternal = (href: string) => href.startsWith("http");
 ---
 
 <footer class="site-footer">
-   <Seam from={seamFrom} to="engineering" at={8} />
+   <Seam from={seamFrom} to="engineering" at={7} />
    <div class="footer-ground" data-env="engineering">
       <div class="wrap footer-grid">
          <a class="footer-id" href="/" aria-label={`${profile.name}, index`}>
             <Wordmark size="s" />
          </a>
 
-         <nav class="footer-nav" id="footer-nav" aria-label="Footer">
+         <nav class="footer-nav" id="footer-nav" aria-label={chromeCopy.footerNavLabel}>
             <ul role="list">
                {footerNav.map((item) => (
                   <li>
@@ -41,7 +42,7 @@ const isExternal = (href: string) => href.startsWith("http");
             </ul>
          </nav>
 
-         <ul class="footer-contacts" role="list" aria-label="Contact">
+         <ul class="footer-contacts" role="list" aria-label={chromeCopy.contactLabel}>
             {contacts.map((contact) => (
                <li>
                   <span class="footer-contact-label">{contact.label}</span>
@@ -75,7 +76,7 @@ const isExternal = (href: string) => href.startsWith("http");
    .footer-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-6) var(--grid-gap);
+      gap: var(--space-5) var(--grid-gap);
    }
 
    .footer-id {
@@ -95,13 +96,14 @@ const isExternal = (href: string) => href.startsWith("http");
 
    .footer-nav ul {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, max-content));
-      column-gap: var(--space-7);
+      grid-template-columns: repeat(3, minmax(0, max-content));
+      column-gap: var(--space-6);
    }
 
    .footer-link {
       display: inline-flex;
       align-items: center;
+      min-width: 44px;
       min-height: 44px;
       color: var(--text);
       font-size: var(--type-secondary);
@@ -166,6 +168,11 @@ const isExternal = (href: string) => href.startsWith("http");
 
       .footer-nav {
          grid-column: 5 / 8;
+      }
+
+      .footer-nav ul {
+         grid-template-columns: repeat(2, minmax(0, max-content));
+         column-gap: var(--space-7);
       }
 
       .footer-contacts {
