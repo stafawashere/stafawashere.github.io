@@ -1,0 +1,107 @@
+---
+import Icon from "@/components/primitives/Icon.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import { outsideCopy } from "@/data/home";
+---
+
+<section class="outside" data-env="human" aria-labelledby="outside-title">
+   <div class="outside-fade" data-env="editorial" aria-hidden="true"></div>
+   <div class="outside-fade outside-fade-end" data-env="editorial" aria-hidden="true"></div>
+   <div class="wrap outside-grid">
+      <Kicker class="outside-kicker">{outsideCopy.kicker}</Kicker>
+      <h2 class="outside-title" id="outside-title">
+         {outsideCopy.title}
+      </h2>
+      <div class="outside-body">
+         <p class="outside-lede">{outsideCopy.lede}</p>
+         <a class="link outside-link" href={outsideCopy.actionHref}>
+            {outsideCopy.action}
+            <Icon name="arrow-right" size={18} />
+         </a>
+      </div>
+   </div>
+</section>
+
+<style>
+   .outside {
+      --warm-fade: clamp(2.5rem, 0.5rem + 7vw, 7rem);
+      position: relative;
+      isolation: isolate;
+      padding-block: calc(var(--warm-fade) + var(--space-5)) calc(var(--warm-fade) + var(--space-4));
+      background: var(--surface);
+   }
+
+   .outside-fade {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: -1;
+      height: var(--warm-fade);
+      background: linear-gradient(to bottom, var(--surface), transparent);
+   }
+
+   .outside-fade-end {
+      inset: auto 0 0;
+      background: linear-gradient(to top, var(--surface), transparent);
+   }
+
+   .outside-grid {
+      display: grid;
+      gap: var(--space-4);
+      padding-bottom: var(--space-6);
+   }
+
+   .outside-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(4rem, 2rem + 8vw, 9rem);
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      color: var(--text);
+   }
+
+   .outside-body {
+      display: grid;
+      gap: var(--space-4);
+      justify-items: start;
+   }
+
+   .outside-lede {
+      max-width: 38ch;
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text-soft);
+   }
+
+   .outside-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      font-weight: 500;
+   }
+
+   @media (min-width: 1024px) {
+      .outside-grid {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         grid-template-areas:
+            "kicker kicker"
+            "title body";
+         column-gap: calc(var(--grid-gap) * 2);
+         align-items: end;
+      }
+
+      .outside-grid :global(.outside-kicker) {
+         grid-area: kicker;
+      }
+
+      .outside-title {
+         grid-area: title;
+      }
+
+      .outside-body {
+         grid-area: body;
+         padding-bottom: 0.6rem;
+      }
+   }
+</style>
