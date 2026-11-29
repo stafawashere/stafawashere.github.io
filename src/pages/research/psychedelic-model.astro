@@ -12,12 +12,13 @@ import CitationPanel from "@/components/research/CitationPanel.astro";
 import ControlSchedule from "@/components/research/ControlSchedule.astro";
 import ExperimentViewer from "@/components/research/ExperimentViewer.astro";
 import FrameTable, { type FrameColumn } from "@/components/research/FrameTable.astro";
-import FrameTriptych from "@/components/research/FrameTriptych.astro";
+import FrameTrio from "@/components/research/FrameTrio.astro";
 import LatticeFigure from "@/components/research/LatticeFigure.astro";
 import LimitationBlock from "@/components/research/LimitationBlock.astro";
 import MethodBlock from "@/components/research/MethodBlock.astro";
 import OutcomeMatrix from "@/components/research/OutcomeMatrix.astro";
 import QuantPlot from "@/components/research/QuantPlot.astro";
+import StudyStatement from "@/components/research/StudyStatement.astro";
 import StudyToc from "@/components/research/StudyToc.astro";
 import WideOpenDetails from "@/components/research/WideOpenDetails.astro";
 import { profile } from "@/data/profile";
@@ -47,6 +48,8 @@ import {
    citation,
    figureFrames,
    findingSection,
+   hypothesis,
+   interpretations,
    knobs,
    knobsSection,
    limitsSection,
@@ -90,6 +93,8 @@ const scoreRows = scoreboard.map((check) => ({
    verdict: check.verdict,
    apart: check.kind === "implementation",
 }));
+const scientificChecks = scoreboard.filter((check) => check.kind === "science");
+const implementationChecks = scoreboard.filter((check) => check.kind === "implementation");
 
 const rmse = metricLabel("rmse");
 const detail = metricLabel("detail");
@@ -149,12 +154,9 @@ const curveMarkers = [
 
 const authorNames = citation.authors.map((author) => `${author.given} ${author.family}`).join(", ");
 const firstAuthor = citation.authors[0];
+const authorHref = firstAuthor?.orcid ? `https://orcid.org/${firstAuthor.orcid}` : undefined;
 const citationMeta = [
-   {
-      label: studyCopy.authors,
-      value: authorNames,
-      href: firstAuthor?.orcid ? `https://orcid.org/${firstAuthor.orcid}` : undefined,
-   },
+   { label: studyCopy.authors, value: authorNames, href: authorHref },
    { label: studyCopy.published, value: citation.datePublished },
    { label: "DOI", value: citation.doi, href: citation.doiUrl },
    {
@@ -165,6 +167,7 @@ const citationMeta = [
    { label: studyCopy.license, value: citation.paperLicense.name, href: citation.paperLicense.url },
 ];
 
+const labels = studyCopy.statementLabels;
 const repositoryName = runSource.repository.split("/").at(-1) ?? runSource.repository;
 const structuredData = studyStructuredData(crumbs);
 ---
@@ -176,10 +179,13 @@ const structuredData = studyStructuredData(crumbs);
    structuredData={structuredData}
 >
    <div class="study" data-study>
-      <header class="study-title" data-env="editorial">
-         <div class="wrap study-title-grid">
-            <div class="study-crumbs">
+      <header class="front" data-env="editorial">
+         <div class="wrap front-grid">
+            <div class="front-bar">
                <Breadcrumbs items={crumbs} />
+            </div>
+
+            <div class="front-mode">
                <ViewToggle
                   name="mode"
                   label={studyCopy.modeLabel}
@@ -192,73 +198,86 @@ const structuredData = studyStructuredData(crumbs);
                />
             </div>
 
-            <div class="study-heading">
+            <div class="front-title">
                <Kicker>{studyCopy.kicker}</Kicker>
-               <h1 class="study-h1">{citation.title}</h1>
+               <h1 class="front-h1">{citation.title}</h1>
             </div>
 
-            <div class="study-intro">
-               <p class="lede">{researchPage.lede}</p>
-               <dl class="study-meta">
-                  <div>
-                     <dt>{studyCopy.authors}</dt>
-                     <dd>{authorNames}</dd>
-                  </div>
-                  <div>
-                     <dt>{studyCopy.published}</dt>
-                     <dd class="mono">{citation.datePublished}</dd>
-                  </div>
-                  <div>
-                     <dt>DOI</dt>
-                     <dd class="mono">
-                        <a class="link identifier tap-target" href={citation.doiUrl}>
-                           {citation.doi}
-                        </a>
-                     </dd>
-                  </div>
-               </dl>
-               <div class="study-actions">
-                  <Button href={study.paperUrl} external icon="arrow-up-right">
-                     {studyCopy.readPaper}
-                  </Button>
-                  <Button href={study.sourceUrl} external variant="line" icon="github">
-                     {studyCopy.source}
-                  </Button>
-               </div>
-            </div>
+            <p class="front-byline">
+               {authorHref ? (
+                  <a class="link tap-target" href={authorHref}>
+                     {authorNames}
+                  </a>
+               ) : (
+                  authorNames
+               )}
+               <span aria-hidden="true">·</span>
+               <time class="mono" datetime={citation.datePublished}>
+                  {citation.datePublished}
+               </time>
+               <span aria-hidden="true">·</span>
+               <a class="link mono tap-target" href={citation.doiUrl}>
+                  DOI {citation.doi}
+               </a>
+            </p>
 
-            <div class="study-verdict">
-               <OutcomeMatrix
-                  class="study-verdict-tally"
-                  caption={scoreboardSection.title}
-                  columns={[]}
-                  rows={scoreRows}
-                  headerLabel={studyCopy.checkLabel}
-                  verdictLabel={studyCopy.verdictLabel}
-                  tally
-                  tallyLabel={scoreTally.text}
-               />
-               <ul class="study-outcomes" role="list">
+            <FrameTrio
+               class="front-trio"
+               id={figureId(figures.triptych)}
+               number={figures.triptych}
+               caption={studyCopy.figureTriptych}
+               frames={figureFrames}
+               seed={triptychSeed}
+               roles={studyCopy.frameRoles}
+               instrumentHref={path}
+            />
+
+            <section class="front-outcome" aria-labelledby="outcome-title">
+               <h2 class="front-tally" id="outcome-title">
+                  <span class="front-cells" aria-hidden="true">
+                     {scientificChecks.map((check) => (
+                        <span class="front-cell" data-verdict={check.verdict} />
+                     ))}
+                     {implementationChecks.map((check) => (
+                        <span class="front-cell front-cell-apart" data-verdict={check.verdict} />
+                     ))}
+                  </span>
+                  <span class="front-tally-text">{scoreboardSection.title}</span>
+               </h2>
+               <ul class="front-verdicts" role="list">
                   {outcomes.map((outcome) => (
                      <li data-status={outcome.status}>
-                        <span class="study-outcome-status">
-                           <span class="study-outcome-glyph" aria-hidden="true" />
+                        <span class="front-verdict-status">
+                           <span class="front-verdict-glyph" aria-hidden="true" />
                            {outcome.status === "pass" ? studyCopy.passLabel : studyCopy.missLabel}
                         </span>
-                        <span class="study-outcome-verdict">{outcome.verdict}</span>
-                        <span class="study-outcome-text">{outcome.text}</span>
+                        <span class="front-verdict">{outcome.verdict}</span>
                      </li>
                   ))}
                </ul>
-               <a class="link tap-target study-verdict-link" href="#scoreboard">
+               <a class="link tap-target front-checks" href="#scoreboard">
                   {studyCopy.verdictLink}
                </a>
+            </section>
+
+            <div class="front-actions">
+               <Button href="#instrument" icon="arrow-down" class="front-explore">
+                  {studyCopy.explore}
+               </Button>
+               <Button href={study.paperUrl} external variant="line">
+                  {studyCopy.readPaper}
+               </Button>
+               <Button href={study.sourceUrl} external variant="line" icon="github">
+                  {studyCopy.source}
+               </Button>
             </div>
+
+            <p class="lede front-lede">{researchPage.lede}</p>
          </div>
       </header>
 
       <div class="study-instrument">
-         <ExperimentViewer />
+         <ExperimentViewer pagePath={path} />
       </div>
 
       <div class="study-article" data-env="editorial">
@@ -276,25 +295,19 @@ const structuredData = studyStructuredData(crumbs);
                   {questionSection.paragraphs.map((paragraph) => (
                      <p class="study-p">{paragraph}</p>
                   ))}
+                  <StudyStatement
+                     kind="hypothesis"
+                     label={labels.hypothesis}
+                     source={`${studyCopy.statementSource}, ${hypothesis.source}`}
+                  >
+                     <p>{hypothesis.text}</p>
+                  </StudyStatement>
                   <p class="study-p study-figref">
                      <a class="link" href={`#${figureId(figures.triptych)}`}>
                         {figureRef(figures.triptych)}
                      </a>{" "}
                      {studyCopy.figRefTriptych}
                   </p>
-                  <Figure
-                     class="study-wide"
-                     id={figureId(figures.triptych)}
-                     number={figures.triptych}
-                     caption={studyCopy.figureTriptych}
-                  >
-                     <FrameTriptych
-                        frames={figureFrames}
-                        seed={triptychSeed}
-                        instrumentHref={path}
-                        linkLabel={studyCopy.instrumentLink}
-                     />
-                  </Figure>
                   <aside class="study-note">
                      <p class="study-note-label">{sideNotes[0]?.label}</p>
                      <p>{sideNotes[0]?.text}</p>
@@ -306,12 +319,6 @@ const structuredData = studyStructuredData(crumbs);
                   <h2 class="study-h2" id="knobs-title">
                      {knobsSection.title}
                   </h2>
-                  <p class="study-p study-figref">
-                     <a class="link" href={`#${figureId(figures.schedule)}`}>
-                        {figureRef(figures.schedule)}
-                     </a>{" "}
-                     {studyCopy.figRefSchedule}
-                  </p>
                   <Figure
                      class="study-wide"
                      id={figureId(figures.schedule)}
@@ -335,7 +342,6 @@ const structuredData = studyStructuredData(crumbs);
                   </h2>
                   <p class="study-p">{study.method}</p>
                   <MethodBlock steps={rules} label={rulesSection.title} />
-                  <h3 class="study-h3">{studyCopy.scoringTitle}</h3>
                   <WideOpenDetails class="study-wide" summary={studyCopy.scoringShow}>
                      <MethodBlock
                         steps={methodology}
@@ -350,29 +356,24 @@ const structuredData = studyStructuredData(crumbs);
                   <h2 class="study-h2" id="scoreboard-title">
                      {scoreboardSection.title}
                   </h2>
-                  <OutcomeMatrix
-                     class="study-wide"
-                     caption={scoreboardSection.title}
-                     columns={[studyCopy.resultLabel, studyCopy.criterionLabel]}
-                     rows={scoreRows}
-                     headerLabel={studyCopy.checkLabel}
-                     verdictLabel={studyCopy.verdictLabel}
-                     passLabel={studyCopy.passLabel}
-                     missLabel={studyCopy.missLabel}
-                     tally
-                     tallyLabel={scoreTally.text}
-                  />
+                  <StudyStatement kind="observation" label={labels.observation} class="study-wide">
+                     <OutcomeMatrix
+                        caption={scoreboardSection.title}
+                        columns={[studyCopy.resultLabel, studyCopy.criterionLabel]}
+                        rows={scoreRows}
+                        headerLabel={studyCopy.checkLabel}
+                        verdictLabel={studyCopy.verdictLabel}
+                        passLabel={studyCopy.passLabel}
+                        missLabel={studyCopy.missLabel}
+                        tally
+                        tallyLabel={scoreTally.text}
+                     />
+                  </StudyStatement>
                   <p class="study-p study-scorenote">{scoreboardSection.implementationNote}</p>
                   <blockquote class="study-quote">
                      <p>{scoreboardSection.paperQuote}</p>
                      <footer>{scoreboardSection.paperSource}</footer>
                   </blockquote>
-                  <p class="study-p study-figref">
-                     <a class="link" href={`#${figureId(figures.curves)}`}>
-                        {figureRef(figures.curves)}
-                     </a>{" "}
-                     {studyCopy.figRefCurves}
-                  </p>
                   <Figure
                      class="study-wide"
                      id={figureId(figures.curves)}
@@ -408,8 +409,8 @@ const structuredData = studyStructuredData(crumbs);
                         </a>
                      </Fragment>
                   </Figure>
-                  <h3 class="study-h3">{studyCopy.returnTable}</h3>
                   <WideOpenDetails summary={studyCopy.returnShow}>
+                     <h3 class="study-h3">{studyCopy.returnTable}</h3>
                      <OutcomeMatrix
                         caption={studyCopy.returnTable}
                         columns={[studyCopy.returnFinalRmse, studyCopy.returnFinalDetail]}
@@ -444,12 +445,6 @@ const structuredData = studyStructuredData(crumbs);
                         </div>
                      ))}
                   </dl>
-                  <p class="study-p study-figref">
-                     <a class="link" href={`#${figureId(figures.lattice)}`}>
-                        {figureRef(figures.lattice)}
-                     </a>{" "}
-                     {studyCopy.figRefLattice}
-                  </p>
                   <Figure
                      class="study-wide"
                      id={figureId(figures.lattice)}
@@ -474,6 +469,15 @@ const structuredData = studyStructuredData(crumbs);
                         </a>
                      </Fragment>
                   </Figure>
+                  <StudyStatement
+                     kind="interpretation"
+                     label={labels.interpretation}
+                     source={studyCopy.statementSource}
+                  >
+                     {interpretations.map((statement) => (
+                        <p>{statement.text}</p>
+                     ))}
+                  </StudyStatement>
                </section>
 
                <section class="study-section" id="limits" aria-labelledby="limits-title">
@@ -482,7 +486,7 @@ const structuredData = studyStructuredData(crumbs);
                   </h2>
                   <LimitationBlock
                      class="study-wide"
-                     label={limitsSection.label}
+                     label={labels.limitation}
                      statement={limitsSection.statement}
                      items={limitsSection.items}
                   />
@@ -501,7 +505,13 @@ const structuredData = studyStructuredData(crumbs);
                         <li>
                            <details class="study-question-details" data-open-wide>
                               <summary class="study-question">
-                                 <span>{item.question}</span>
+                                 <span class="study-question-mark" aria-hidden="true">
+                                    ?
+                                 </span>
+                                 <span class="study-question-text">
+                                    <span class="visually-hidden">{labels.question}: </span>
+                                    {item.question}
+                                 </span>
                                  <span class="study-question-glyph" aria-hidden="true" />
                               </summary>
                               <p class="study-p">{item.context}</p>
@@ -549,51 +559,49 @@ const structuredData = studyStructuredData(crumbs);
                      </a>
                      .
                   </p>
-                  <WideOpenDetails class="study-wide" summary={studyCopy.tablesShow}>
-                     <div class="study-disclosures">
-                        <Disclosure summary={studyCopy.notesTitle}>
-                           <dl class="study-fields">
-                              {Object.entries(fieldNotes).map(([key, note]) => (
-                                 <div>
-                                    <dt class="mono">{key}</dt>
-                                    <dd>
-                                       {note.formula && <span class="mono">{note.formula}</span>}
-                                       {note.note && <span>{note.note}</span>}
-                                       {note.source && (
-                                          <span class="study-field-source">{note.source}</span>
-                                       )}
-                                    </dd>
-                                 </div>
-                              ))}
-                           </dl>
+                  <div class="study-disclosures study-wide">
+                     <Disclosure summary={studyCopy.notesTitle}>
+                        <dl class="study-fields">
+                           {Object.entries(fieldNotes).map(([key, note]) => (
+                              <div>
+                                 <dt class="mono">{key}</dt>
+                                 <dd>
+                                    {note.formula && <span class="mono">{note.formula}</span>}
+                                    {note.note && <span>{note.note}</span>}
+                                    {note.source && (
+                                       <span class="study-field-source">{note.source}</span>
+                                    )}
+                                 </dd>
+                              </div>
+                           ))}
+                        </dl>
+                     </Disclosure>
+                     {scheduleIsShared && (
+                        <Disclosure summary={studyCopy.scheduleTableSummary}>
+                           <FrameTable
+                              caption={studyCopy.scheduleTableSummary}
+                              columns={scheduleColumns}
+                              rows={firstFrames}
+                              highlight={highlightFrames}
+                              derivedMark="*"
+                           />
+                           <p class="study-small">* {studyCopy.derivedMark}</p>
                         </Disclosure>
-                        {scheduleIsShared && (
-                           <Disclosure summary={studyCopy.scheduleTableSummary}>
-                              <FrameTable
-                                 caption={studyCopy.scheduleTableSummary}
-                                 columns={scheduleColumns}
-                                 rows={firstFrames}
-                                 highlight={highlightFrames}
-                                 derivedMark="*"
-                              />
-                              <p class="study-small">* {studyCopy.derivedMark}</p>
-                           </Disclosure>
-                        )}
-                        {runs.map((run) => (
-                           <Disclosure summary={`${seedTableSummary} ${run.seed}`}>
-                              <FrameTable
-                                 caption={`${seedTableSummary} ${run.seed}`}
-                                 columns={seedColumns}
-                                 rows={run.frames}
-                                 seed={run.seed}
-                                 highlight={highlightFrames}
-                                 derivedMark="*"
-                              />
-                              <p class="study-small">* {studyCopy.derivedMark}</p>
-                           </Disclosure>
-                        ))}
-                     </div>
-                  </WideOpenDetails>
+                     )}
+                     {runs.map((run) => (
+                        <Disclosure summary={`${seedTableSummary} ${run.seed}`}>
+                           <FrameTable
+                              caption={`${seedTableSummary} ${run.seed}`}
+                              columns={seedColumns}
+                              rows={run.frames}
+                              seed={run.seed}
+                              highlight={highlightFrames}
+                              derivedMark="*"
+                           />
+                           <p class="study-small">* {studyCopy.derivedMark}</p>
+                        </Disclosure>
+                     ))}
+                  </div>
                </section>
 
                <section class="study-section" id="cite" aria-labelledby="cite-title">
@@ -688,114 +696,140 @@ const structuredData = studyStructuredData(crumbs);
 </script>
 
 <style>
-   .study-title {
-      padding-block: var(--space-4) var(--space-8);
+   .front {
+      padding-block: var(--space-4) var(--space-7);
       background: var(--surface);
    }
 
-   .study-title-grid {
+   .front-grid {
       display: grid;
-      gap: var(--space-6);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+         "bar"
+         "title"
+         "trio"
+         "outcome"
+         "byline"
+         "actions"
+         "mode"
+         "lede";
+      gap: var(--space-5);
    }
 
-   .study-crumbs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
+   .front-bar {
+      grid-area: bar;
+      align-self: center;
+      min-width: 0;
    }
 
-   @media (forced-colors: active) {
-      .study-crumbs :global(.view-toggle-input:checked + .view-toggle-face) {
-         forced-color-adjust: none;
-         background: Highlight;
-         color: HighlightText;
-      }
+   .front-mode {
+      grid-area: mode;
+      min-width: 0;
    }
 
-   .study-heading {
+   .front-title {
+      grid-area: title;
       display: grid;
-      gap: var(--space-4);
+      align-content: start;
+      gap: var(--space-3);
    }
 
-   .study-h1 {
-      max-width: 18ch;
+   .front-h1 {
+      max-width: 17ch;
       font-family: var(--font-serif);
       font-size: var(--type-headline);
       font-weight: 400;
       line-height: 1.02;
       letter-spacing: -0.01em;
+      text-wrap: balance;
    }
 
-   .study-intro {
-      display: grid;
-      align-content: start;
-      gap: var(--space-5);
-   }
-
-   .study-meta {
+   .front-byline {
+      grid-area: byline;
+      align-items: center;
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-3) var(--space-6);
-      margin: 0;
-   }
-
-   .study-meta div {
-      display: grid;
-      gap: var(--space-1);
-   }
-
-   .study-meta dt {
-      font-size: var(--type-data);
-      color: var(--text-muted);
-   }
-
-   .study-meta dd {
-      margin: 0;
+      gap: 0.15rem 0.5rem;
       font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .front-byline .mono {
+      font-size: var(--type-data);
+   }
+
+   .front-byline a.mono {
+      overflow-wrap: anywhere;
+   }
+
+   .study :global(.front-trio) {
+      grid-area: trio;
+   }
+
+   .front-outcome {
+      grid-area: outcome;
+      display: grid;
+      gap: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 2px solid var(--text);
+   }
+
+   .front-tally {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3) var(--space-4);
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      font-weight: 400;
+      line-height: 1.15;
       color: var(--text);
    }
 
-   .study-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
+   .front-tally-text {
+      flex: 1 1 16rem;
+      text-wrap: balance;
    }
 
-   .study-verdict {
+   .front-cells {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+   }
+
+   .front-cell {
+      width: 18px;
+      height: 18px;
+      box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+   }
+
+   .front-cell[data-verdict="pass"] {
+      background: var(--selection);
+      box-shadow: none;
+   }
+
+   .front-cell-apart {
+      width: 12px;
+      height: 12px;
+      margin-left: var(--space-2);
+   }
+
+   .front-verdicts {
       display: grid;
-      gap: var(--space-5);
-      padding-top: var(--space-5);
-      border-top: var(--hairline) solid var(--rule-strong);
-   }
-
-   .study-verdict :global(.outcomes-scroll) {
-      display: none;
-   }
-
-   .study-verdict-link {
-      justify-self: start;
-      font-size: var(--type-secondary);
-   }
-
-   .study-outcomes {
-      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-4);
       margin: 0;
       padding: 0;
       list-style: none;
    }
 
-   .study-outcomes li {
+   .front-verdicts li {
       display: grid;
       align-content: start;
-      gap: var(--space-2);
-      padding-top: var(--space-3);
-      border-top: var(--hairline) solid var(--rule);
+      gap: var(--space-1);
    }
 
-   .study-outcome-status {
+   .front-verdict-status {
       display: inline-flex;
       align-items: center;
       gap: var(--space-2);
@@ -804,55 +838,43 @@ const structuredData = studyStructuredData(crumbs);
       color: var(--text-muted);
    }
 
-   .study-outcome-glyph {
+   .front-verdict-glyph {
       width: 10px;
       height: 10px;
-      box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+      box-shadow: inset 0 0 0 1.5px var(--text-muted);
    }
 
-   .study-outcomes li[data-status="pass"] .study-outcome-status {
+   .front-verdicts li[data-status="pass"] .front-verdict-status {
       color: var(--accent);
    }
 
-   .study-outcomes li[data-status="pass"] .study-outcome-glyph {
-      background: var(--signal);
+   .front-verdicts li[data-status="pass"] .front-verdict-glyph {
+      background: var(--selection);
       box-shadow: none;
    }
 
-   .study-outcome-verdict {
+   .front-verdict {
       font-family: var(--font-serif);
-      font-size: var(--type-intro);
-      line-height: 1.1;
+      font-size: var(--type-project);
+      line-height: 1.05;
       color: var(--text);
    }
 
-   .study-scorenote {
+   .front-checks {
+      justify-self: start;
       font-size: var(--type-secondary);
    }
 
-   .study-quote {
-      display: grid;
-      gap: var(--space-1);
-      margin: 0;
-      padding-left: var(--space-4);
-      border-left: 2px solid var(--rule-strong);
+   .front-actions {
+      grid-area: actions;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: start;
+      gap: var(--space-3);
    }
 
-   .study-quote p {
-      font-family: var(--font-serif);
-      font-size: var(--type-intro);
-      line-height: var(--lh-intro);
-      color: var(--text);
-   }
-
-   .study-quote footer {
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
-   }
-
-   .study-outcome-text {
-      font-size: var(--type-secondary);
-      color: var(--text-soft);
+   .front-lede {
+      grid-area: lede;
    }
 
    .study-article {
@@ -902,14 +924,15 @@ const structuredData = studyStructuredData(crumbs);
    .study-h2 {
       margin-top: calc(var(--space-2) * -1);
       font-family: var(--font-serif);
-      font-size: var(--type-statement);
+      font-size: var(--type-section);
       font-weight: 400;
-      line-height: var(--lh-statement);
-      letter-spacing: var(--track-statement);
+      line-height: var(--lh-section);
+      letter-spacing: var(--track-section);
+      text-wrap: balance;
    }
 
    .study-h3 {
-      margin-top: var(--space-4);
+      margin-bottom: var(--space-4);
       font-size: var(--type-body);
       font-weight: 600;
    }
@@ -943,6 +966,30 @@ const structuredData = studyStructuredData(crumbs);
    .study-note-label {
       font-weight: 600;
       color: var(--text);
+   }
+
+   .study-scorenote {
+      font-size: var(--type-secondary);
+   }
+
+   .study-quote {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--rule-strong);
+   }
+
+   .study-quote p {
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .study-quote footer {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
    }
 
    .study-curves {
@@ -1024,18 +1071,20 @@ const structuredData = studyStructuredData(crumbs);
 
    .study-questions {
       display: grid;
-      gap: var(--space-5);
       margin: 0;
       padding: 0;
       list-style: none;
-      counter-reset: question;
    }
 
    .study-questions li {
       display: grid;
       gap: var(--space-2);
-      padding-top: var(--space-4);
+      padding-block: var(--space-3);
       border-top: var(--hairline) solid var(--rule);
+   }
+
+   .study-questions li:last-child {
+      border-bottom: var(--hairline) solid var(--rule);
    }
 
    .study-question-details {
@@ -1043,9 +1092,13 @@ const structuredData = studyStructuredData(crumbs);
       gap: var(--space-2);
    }
 
+   .study-question-details > :not(summary) {
+      padding-left: calc(28px + var(--space-4));
+   }
+
    .study-question {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
       align-items: baseline;
       gap: var(--space-4);
       min-height: 44px;
@@ -1063,6 +1116,19 @@ const structuredData = studyStructuredData(crumbs);
 
    .study-question:hover {
       color: var(--accent);
+   }
+
+   .study-question-mark {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 50%;
+      font-family: var(--font-sans);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+      transform: translateY(0.2em);
    }
 
    .study-question-glyph {
@@ -1149,6 +1215,7 @@ const structuredData = studyStructuredData(crumbs);
       gap: var(--space-4);
       margin: 0;
       padding-left: 1.5em;
+      font-size: var(--type-secondary);
       color: var(--text-soft);
    }
 
@@ -1158,15 +1225,13 @@ const structuredData = studyStructuredData(crumbs);
 
    .study-reference-use {
       margin-top: var(--space-1);
-      font-size: var(--type-secondary);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
-   .study:has(input[name="mode"][value="read"]:checked) .study-instrument {
-      display: none;
-   }
-
-   .study:has(input[name="mode"][value="read"]:checked) .study-instrument-link {
+   .study:has(input[name="mode"][value="read"]:checked) .study-instrument,
+   .study:has(input[name="mode"][value="read"]:checked) .study-instrument-link,
+   .study:has(input[name="mode"][value="read"]:checked) :global(.front-explore) {
       display: none;
    }
 
@@ -1175,7 +1240,7 @@ const structuredData = studyStructuredData(crumbs);
    }
 
    .study:has(input[name="mode"][value="read"]:checked) .study-body {
-      --text-column: minmax(0, 42rem);
+      --text-column: minmax(0, 68ch);
    }
 
    .study:has(input[name="mode"][value="read"]:checked) .study-p {
@@ -1183,34 +1248,52 @@ const structuredData = studyStructuredData(crumbs);
       line-height: 1.7;
    }
 
-   @media (max-width: 719px) {
-      .study-title-grid {
-         gap: var(--space-5);
+   .study:has(input[name="mode"][value="read"]:checked) .study-article {
+      padding-top: var(--space-7);
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   @media (max-width: 479px) {
+      .front-verdicts {
+         gap: var(--space-3);
       }
 
-      .study-verdict {
+      .front-verdict {
+         font-size: 1.25rem;
+      }
+
+      .front-actions :global(.button) {
+         flex: 1 1 auto;
+         justify-content: center;
+      }
+   }
+
+   @media (max-width: 719px) {
+      .front-grid {
          gap: var(--space-4);
       }
 
-      .study-outcomes li {
-         grid-template-columns: auto minmax(0, 1fr);
-         align-items: baseline;
-         column-gap: var(--space-3);
-      }
-
-      .study-outcome-text {
-         grid-column: 1 / -1;
+      .front-outcome {
+         gap: var(--space-3);
       }
 
       .study-body {
          row-gap: var(--space-7);
       }
 
-      .study-questions {
-         gap: var(--space-4);
-      }
       .study-question {
+         grid-template-columns: 24px minmax(0, 1fr) auto;
+         gap: var(--space-3);
          font-size: 1.25rem;
+      }
+
+      .study-question-mark {
+         width: 24px;
+         height: 24px;
+      }
+
+      .study-question-details > :not(summary) {
+         padding-left: calc(24px + var(--space-3));
       }
 
       .study-section {
@@ -1219,31 +1302,65 @@ const structuredData = studyStructuredData(crumbs);
    }
 
    @media (min-width: 720px) {
-      .study-outcomes {
-         grid-template-columns: repeat(3, minmax(0, 1fr));
-         grid-template-rows: auto auto 1fr;
-         gap: var(--space-2) var(--space-5);
+      .front-grid {
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+         grid-template-areas:
+            "bar mode"
+            "title title"
+            "byline byline"
+            "trio trio"
+            "outcome outcome"
+            "actions lede";
+         column-gap: var(--space-6);
       }
 
-      .study-outcomes li {
-         grid-row: span 3;
-         grid-template-rows: subgrid;
+      .front-outcome {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         align-items: start;
+         column-gap: var(--space-6);
+      }
+
+      .front-mode {
+         justify-self: end;
+      }
+
+      .front-checks {
+         grid-column: 1;
+         grid-row: 2;
+         align-self: start;
+      }
+
+      .front-verdicts {
+         grid-column: 2;
+         grid-row: 1 / span 2;
       }
    }
 
    @media (min-width: 1024px) {
-      .study-title-grid {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      .front-grid {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+         grid-template-rows: auto auto auto auto 1fr auto;
+         grid-template-areas:
+            "bar mode"
+            "title trio"
+            "byline trio"
+            "lede trio"
+            "actions trio"
+            "outcome outcome";
          column-gap: var(--space-7);
+         row-gap: var(--space-5);
       }
 
-      .study-crumbs,
-      .study-verdict {
-         grid-column: 1 / -1;
+      .front-title {
+         padding-top: var(--space-4);
       }
 
-      .study-intro {
-         padding-top: var(--space-7);
+      .front-h1 {
+         font-size: clamp(3rem, 1rem + 3.6vw, 4.5rem);
+      }
+
+      .front-actions {
+         align-self: end;
       }
 
       .study-article-grid {
@@ -1281,7 +1398,7 @@ const structuredData = studyStructuredData(crumbs);
    @media (max-width: 1023px) {
       .study-rail {
          position: sticky;
-         top: 60px;
+         top: 56px;
          z-index: 4;
          margin-inline: calc(var(--gutter) * -1);
          padding: var(--space-1) var(--gutter);
