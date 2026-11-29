@@ -1,15 +1,10 @@
 ---
 import { evidence } from "@/data/profile";
 import SystemSection from "./SystemSection.astro";
-import { compositionPatterns } from "./content";
+import { compositionPatterns, sectionHeads } from "./content";
 ---
 
-<SystemSection
-   id="composition"
-   kicker="Composition"
-   title="Six patterns instead of a card"
-   lede="Each section declares one pattern. A grid of equal cards is not one of them."
->
+<SystemSection id="composition" {...sectionHeads.composition}>
    <ol class="patterns" role="list">
       {compositionPatterns.map((pattern) => (
          <li class="pattern">

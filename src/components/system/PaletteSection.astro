@@ -1,14 +1,9 @@
 ---
 import SystemSection from "./SystemSection.astro";
-import { paletteNotes, pigments } from "./content";
+import { paletteNotes, pigments, sectionHeads } from "./content";
 ---
 
-<SystemSection
-   id="palette"
-   kicker="Palette"
-   title="Ten pigments, one job each"
-   lede="Pigments are raw values. Components never read them directly. They read the semantic tokens that each environment binds."
->
+<SystemSection id="palette" {...sectionHeads.palette}>
    <ol class="pigments" role="list">
       {pigments.map((pigment) => (
          <li class="pigment">

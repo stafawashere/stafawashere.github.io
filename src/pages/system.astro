@@ -12,7 +12,7 @@ import MotionSection from "@/components/system/MotionSection.astro";
 import PaletteSection from "@/components/system/PaletteSection.astro";
 import SignalSection from "@/components/system/SignalSection.astro";
 import TypeSection from "@/components/system/TypeSection.astro";
-import { sectionIndex, systemPage } from "@/components/system/content";
+import { sectionIndex, systemChrome, systemPage } from "@/components/system/content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { trailFor } from "@/lib/breadcrumbs";
 import { systemStructuredData } from "@/lib/structured-data";
@@ -27,23 +27,23 @@ const crumbs = trailFor("/system");
 >
    <header class="wrap system-head">
       <Breadcrumbs items={crumbs} />
-      <div class="comp-split system-split" data-ratio="58-42">
+      <div class="comp-split system-split">
          <div class="system-title">
             <h1 class="t-headline">{systemPage.heading}</h1>
             <p class="t-statement">{systemPage.statement}</p>
          </div>
          <div class="system-intro">
             <p>{systemPage.intro}</p>
-            <p class="t-secondary">{systemPage.revision}</p>
          </div>
       </div>
-      <nav class="system-index" aria-label="On this page">
+      <nav class="system-index" aria-label={systemChrome.indexLabel}>
          <ol role="list">
             {sectionIndex.map((section) => (
                <li>
                   <a href={`#${section.id}`}>{section.label}</a>
                </li>
             ))}
+            <li class="system-index-revision">{systemPage.revision}</li>
          </ol>
       </nav>
    </header>
@@ -95,7 +95,7 @@ const crumbs = trailFor("/system");
 
    .system-index ol {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       margin: 0;
       padding: 0;
       border-top: var(--hairline) solid var(--rule-strong);
@@ -118,5 +118,30 @@ const crumbs = trailFor("/system");
 
    .system-index a:hover {
       color: var(--accent);
+   }
+
+   .system-index a,
+   .system-index-revision {
+      padding-right: var(--space-4);
+   }
+
+   .system-index-revision {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   @media (min-width: 720px) {
+      .system-index ol {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .system-index ol {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
    }
 </style>

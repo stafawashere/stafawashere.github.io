@@ -1,6 +1,7 @@
 ---
 import Chamfer from "@/components/materials/Chamfer.astro";
 import SystemSection from "./SystemSection.astro";
+import { sectionHeads } from "./content";
 
 const sizes = [
    { size: "s", px: 8, use: "Buttons, tags, small pads" },
@@ -11,12 +12,7 @@ const sizes = [
 const corners = ["tr", "tl", "br", "tr-bl"] as const;
 ---
 
-<SystemSection
-   id="geometry"
-   kicker="Chamfer and seams"
-   title="One corner, three sizes"
-   lede="A 45 degree cut, top right by default. A seam is the same cut at section scale: the next material rises with a chamfered step on a grid column, lit along its top edge."
->
+<SystemSection id="geometry" {...sectionHeads.geometry}>
    <div class="sizes">
       {sizes.map((item) => (
          <figure class="size">

@@ -6,16 +6,10 @@ import Via from "@/components/materials/Via.astro";
 import Icon from "@/components/primitives/Icon.astro";
 import { iconNames } from "@/components/primitives/icons";
 import SystemSection from "./SystemSection.astro";
-import { graphicsVocabulary } from "./content";
+import { graphicsVocabulary, sectionHeads } from "./content";
 ---
 
-<SystemSection
-   id="graphics"
-   env="research"
-   kicker="Graphics vocabulary"
-   title="Circuit geometry only where it states a relationship"
-   lede="Every graphic is original SVG. A trace means this connects to that; a via means it ends or changes layer. Nothing is drawn for texture."
->
+<SystemSection id="graphics" env="research" {...sectionHeads.graphics}>
    <div class="board">
       <figure class="cell cell-wide">
          <Trace width={480} height={120} from={[8, 96]} to={[472, 24]} vias="both" />
@@ -23,7 +17,7 @@ import { graphicsVocabulary } from "./content";
       </figure>
       <figure class="cell cell-wide">
          <Trace width={480} height={120} from={[8, 96]} to={[472, 24]} lanes={3} active />
-         <figcaption>Bus with active centre lane</figcaption>
+         <figcaption>Bus with active center lane</figcaption>
       </figure>
       <figure class="cell">
          <div class="vias">

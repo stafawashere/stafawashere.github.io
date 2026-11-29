@@ -1,17 +1,23 @@
 ---
+import ViewToggle from "@/components/primitives/ViewToggle.astro";
 import ComponentBench from "./ComponentBench.astro";
 import SystemSection from "./SystemSection.astro";
+import { sectionHeads, systemChrome } from "./content";
+
+const [porcelain, obsidian] = systemChrome.benchGrounds;
 ---
 
-<SystemSection
-   id="components"
-   kicker="Components"
-   title="Every primitive, every state"
-   lede="Hover, focus and pressed states are pinned here with data-state so they can be compared without a pointer. The same set is repeated on the research ground."
->
+<SystemSection id="components" {...sectionHeads.components}>
    <div class="benches">
-      <ComponentBench env="editorial" label="On Porcelain" />
-      <ComponentBench env="research" label="On Obsidian" />
+      <ViewToggle
+         name="bench-ground"
+         label={systemChrome.benchToggleLabel}
+         options={systemChrome.benchGrounds}
+         syncUrl={false}
+         class="bench-toggle"
+      />
+      <ComponentBench env="editorial" label={porcelain?.label ?? ""} />
+      <ComponentBench env="research" label={obsidian?.label ?? ""} />
    </div>
 </SystemSection>
 
@@ -21,7 +27,19 @@ import SystemSection from "./SystemSection.astro";
       gap: var(--grid-gap);
    }
 
+   .benches > :global(.bench-toggle) {
+      justify-self: start;
+   }
+
    .benches > :global(.bench[data-env="editorial"]) {
       box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .benches:not(:has(input[value="research"]:checked)) > :global(.bench[data-env="research"]) {
+      display: none;
+   }
+
+   .benches:has(input[value="research"]:checked) > :global(.bench[data-env="editorial"]) {
+      display: none;
    }
 </style>
