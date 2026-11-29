@@ -53,17 +53,23 @@ export const hero = {
       "I work on network protocols, game security and computational experiments on perception.",
    place: "New York",
    classYear: "Class of 2027",
+   portraitAlt:
+      "Portrait of Mahfuj Mustafa: curly dark hair, black rectangular glasses, black blazer over a white open-collar shirt.",
    primaryAction: { label: "Explore work", href: "/work" },
-   secondaryAction: { label: "Resume", href: "/resume" },
+   secondaryAction: { label: "Résumé", href: "/resume" },
 };
 
 export interface LedgerFigure extends LedgerEntry {
    identifier?: { prefix: string; value: string; href: string };
+   shortLabel: string;
+   scope: string;
 }
 
 export const evidenceLedger: LedgerFigure[] = [
    {
       id: "E.01",
+      shortLabel: "Published study",
+      scope: "My own research",
       source: "Psychedelic Vision Study",
       value: "1 preprint",
       label: "Published study, my own research",
@@ -76,6 +82,8 @@ export const evidenceLedger: LedgerFigure[] = [
    },
    {
       id: "E.02",
+      shortLabel: "Combined team game visits",
+      scope: "One of five developers",
       source: "Merge Box",
       value: "78M+",
       label: "Combined game visits, a team result",
@@ -87,6 +95,8 @@ export const evidenceLedger: LedgerFigure[] = [
    },
    {
       id: "E.03",
+      shortLabel: "Freelance clients",
+      scope: "My own work, since 2021",
       source: "Freelance",
       value: "100+",
       label: "Freelance clients, my own work",
@@ -98,6 +108,8 @@ export const evidenceLedger: LedgerFigure[] = [
    },
    {
       id: "E.04",
+      shortLabel: "Security findings",
+      scope: "Reported and patched before publication",
       source: "Allusion",
       value: "6 of 6",
       label: "Security findings, my own research",
