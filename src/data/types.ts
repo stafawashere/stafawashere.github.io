@@ -18,7 +18,10 @@ export interface EvidenceFigure {
 export interface Finding {
    id: string;
    title: string;
+   claim: string;
+   flow: "toServer" | "toClient";
    clientControl: string;
+   trusted: string;
    serverFix: string;
 }
 

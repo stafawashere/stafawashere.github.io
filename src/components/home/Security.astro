@@ -1,168 +1,675 @@
 ---
-import SectionHeading from "@/components/ui/SectionHeading.astro";
+import SectionLabel from "@/components/ui/SectionLabel.astro";
 import { allusion, findings } from "@/data/security";
 ---
 
-<section id="security" class="wrap security">
-   <SectionHeading index="02" label="Security research" title={allusion.headline}>
-      <p class="context">
-         <span class="ss scope">
-            Allusion · {allusion.period} · ~{allusion.hoursPerWeek} hrs/week
-         </span>
-         {allusion.context}
-      </p>
-   </SectionHeading>
-
-   <div class="table signal-host">
-      <div class="row ss head" aria-hidden="true">
-         <span>No.</span>
-         <span>What the client controlled</span>
-         <span class="arrow"></span>
-         <span class="fix">Server-side fix I reported</span>
-      </div>
-      <ol class="rows">
-         {findings.map((finding) => (
-            <li class="row">
-               <span class="ss id">{finding.id}</span>
-               <div class="problem">
-                  <span class="title">{finding.title}</span>
-                  <span class="what">
-                     <span class="visually-hidden">What the client controlled: </span>
-                     {finding.clientControl}
-                  </span>
+<section id="security" class="security" data-view="after" aria-labelledby="security-title">
+   <div class="wrap inner">
+      <header class="top">
+         <div class="client-side">
+            <SectionLabel index="02" label="Security research" />
+            <h2 id="security-title" class="headline">
+               {allusion.headline}
+            </h2>
+         </div>
+         <div class="seam-cell" aria-hidden="true"></div>
+         <div class="server-side">
+            <p class="ss scope">
+               Allusion · {allusion.period} · ~{allusion.hoursPerWeek} hrs/week
+            </p>
+            <p class="context">{allusion.context}</p>
+            <div class="controls">
+               <div class="switch" role="group" aria-label="Show the server's behaviour" hidden>
+                  <button type="button" data-view="before" aria-pressed="false">
+                     Before the report
+                  </button>
+                  <button type="button" data-view="after" aria-pressed="true">
+                     After the patch
+                  </button>
                </div>
-               <svg class="arrow" viewBox="0 0 40 12" aria-hidden="true">
-                  <path d="M0 6H34" stroke="var(--violet-signal)" stroke-width="1.4" />
-                  <circle cx="36" cy="6" r="3" fill="var(--violet-signal)" />
-               </svg>
-               <span class="fix">
-                  <span class="visually-hidden">Server-side fix: </span>
-                  {finding.serverFix}
-               </span>
-            </li>
-         ))}
-      </ol>
-      <div class="footer">
-         <span class="ss">{allusion.disclosure}</span>
-         <a href={allusion.writeupUrl} class="tap writeup">
-            Read the write-up ↗
-         </a>
+               <p class="ss tally" aria-live="polite">
+                  <span class="when-before">0 of {findings.length} checked on the server</span>
+                  <span class="when-after">
+                     {findings.length} of {findings.length} checked on the server
+                  </span>
+               </p>
+            </div>
+         </div>
+      </header>
+
+      <div class="stage">
+         <div class="stage-bg" aria-hidden="true">
+            <div class="client-grain grain"></div>
+            <div class="boundary"></div>
+         </div>
+
+         <div class="lanes ss" aria-hidden="true">
+            <span class="lane client-lane">Client · what it told the server</span>
+            <span class="pill">Trust boundary</span>
+            <span class="lane server-lane">
+               <span class="when-before">Server · took it on trust</span>
+               <span class="when-after">Server · checks it now</span>
+            </span>
+         </div>
+
+         <ol class="trace">
+            {findings.map((finding, index) => (
+               <li class="exchange" data-flow={finding.flow} style={`--delay: ${index * 0.4}s`}>
+                  <div class="client">
+                     <span class="ss id">{finding.id}</span>
+                     <h3 class="title">{finding.title}</h3>
+                     <p class="claim serif">
+                        <span class="visually-hidden">The client effectively said: </span>
+                        {`“${finding.claim}”`}
+                     </p>
+                     <p class="how">{finding.clientControl}</p>
+                  </div>
+
+                  <div class="wire" aria-hidden="true">
+                     <svg viewBox="0 0 168 24" width="168" height="24">
+                        <line class="lead" x1="0" y1="12" x2="84" y2="12" />
+                        <line class="through" x1="84" y1="12" x2="160" y2="12" />
+                        <path class="head" d="M153 7 L161 12 L153 17" />
+                        <rect class="gate" x="78" y="6" width="12" height="12" />
+                        <circle class="packet" cx="6" cy="12" r="3.5" />
+                     </svg>
+                  </div>
+
+                  <div class="server">
+                     <div class="verdict when-before">
+                        <span class="ss stamp">Trusted</span>
+                        <p>{finding.trusted}</p>
+                     </div>
+                     <div class="verdict when-after">
+                        <span class="ss stamp">Patched · fix I reported</span>
+                        <p>{finding.serverFix}</p>
+                     </div>
+                  </div>
+               </li>
+            ))}
+         </ol>
+
+         <footer class="foot">
+            <p class="ss disclosure">{allusion.disclosure}</p>
+            <span class="seam-cell" aria-hidden="true"></span>
+            <a href={allusion.writeupUrl} class="tap writeup">
+               Read the write-up ↗
+            </a>
+         </footer>
       </div>
    </div>
 </section>
 
+<script>
+   const section = document.querySelector<HTMLElement>("#security");
+   const switchGroup = section?.querySelector<HTMLElement>(".switch");
+   const buttons = section?.querySelectorAll<HTMLButtonElement>(".switch button") ?? [];
+
+   if (section && switchGroup) {
+      switchGroup.hidden = false;
+
+      for (const button of buttons) {
+         button.addEventListener("click", () => {
+            const view = button.dataset.view ?? "after";
+            section.dataset.view = view;
+
+            for (const other of buttons) {
+               other.setAttribute("aria-pressed", String(other === button));
+            }
+         });
+      }
+
+      const observer = new IntersectionObserver(
+         (entries) =>
+            section.classList.toggle(
+               "live",
+               entries.some((entry) => entry.isIntersecting),
+            ),
+         { rootMargin: "0px 0px -15% 0px" },
+      );
+      observer.observe(section);
+   }
+</script>
+
 <style>
    .security {
+      --seam: 168px;
+      --client-rule: rgba(240, 237, 245, 0.12);
+
       position: relative;
       padding-top: 112px;
+      overflow: hidden;
    }
 
-   .context {
-      max-width: 40ch;
-      font-size: 16px;
-      line-height: 1.55;
-      color: var(--ink);
+   .stage {
+      position: relative;
+      isolation: isolate;
+      padding: 40px 0;
+   }
+
+   .stage-bg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      z-index: -1;
+      width: 100vw;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--graphite) 50%, var(--ceramic) 50%);
+   }
+
+   .client-grain {
+      position: absolute;
+      inset: 0 50% 0 0;
+      pointer-events: none;
+   }
+
+   .boundary {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(50% - 1px);
+      width: 2px;
+      background: repeating-linear-gradient(
+         180deg,
+         var(--violet-signal) 0 6px,
+         transparent 6px 12px
+      );
+      opacity: 0.55;
+   }
+
+   .inner {
+      position: relative;
+   }
+
+   .top,
+   .lanes,
+   .exchange,
+   .foot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--seam) minmax(0, 1fr);
+   }
+
+   .top {
+      align-items: end;
+      padding-bottom: 72px;
+   }
+
+   .client-side {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-right: 32px;
+   }
+
+   .headline {
+      max-width: 13ch;
+      color: var(--graphite);
+      font-size: 60px;
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      font-weight: 600;
+   }
+
+   .server-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 32px;
    }
 
    .scope {
-      display: block;
-      margin-bottom: 6px;
       font-size: 11px;
       color: var(--graphite);
    }
 
-   .rows {
+   .context {
+      max-width: 34ch;
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--ink);
+   }
+
+   .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+      margin-top: 18px;
+   }
+
+   .tally {
+      display: grid;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+   }
+
+   .tally > span {
+      grid-area: 1 / 1;
+   }
+
+   .switch {
+      display: inline-flex;
+      padding: 3px;
+      border: 1px solid var(--graphite);
+   }
+
+   .switch[hidden] {
+      display: none;
+   }
+
+   .switch button {
+      min-height: 40px;
+      padding: 0 16px;
+      border: 0;
+      background: transparent;
+      color: var(--graphite);
+      font: 500 14px/1 var(--font-sans);
+      cursor: pointer;
+      transition:
+         background-color var(--dur-fast) ease,
+         color var(--dur-fast) ease;
+   }
+
+   .switch button[aria-pressed="true"] {
+      background: var(--graphite);
+      color: var(--on-dark);
+   }
+
+   .switch button[aria-pressed="false"]:hover {
+      background: var(--substrate);
+   }
+
+   .lanes {
+      align-items: center;
+      padding-bottom: 14px;
+      font-size: 10px;
+   }
+
+   .client-lane {
+      color: var(--on-dark-muted);
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--on-dark);
+   }
+
+   .server-lane {
+      display: grid;
+      padding-bottom: 12px;
+      padding-left: 32px;
+      color: var(--ink-muted);
+      border-bottom: 1.5px solid var(--graphite);
+   }
+
+   .client-lane {
+      padding-right: 32px;
+   }
+
+   .pill {
+      justify-self: center;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      background: var(--ceramic);
+      border: 1px solid var(--violet-signal);
+      color: var(--violet-link);
+      white-space: nowrap;
+      font-size: 9.5px;
+   }
+
+   .server-lane > span,
+   .tally > span,
+   .server > .verdict {
+      grid-area: 1 / 1;
+      transition:
+         opacity var(--dur-signal) var(--ease-signal),
+         transform var(--dur-signal) var(--ease-signal);
+   }
+
+   [data-view="after"] .when-before,
+   [data-view="before"] .when-after {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+   }
+
+   .trace {
       margin: 0;
       padding: 0;
       list-style: none;
    }
 
-   .row {
-      display: grid;
-      grid-template-columns: 44px minmax(0, 1.1fr) 40px minmax(0, 1fr);
-      column-gap: 16px;
-      align-items: start;
-      padding: 18px 0;
-      border-bottom: 1px solid var(--titanium);
+   .exchange {
+      align-items: stretch;
    }
 
-   .head {
-      padding: 0 0 12px;
-      font-size: 10px;
-      color: var(--ink-muted);
-      border-bottom: 1.5px solid var(--graphite);
+   .client {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 26px 32px 28px 0;
+      border-bottom: 1px solid var(--client-rule);
    }
 
    .id {
-      padding-top: 3px;
       font-size: 11px;
-      color: var(--violet-link);
-   }
-
-   .problem {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      color: var(--violet-mist);
    }
 
    .title {
+      margin: 0;
+      color: var(--on-dark);
       font-size: 18px;
       font-weight: 600;
       letter-spacing: -0.01em;
    }
 
-   .what {
+   .claim {
+      margin: 6px 0 4px;
+      color: var(--violet-mist);
+      font-size: 30px;
+      font-style: italic;
+      line-height: 1.1;
+   }
+
+   .how {
+      max-width: 46ch;
+      color: var(--on-dark-muted);
       font-size: 14px;
       line-height: 1.5;
-      color: var(--ink);
    }
 
-   svg.arrow {
-      width: 40px;
-      height: 12px;
-      margin-top: 7px;
-   }
-
-   .row > .fix {
-      font-size: 15px;
-      line-height: 1.5;
-   }
-
-   .head > .fix {
-      font-size: 10px;
-   }
-
-   .footer {
+   .wire {
       display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      padding-top: 18px;
-      font-size: 11px;
-      color: var(--ink);
+      align-items: center;
    }
 
-   .footer .ss {
+   .wire svg {
+      display: block;
+      overflow: visible;
+   }
+
+   [data-flow="toClient"] .wire svg {
+      transform: scaleX(-1);
+   }
+
+   .lead,
+   .through {
+      stroke: var(--violet-signal);
+      stroke-width: 1.5;
+   }
+
+   .head {
+      fill: none;
+      stroke: var(--violet-signal);
+      stroke-width: 1.5;
+   }
+
+   .gate {
+      fill: var(--ceramic);
+      stroke: var(--violet-link);
+      stroke-width: 1.5;
+   }
+
+   .packet {
+      fill: var(--violet-glow);
+      stroke: var(--violet-link);
+      stroke-width: 1;
+   }
+
+   .head,
+   .gate,
+   .through {
+      transition: opacity var(--dur-signal) var(--ease-signal);
+   }
+
+   [data-view="after"] .head {
+      opacity: 0;
+   }
+
+   [data-view="after"] .through {
+      stroke: var(--rule);
+      stroke-dasharray: 3 4;
+   }
+
+   [data-view="before"] .gate {
+      opacity: 0;
+   }
+
+   .live .packet {
+      animation: 2.6s var(--ease-signal) var(--delay) infinite;
+   }
+
+   .live[data-view="before"] .packet {
+      animation-name: pass-through;
+   }
+
+   .live[data-view="after"] .packet {
+      animation-name: stopped-at-gate;
+   }
+
+   @keyframes pass-through {
+      0% {
+         transform: translateX(0);
+         opacity: 0;
+      }
+
+      10% {
+         opacity: 1;
+      }
+
+      70% {
+         transform: translateX(148px);
+         opacity: 1;
+      }
+
+      85%,
+      100% {
+         transform: translateX(148px);
+         opacity: 0;
+      }
+   }
+
+   @keyframes stopped-at-gate {
+      0% {
+         transform: translateX(0);
+         opacity: 0;
+      }
+
+      10% {
+         opacity: 1;
+      }
+
+      45% {
+         transform: translateX(66px);
+         opacity: 1;
+      }
+
+      60%,
+      100% {
+         transform: translateX(66px) scale(0.2);
+         opacity: 0;
+      }
+   }
+
+   .server {
+      display: grid;
+      align-items: center;
+      padding: 26px 0 28px 32px;
+      border-bottom: 1px solid var(--titanium);
+   }
+
+   .verdict {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+   }
+
+   .verdict p {
+      max-width: 40ch;
+      color: var(--graphite);
+      font-size: 17px;
+      line-height: 1.45;
+   }
+
+   .stamp {
+      font-size: 10px;
+      color: var(--violet-link);
+   }
+
+   .when-before .stamp {
+      align-self: flex-start;
+      padding: 3px 6px;
+      border: 1px solid var(--violet-link);
+   }
+
+   .foot {
+      align-items: center;
+      padding-top: 22px;
+   }
+
+   .disclosure {
+      max-width: 52ch;
+      padding-right: 32px;
+      color: var(--on-dark-muted);
       font-size: 11px;
+      line-height: 1.6;
    }
 
    .writeup {
+      justify-self: end;
       font-size: 15px;
       font-weight: 600;
    }
 
-   @media (max-width: 700px) {
-      .row {
-         grid-template-columns: 32px minmax(0, 1fr);
-         row-gap: 8px;
+   @media (max-width: 1024px) {
+      .security {
+         --seam: 120px;
       }
 
-      .row > .fix {
-         grid-column: 2;
+      .headline {
+         font-size: 46px;
       }
 
-      .arrow {
+      .wire svg {
+         width: 120px;
+      }
+   }
+
+   @media (max-width: 860px) {
+      .security {
+         padding-top: 88px;
+      }
+
+      .stage {
+         padding-top: 0;
+      }
+
+      .stage-bg,
+      .lanes,
+      .seam-cell {
          display: none;
+      }
+
+      .top,
+      .exchange,
+      .foot {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .top {
+         padding-bottom: 40px;
+      }
+
+      .client-side {
+         margin-bottom: 28px;
+         padding-right: 0;
+      }
+
+      .headline {
+         font-size: 40px;
+      }
+
+      .server-side {
+         padding-left: 0;
+      }
+
+      .switch {
+         flex: 1 1 100%;
+      }
+
+      .switch button {
+         flex: 1;
+         padding: 0 10px;
+      }
+
+      .exchange {
+         margin-bottom: 16px;
+      }
+
+      .client {
+         padding: 22px 20px 24px;
+         background: var(--graphite);
+         border-bottom: 0;
+      }
+
+      .claim {
+         font-size: 26px;
+      }
+
+      .wire {
+         position: relative;
+         height: 28px;
+         margin-left: 26px;
+      }
+
+      .wire svg {
+         display: none;
+      }
+
+      .wire::before {
+         content: "";
+         position: absolute;
+         top: 0;
+         bottom: 0;
+         left: 5px;
+         width: 1.5px;
+         background: var(--violet-signal);
+      }
+
+      .wire::after {
+         content: "";
+         position: absolute;
+         top: 8px;
+         left: 0;
+         width: 12px;
+         height: 12px;
+         border: 1.5px solid var(--violet-link);
+         background: var(--ceramic);
+         transition: opacity var(--dur-signal) var(--ease-signal);
+      }
+
+      [data-view="before"] .wire::after {
+         opacity: 0;
+      }
+
+      .server {
+         padding: 20px;
+         border: 1px solid var(--titanium);
+         background: rgba(255, 255, 255, 0.35);
+      }
+
+      .foot {
+         gap: 8px;
+         padding-top: 16px;
+         padding-bottom: 24px;
+      }
+
+      .disclosure {
+         padding-right: 0;
+         color: var(--ink);
+      }
+
+      .writeup {
+         justify-self: start;
       }
    }
 </style>
