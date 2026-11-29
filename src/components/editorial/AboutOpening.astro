@@ -27,13 +27,17 @@ const chapters = [
             <Image
                src={portrait}
                alt={opening.portraitAlt}
-               widths={[420, 640, 900]}
-               sizes="(min-width: 1024px) 38vw, 70vw"
+               widths={[640, 900]}
+               sizes="(min-width: 1024px) 760px, 640px"
                loading="eager"
                fetchpriority="high"
                class="portrait-image"
             />
          </div>
+      </figure>
+
+      <div class="opening-intro">
+         <p class="opening-standfirst">{opening.standfirst}</p>
          <dl class="opening-facts">
             {opening.facts.map((fact) => (
                <div>
@@ -42,9 +46,7 @@ const chapters = [
                </div>
             ))}
          </dl>
-      </figure>
-
-      <p class="opening-standfirst">{opening.standfirst}</p>
+      </div>
 
       <nav class="opening-chapters" aria-label={opening.chaptersLabel}>
          <ol role="list">
@@ -71,12 +73,12 @@ const chapters = [
    }
 
    .opening-grid {
+      --headline-size: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 7.5rem;
       grid-template-areas:
-         "words words"
-         "portrait portrait"
-         "standfirst standfirst"
+         "words portrait"
+         "intro intro"
          "chapters chapters";
       gap: var(--space-6) var(--grid-gap);
       padding-block: var(--space-6) var(--space-7);
@@ -85,59 +87,72 @@ const chapters = [
    .opening-words {
       grid-area: words;
       display: grid;
+      align-content: start;
       gap: var(--space-4);
    }
 
    .opening-headline {
-      max-width: 13ch;
+      max-width: 6.6em;
       font-family: var(--font-serif);
       font-style: italic;
       font-weight: 400;
-      font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);
+      font-size: var(--headline-size);
       line-height: 0.98;
       letter-spacing: -0.012em;
-      text-wrap: balance;
    }
 
    .opening-portrait {
       grid-area: portrait;
-      display: grid;
-      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
-      gap: var(--grid-gap);
-      align-items: end;
+      align-self: start;
       margin: 0;
    }
 
+   /* The slice: a narrow vertical cut through the face, from the hair to the collar. */
    .portrait-window {
       position: relative;
-      aspect-ratio: 4 / 5;
+      aspect-ratio: 9 / 22;
       overflow: hidden;
-      border-radius: var(--radius-soft);
+      border-radius: 999px 999px var(--radius-soft) var(--radius-soft);
       background:
-         radial-gradient(
-            120% 80% at 30% 18%,
-            color-mix(in srgb, var(--surface-raised) 80%, transparent),
-            transparent 62%
-         ),
+         radial-gradient(140% 70% at 30% 12%, var(--blush-lift) 0%, transparent 70%),
          var(--surface-inset);
       box-shadow:
          inset 1px 1px 0 var(--edge-highlight),
-         0 1px 0 var(--edge-highlight),
-         2px 10px 24px -14px var(--shadow-ambient);
+         1px 1px 0 color-mix(in srgb, var(--rule-strong) 40%, transparent),
+         4px 10px 22px -10px var(--shadow-ambient),
+         10px 26px 40px -22px var(--shadow-ambient);
    }
 
    .portrait-window :global(.portrait-image) {
       position: absolute;
-      top: 4%;
-      left: -25%;
-      width: 150%;
+      top: 1%;
+      left: -136%;
+      width: 380%;
       max-width: none;
       height: auto;
+      aspect-ratio: 900 / 891;
+   }
+
+   .opening-intro {
+      grid-area: intro;
+      display: grid;
+      gap: var(--space-5);
+      align-content: start;
+   }
+
+   .opening-standfirst {
+      max-width: 34ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text-soft);
    }
 
    .opening-facts {
       display: grid;
-      gap: var(--space-4);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4) var(--grid-gap);
+      max-width: 30rem;
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
    }
@@ -155,15 +170,6 @@ const chapters = [
 
    .opening-facts dd {
       margin: 0;
-   }
-
-   .opening-standfirst {
-      grid-area: standfirst;
-      max-width: 34ch;
-      font-family: var(--font-serif);
-      font-size: var(--type-intro);
-      line-height: var(--lh-intro);
-      color: var(--text-soft);
    }
 
    .opening-chapters {
@@ -210,29 +216,21 @@ const chapters = [
       color: var(--accent);
    }
 
+   @media (min-width: 560px) {
+      .opening-grid {
+         grid-template-columns: minmax(0, 1fr) 10rem;
+      }
+   }
+
    @media (min-width: 720px) {
       .opening-grid {
          grid-template-columns: repeat(12, minmax(0, 1fr));
          grid-template-areas:
-            "words words words words words words words portrait portrait portrait portrait portrait"
-            "standfirst standfirst standfirst standfirst standfirst standfirst standfirst portrait portrait portrait portrait portrait"
+            "words words words words words words words words words portrait portrait portrait"
+            "intro intro intro intro intro intro intro intro intro portrait portrait portrait"
             "chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters";
          grid-template-rows: auto 1fr auto;
-         padding-block: var(--space-7) var(--space-7);
-      }
-
-      .opening-words {
-         align-self: end;
-      }
-
-      .opening-portrait {
-         grid-template-columns: minmax(0, 1fr);
-         align-self: start;
-      }
-
-      .opening-facts {
-         grid-template-columns: repeat(2, minmax(0, 1fr));
-         column-gap: var(--grid-gap);
+         padding-block: var(--space-7);
       }
 
       .opening-chapters ol {
@@ -240,11 +238,27 @@ const chapters = [
       }
    }
 
+   @media (min-width: 1024px) {
+      .opening-headline {
+         max-width: 9.5em;
+      }
+
+      .opening-intro {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+         column-gap: var(--grid-gap);
+         align-items: end;
+      }
+
+      .opening-facts {
+         grid-template-columns: minmax(0, 1fr);
+      }
+   }
+
    @media (min-width: 1280px) {
       .opening-grid {
          grid-template-areas:
-            ". words words words words words words . portrait portrait portrait portrait"
-            ". standfirst standfirst standfirst standfirst standfirst standfirst . portrait portrait portrait portrait"
+            ". words words words words words words words words . portrait portrait"
+            ". intro intro intro intro intro intro intro intro . portrait portrait"
             "chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters";
          row-gap: var(--space-7);
       }

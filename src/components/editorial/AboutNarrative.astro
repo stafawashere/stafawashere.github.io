@@ -11,6 +11,7 @@ interface Props {
 const { narrative, leadStyle = "intro", anchors = {} } = Astro.props;
 const headingId = `${narrative.id}-title`;
 const hasLinks = narrative.links.length > 0;
+const isHuman = narrative.env === "human";
 ---
 
 <section
@@ -19,46 +20,67 @@ const hasLinks = narrative.links.length > 0;
    data-env={narrative.env}
    aria-labelledby={headingId}
 >
-   <div class="wrap narrative-grid">
-      <header class="narrative-head">
-         <p class="narrative-meta">
-            <span class="narrative-index">{narrative.index}</span>
-            {narrative.label}
-         </p>
-         <h2 id={headingId} class="narrative-title">
-            {narrative.title}
-         </h2>
-      </header>
+   <div class:list={["narrative-panel", { "narrative-panel-soft": isHuman }]}>
+      <div class="wrap narrative-grid">
+         <header class="narrative-head">
+            <p class="narrative-meta">
+               <span class="narrative-index">{narrative.index}</span>
+               {narrative.label}
+            </p>
+            <h2 id={headingId} class="narrative-title">
+               {narrative.title}
+            </h2>
+         </header>
 
-      <div class="narrative-body">
-         <p class:list={["narrative-lead", `narrative-lead-${leadStyle}`]}>{narrative.lead}</p>
-         {narrative.paragraphs.map((paragraph, index) => (
-            <p id={anchors[index]}>{paragraph}</p>
-         ))}
-      </div>
-
-      {hasLinks && (
-         <ul class="narrative-links" role="list">
-            {narrative.links.map((link) => (
-               <li>
-                  <a href={link.href}>
-                     <span class="narrative-link-label">
-                        {link.label}
-                        <Icon name="arrow-right" size={16} class="narrative-link-icon" />
-                     </span>
-                     <span class="narrative-link-note">{link.note}</span>
-                  </a>
-               </li>
+         <div class="narrative-body">
+            <p class:list={["narrative-lead", `narrative-lead-${leadStyle}`]}>{narrative.lead}</p>
+            {narrative.paragraphs.map((paragraph, index) => (
+               <p id={anchors[index]}>{paragraph}</p>
             ))}
-         </ul>
-      )}
+         </div>
+
+         <div class:list={["narrative-aside", { "narrative-aside-quote-only": !hasLinks }]}>
+            <p class="narrative-quote" aria-hidden="true">
+               {narrative.pullQuote}
+            </p>
+
+            {hasLinks && (
+               <ul class="narrative-links" role="list">
+                  {narrative.links.map((link) => (
+                     <li>
+                        <a href={link.href}>
+                           <span class="narrative-link-label">
+                              {link.label}
+                              <Icon name="arrow-right" size={16} class="narrative-link-icon" />
+                           </span>
+                           <span class="narrative-link-note">{link.note}</span>
+                        </a>
+                     </li>
+                  ))}
+               </ul>
+            )}
+         </div>
+      </div>
    </div>
 </section>
 
 <style>
    .narrative {
-      background: var(--surface);
+      background: var(--ivory-ceramic);
       color: var(--text);
+   }
+
+   .narrative-panel {
+      background: var(--surface);
+   }
+
+   /* Personal sections sit on a soft rose slab instead of a full-bleed band. */
+   .narrative-panel-soft {
+      margin-inline: clamp(0.5rem, 0.2rem + 1.5vw, 1.5rem);
+      border-radius: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         0 1px 0 color-mix(in srgb, var(--rule-strong) 30%, transparent);
    }
 
    .narrative-grid {
@@ -122,6 +144,20 @@ const hasLinks = narrative.links.length > 0;
       letter-spacing: -0.01em;
    }
 
+   .narrative-aside {
+      display: grid;
+      align-content: start;
+      gap: var(--space-7);
+   }
+
+   .narrative-quote {
+      display: none;
+   }
+
+   .narrative-aside-quote-only {
+      display: none;
+   }
+
    .narrative-links {
       display: grid;
       align-content: start;
@@ -171,17 +207,44 @@ const hasLinks = narrative.links.length > 0;
       }
 
       .narrative-head {
-         grid-column: 2 / span 8;
+         grid-column: 1 / span 7;
       }
 
       .narrative-body {
-         grid-column: 2 / span 7;
+         grid-column: 1 / span 7;
       }
 
-      .narrative-links {
-         grid-column: 10 / span 3;
-         grid-row: 2;
-         margin-top: 0.4em;
+      .narrative-aside,
+      .narrative-aside-quote-only {
+         display: grid;
+         grid-column: 9 / -1;
+         grid-row: 1 / span 2;
+         align-self: stretch;
+         align-content: space-between;
+      }
+
+      .narrative-quote {
+         display: block;
+         padding-left: var(--space-5);
+         border-left: 2px solid var(--accent);
+         font-family: var(--font-serif);
+         font-style: italic;
+         font-size: clamp(1.75rem, 0.9rem + 1.7vw, 2.75rem);
+         line-height: 1.12;
+         letter-spacing: -0.01em;
+         color: var(--text);
+         text-wrap: balance;
+      }
+
+      .narrative-panel-soft .narrative-quote {
+         border-left-color: var(--rule-strong);
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .narrative-head,
+      .narrative-body {
+         grid-column: 2 / span 6;
       }
    }
 

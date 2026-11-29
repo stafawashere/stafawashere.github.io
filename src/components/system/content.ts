@@ -1,4 +1,5 @@
 import { iconNames } from "@/components/primitives/icons";
+import { studyCover } from "@/data/covers";
 
 function channelLuminance(hex: string): number {
    const channels = [0, 2, 4].map(
@@ -572,8 +573,8 @@ export const exhibitSections = {
    },
    materials: {
       kicker: "04 Materials",
-      title: "Four specimens that guide the real surfaces",
-      lede: "Each specimen is the class the site uses, rendered here on its own.",
+      title: "Four material studies, one light",
+      lede: "Each study is an object lit from the top left, with its edge, its finish and the shadow it casts. The surfaces on the site take their rules from these.",
    },
    portrait: {
       kicker: "05 Portrait",
@@ -627,30 +628,30 @@ export const monoSample = `--ultraviolet ${pigmentNamed("Ultraviolet").hex} · $
 
 export const exhibitMaterials = [
    {
+      study: "porcelain",
       name: "Porcelain",
-      className: "material-porcelain",
-      rule: "Lunar Porcelain, cool and smooth.",
+      rule: "Glazed Lunar Porcelain with a rounded edge and a pressed well.",
       usedOn: "The engineering ground of the case-study exhibits.",
    },
    {
+      study: "alloy",
       name: "Anodized alloy",
-      className: "material-alloy",
-      rule: "Brushed, with one highlight and one shade edge.",
+      rule: "Brushed one way, with a bevelled rim and one specular band.",
       usedOn: "The contact pads of the connector on the home page.",
    },
    {
+      study: "graphite",
       name: "Graphite laminate",
-      className: "material-graphite",
-      rule: "Amethyst Graphite with fine grain. Traces run under it.",
+      rule: "Layered Amethyst Graphite with fine grain and engraved traces.",
       usedOn: "The systems map on the home page and the footer.",
    },
    {
+      study: "glass",
       name: "Amethyst glass",
-      className: "material-glass",
-      rule: "A clear violet tint over a real image or diagram. No blur.",
-      usedOn: "Reserved for marking the selected part of a figure.",
+      rule: "A clear violet pane with a lit edge over a real figure. No blur.",
+      usedOn: `Marks part of a figure, here the slices around ${studyCover.peakLabel.toLowerCase()}, the peak of seed ${studyCover.seed}.`,
    },
-];
+] as const;
 
 export const portraitSteps = [
    {

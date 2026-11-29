@@ -59,11 +59,17 @@ const vectorCuts = markCuts.filter((cut) => cut.cut !== "display");
    }
 
    .cut-display .cut-stage {
-      min-height: 16rem;
+      min-height: 12rem;
    }
 
    .cut-display .cut-stage :global(.mark) {
       width: min(100%, 200px);
+      height: auto;
+   }
+
+   .cut-stage :global(.mark),
+   .dark-marks :global(.mark) {
+      max-width: 100%;
       height: auto;
    }
 
@@ -84,6 +90,7 @@ const vectorCuts = markCuts.filter((cut) => cut.cut !== "display");
 
    .dark {
       grid-column: 1 / -1;
+      min-width: 0;
       display: grid;
       gap: var(--space-4);
       margin: 0;
@@ -96,6 +103,7 @@ const vectorCuts = markCuts.filter((cut) => cut.cut !== "display");
 
    .dark-marks {
       display: flex;
+      flex-wrap: wrap;
       align-items: end;
       gap: var(--space-6);
    }
@@ -111,6 +119,10 @@ const vectorCuts = markCuts.filter((cut) => cut.cut !== "display");
       }
 
       .cut-stage {
+         min-height: 16rem;
+      }
+
+      .cut-display .cut-stage {
          min-height: 16rem;
       }
    }
