@@ -1,132 +1,241 @@
 ---
-import Mark from "@/components/ui/Mark.astro";
-import { markGrounds, markRationale, markSizes, sectionLabels } from "@/data/identity";
+import dimensional from "@/assets/brand/mark-dimensional.svg";
+import favicon16 from "@/assets/brand/mark-favicon-16.svg";
+import favicon32 from "@/assets/brand/mark-favicon-32.svg";
+import Mark from "@/components/identity/Mark.astro";
+import Wordmark from "@/components/identity/Wordmark.astro";
+import SystemSection from "./SystemSection.astro";
+import { markChoice, markRules } from "./content";
+
+const smallSizes = [16, 20, 24, 32, 48];
 ---
 
-<section class="mark" aria-labelledby="mark-label">
-   <h2 id="mark-label" class="ss label">
-      {sectionLabels.mark}
-   </h2>
-
-   <ul class="grounds">
-      {markGrounds.map((ground) => (
-         <li
-            class:list={["ground", { dark: ground.dark }]}
-            style={`background: var(${ground.token})`}
-         >
-            <Mark width={132} glow={false} />
-            <span class="ss caption">{ground.name}</span>
-         </li>
-      ))}
-   </ul>
-
-   <div class="small-sizes">
-      <ul class="sizes">
-         {markSizes.map((size) => (
-            <li>
-               <Mark width={size} glow={false} />
-               <span class="ss size">{size} px</span>
-            </li>
-         ))}
-      </ul>
-      <p class="rationale">{markRationale}</p>
+<SystemSection
+   id="mark"
+   kicker="Mark and wordmark"
+   title="One route, two vias"
+   lede="The blurred glass M could not be read at header size. The new mark is drawn as a single trace so it holds from 16px favicons to the dimensional version."
+>
+   <div class="family">
+      <figure class="tile" data-env="editorial">
+         <Mark size={112} />
+         <figcaption>Primary</figcaption>
+      </figure>
+      <figure class="tile tile-ceramic">
+         <Mark size={112} variant="mono" />
+         <figcaption>Monochrome</figcaption>
+      </figure>
+      <figure class="tile material-graphite">
+         <Mark size={112} variant="reversed" />
+         <figcaption>Reversed</figcaption>
+      </figure>
+      <figure class="tile tile-dimensional" data-env="research">
+         <img src={dimensional.src} width="112" height="112" alt="" />
+         <figcaption>Dimensional, large use only</figcaption>
+      </figure>
    </div>
-</section>
+
+   <div class="details">
+      <figure class="clearspace">
+         <div class="clearspace-box">
+            <Mark size={128} />
+         </div>
+         <figcaption>Clear space is a quarter of the mark's width on every side.</figcaption>
+      </figure>
+
+      <div class="scale">
+         <p class="scale-title">Scale</p>
+         <div class="scale-row">
+            {smallSizes.map((size) => (
+               <span class="scale-step">
+                  <Mark size={size} />
+                  <span class="t-data">{size}</span>
+               </span>
+            ))}
+         </div>
+         <p class="scale-title">Favicon drawings</p>
+         <div class="scale-row">
+            <span class="scale-step">
+               <img src={favicon16.src} width="16" height="16" alt="" />
+               <span class="t-data">16</span>
+            </span>
+            <span class="scale-step">
+               <img src={favicon32.src} width="32" height="32" alt="" />
+               <span class="t-data">32</span>
+            </span>
+            <span class="scale-step">
+               <img class="pixel" src={favicon16.src} width="96" height="96" alt="" />
+               <span class="t-data">16 grid</span>
+            </span>
+            <span class="scale-step">
+               <img src={favicon32.src} width="96" height="96" alt="" />
+               <span class="t-data">32 grid</span>
+            </span>
+         </div>
+         <p class="scale-title">Wordmark</p>
+         <div class="wordmarks">
+            <Wordmark size="l" />
+            <Wordmark size="m" />
+            <Wordmark size="s" variant="mono" />
+         </div>
+      </div>
+   </div>
+
+   <dl class="rules">
+      {markRules.map((rule) => (
+         <div class="rule">
+            <dt>{rule.label}</dt>
+            <dd>{rule.value}</dd>
+         </div>
+      ))}
+   </dl>
+   <p class="choice">{markChoice}</p>
+</SystemSection>
 
 <style>
-   .mark {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-   }
-
-   .label {
-      font-size: 11px;
-      font-weight: 400;
-      color: var(--violet-link);
-   }
-
-   .grounds {
+   .family {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--grid-gap);
+   }
+
+   .tile {
+      display: grid;
+      place-items: center;
+      gap: var(--space-5);
+      padding: var(--space-7) var(--space-4) var(--space-5);
       margin: 0;
-      padding: 0;
-      list-style: none;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
    }
 
-   .ground {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      height: 190px;
-      padding: 0 8px;
-      text-align: center;
-      border: 1px solid var(--titanium);
+   .tile :global(svg),
+   .tile img {
+      width: clamp(64px, 12vw, 112px);
+      height: auto;
    }
 
-   .ground.dark {
-      border-color: var(--violet-signal);
+   .tile figcaption {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
    }
 
-   .caption {
-      font-size: 10px;
-      color: var(--ink);
+   .tile-ceramic {
+      background: var(--ceramic);
    }
 
-   .dark .caption {
-      color: var(--on-dark);
+   .tile-dimensional figcaption {
+      color: var(--text-muted);
    }
 
-   .small-sizes {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      padding-top: 16px;
-      border-top: 1px solid var(--titanium);
+   .details {
+      display: grid;
+      gap: var(--space-7);
    }
 
-   .sizes {
-      display: flex;
-      align-items: flex-end;
-      gap: 20px;
-      flex: none;
+   .clearspace {
+      align-self: start;
+      display: grid;
+      justify-items: start;
+      gap: var(--space-4);
       margin: 0;
-      padding: 0;
-      list-style: none;
    }
 
-   .sizes li {
+   .clearspace-box {
+      padding: 32px;
+      background:
+         linear-gradient(var(--surface), var(--surface)) content-box,
+         repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--accent) 22%, transparent) 0 1px,
+            transparent 1px 6px
+         );
+      outline: 1px dashed var(--rule-strong);
+      outline-offset: -1px;
+   }
+
+   .clearspace figcaption {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .scale {
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+   }
+
+   .scale-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   .scale-row {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-6);
+      padding-bottom: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
    }
 
-   .size {
-      font-size: 10px;
-      color: var(--ink-muted);
+   .scale-step {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-2);
+      color: var(--text-muted);
    }
 
-   .rationale {
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--ink);
+   .pixel {
+      image-rendering: pixelated;
    }
 
-   @media (max-width: 700px) {
-      .ground {
-         height: 140px;
+   .wordmarks {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-5);
+   }
+
+   .rules {
+      display: grid;
+      margin: 0;
+   }
+
+   .rule {
+      display: grid;
+      gap: var(--space-1) var(--grid-gap);
+      padding-block: var(--space-4);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .rule dt {
+      font-weight: 600;
+      font-size: var(--type-secondary);
+   }
+
+   .rule dd {
+      max-width: 62ch;
+      color: var(--text-soft);
+   }
+
+   .choice {
+      max-width: 68ch;
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 720px) {
+      .family {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
 
-      .ground :global(img) {
-         width: 72px;
+      .rule {
+         grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
       }
+   }
 
-      .small-sizes {
-         flex-wrap: wrap;
+   @media (min-width: 1024px) {
+      .details {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         column-gap: var(--grid-gap);
       }
    }
 </style>

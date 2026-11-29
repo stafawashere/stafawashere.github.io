@@ -1,0 +1,362 @@
+export const systemPage = {
+   title: "Identity system",
+   heading: "Lunar / Human",
+   statement: "An engineered identity with a human core.",
+   intro: "This page is the working reference for mahfujmustafa.dev. Every colour, size, material and movement on the site comes from what is documented here, and every component on this page is the live component, not a picture of it.",
+   description:
+      "The Lunar / Human identity system behind mahfujmustafa.dev: palette and measured contrast, environments, type, the MM mark, materials, graphics, composition and motion.",
+   revision: "Revision 2, November 2026",
+};
+
+export const sectionIndex = [
+   { id: "palette", label: "Palette and contrast" },
+   { id: "environments", label: "Environments" },
+   { id: "type", label: "Typography" },
+   { id: "mark", label: "Mark and wordmark" },
+   { id: "materials", label: "Materials" },
+   { id: "geometry", label: "Chamfer and seams" },
+   { id: "graphics", label: "Graphics vocabulary" },
+   { id: "composition", label: "Composition" },
+   { id: "motion", label: "Motion" },
+   { id: "signal", label: "Signal routing" },
+   { id: "components", label: "Components" },
+];
+
+export const pigments = [
+   { name: "Porcelain", token: "--porcelain", hex: "#F5F2F7", role: "Primary reading surface." },
+   {
+      name: "Lunar Ceramic",
+      token: "--ceramic",
+      hex: "#EAE5F0",
+      role: "Inset panels, quiet identity surfaces.",
+   },
+   {
+      name: "Lavender Alloy",
+      token: "--alloy",
+      hex: "#D2CADF",
+      role: "Engineering ground, technical panels.",
+   },
+   {
+      name: "Titanium",
+      token: "--titanium",
+      hex: "#B9AEC8",
+      role: "Edges, connector pads, idle traces.",
+   },
+   {
+      name: "Graphite",
+      token: "--graphite",
+      hex: "#292432",
+      role: "Ink on light grounds, dark exhibits.",
+   },
+   {
+      name: "Obsidian Violet",
+      token: "--obsidian",
+      hex: "#211C2A",
+      role: "Research ground, immersive figures.",
+   },
+   {
+      name: "Amethyst",
+      token: "--amethyst",
+      hex: "#6950AD",
+      role: "The only interaction colour on light grounds.",
+   },
+   {
+      name: "Ion Lavender",
+      token: "--ion",
+      hex: "#C4AEFF",
+      role: "The only signal colour on dark grounds.",
+   },
+   {
+      name: "Smoked Plum",
+      token: "--plum",
+      hex: "#78677E",
+      role: "Human accent. Graphics only on Blush, 4.38:1.",
+   },
+   {
+      name: "Blush",
+      token: "--blush",
+      hex: "#F3E9EC",
+      role: "Human ground, derived warm from Porcelain.",
+   },
+];
+
+export const paletteNotes = [
+   "Amethyst on Lavender Alloy measures 3.95:1, under the 4.5:1 text minimum, so links in the engineering environment use Amethyst Deep (#553D97, 5.30:1).",
+   "Structural rules were raised until they cleared 3:1 on every surface they sit on, so table heads and outlined buttons remain visible as UI boundaries.",
+   "Smoked Plum stays a graphic accent. Text in the human environment uses a plum-leaning ink (#66566B, 5.69:1).",
+];
+
+export const environments = [
+   {
+      id: "editorial",
+      name: "Editorial",
+      ground: "Porcelain",
+      use: "Biography, reading, the professional record.",
+   },
+   {
+      id: "engineering",
+      name: "Engineering",
+      ground: "Lavender Alloy",
+      use: "Diagrams, architecture, system explanations.",
+   },
+   {
+      id: "research",
+      name: "Research",
+      ground: "Obsidian Violet",
+      use: "Experimental figures and interactive analysis.",
+   },
+   {
+      id: "human",
+      name: "Human",
+      ground: "Blush",
+      use: "Personal narrative, service, values.",
+   },
+   {
+      id: "project",
+      name: "Project",
+      ground: "Native colours of the work",
+      use: "Screenshots, game art and frames keep their own colour. The frame around them stays neutral and dark.",
+   },
+] as const;
+
+export const typeRoles = [
+   {
+      role: "Signature",
+      className: "t-signature",
+      family: "Inter Tight 600",
+      target: "112 to 136",
+      sample: "Lunar. Human.",
+   },
+   {
+      role: "Headline",
+      className: "t-headline",
+      family: "Inter Tight 600",
+      target: "52 to 76",
+      sample: "Systems taken apart to see how they work",
+   },
+   {
+      role: "Statement",
+      className: "t-statement",
+      family: "Instrument Serif 400",
+      target: "38 to 56",
+      sample: "The boundary is dimensional, not empirical.",
+   },
+   {
+      role: "Introduction",
+      className: "t-intro",
+      family: "Instrument Serif 400",
+      target: "26 to 34",
+      sample:
+         "A high school researcher and developer in New York, working on security, protocols and perception.",
+   },
+   {
+      role: "Project",
+      className: "t-project",
+      family: "Inter Tight 600",
+      target: "28 to 40",
+      sample: "Disky, a Discord gateway client",
+   },
+   {
+      role: "Body",
+      className: "t-body",
+      family: "Inter Tight 400",
+      target: "17 to 19",
+      sample:
+         "Reading text sits at 62 characters a line with generous leading, so a long case study can be read rather than scanned.",
+   },
+   {
+      role: "Secondary",
+      className: "t-secondary",
+      family: "Inter Tight 400",
+      target: "14 to 16",
+      sample: "Metadata, captions and supporting lines.",
+   },
+   {
+      role: "Data",
+      className: "t-data",
+      family: "Geist Mono 400",
+      target: "12 to 14",
+      sample: "--dur-signal 340ms · 4.66:1 on Alloy",
+   },
+   {
+      role: "Annotation",
+      className: "t-annotation",
+      family: "Geist Mono 400",
+      target: "11 to 12",
+      sample: "Fig. 2, contrast measured on Porcelain",
+   },
+];
+
+export const typeRules = [
+   "Mono is for measured values, figure numbers, dates, code and protocol opcodes. Never decoration.",
+   "Fewer small labels rather than smaller ones. 12px is the floor, 11px only for figure annotations.",
+   "Headlines balance their lines; paragraphs use pretty wrapping. Numbers that change use tabular figures.",
+   "The name has its own treatment: tracking -0.047em, leading 0.88, the stem of the M set flush to the grid edge and the period in the accent of the environment.",
+];
+
+export const markRules = [
+   {
+      label: "Construction",
+      value: "One continuous route drawing M M on four even diagonals, both legs ending in vias. Bevel joins repeat the chamfer.",
+   },
+   {
+      label: "Clear space",
+      value: "A quarter of the mark's width on every side. Nothing enters it, including the name.",
+   },
+   {
+      label: "Minimum size",
+      value: "22px with vias. Below 22px the vias are dropped and the stroke thickens. Below 20px use the favicon drawing.",
+   },
+   {
+      label: "Favicon",
+      value: "A separate drawing on a 16 and 32 pixel grid: a chamfered graphite tile, heavier strokes, no vias at 16.",
+   },
+   {
+      label: "Colour",
+      value: "Primary uses the environment accent. Mono uses ink. Reversed is Ion on dark grounds. No gradients except the dimensional variant.",
+   },
+];
+
+export const markChoice =
+   "Three constructions were drawn and rendered at 16, 32, 64 and 256px: the route drawn from the proposal, a strict 45 degree double M with a shared centre leg, and a chamfered lowercase m from the old mark. The route kept the M M reading at 32px while the other two read as a crown and as a single letter. Its acute miters spiked, so the final drawing uses steeper even diagonals with bevel joins.";
+
+export const materialSpecs = [
+   {
+      name: "Porcelain",
+      className: "material-porcelain",
+      rule: "Large grounds only. Fine grain at 3% or less, never under body copy. No shadow of its own.",
+   },
+   {
+      name: "Ceramic",
+      className: "material-ceramic",
+      rule: "One step darker than the ground, hairline edge. For inset panels and quiet asides.",
+   },
+   {
+      name: "Graphite",
+      className: "material-graphite",
+      rule: "Matte, no grain. Traces sit under it at low contrast; contacts sit on top in Titanium.",
+   },
+   {
+      name: "Titanium",
+      className: "material-titanium",
+      rule: "Directional brushed face. Small physical parts only: pads, connector edges, the resume button edge.",
+   },
+   {
+      name: "Amethyst glass",
+      className: "material-glass",
+      rule: "Translucent tint over a real image or diagram to mark the selected part. No blur.",
+   },
+];
+
+export const lightRules = [
+   "One virtual light, top left, at 35 degrees.",
+   "Raised: 1px highlight on the top and left edges, a short soft shadow down and to the right.",
+   "Engraved: the reverse. Shadow inside the top left edge, highlight outside the bottom right.",
+   "Nothing glows. A lit trace is a colour change, not a blur.",
+];
+
+export const edgeChoice =
+   "Three edge languages were compared: machined (one light, highlight and short shadow, 45 degree chamfer), drafted (outline only, dashed for engraved) and layered plates (offset solid shadows). Machined was kept because it is the only one that states the single light source and still reads with every effect removed. Drafted looked like a wireframe, plates read as a trend rather than a material.";
+
+export const graphicsVocabulary = [
+   { name: "Trace", use: "A relationship between two parts. Routed at 0, 45 and 90 degrees only." },
+   {
+      name: "Bus",
+      use: "Several parallel traces at a 6px pitch when a relationship carries more than one thing.",
+   },
+   { name: "Via", use: "Where a trace ends or changes layer. Filled when its signal is active." },
+   {
+      name: "Connector edge",
+      use: "Titanium pads along an edge that something plugs into: contact, resume.",
+   },
+   {
+      name: "Registration marks",
+      use: "Corner marks that tie a figure to its caption or reference.",
+   },
+   {
+      name: "Icons",
+      use: "Nineteen glyphs on a 24px grid, 1.5px stroke, square caps, mitred joins.",
+   },
+];
+
+export const compositionPatterns = [
+   {
+      id: "split",
+      name: "Editorial split",
+      className: "comp-split",
+      rule: "7/5 or 58/42. Text and one object, baseline aligned. Two columns from 720px.",
+   },
+   {
+      id: "exhibit",
+      name: "Full-bleed exhibit",
+      className: "comp-exhibit",
+      rule: "One object edge to edge, its caption outside it on the content grid.",
+   },
+   {
+      id: "spread",
+      name: "Technical spread",
+      className: "comp-spread",
+      rule: "Diagram in the centre six columns, notes in the margins pointing at real parts.",
+   },
+   {
+      id: "collection",
+      name: "Asymmetric collection",
+      className: "comp-collection",
+      rule: "Unequal tiles. The first carries the flagship at seven columns and two rows.",
+   },
+   {
+      id: "narrative",
+      name: "Quiet narrative",
+      className: "comp-narrative",
+      rule: "One 62ch column, serif lead, almost no ornament.",
+   },
+   {
+      id: "ledger",
+      name: "Data ledger",
+      className: "comp-ledger",
+      rule: "Rows on a hairline. Figure left, claim right, link at the row end.",
+   },
+];
+
+export const motionTokens = [
+   { token: "--dur-press", ms: 120, use: "Button press" },
+   { token: "--dur-link", ms: 160, use: "Link and colour change" },
+   { token: "--dur-state", ms: 260, use: "Component state" },
+   { token: "--dur-signal", ms: 340, use: "Connector signal" },
+   { token: "--dur-layout", ms: 380, use: "Layout and reflow" },
+   { token: "--dur-page", ms: 240, use: "Page transition" },
+];
+
+export const easingTokens = [
+   {
+      token: "--ease-out",
+      value: "cubic-bezier(0.22, 0.8, 0.24, 1)",
+      use: "Anything answering an input",
+   },
+   {
+      token: "--ease-in-out",
+      value: "cubic-bezier(0.62, 0, 0.24, 1)",
+      use: "Height and page changes",
+   },
+   {
+      token: "--ease-signal",
+      value: "cubic-bezier(0.3, 0.6, 0.12, 1)",
+      use: "A signal travelling a trace",
+   },
+];
+
+export const motionRules = [
+   "Motion answers an action. Nothing loops and nothing waits for scroll.",
+   "Content is visible on load. There are no entrance sequences.",
+   "Every state has a reduced-motion version that is a finished static design.",
+   "Pages cross-fade with native view transitions; the header and the route indicator hold still.",
+];
+
+export const signalCopy = {
+   title: "Signal routing",
+   lede: "A trace lights only when someone asks a question of it: hovering, focusing or selecting its source. The signal crosses once in 340ms and stays lit while the source is held.",
+   idle: "Idle connection",
+   active: "Active signal",
+   source: "Source",
+   destination: "Destination",
+};
