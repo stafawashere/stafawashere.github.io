@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { number, caption, source, id, class: className } = Astro.props;
+const hasSourceSlot = Astro.slots.has("source");
 ---
 
 <figure class:list={["figure", className]} id={id}>
@@ -17,7 +18,13 @@ const { number, caption, source, id, class: className } = Astro.props;
    <figcaption class="figure-caption">
       {number !== undefined && <span class="figure-number">Fig. {number}</span>}
       <span class="figure-text">{caption}</span>
-      {source && <span class="figure-source">{source}</span>}
+      {hasSourceSlot ? (
+         <span class="figure-source">
+            <slot name="source" />
+         </span>
+      ) : (
+         source && <span class="figure-source">{source}</span>
+      )}
    </figcaption>
 </figure>
 
