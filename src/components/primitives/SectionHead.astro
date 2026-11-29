@@ -32,7 +32,7 @@ const hasActions = Astro.slots.has("default");
          {title}
       </Heading>
    </div>
-   {lede && <p class="section-head-lede">{lede}</p>}
+   {lede && <p class="section-head-lede lede">{lede}</p>}
    {hasActions && (
       <div class="section-head-actions">
          <slot />
@@ -49,13 +49,6 @@ const hasActions = Astro.slots.has("default");
    .section-head-text {
       display: grid;
       gap: var(--space-3);
-   }
-
-   .section-head-lede {
-      max-width: 44ch;
-      font-size: var(--type-body);
-      line-height: var(--lh-body);
-      color: var(--text-soft);
    }
 
    .section-head-actions {

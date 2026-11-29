@@ -1,4 +1,5 @@
 ---
+import { chromeCopy } from "@/data/site";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -18,6 +19,8 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
       data-copy-value={value}
       data-copy-label={label}
       data-copy-confirmation={confirmation}
+      data-copy-failed={chromeCopy.copyFailed}
+      data-copy-done={chromeCopy.copiedSuffix}
    >
       <span class="copy-icons" aria-hidden="true">
          <Icon name="copy" size={18} class="copy-idle" />
@@ -51,7 +54,7 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
          await navigator.clipboard.writeText(value);
       } catch {
          if (status) {
-            status.textContent = "Copy failed, select the text instead";
+            status.textContent = button.dataset.copyFailed ?? "";
          }
 
          return;
@@ -64,7 +67,7 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
       }
 
       if (status) {
-         status.textContent = `${value} copied to clipboard`;
+         status.textContent = `${value} ${button.dataset.copyDone ?? ""}`;
       }
 
       window.setTimeout(() => {
@@ -98,6 +101,9 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
    }
 
    .copy-button {
+      --copy-chamfer: var(--chamfer-s);
+      position: relative;
+      isolation: isolate;
       display: inline-flex;
       align-items: center;
       gap: 0.5em;
@@ -105,19 +111,49 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
       padding: 0 0.875rem;
       border: 0;
       background: transparent;
-      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
       color: var(--text);
       font-size: 0.875rem;
       font-weight: 500;
       white-space: nowrap;
       transition:
-         box-shadow var(--dur-link) var(--ease-out),
          color var(--dur-link) var(--ease-out),
          transform var(--dur-press) var(--ease-out);
    }
 
-   .copy-button:hover {
-      box-shadow: inset 0 0 0 var(--hairline) var(--text);
+   .copy-button::before,
+   .copy-button::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--copy-chamfer)) 0,
+         100% var(--copy-chamfer),
+         100% 100%,
+         0 100%
+      );
+      transition: background-color var(--dur-link) var(--ease-out);
+   }
+
+   .copy-button::before {
+      inset: 0;
+      background: var(--rule-strong);
+   }
+
+   .copy-button::after {
+      inset: 1px;
+      background: var(--surface);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--copy-chamfer) + 0.42px) 0,
+         100% calc(var(--copy-chamfer) - 0.42px),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .copy-button:hover::before {
+      background: var(--text);
    }
 
    .copy-button:active {
@@ -139,7 +175,10 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
 
    .copy-button[data-state="copied"] {
       color: var(--accent);
-      box-shadow: inset 0 0 0 var(--hairline) var(--accent);
+   }
+
+   .copy-button[data-state="copied"]::before {
+      background: var(--accent);
    }
 
    .copy-button[data-state="copied"] :global(.copy-idle) {

@@ -50,7 +50,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-   html {
+   html:focus-within {
       scroll-behavior: smooth;
    }
 }

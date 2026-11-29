@@ -5,6 +5,7 @@ import SiteFooter from "@/components/navigation/SiteFooter.astro";
 import SiteHeader from "@/components/navigation/SiteHeader.astro";
 import { themeColors } from "@/data/brand";
 import { profile } from "@/data/profile";
+import { chromeCopy } from "@/data/site";
 import {
    OG_IMAGE_HEIGHT,
    OG_IMAGE_WIDTH,
@@ -52,11 +53,7 @@ const isHome = currentPath === "/";
 const fallbackImage = await getImage({ src: portrait, width: 900, format: "jpg" });
 const socialImage = new URL(ogImage ?? fallbackImage.src, Astro.site);
 const hasWideImage = Boolean(ogImage);
-const structuredItems = structuredData
-   ? Array.isArray(structuredData)
-      ? structuredData
-      : [structuredData]
-   : [];
+const structuredItems = [structuredData ?? []].flat();
 const isDarkGround = env === "research" || env === "project";
 const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
 ---
@@ -71,7 +68,7 @@ const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
       <meta name="theme-color" content={themeColor} />
       <meta name="color-scheme" content="light dark" />
       {noindex && <meta name="robots" content="noindex" />}
-      <link rel="canonical" href={canonical} />
+      {!noindex && <link rel="canonical" href={canonical} />}
       <FontFaces />
       <link rel="icon" href="/favicon.ico" sizes="48x48" />
       <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -112,7 +109,7 @@ const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
    </head>
    <body data-env={env}>
       <a class="skip-link" href="#main">
-         Skip to content
+         {chromeCopy.skipLink}
       </a>
       {!bare && <SiteHeader />}
       <main id="main" tabindex="-1">

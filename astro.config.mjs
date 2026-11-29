@@ -6,6 +6,7 @@ export default defineConfig({
    scopedStyleStrategy: "class",
    build: {
       format: "file",
+      inlineStylesheets: "always",
    },
    image: {
       layout: "constrained",
