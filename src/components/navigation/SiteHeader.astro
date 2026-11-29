@@ -1,0 +1,556 @@
+---
+import Mark from "@/components/identity/Mark.astro";
+import Button from "@/components/primitives/Button.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import { contacts, profile } from "@/data/profile";
+import { currentItem, primaryNav, resumeNav } from "./nav";
+
+interface Props {
+   path?: string | undefined;
+}
+
+const { path = Astro.url.pathname } = Astro.props;
+const activeItem = currentItem([...primaryNav, resumeNav], path);
+const panelItems = [...primaryNav, resumeNav];
+const email = contacts.find((contact) => contact.glyph === "mail");
+---
+
+<div class="rail-anchor" data-rail-anchor>
+   <span class="rail-sentinel" data-rail-sentinel aria-hidden="true"></span>
+   <header class="rail" data-rail>
+      <div class="wrap rail-inner">
+         <a class="rail-id" href="/" aria-label={`${profile.name}, index`}>
+            <Mark size={30} class="rail-mark" />
+            <span class="rail-name">{profile.name}</span>
+         </a>
+
+         <nav class="rail-nav" aria-label="Primary">
+            <ul class="rail-list" role="list">
+               {primaryNav.map((item) => {
+                  const isActive = item === activeItem;
+
+                  return (
+                     <li class="rail-item">
+                        <a
+                           class="rail-link"
+                           href={item.href}
+                           aria-current={isActive ? "page" : undefined}
+                        >
+                           {item.label}
+                        </a>
+                        <span
+                           class:list={["rail-via", { "rail-via-active": isActive }]}
+                           aria-hidden="true"
+                        />
+                     </li>
+                  );
+               })}
+            </ul>
+         </nav>
+
+         <div class="rail-actions">
+            <Button
+               href={resumeNav.href}
+               variant="solid"
+               icon="arrow-right"
+               class="rail-resume"
+               aria-current={activeItem === resumeNav ? "page" : undefined}
+            >
+               Resume
+            </Button>
+            <a class="rail-menu rail-menu-fallback" href="#footer-nav">
+               <Icon name="menu" size={22} />
+               <span class="visually-hidden">Site navigation</span>
+            </a>
+            <button
+               class="rail-menu"
+               type="button"
+               aria-expanded="false"
+               aria-controls="site-menu"
+               data-menu-toggle
+               hidden
+            >
+               <span class="rail-menu-icons" aria-hidden="true">
+                  <Icon name="menu" size={22} class="rail-menu-open" />
+                  <Icon name="close" size={22} class="rail-menu-close" />
+               </span>
+               <span class="visually-hidden" data-menu-label>
+                  Open navigation
+               </span>
+            </button>
+         </div>
+      </div>
+
+      <div class="rail-panel" id="site-menu" data-menu-panel hidden>
+         <nav class="wrap rail-panel-inner" aria-label="Site">
+            <ul class="panel-list" role="list">
+               {panelItems.map((item) => {
+                  const isActive = item === activeItem;
+
+                  return (
+                     <li>
+                        <a
+                           class="panel-link"
+                           href={item.href}
+                           aria-current={isActive ? "page" : undefined}
+                        >
+                           <span
+                              class:list={["panel-via", { "panel-via-active": isActive }]}
+                              aria-hidden="true"
+                           />
+                           <span>{item.label}</span>
+                        </a>
+                     </li>
+                  );
+               })}
+            </ul>
+            {email && (
+               <p class="panel-contact">
+                  <a class="link" href={email.href}>
+                     {email.value}
+                  </a>
+               </p>
+            )}
+         </nav>
+      </div>
+   </header>
+</div>
+
+<script>
+   const anchor = document.querySelector<HTMLElement>("[data-rail-anchor]");
+   const rail = document.querySelector<HTMLElement>("[data-rail]");
+   const sentinel = document.querySelector<HTMLElement>("[data-rail-sentinel]");
+   const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+   const panel = document.querySelector<HTMLElement>("[data-menu-panel]");
+   const toggleLabel = document.querySelector<HTMLElement>("[data-menu-label]");
+   const fallback = document.querySelector<HTMLElement>(".rail-menu-fallback");
+   const wideQuery = window.matchMedia("(min-width: 1024px)");
+
+   function setCondensed(isCondensed: boolean) {
+      if (!rail || !anchor) {
+         return;
+      }
+
+      rail.toggleAttribute("data-condensed", isCondensed);
+      anchor.toggleAttribute("data-condensed", isCondensed);
+   }
+
+   if (sentinel && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+         const hasScrolledPast = entry
+            ? !entry.isIntersecting && entry.boundingClientRect.top < 0
+            : false;
+         setCondensed(hasScrolledPast);
+      });
+
+      observer.observe(sentinel);
+   }
+
+   function focusableInRail() {
+      return Array.from(
+         rail?.querySelectorAll<HTMLElement>(
+            ".rail-id, [data-menu-toggle], .rail-resume, [data-menu-panel] a",
+         ) ?? [],
+      ).filter((element) => element.offsetParent !== null);
+   }
+
+   function setMenu(isOpen: boolean, shouldRestoreFocus = true) {
+      if (!toggle || !panel || !rail) {
+         return;
+      }
+
+      toggle.setAttribute("aria-expanded", String(isOpen));
+      panel.hidden = !isOpen;
+      rail.toggleAttribute("data-menu-open", isOpen);
+      document.body.toggleAttribute("data-scroll-locked", isOpen);
+
+      if (toggleLabel) {
+         toggleLabel.textContent = isOpen ? "Close navigation" : "Open navigation";
+      }
+
+      if (isOpen) {
+         panel.querySelector<HTMLElement>("a")?.focus();
+      } else if (shouldRestoreFocus) {
+         toggle.focus();
+      }
+   }
+
+   if (toggle && panel) {
+      toggle.hidden = false;
+      fallback?.setAttribute("hidden", "");
+
+      toggle.addEventListener("click", () => {
+         const isOpen = toggle.getAttribute("aria-expanded") === "true";
+         setMenu(!isOpen);
+      });
+
+      document.addEventListener("keydown", (event) => {
+         const isOpen = toggle.getAttribute("aria-expanded") === "true";
+
+         if (!isOpen) {
+            return;
+         }
+
+         if (event.key === "Escape") {
+            event.preventDefault();
+            setMenu(false);
+
+            return;
+         }
+
+         if (event.key !== "Tab") {
+            return;
+         }
+
+         const focusable = focusableInRail();
+         const first = focusable[0];
+         const last = focusable[focusable.length - 1];
+         const isLeavingStart = event.shiftKey && document.activeElement === first;
+         const isLeavingEnd = !event.shiftKey && document.activeElement === last;
+
+         if (isLeavingStart) {
+            event.preventDefault();
+            last?.focus();
+         } else if (isLeavingEnd) {
+            event.preventDefault();
+            first?.focus();
+         }
+      });
+
+      panel.addEventListener("click", (event) => {
+         const link = (event.target as Element).closest("a");
+
+         if (link) {
+            setMenu(false, false);
+         }
+      });
+
+      wideQuery.addEventListener("change", (event) => {
+         if (event.matches) {
+            setMenu(false, false);
+         }
+      });
+   }
+</script>
+
+<style>
+   .rail-anchor {
+      --rail-height: 80px;
+      position: relative;
+      height: var(--rail-height);
+      z-index: 50;
+   }
+
+   .rail-sentinel {
+      position: absolute;
+      top: 100svh;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+   }
+
+   .rail {
+      --bus-y: calc(var(--rail-height) - 1px);
+      position: absolute;
+      inset: 0 0 auto;
+      height: var(--rail-height);
+      background: var(--surface);
+      view-transition-name: site-header;
+   }
+
+   .rail::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--bus-y);
+      height: 1px;
+      background: var(--rule);
+      pointer-events: none;
+   }
+
+   .rail[data-condensed] {
+      --rail-height: 60px;
+      position: fixed;
+      animation: rail-drop var(--dur-layout) var(--ease-out);
+   }
+
+   .rail[data-menu-open] {
+      position: fixed;
+   }
+
+   .rail-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: var(--grid-gap);
+      height: 100%;
+   }
+
+   .rail-id {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 44px;
+      justify-self: start;
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .rail-id :global(.rail-mark) {
+      transition:
+         width var(--dur-layout) var(--ease-out),
+         height var(--dur-layout) var(--ease-out);
+   }
+
+   .rail[data-condensed] .rail-id :global(.rail-mark) {
+      width: 26px;
+      height: 26px;
+   }
+
+   .rail-name {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+   }
+
+   .rail-id:hover {
+      color: var(--text);
+   }
+
+   .rail-nav {
+      display: none;
+      align-self: stretch;
+   }
+
+   .rail-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .rail-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+   }
+
+   .rail-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--text);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+      transition: color var(--dur-link) var(--ease-out);
+   }
+
+   .rail-link:hover {
+      color: var(--accent);
+   }
+
+   .rail-link[aria-current="page"] {
+      color: var(--accent);
+   }
+
+   .rail-via {
+      position: absolute;
+      left: 0;
+      top: calc(var(--bus-y) - 3.5px);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
+      transition: box-shadow var(--dur-link) var(--ease-out);
+   }
+
+   .rail-item:hover .rail-via {
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .rail-via-active {
+      background: var(--signal);
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+      view-transition-name: nav-trace;
+   }
+
+   .rail-via-active::before {
+      content: "";
+      position: absolute;
+      left: 3.25px;
+      bottom: 7px;
+      width: 1.5px;
+      height: calc(var(--rail-height) / 2 - 18px);
+      background: var(--signal);
+      transform-origin: bottom;
+   }
+
+   .rail-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-2);
+   }
+
+   .rail-menu {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-inline-end: -10px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--text);
+   }
+
+   .rail-menu-icons {
+      display: grid;
+   }
+
+   .rail-menu-icons :global(.icon) {
+      grid-area: 1 / 1;
+      transition:
+         opacity var(--dur-state) var(--ease-out),
+         transform var(--dur-state) var(--ease-out);
+   }
+
+   .rail-menu :global(.rail-menu-close) {
+      opacity: 0;
+      transform: rotate(-45deg);
+   }
+
+   .rail[data-menu-open] .rail-menu :global(.rail-menu-open) {
+      opacity: 0;
+      transform: rotate(45deg);
+   }
+
+   .rail[data-menu-open] .rail-menu :global(.rail-menu-close) {
+      opacity: 1;
+      transform: none;
+   }
+
+   .rail-panel {
+      position: fixed;
+      inset: var(--rail-height) 0 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface);
+   }
+
+   .rail-panel-inner {
+      display: grid;
+      align-content: start;
+      gap: var(--space-7);
+      padding-block: var(--space-5) var(--space-8);
+   }
+
+   .panel-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .panel-list li {
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .panel-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      min-height: 64px;
+      color: var(--text);
+      font-size: var(--type-project);
+      font-weight: 600;
+      letter-spacing: var(--track-project);
+      text-decoration: none;
+   }
+
+   .panel-link[aria-current="page"] {
+      color: var(--accent);
+   }
+
+   .panel-via {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
+   }
+
+   .panel-via-active {
+      background: var(--signal);
+      box-shadow: none;
+   }
+
+   .panel-contact {
+      font-size: var(--type-body);
+   }
+
+   @media (max-width: 479px) {
+      .rail-actions :global(.rail-resume) {
+         padding-inline: 0.875rem;
+      }
+   }
+
+   @media (max-width: 359px) {
+      .rail-name {
+         display: none;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .rail-inner {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .rail-id {
+         grid-column: 1 / 5;
+      }
+
+      .rail-nav {
+         display: block;
+         grid-column: 5 / 11;
+      }
+
+      .rail-actions {
+         grid-column: 11 / 13;
+      }
+
+      .rail-menu {
+         display: none;
+      }
+
+      .rail-panel {
+         display: none;
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .rail-nav {
+         grid-column: 6 / 11;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .rail[data-condensed] {
+         animation: none;
+      }
+   }
+
+   @media print {
+      .rail-anchor {
+         display: none;
+      }
+   }
+</style>
