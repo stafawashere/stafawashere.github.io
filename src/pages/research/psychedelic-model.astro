@@ -196,7 +196,7 @@ const structuredData = studyStructuredData(crumbs);
             </div>
 
             <div class="study-intro">
-               <p class="study-lede">{researchPage.lede}</p>
+               <p class="lede">{researchPage.lede}</p>
                <dl class="study-meta">
                   <div>
                      <dt>{studyCopy.authors}</dt>
@@ -208,8 +208,8 @@ const structuredData = studyStructuredData(crumbs);
                   </div>
                   <div>
                      <dt>DOI</dt>
-                     <dd class="mono study-doi">
-                        <a class="link" href={citation.doiUrl}>
+                     <dd class="mono">
+                        <a class="link identifier tap-target" href={citation.doiUrl}>
                            {citation.doi}
                         </a>
                      </dd>
@@ -248,7 +248,7 @@ const structuredData = studyStructuredData(crumbs);
                      </li>
                   ))}
                </ul>
-               <a class="link study-verdict-link" href="#scoreboard">
+               <a class="link tap-target study-verdict-link" href="#scoreboard">
                   {studyCopy.verdictLink}
                </a>
             </div>
@@ -394,13 +394,16 @@ const structuredData = studyStructuredData(crumbs);
                            ))}
                         </ul>
                      </div>
+                     <Fragment slot="source">
+                        {studyCopy.sourceLabel}: {repositoryName} {studyCopy.sourceAt}{" "}
+                        <a
+                           class="link mono identifier"
+                           href={`${runSource.repository}/tree/${runSource.commit}`}
+                        >
+                           {runSource.commit.slice(0, 7)}
+                        </a>
+                     </Fragment>
                   </Figure>
-                  <p class="study-small study-source">
-                     {studyCopy.sourceLabel}: {repositoryName} {studyCopy.sourceAt}{" "}
-                     <a class="link mono" href={`${runSource.repository}/tree/${runSource.commit}`}>
-                        {runSource.commit.slice(0, 7)}
-                     </a>
-                  </p>
                   <h3 class="study-h3">{studyCopy.returnTable}</h3>
                   <OutcomeMatrix
                      caption={studyCopy.returnTable}
@@ -411,7 +414,7 @@ const structuredData = studyStructuredData(crumbs);
                      passLabel={studyCopy.passLabel}
                      missLabel={studyCopy.missLabel}
                   />
-                  <a class="link study-instrument-link" href="#instrument">
+                  <a class="link tap-target study-instrument-link" href="#instrument">
                      {studyCopy.instrumentLink}
                   </a>
                </section>
@@ -454,16 +457,16 @@ const structuredData = studyStructuredData(crumbs);
                         controlsLabel={studyCopy.latticeControls}
                         injectedLabel={studyCopy.latticeInjected}
                      />
+                     <Fragment slot="source">
+                        {studyCopy.sourceLabel}:{" "}
+                        <a
+                           class="link mono"
+                           href={`${runSource.repository}/blob/${runSource.commit}/${latticeProbe.injectedField.source}`}
+                        >
+                           {latticeProbe.injectedField.source}
+                        </a>
+                     </Fragment>
                   </Figure>
-                  <p class="study-small study-source">
-                     {studyCopy.sourceLabel}:{" "}
-                     <a
-                        class="link mono"
-                        href={`${runSource.repository}/blob/${runSource.commit}/${latticeProbe.injectedField.source}`}
-                     >
-                        {latticeProbe.injectedField.source}
-                     </a>
-                  </p>
                </section>
 
                <section class="study-section" id="limits" aria-labelledby="limits-title">
@@ -526,7 +529,10 @@ const structuredData = studyStructuredData(crumbs);
                   </div>
                   <p class="study-small">
                      {runSource.note} {studyCopy.sourceCommit}{" "}
-                     <a class="link mono" href={`${runSource.repository}/tree/${runSource.commit}`}>
+                     <a
+                        class="link mono identifier"
+                        href={`${runSource.repository}/tree/${runSource.commit}`}
+                     >
                         {runSource.commit.slice(0, 7)}
                      </a>
                      .
@@ -695,13 +701,6 @@ const structuredData = studyStructuredData(crumbs);
       gap: var(--space-5);
    }
 
-   .study-lede {
-      max-width: var(--measure);
-      font-size: var(--type-body);
-      line-height: var(--lh-body);
-      color: var(--text-soft);
-   }
-
    .study-meta {
       display: flex;
       flex-wrap: wrap;
@@ -717,10 +716,6 @@ const structuredData = studyStructuredData(crumbs);
    .study-meta dt {
       font-size: var(--type-data);
       color: var(--text-muted);
-   }
-
-   .study-doi {
-      white-space: nowrap;
    }
 
    .study-meta dd {
@@ -748,9 +743,6 @@ const structuredData = studyStructuredData(crumbs);
 
    .study-verdict-link {
       justify-self: start;
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
       font-size: var(--type-secondary);
    }
 

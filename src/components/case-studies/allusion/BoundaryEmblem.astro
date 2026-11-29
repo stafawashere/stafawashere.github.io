@@ -8,10 +8,12 @@ interface Props {
 }
 
 const { findings, evidence } = Astro.props;
-const width = 520;
+const clientWidth = 260;
+const serverWidth = 120;
+const width = clientWidth + serverWidth;
 const rowHeight = 34;
 const top = 56;
-const boundaryX = width / 2;
+const boundaryX = clientWidth;
 const height = top + findings.length * rowHeight + 18;
 const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
 const originX = boundaryX - 36;
@@ -28,7 +30,7 @@ const startsWithDigit = (value: string) => /^\d/.test(value);
       focusable="false"
    >
       <g class="emblem-half" data-env="research">
-         <rect class="emblem-ground" x="0" y="0" width={boundaryX} height={height}></rect>
+         <rect class="emblem-ground" x="0" y="0" width={clientWidth} height={height}></rect>
          <text class="emblem-side" x="16" y="28">
             {allusionLabels.clientShort}
          </text>
@@ -52,7 +54,7 @@ const startsWithDigit = (value: string) => /^\d/.test(value);
          ))}
       </g>
       <g class="emblem-half" data-env="editorial">
-         <rect class="emblem-ground" x={boundaryX} y="0" width={boundaryX} height={height}></rect>
+         <rect class="emblem-ground" x={boundaryX} y="0" width={serverWidth} height={height}></rect>
          <text class="emblem-side" x={width - 16} y="28" text-anchor="end">
             {allusionLabels.serverShort}
          </text>

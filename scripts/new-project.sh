@@ -27,6 +27,5 @@ cat <<STUB
       evidence: [{ label: "Measured result", value: "Value" }],
       links: [{ label: "Source", href: github("$slug"), kind: "source" }],
       url: github("$slug"),
-      concept: "How the project is presented on the site.",
    },
 STUB

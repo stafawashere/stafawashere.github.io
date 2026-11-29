@@ -33,7 +33,6 @@ const meta = [
    { label: landingCopy.version, value: `${citation.type} ${citation.version}` },
    { label: landingCopy.license, value: citation.paperLicense.name },
 ];
-const slashParts = (value: string) => value.split(/\/(?!\/)/);
 const isExternal = (href: string) => href.startsWith("http");
 ---
 
@@ -49,7 +48,7 @@ const isExternal = (href: string) => href.startsWith("http");
             <div class="lab-title">
                <Kicker>{landingCopy.kicker}</Kicker>
                <h1 class="lab-h1">{landingCopy.title}</h1>
-               <p class="lab-lede">{landingCopy.lede}</p>
+               <p class="lede">{landingCopy.lede}</p>
             </div>
 
             <article class="lab-study" aria-labelledby="study-title">
@@ -70,7 +69,9 @@ const isExternal = (href: string) => href.startsWith("http");
 
                <p class="lab-study-kind">{researchPage.kind}</p>
                <h2 class="lab-study-title" id="study-title">
-                  <a href={RESEARCH_PATH}>{citation.title}</a>
+                  <a class="link" href={RESEARCH_PATH}>
+                     {citation.title}
+                  </a>
                </h2>
                <p class="lab-study-summary">{study.question}</p>
 
@@ -95,17 +96,8 @@ const isExternal = (href: string) => href.startsWith("http");
                         <dt>{item.label}</dt>
                         <dd class:list={{ mono: item.isData }}>
                            {item.href ? (
-                              <a class="link" href={item.href}>
-                                 {slashParts(item.value).map((part, index) => (
-                                    <>
-                                       {index > 0 && (
-                                          <>
-                                             /<wbr />
-                                          </>
-                                       )}
-                                       {part}
-                                    </>
-                                 ))}
+                              <a class="link identifier tap-target" href={item.href}>
+                                 {item.value}
                               </a>
                            ) : (
                               item.value
@@ -258,13 +250,6 @@ const isExternal = (href: string) => href.startsWith("http");
       letter-spacing: -0.02em;
    }
 
-   .lab-lede {
-      max-width: 40ch;
-      font-size: var(--type-body);
-      line-height: var(--lh-body);
-      color: var(--text-soft);
-   }
-
    .lab-study {
       display: grid;
       align-content: start;
@@ -318,16 +303,6 @@ const isExternal = (href: string) => href.startsWith("http");
 
    .lab-study-title a {
       color: var(--text);
-      text-decoration: none;
-      background-image: linear-gradient(var(--signal), var(--signal));
-      background-position: 0 100%;
-      background-repeat: no-repeat;
-      background-size: 0 1px;
-      transition: background-size var(--dur-link) var(--ease-out);
-   }
-
-   .lab-study-title a:hover {
-      background-size: 100% 1px;
    }
 
    .lab-study-summary {
@@ -412,12 +387,6 @@ const isExternal = (href: string) => href.startsWith("http");
       color: var(--text);
       overflow-wrap: normal;
       word-break: keep-all;
-   }
-
-   .lab-study-meta a {
-      display: inline-block;
-      padding-block: 0.25rem;
-      white-space: nowrap;
    }
 
    .lab-study-actions {

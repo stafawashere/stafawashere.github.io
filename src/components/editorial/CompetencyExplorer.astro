@@ -1,5 +1,6 @@
 ---
 import Disclosure from "@/components/primitives/Disclosure.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
 import { competencies } from "@/data/competencies";
 import { skills } from "@/data/education";
 import { projectBySlug } from "@/data/projects";
@@ -36,7 +37,7 @@ function projectLink(slug: string) {
    title={skillsCopy.title}
    wide
 >
-   <p class="skills-lede">{skillsCopy.lede}</p>
+   <p class="lede">{skillsCopy.lede}</p>
    <fieldset class="explorer" style={`--rows: ${rowCount};`}>
       <legend class="visually-hidden">{skillsCopy.pickerLabel}</legend>
       {grouped.map((group) => (
@@ -62,7 +63,7 @@ function projectLink(slug: string) {
                         <span class="explorer-count">{competency.proofs.length}</span>
                      </label>
                      <div class="explorer-panel">
-                        <p class="panel-kicker">{skillsCopy.proofHeading}</p>
+                        <Kicker>{skillsCopy.proofHeading}</Kicker>
                         <p class="panel-title">{competency.name}</p>
                         <ul class="proofs" role="list">
                            {competency.proofs.map((proof) => {
@@ -85,7 +86,7 @@ function projectLink(slug: string) {
                                     <p class="proof-shows">{proof.shows}</p>
                                     {sourceIsLinkable(proof.project) ? (
                                        <a
-                                          class="proof-file"
+                                          class="link tap-target proof-file"
                                           href={proof.href}
                                           target="_blank"
                                           rel="noopener noreferrer"
@@ -148,7 +149,7 @@ function projectLink(slug: string) {
                         <td>{projectBySlug(proof.project).name}</td>
                         <td>
                            {sourceIsLinkable(proof.project) ? (
-                              <a href={proof.href} class="mono-link">
+                              <a href={proof.href} class="link mono-link">
                                  {proof.file}
                               </a>
                            ) : (
@@ -166,13 +167,6 @@ function projectLink(slug: string) {
 </Chapter>
 
 <style>
-   .skills-lede {
-      max-width: 52ch;
-      font-size: var(--type-body);
-      line-height: var(--lh-body);
-      color: var(--text-soft);
-   }
-
    .explorer {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -255,12 +249,6 @@ function projectLink(slug: string) {
       gap: var(--space-3);
    }
 
-   .panel-kicker {
-      font-size: var(--type-kicker);
-      font-weight: 500;
-      color: var(--text-muted);
-   }
-
    .panel-title {
       font-family: var(--font-serif);
       font-size: var(--type-project);
@@ -297,9 +285,6 @@ function projectLink(slug: string) {
 
    .proof-file {
       justify-self: start;
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
       overflow-wrap: anywhere;
       font-family: var(--font-mono);
       font-size: var(--type-data);

@@ -52,14 +52,6 @@ export interface CapabilityInfo {
    description: string;
 }
 
-export interface Strand {
-   code: string;
-   label: string;
-   title: string;
-   summary: string;
-   href: string;
-}
-
 export interface EvidenceFigure {
    id: string;
    source: string;
@@ -145,13 +137,6 @@ export interface Role {
    hoursPerWeek?: number;
    summary: string;
    highlight?: boolean;
-}
-
-export interface WeeklyLoad {
-   label: string;
-   when: string;
-   hours: number;
-   tone: "work" | "care";
 }
 
 export interface School {
@@ -241,4 +226,5 @@ export interface RouteInfo {
    title: string;
    description: string;
    navLabel?: string;
+   ogImageAlt?: string;
 }

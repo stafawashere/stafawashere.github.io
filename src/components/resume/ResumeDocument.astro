@@ -21,7 +21,7 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
       <ul class="resume-contacts" role="list" aria-label={resumeCopy.contactsLabel}>
          {contactLinks.map((contact) => (
             <li>
-               <a href={contact.href}>
+               <a class="link" href={contact.href}>
                   <span class="visually-hidden">{contact.label}: </span>
                   {displayUrl(contact.href)}
                </a>
@@ -68,7 +68,9 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
                      {item.href && !item.href.startsWith("/about") && (
                         <p class="resume-evidence">
                            <span class="visually-hidden">{resumeCopy.evidenceLabel}: </span>
-                           <a href={item.href}>{displayUrl(item.href)}</a>
+                           <a class="link" href={item.href}>
+                              {displayUrl(item.href)}
+                           </a>
                         </p>
                      )}
                   </div>
@@ -110,14 +112,6 @@ const headingFor = (item: { id: string; title: string; org?: string | undefined 
       gap: var(--space-1) var(--space-5);
       margin-top: var(--space-2);
       font-size: var(--type-secondary);
-   }
-
-   .resume-contacts a,
-   .resume-evidence a {
-      color: var(--accent);
-      text-decoration-thickness: 1px;
-      text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-      text-underline-offset: 0.18em;
    }
 
    .resume-section {

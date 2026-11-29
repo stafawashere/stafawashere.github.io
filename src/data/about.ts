@@ -144,7 +144,7 @@ export const journey = {
    legendSolo: "Solid bar: solo work",
    legendTeam: "Outline: team work",
    presentLabel: "now",
-   hoursLabel: (hours: number) => `About ${hours} hours a week while it ran`,
+   hoursLabel: (hours: number) => `About ${hours}\u00a0hours a week while it ran`,
 };
 
 export const educationCopy = {
@@ -170,7 +170,7 @@ export const serviceCopy = {
          org: muna.role,
          period: muna.period,
          body: muna.summary,
-         note: `About ${muna.hoursPerWeek} hours a week`,
+         note: `About ${muna.hoursPerWeek}\u00a0hours a week`,
       },
       {
          id: "family",
@@ -178,7 +178,7 @@ export const serviceCopy = {
          org: family.role,
          period: family.period,
          body: family.summary,
-         note: `About ${family.hoursPerWeek} hours a week`,
+         note: `About ${family.hoursPerWeek}\u00a0hours a week`,
       },
    ],
 };

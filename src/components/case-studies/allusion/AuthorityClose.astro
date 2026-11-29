@@ -1,5 +1,6 @@
 ---
 import Seam from "@/components/materials/Seam.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
 import { allusion, caseStudy } from "@/data/security";
 import { allusionLabels } from "@/data/caseStudies/labels";
 
@@ -13,7 +14,7 @@ const { lessons, limitations, principle } = caseStudy.closing;
          <span class="plate-boundary"></span>
          <span class="plate-side plate-server">{allusionLabels.serverShort}</span>
       </div>
-      <p class="authority-kicker">{allusionLabels.principle}</p>
+      <Kicker>{allusionLabels.principle}</Kicker>
       <h2 class="t-headline" id="authority-title">
          {principle.name}
       </h2>
@@ -91,12 +92,6 @@ const { lessons, limitations, principle } = caseStudy.closing;
 
    .plate-server {
       color: var(--text);
-   }
-
-   .authority-kicker {
-      font-size: var(--type-kicker);
-      font-weight: 500;
-      color: var(--text-muted);
    }
 
    .authority-statement {

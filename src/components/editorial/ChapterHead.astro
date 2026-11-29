@@ -1,4 +1,6 @@
 ---
+import Kicker from "@/components/primitives/Kicker.astro";
+
 interface Props {
    index: string;
    kicker: string;
@@ -10,10 +12,7 @@ const { index, kicker, title, id } = Astro.props;
 ---
 
 <header class="chapter-head">
-   <p class="chapter-meta">
-      <span class="chapter-number">{index}</span>
-      <span>{kicker}</span>
-   </p>
+   <Kicker class="chapter-meta">{`${index} ${kicker}`}</Kicker>
    <h2 id={id} class="chapter-title">
       {title}
    </h2>
@@ -26,21 +25,9 @@ const { index, kicker, title, id } = Astro.props;
       align-content: start;
    }
 
-   .chapter-meta {
-      display: flex;
-      gap: var(--space-3);
-      align-items: baseline;
+   .chapter-head :global(.chapter-meta) {
       padding-top: var(--space-3);
       border-top: var(--hairline) solid var(--rule-strong);
-      font-size: var(--type-kicker);
-      font-weight: 500;
-      color: var(--text-muted);
-   }
-
-   .chapter-number {
-      font-family: var(--font-mono);
-      font-size: var(--type-data);
-      font-weight: 400;
    }
 
    .chapter-title {

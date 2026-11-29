@@ -13,6 +13,7 @@ import {
    minuteLabel,
    runs,
 } from "@/data/research/runs";
+import { projectBySlug } from "@/data/projects";
 import { scoreTally } from "@/data/research/study";
 
 describe("recorded runs", () => {
@@ -92,5 +93,17 @@ describe("scoreboard tally", () => {
       expect(scoreTally.scientificTotal).toBe(5);
       expect(scoreTally.scientificPassed).toBe(1);
       expect(scoreTally.implementationPassed).toBe(true);
+   });
+
+   it("matches the study's project evidence to the tally", () => {
+      const evidenceValues = projectBySlug("psychedelic-vision-study").evidence.map(
+         (item) => item.value,
+      );
+      const implementationClause = scoreTally.implementationPassed
+         ? "plus the implementation check"
+         : "and the implementation check missed";
+      const expected = `${scoreTally.scientificPassed} of ${scoreTally.scientificTotal} scientific checks passed, ${implementationClause}`;
+
+      expect(evidenceValues).toContain(expected);
    });
 });

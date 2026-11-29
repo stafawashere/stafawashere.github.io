@@ -10,6 +10,8 @@ export const routes: RouteInfo[] = [
       title: "Mahfuj Mustafa",
       description:
          "Mahfuj Mustafa is a New York high school researcher and developer working on network protocols, game security and computational experiments on perception.",
+      ogImageAlt:
+         "Card with the name Mahfuj Mustafa, the line I take systems apart to see how they work, and his portrait.",
    },
    {
       path: "/work",
@@ -17,24 +19,31 @@ export const routes: RouteInfo[] = [
       title: "Work · Mahfuj Mustafa",
       description:
          "Eleven projects by Mahfuj Mustafa, from security research and a New York noise-data pipeline to a full-stack inventory app and a diffusion-model study.",
+      ogImageAlt: "Card titled Work, with the eleven projects listed beside their disciplines.",
    },
    {
       path: "/work/allusion",
       title: "Allusion, a security case study · Mahfuj Mustafa",
       description:
          "Six places where a Roblox shooter trusted the player's machine, each reported with a server-side fix and patched before publication.",
+      ogImageAlt:
+         "Card titled Where trust breaks, with the six Allusion findings split between the client and the server.",
    },
    {
       path: "/work/disky",
-      title: "Disky, a protocol case study · Mahfuj Mustafa",
+      title: "Disky, a network protocol case study · Mahfuj Mustafa",
       description:
          "How Disky connects to Discord's Gateway over a raw WebSocket: identify, heartbeat, dispatch and reconnect, step by step from the real code.",
+      ogImageAlt:
+         "Card titled How Disky talks to Discord's Gateway, with the Gateway opcodes Disky handles and their direction.",
    },
    {
       path: "/work/distribution-network",
       title: "Distribution Network, a full-stack case study · Mahfuj Mustafa",
       description:
          "A distributor and reseller app where every stock change and its history are written in one database transaction.",
+      ogImageAlt:
+         "Card for the Distribution Network case study, with a screenshot of the distributor dashboard.",
    },
    {
       path: "/research",
@@ -42,12 +51,16 @@ export const routes: RouteInfo[] = [
       title: "Research · Mahfuj Mustafa",
       description:
          "Independent student research by Mahfuj Mustafa: methods, materials, a published preprint and the questions it leaves open.",
+      ogImageAlt:
+         "Card titled Research, with the preprint title, its DOI and the questions the research asks.",
    },
    {
       path: "/research/psychedelic-model",
       title: "Can a forest road turn into organized geometry and come back? · Mahfuj Mustafa",
       description:
          "Mahfuj Mustafa tests whether brain-inspired changes to photo weight, caption guidance, gain, and feedback in Stable Diffusion 1.5 can produce organized geometry.",
+      ogImageAlt:
+         "Card with the study question and three frames from seed 0: the photo, the dose peak and the last frame.",
    },
    {
       path: "/about",
@@ -55,6 +68,8 @@ export const routes: RouteInfo[] = [
       title: "About · Mahfuj Mustafa",
       description:
          "Mahfuj Mustafa's background, education, experience and the responsibilities outside of software.",
+      ogImageAlt:
+         "Card with a portrait and the line I want to know why things work, then build on that.",
    },
    {
       path: "/resume",
@@ -62,17 +77,20 @@ export const routes: RouteInfo[] = [
       title: "Resume · Mahfuj Mustafa",
       description:
          "Resume of Mahfuj Mustafa: experience, research, selected projects, service, education and skills.",
+      ogImageAlt: "Card titled Resume, with an outline of the resume page beside it.",
    },
    {
       path: "/system",
       title: "Identity system · Mahfuj Mustafa",
       description:
          "The colors, type, logo and components behind mahfujmustafa.dev, with measured contrast.",
+      ogImageAlt: "Card titled Identity system, with the ten palette swatches and their names.",
    },
    {
       path: "/404",
       title: "Page not found · Mahfuj Mustafa",
       description: "This page does not exist on mahfujmustafa.dev.",
+      ogImageAlt: "Card reading Page not found, with the five sections of the site listed.",
    },
 ];
 

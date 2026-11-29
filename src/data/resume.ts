@@ -33,7 +33,7 @@ function experienceById(id: string): ExperienceEntry {
 }
 
 function hoursMeta(hoursPerWeek: number | undefined): string | undefined {
-   return hoursPerWeek === undefined ? undefined : `About ${hoursPerWeek} hrs/week`;
+   return hoursPerWeek === undefined ? undefined : `About ${hoursPerWeek}\u00a0hrs/week`;
 }
 
 function withOptional(

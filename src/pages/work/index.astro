@@ -38,7 +38,7 @@ const filterRules = capabilities
             <Kicker>{archivePage.kicker}</Kicker>
             <h1 class="t-headline">{archivePage.heading}</h1>
          </div>
-         <p class="t-intro archive-lede">{archivePage.lede}</p>
+         <p class="lede">{archivePage.lede}</p>
       </header>
 
       <div class="wrap archive-controls">
@@ -172,7 +172,6 @@ const filterRules = capabilities
       };
 
       setRadio("c", initial.filter);
-      setRadio("view", initial.view);
       applyState(root, initial.filter, initial.view);
       root.dataset.enhanced = "";
 
@@ -180,10 +179,6 @@ const filterRules = capabilities
          const restored = readState(root);
 
          setRadio("c", restored.filter);
-         setRadio("view", restored.view);
-         root
-            .querySelector<HTMLElement>("[data-view-toggle]")
-            ?.setAttribute("data-value", restored.view);
          transition(() => applyState(root, restored.filter, restored.view));
       });
 
@@ -218,11 +213,6 @@ const filterRules = capabilities
    .archive-title {
       display: grid;
       gap: var(--space-3);
-   }
-
-   .archive-lede {
-      max-width: 40ch;
-      color: var(--text-soft);
    }
 
    @media (min-width: 1024px) {

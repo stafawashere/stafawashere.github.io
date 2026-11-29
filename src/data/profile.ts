@@ -7,12 +7,9 @@ export const profile = {
    location: "New York, NY",
    school: "HS of Arts and Technology, class of 2027",
    dualEnrollment: "BMCC dual enrollment",
-   tagline:
-      "High school researcher and developer. I take systems apart to see how they work, in game security, real-time APIs and computational experiments on perception.",
    description:
       "Mahfuj Mustafa is a New York high school researcher and developer working on network protocols, game security and computational experiments on perception.",
    resumePath: "/resume.pdf",
-   motto: "reverse it · ship it · break it · fix it",
    email: "contact@mahfujmustafa.dev",
    orcid: "0009-0002-1782-2580",
    site: "https://mahfujmustafa.dev",
@@ -98,11 +95,11 @@ export const evidenceLedger: LedgerEntry[] = [
       source: "LinkNYC",
       value: "1,700+",
       label: "Public Wi-Fi kiosks in scope",
-      claim: "public Wi-Fi kiosks in scope for our six-week team security project.",
-      attribution: "Scope of a six-week team project, not a system I secured alone.",
+      claim: "public Wi-Fi kiosks in scope for our six-week student team challenge.",
+      attribution: "Scope of a six-week student team challenge, not a system I secured alone.",
       isTeamResult: true,
       href: "/about#experience",
-      contextLabel: "LinkNYC team project in my experience",
+      contextLabel: "LinkNYC student team challenge in my experience",
    },
 ];
 
