@@ -37,6 +37,23 @@ const portfolio = projectById("PRJ-12");
             <span>{disky.id} · Python · open source</span>
             <span>{disky.date}</span>
          </div>
+         <ol class="ss gateway" aria-label="Gateway handshake Disky runs on connect">
+            <li>
+               <span class="op">op 10</span>HELLO<span class="dir">recv</span>
+            </li>
+            <li>
+               <span class="op">op 2</span>IDENTIFY<span class="dir">send</span>
+            </li>
+            <li>
+               <span class="op">op 0</span>READY<span class="dir">recv</span>
+            </li>
+            <li class="beat">
+               <span class="op">op 1</span>HEARTBEAT<span class="dir">send</span>
+            </li>
+            <li>
+               <span class="op">op 11</span>HEARTBEAT ACK<span class="dir">recv</span>
+            </li>
+         </ol>
          <div class="stat">
             <span class="bigfig">57</span>
             <span class="ss muted">
@@ -226,6 +243,12 @@ const portfolio = projectById("PRJ-12");
                      Builds an automation program around a web app’s private API.
                   </p>
                </div>
+               <ol class="ss api-stages" aria-label="Stages">
+                  <li>Reverse</li>
+                  <li>Scope</li>
+                  <li>Plan</li>
+                  <li>Engineer</li>
+               </ol>
                <dl class="api-scope">
                   <div>
                      <dt class="ss small-muted">Input</dt>
@@ -321,9 +344,27 @@ const portfolio = projectById("PRJ-12");
                   <h4 class="h4">{taskbench.name}</h4>
                </div>
                <p class="ink small">Run your team’s shell tasks in one click.</p>
+               <div class="taskbench-view" aria-hidden="true">
+                  <div class="ss taskbench-bar">
+                     <span>Taskbench</span>
+                     <span class="taskbench-plus"></span>
+                  </div>
+                  <div class="taskbench-row">
+                     <span class="taskbench-dot"></span>
+                     <span class="taskbench-label">build</span>
+                     <code>npm run build</code>
+                     <span class="taskbench-play"></span>
+                  </div>
+                  <div class="taskbench-row is-running">
+                     <span class="taskbench-dot"></span>
+                     <span class="taskbench-label">dev</span>
+                     <span class="ss taskbench-bg">bg</span>
+                     <span class="taskbench-stop"></span>
+                  </div>
+               </div>
                <div class="taskbench-file ss">
-                  <span>JSON</span>
-                  <span>Shared task definitions</span>
+                  <span>.tasks/task.json</span>
+                  <span>Committed with the repo</span>
                </div>
                <ProjectSource project={taskbench} />
             </article>
@@ -336,9 +377,23 @@ const portfolio = projectById("PRJ-12");
                   <h4 class="h4">{ledger.name}</h4>
                </div>
                <p class="ink small">Bookkeeping through slash commands.</p>
+               <dl class="ledger-receipt">
+                  <div>
+                     <dt>/ledger</dt>
+                     <dd>Balance and history</dd>
+                  </div>
+                  <div>
+                     <dt>/tab</dt>
+                     <dd>Who owes what</dd>
+                  </div>
+                  <div>
+                     <dt>/assets</dt>
+                     <dd>Stock by item</dd>
+                  </div>
+               </dl>
                <ul class="ledger-columns ss" aria-label="Ledger features">
-                  <li>Balances</li>
-                  <li>Inventory</li>
+                  <li>Buttons</li>
+                  <li>Pop-up forms</li>
                   <li>History export</li>
                </ul>
                <ProjectSource project={ledger} />
@@ -1101,6 +1156,7 @@ const portfolio = projectById("PRJ-12");
    }
 
    .taskbench-file span:first-child {
+      text-transform: none;
       color: var(--violet-link);
       font-weight: 500;
    }
@@ -1149,6 +1205,225 @@ const portfolio = projectById("PRJ-12");
          var(--titanium) 52% 76%,
          var(--substrate) 76% 100%
       );
+   }
+
+   .gateway {
+      display: grid;
+      gap: 1px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 10px;
+      color: var(--on-dark-soft);
+      border-left: 1px solid var(--trace-dark);
+   }
+
+   .gateway li {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      gap: 10px;
+      padding: 5px 0 5px 12px;
+   }
+
+   .gateway .op {
+      color: var(--violet-glow);
+   }
+
+   .gateway .dir {
+      color: var(--on-dark-muted);
+   }
+
+   .gateway .beat {
+      position: relative;
+      background: linear-gradient(to right, rgba(166, 147, 224, 0.14), transparent 70%);
+   }
+
+   .gateway .beat::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: calc(50% - 2.5px);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--violet-glow);
+      animation: heartbeat 2.4s ease-in-out infinite;
+   }
+
+   @keyframes heartbeat {
+      0%,
+      100% {
+         box-shadow: 0 0 0 0 rgba(166, 147, 224, 0.6);
+      }
+
+      50% {
+         box-shadow: 0 0 0 6px rgba(166, 147, 224, 0);
+      }
+   }
+
+   .api-stages {
+      display: flex;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 10px;
+      counter-reset: stage;
+   }
+
+   .api-stages li {
+      flex: 1;
+      position: relative;
+      padding: 8px 0 0;
+      border-top: 2px solid var(--rule);
+      color: var(--ink-muted);
+      counter-increment: stage;
+   }
+
+   .api-stages li::before {
+      content: "0" counter(stage) " ";
+      color: var(--violet-link);
+   }
+
+   .api-stages li:first-child {
+      border-top-color: var(--violet-signal);
+      color: var(--graphite);
+   }
+
+   .api-stages li + li {
+      margin-left: 4px;
+   }
+
+   .taskbench-view {
+      display: grid;
+      gap: 1px;
+      padding-bottom: 4px;
+      background: var(--graphite-deep);
+      color: var(--on-dark-soft);
+      font-size: 12px;
+   }
+
+   .taskbench-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      font-size: 9px;
+      color: var(--on-dark-muted);
+   }
+
+   .taskbench-plus,
+   .taskbench-play,
+   .taskbench-stop {
+      width: 9px;
+      height: 9px;
+      flex-shrink: 0;
+   }
+
+   .taskbench-plus {
+      background:
+         linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+         linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+   }
+
+   .taskbench-row {
+      display: grid;
+      grid-template-columns: 6px auto minmax(0, 1fr) 9px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+   }
+
+   .taskbench-row.is-running {
+      background: var(--graphite-raised);
+   }
+
+   .taskbench-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--trace-ash);
+   }
+
+   .is-running .taskbench-dot {
+      background: #6fcf97;
+      animation: heartbeat-green 1.6s ease-in-out infinite;
+   }
+
+   @keyframes heartbeat-green {
+      50% {
+         opacity: 0.35;
+      }
+   }
+
+   .taskbench-label {
+      color: var(--on-dark);
+      font-weight: 500;
+   }
+
+   .taskbench-row code {
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--on-dark-muted);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+   }
+
+   .taskbench-bg {
+      justify-self: start;
+      padding: 1px 5px;
+      font-size: 8px;
+      color: var(--violet-mist);
+      border: 1px solid var(--trace-dark);
+   }
+
+   .taskbench-play {
+      background: var(--violet-glow);
+      clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+   }
+
+   .taskbench-stop {
+      background: var(--on-dark-soft);
+   }
+
+   .ledger-receipt {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      font-size: 14px;
+   }
+
+   .ledger-receipt div {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+   }
+
+   .ledger-receipt div::after {
+      content: "";
+      order: 1;
+      flex: 1;
+      min-width: 12px;
+      border-bottom: 1px dotted var(--rule);
+   }
+
+   .ledger-receipt dt {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--violet-link);
+   }
+
+   .ledger-receipt dd {
+      order: 2;
+      margin: 0;
+      color: var(--ink);
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .gateway .beat::before,
+      .is-running .taskbench-dot {
+         animation: none;
+      }
    }
 
    @media (max-width: 1024px) {
