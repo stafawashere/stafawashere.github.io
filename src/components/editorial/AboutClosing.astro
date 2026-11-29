@@ -1,0 +1,133 @@
+---
+import CopyButton from "@/components/primitives/CopyButton.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import { closing } from "./about-content";
+---
+
+<section class="closing wrap" aria-labelledby="closing-title">
+   <h2 id="closing-title" class="closing-title">
+      {closing.title}
+   </h2>
+   <ul class="closing-links" role="list">
+      {closing.links.map((link) => (
+         <li>
+            <a href={link.href} class="closing-link">
+               <span class="closing-label">{link.label}</span>
+               <span class="closing-note">{link.note}</span>
+               <Icon name="arrow-right" size={20} class="closing-icon" />
+            </a>
+         </li>
+      ))}
+   </ul>
+   <p class="closing-contact">
+      <span class="closing-contact-label">{closing.contactLabel}</span>
+      <a href={`mailto:${closing.email}`}>{closing.email}</a>
+      <CopyButton value={closing.email} label={closing.copyLabel} />
+   </p>
+</section>
+
+<style>
+   .closing {
+      display: grid;
+      gap: var(--space-5);
+      padding-block: var(--space-7) var(--space-8);
+   }
+
+   .closing-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+   }
+
+   .closing-links {
+      display: grid;
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .closing-link {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-1) var(--grid-gap);
+      align-items: center;
+      min-height: 64px;
+      padding-block: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .closing-label {
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+      font-weight: 600;
+   }
+
+   .closing-note {
+      grid-row: 2;
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .closing-link :global(.closing-icon) {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      color: var(--accent);
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .closing-link:hover .closing-label {
+      color: var(--accent);
+   }
+
+   .closing-link:hover :global(.closing-icon) {
+      transform: translateX(4px);
+   }
+
+   .closing-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      align-items: center;
+      font-size: var(--type-body);
+   }
+
+   .closing-contact-label {
+      color: var(--text-muted);
+      font-size: var(--type-secondary);
+   }
+
+   @media (min-width: 1024px) {
+      .closing {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+         column-gap: var(--grid-gap);
+      }
+
+      .closing-title {
+         grid-column: 1 / span 3;
+      }
+
+      .closing-links {
+         grid-column: 4 / -1;
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+         column-gap: var(--grid-gap);
+         border-top: 0;
+      }
+
+      .closing-link {
+         border-top: var(--hairline) solid var(--rule-strong);
+         border-bottom: 0;
+      }
+
+      .closing-contact {
+         grid-column: 4 / -1;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .closing-link:hover :global(.closing-icon) {
+         transform: none;
+      }
+   }
+</style>

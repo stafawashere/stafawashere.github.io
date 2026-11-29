@@ -1,0 +1,336 @@
+---
+import Disclosure from "@/components/primitives/Disclosure.astro";
+import { competencies } from "@/data/competencies";
+import { skills } from "@/data/education";
+import { projectBySlug } from "@/data/projects";
+import Chapter from "./Chapter.astro";
+import { skillsCopy } from "./about-content";
+
+const grouped = skillsCopy.groups.map((group) => ({
+   ...group,
+   items: competencies.filter((competency) => competency.group === group.id),
+}));
+const firstId = grouped[0]?.items[0]?.id;
+const rowCount = grouped.reduce((total, group) => total + group.items.length + 1, 0);
+
+const provenNames = competencies.map((competency) => competency.name.toLowerCase());
+const listedSkills = skills
+   .filter((group) => group.label === "Languages" || group.label === "Tools")
+   .flatMap((group) => group.items);
+const unproven = listedSkills.filter(
+   (skill) => !provenNames.some((name) => name.includes(skill.toLowerCase())),
+);
+
+function projectLink(slug: string) {
+   const project = projectBySlug(slug);
+
+   return { name: project.name, href: project.caseStudy ?? project.url };
+}
+---
+
+<Chapter
+   id="skills"
+   index={skillsCopy.index}
+   kicker={skillsCopy.kicker}
+   title={skillsCopy.title}
+   wide
+>
+   <p class="skills-lede">{skillsCopy.lede}</p>
+   <fieldset class="explorer" style={`--rows: ${rowCount};`}>
+      <legend class="visually-hidden">{skillsCopy.pickerLabel}</legend>
+      {grouped.map((group) => (
+         <>
+            <p class="explorer-group" aria-hidden="true">
+               {group.label}
+            </p>
+            {group.items.map((competency) => {
+               const inputId = `skill-${competency.id}`;
+
+               return (
+                  <>
+                     <input
+                        class="explorer-input"
+                        type="radio"
+                        name="competency"
+                        id={inputId}
+                        value={competency.id}
+                        checked={competency.id === firstId}
+                     />
+                     <label class="explorer-choice" for={inputId}>
+                        <span>{competency.name}</span>
+                        <span class="explorer-count">{competency.proofs.length}</span>
+                     </label>
+                     <div class="explorer-panel">
+                        <p class="panel-kicker">{skillsCopy.proofHeading}</p>
+                        <p class="panel-title">{competency.name}</p>
+                        <ul class="proofs" role="list">
+                           {competency.proofs.map((proof) => {
+                              const project = projectLink(proof.project);
+                              const isInternal = project.href.startsWith("/");
+
+                              return (
+                                 <li class="proof">
+                                    <a
+                                       class="proof-project"
+                                       href={project.href}
+                                       target={isInternal ? undefined : "_blank"}
+                                       rel={isInternal ? undefined : "noopener noreferrer"}
+                                    >
+                                       {project.name}
+                                    </a>
+                                    <p class="proof-shows">{proof.shows}</p>
+                                    <a
+                                       class="proof-file"
+                                       href={proof.href}
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                    >
+                                       <span class="visually-hidden">{skillsCopy.fileLabel}: </span>
+                                       {proof.file}
+                                       <span class="visually-hidden"> (opens in a new tab)</span>
+                                    </a>
+                                 </li>
+                              );
+                           })}
+                        </ul>
+                     </div>
+                  </>
+               );
+            })}
+         </>
+      ))}
+   </fieldset>
+   {unproven.length > 0 && (
+      <p class="unproven">
+         {skillsCopy.noProof}: {unproven.join(", ")}.
+      </p>
+   )}
+   <Disclosure summary={skillsCopy.tableSummary}>
+      <div class="table-scroll">
+         <table class="proof-table">
+            <thead>
+               <tr>
+                  {skillsCopy.tableHeaders.map((header) => (
+                     <th scope="col">{header}</th>
+                  ))}
+               </tr>
+            </thead>
+            <tbody>
+               {competencies.flatMap((competency) =>
+                  competency.proofs.map((proof, index) => (
+                     <tr>
+                        {index === 0 ? (
+                           <th scope="rowgroup" rowspan={competency.proofs.length}>
+                              {competency.name}
+                           </th>
+                        ) : null}
+                        <td>{projectBySlug(proof.project).name}</td>
+                        <td>
+                           <a href={proof.href} class="mono-link">
+                              {proof.file}
+                           </a>
+                        </td>
+                        <td>{proof.shows}</td>
+                     </tr>
+                  )),
+               )}
+            </tbody>
+         </table>
+      </div>
+   </Disclosure>
+</Chapter>
+
+<style>
+   .skills-lede {
+      max-width: 52ch;
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
+      color: var(--text-soft);
+   }
+
+   .explorer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+   }
+
+   .explorer-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+   }
+
+   .explorer-group {
+      padding: var(--space-5) 0 var(--space-2);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .explorer-group:first-of-type {
+      padding-top: 0;
+   }
+
+   .explorer-choice {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 44px;
+      padding: var(--space-2) var(--space-3);
+      border-top: var(--hairline) solid var(--rule);
+      color: var(--text);
+      cursor: pointer;
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         color var(--dur-state) var(--ease-out);
+   }
+
+   .explorer-choice:hover {
+      background: var(--surface-inset);
+   }
+
+   .explorer-count {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .explorer-input:checked + .explorer-choice {
+      background: var(--selection);
+      color: var(--on-selection);
+   }
+
+   .explorer-input:checked + .explorer-choice .explorer-count {
+      color: inherit;
+   }
+
+   .explorer-input:focus-visible + .explorer-choice {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .explorer-panel {
+      display: none;
+      padding: var(--space-5) var(--space-4) var(--space-6);
+      background: var(--surface-raised);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         2px 3px 10px var(--edge-shadow);
+   }
+
+   .explorer-input:checked + .explorer-choice + .explorer-panel {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3);
+   }
+
+   .panel-kicker {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .panel-title {
+      font-family: var(--font-serif);
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      color: var(--text);
+   }
+
+   .proofs {
+      display: grid;
+   }
+
+   .proof {
+      display: grid;
+      gap: var(--space-1);
+      padding-block: var(--space-4);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .proof-project {
+      justify-self: start;
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .proof-project:hover {
+      color: var(--accent);
+   }
+
+   .proof-shows {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .proof-file {
+      justify-self: start;
+      overflow-wrap: anywhere;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+   }
+
+   .unproven {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .table-scroll {
+      overflow-x: auto;
+   }
+
+   .proof-table {
+      width: 100%;
+      min-width: 40rem;
+      border-collapse: collapse;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .proof-table th,
+   .proof-table td {
+      padding: var(--space-2) var(--space-3) var(--space-2) 0;
+      border-top: var(--hairline) solid var(--rule);
+      text-align: left;
+      vertical-align: top;
+   }
+
+   .proof-table thead th {
+      font-weight: 500;
+      color: var(--text-muted);
+      border-top: 0;
+   }
+
+   .mono-link {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      overflow-wrap: anywhere;
+   }
+
+   @media (min-width: 720px) {
+      .explorer {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+         column-gap: calc(var(--grid-gap) * 2);
+      }
+
+      .explorer-group,
+      .explorer-choice {
+         grid-column: 1;
+      }
+
+      .explorer-panel {
+         grid-column: 2;
+         grid-row: 1 / span var(--rows);
+         align-self: start;
+         position: sticky;
+         top: 6rem;
+      }
+   }
+</style>

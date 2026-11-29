@@ -1,0 +1,144 @@
+---
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Button from "@/components/primitives/Button.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import ResumeDocument from "@/components/resume/ResumeDocument.astro";
+import { resumeCopy } from "@/components/resume/resume-content";
+import { routeInfo } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { resumeStructuredData } from "@/lib/structured-data";
+
+const route = routeInfo("/resume");
+---
+
+<BaseLayout
+   title={route.title}
+   description={route.description}
+   ogType="profile"
+   structuredData={resumeStructuredData(resumeCopy.crumbs)}
+>
+   <div class="resume-page wrap">
+      <aside class="resume-tools">
+         <Breadcrumbs items={resumeCopy.crumbs} />
+         <Kicker>{resumeCopy.kicker}</Kicker>
+         <p class="resume-lede">{resumeCopy.lede}</p>
+         <div class="resume-actions">
+            <Button
+               href={resumeCopy.download.href}
+               download={resumeCopy.download.filename}
+               icon="download"
+            >
+               {resumeCopy.download.label}
+            </Button>
+            <Button variant="line" data-print hidden>
+               {resumeCopy.print}
+            </Button>
+         </div>
+      </aside>
+      <div class="resume-sheet">
+         <ResumeDocument />
+      </div>
+   </div>
+</BaseLayout>
+
+<script>
+   document.querySelectorAll<HTMLButtonElement>("[data-print]").forEach((button) => {
+      button.hidden = false;
+      button.addEventListener("click", () => window.print());
+   });
+</script>
+
+<style>
+   .resume-page {
+      display: grid;
+      gap: var(--space-6) var(--grid-gap);
+      padding-block: var(--space-6) var(--space-8);
+   }
+
+   .resume-tools {
+      display: grid;
+      gap: var(--space-4);
+      align-content: start;
+   }
+
+   .resume-lede {
+      max-width: 34ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .resume-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+   }
+
+   .resume-sheet {
+      min-width: 0;
+      padding: var(--space-6) var(--space-5);
+      background: var(--surface-raised);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         0 0 0 var(--hairline) var(--rule),
+         3px 6px 18px var(--edge-shadow);
+   }
+
+   @media (min-width: 720px) {
+      .resume-sheet {
+         padding: var(--space-7) var(--space-7);
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .resume-page {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+         padding-top: var(--space-7);
+      }
+
+      .resume-tools {
+         grid-column: 1 / span 3;
+         position: sticky;
+         top: 6rem;
+      }
+
+      .resume-sheet {
+         grid-column: 4 / span 8;
+      }
+   }
+
+   @media print {
+      @page {
+         size: letter;
+         margin: 0.45in 0.55in;
+      }
+
+      .resume-page {
+         display: block;
+         width: auto;
+         padding: 0;
+      }
+
+      .resume-tools {
+         display: none;
+      }
+
+      .resume-sheet {
+         padding: 0;
+         background: none;
+         box-shadow: none;
+      }
+
+      :global(html),
+      :global(body),
+      :global(main) {
+         background: none !important;
+      }
+
+      :global(.rail),
+      :global(.skip-link) {
+         display: none !important;
+      }
+   }
+</style>
