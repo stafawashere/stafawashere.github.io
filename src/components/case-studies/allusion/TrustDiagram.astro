@@ -1,0 +1,248 @@
+---
+import type { TrustDiagram } from "@/data/types";
+import { allusionLabels } from "../labels";
+
+interface Props {
+   diagram: TrustDiagram;
+   state: "before" | "after";
+   class?: string | undefined;
+}
+
+const { diagram, state, class: className } = Astro.props;
+const stateLabel = state === "before" ? allusionLabels.before : allusionLabels.after;
+const badgeLabel = state === "before" ? allusionLabels.decides : allusionLabels.checks;
+const clientDecides = diagram.decides === "client";
+const serverDecides = diagram.decides === "server";
+---
+
+<figure class:list={["td", className]} data-state={state} data-decides={diagram.decides}>
+   <figcaption class="td-state" data-env="editorial">
+      {stateLabel}
+   </figcaption>
+   <div class="td-grid">
+      <div
+         class="td-node td-client"
+         data-env="research"
+         data-deciding={clientDecides ? "" : undefined}
+      >
+         <span class="td-who">{allusionLabels.clientShort}</span>
+         <p>{diagram.client}</p>
+         {clientDecides && <span class="td-badge">{badgeLabel}</span>}
+      </div>
+      <ol role="list" class="td-wire">
+         {diagram.messages.map((step) => {
+            const direction =
+               step.from === "client" ? allusionLabels.toServer : allusionLabels.toClient;
+
+            return (
+               <li class="td-message" data-from={step.from}>
+                  <span class="visually-hidden">{direction}: </span>
+                  <span class="td-message-text" data-env="editorial">
+                     {step.message}
+                  </span>
+                  <span class="td-arrow" aria-hidden="true" />
+               </li>
+            );
+         })}
+      </ol>
+      <div
+         class="td-node td-server"
+         data-env="engineering"
+         data-deciding={serverDecides ? "" : undefined}
+      >
+         <span class="td-who">{allusionLabels.serverShort}</span>
+         <p>{diagram.server}</p>
+         {serverDecides && <span class="td-badge">{badgeLabel}</span>}
+      </div>
+   </div>
+</figure>
+
+<style>
+   .td {
+      position: relative;
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .td-state {
+      justify-self: start;
+      padding: 0.3em 0.75em;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .td-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+   }
+
+   .td-node {
+      position: relative;
+      display: grid;
+      align-content: start;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+      background: var(--surface-raised);
+      box-shadow:
+         inset 0 0 0 var(--hairline) var(--rule-strong),
+         inset 1px 1px 0 var(--edge-highlight);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--chamfer-s)) 0,
+         100% var(--chamfer-s),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .td-node[data-deciding] {
+      background: color-mix(in srgb, var(--selection) 16%, var(--surface-raised));
+      box-shadow:
+         inset 0 0 0 1.5px var(--selection),
+         inset 1px 1px 0 var(--edge-highlight);
+      color: var(--text);
+   }
+
+   .td-who {
+      font-size: var(--type-annotation);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+   }
+
+   .td-badge {
+      justify-self: start;
+      margin-top: var(--space-1);
+      padding: 0.3em 0.9em 0.3em 0.6em;
+      font-size: var(--type-annotation);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--on-selection);
+      background: var(--selection);
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+   }
+
+   .td-wire {
+      position: relative;
+      display: grid;
+      align-content: center;
+      gap: var(--space-3);
+      padding: var(--space-4) 0;
+   }
+
+   .td-message {
+      position: relative;
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-2);
+   }
+
+   .td-message-text {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: start;
+      padding: 0.3em 0.6em;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+      color: var(--text);
+      background: var(--surface-raised);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .td-arrow {
+      position: relative;
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: center;
+      width: 1.5px;
+      height: 2.5rem;
+      background: var(--signal);
+   }
+
+   .td-arrow::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -1px;
+      width: 10px;
+      height: 7px;
+      background: var(--signal);
+      transform: translateX(-50%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+   }
+
+   .td-message[data-from="server"] .td-arrow::after {
+      top: -1px;
+      bottom: auto;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+   }
+
+   @media (min-width: 760px) {
+      .td-state {
+         position: absolute;
+         z-index: 2;
+         top: 0;
+         left: 50%;
+         transform: translateX(-50%);
+      }
+
+      .td-grid {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr);
+         align-items: stretch;
+         padding-top: var(--space-7);
+      }
+
+      .td-wire {
+         padding: var(--space-3) 0;
+      }
+
+      .td-message {
+         grid-template-columns: minmax(0, 1fr);
+         justify-items: center;
+         gap: var(--space-2);
+         text-align: center;
+      }
+
+      .td-message-text {
+         grid-column: 1;
+         justify-self: center;
+         max-width: 88%;
+      }
+
+      .td-arrow {
+         grid-row: 2;
+         justify-self: stretch;
+         width: auto;
+         height: 1.5px;
+      }
+
+      .td-arrow::after {
+         top: 50%;
+         left: auto;
+         right: -1px;
+         bottom: auto;
+         width: 7px;
+         height: 10px;
+         transform: translateY(-50%);
+         clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+
+      .td-message[data-from="server"] .td-arrow::after {
+         top: 50%;
+         right: auto;
+         left: -1px;
+         clip-path: polygon(100% 0, 0 50%, 100% 100%);
+      }
+   }
+</style>

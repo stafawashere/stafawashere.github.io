@@ -1,0 +1,30 @@
+---
+import Disclosure from "@/components/primitives/Disclosure.astro";
+
+interface Props {
+   summary: string;
+   open?: boolean | undefined;
+   id?: string | undefined;
+}
+
+const { summary, open = false, id } = Astro.props;
+---
+
+<Disclosure summary={summary} open={open} id={id} class="depth-disclosure">
+   <div class="depth-body">
+      <slot />
+   </div>
+</Disclosure>
+
+<style>
+   :global(.depth-disclosure .disclosure-body) {
+      max-width: none;
+   }
+
+   .depth-body {
+      display: grid;
+      gap: var(--space-4);
+      max-width: 72ch;
+      padding-top: var(--space-2);
+   }
+</style>

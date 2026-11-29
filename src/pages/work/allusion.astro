@@ -1,0 +1,51 @@
+---
+import AuthorityClose from "@/components/case-studies/allusion/AuthorityClose.astro";
+import BoundaryEmblem from "@/components/case-studies/allusion/BoundaryEmblem.astro";
+import TrustExplorer from "@/components/case-studies/allusion/TrustExplorer.astro";
+import CaseOpening from "@/components/case-studies/CaseOpening.astro";
+import { allusionLabels, kitLabels } from "@/components/case-studies/labels";
+import { caseMeta } from "@/components/case-studies/meta";
+import NextCase from "@/components/case-studies/NextCase.astro";
+import SectionRail from "@/components/case-studies/SectionRail.astro";
+import Button from "@/components/primitives/Button.astro";
+import Seam from "@/components/materials/Seam.astro";
+import { allusion, caseStudy, findings } from "@/data/security";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const meta = caseMeta("allusion");
+const { opening } = caseStudy;
+const brief = [
+   { label: kitLabels.problem, text: opening.problem },
+   { label: kitLabels.role, text: opening.role },
+   { label: kitLabels.scope, text: opening.scope },
+   { label: kitLabels.outcome, items: opening.outcomes },
+];
+---
+
+<BaseLayout title={meta.title} description={meta.description} ogType="article">
+   <CaseOpening
+      project={meta.project}
+      kicker={caseStudy.kicker}
+      title={caseStudy.title}
+      lede={caseStudy.lede}
+      brief={brief}
+   >
+      <BoundaryEmblem slot="aside" findings={findings} evidence={meta.project.evidence} />
+      <Button slot="actions" variant="line" href={allusion.writeupUrl} external>
+         {allusionLabels.writeup}
+      </Button>
+   </CaseOpening>
+   <SectionRail name={meta.project.name} sections={allusionLabels.sections} />
+   <TrustExplorer />
+   <Seam from="research" to="engineering" at={6} step="m" class="seam-split" />
+   <AuthorityClose />
+   <NextCase current="allusion" />
+</BaseLayout>
+
+<style>
+   @media (max-width: 759px) {
+      :global(.seam-split) {
+         display: none;
+      }
+   }
+</style>

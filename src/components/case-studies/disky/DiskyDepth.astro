@@ -1,0 +1,125 @@
+---
+import { eventHandling, opcodes, restCalls } from "@/data/caseStudies/disky";
+import SectionHead from "@/components/primitives/SectionHead.astro";
+import DepthDisclosure from "../DepthDisclosure.astro";
+import { diskyLabels, kitLabels } from "../labels";
+---
+
+<section id="depth" class="depth-section wrap" aria-labelledby="depth-title">
+   <SectionHead
+      id="depth-title"
+      kicker={kitLabels.depth}
+      title={diskyLabels.depthTitle}
+      size="project"
+   />
+   <div class="depth-stack">
+      <DepthDisclosure summary={diskyLabels.opcodesTitle}>
+         <div class="table-frame" tabindex="0" role="region" aria-label={diskyLabels.opcodesTitle}>
+            <table class="depth-table">
+               <thead>
+                  <tr>
+                     {diskyLabels.opcodeColumns.map((column) => (
+                        <th scope="col">{column}</th>
+                     ))}
+                  </tr>
+               </thead>
+               <tbody>
+                  {opcodes.map((row) => (
+                     <tr data-missing={row.inDisky === "Not implemented" ? "" : undefined}>
+                        <td class="mono">{row.opcode}</td>
+                        <td>{row.name}</td>
+                        <td>{diskyLabels.directions[row.direction]}</td>
+                        <td>{row.inDisky}</td>
+                     </tr>
+                  ))}
+               </tbody>
+            </table>
+         </div>
+      </DepthDisclosure>
+      <DepthDisclosure summary={diskyLabels.matching}>
+         <p>{eventHandling.matching}</p>
+         <p>{eventHandling.countNote}</p>
+      </DepthDisclosure>
+      <DepthDisclosure summary={diskyLabels.restTitle}>
+         <div class="table-frame" tabindex="0" role="region" aria-label={diskyLabels.restTitle}>
+            <table class="depth-table">
+               <thead>
+                  <tr>
+                     {diskyLabels.restColumns.map((column) => (
+                        <th scope="col">{column}</th>
+                     ))}
+                  </tr>
+               </thead>
+               <tbody>
+                  {restCalls.map((call) => (
+                     <tr>
+                        <td class="mono">{call.method}</td>
+                        <td class="mono path">{call.path}</td>
+                        <td>{call.purpose}</td>
+                     </tr>
+                  ))}
+               </tbody>
+            </table>
+         </div>
+      </DepthDisclosure>
+   </div>
+</section>
+
+<style>
+   .depth-section {
+      display: grid;
+      gap: var(--space-6);
+      padding-block: 0 var(--space-9);
+   }
+
+   .depth-stack {
+      display: grid;
+      max-width: 60rem;
+   }
+
+   .table-frame {
+      max-width: 100%;
+      overflow-x: auto;
+   }
+
+   .depth-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .depth-table th {
+      padding: var(--space-2) var(--space-4) var(--space-2) 0;
+      font-size: var(--type-annotation);
+      font-weight: 600;
+      text-align: left;
+      color: var(--text-muted);
+      border-bottom: var(--hairline) solid var(--rule-strong);
+   }
+
+   .depth-table td {
+      padding: var(--space-3) var(--space-4) var(--space-3) 0;
+      vertical-align: top;
+      color: var(--text-soft);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .depth-table .mono {
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+
+   .depth-table .path {
+      overflow-wrap: anywhere;
+   }
+
+   .depth-table tr[data-missing] td {
+      color: var(--text-muted);
+   }
+
+   .depth-table tr[data-missing] td:last-child {
+      font-weight: 600;
+      color: var(--text);
+   }
+</style>
