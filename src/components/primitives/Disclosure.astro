@@ -58,8 +58,25 @@ const { summary, open = false, name, id, class: className } = Astro.props;
       color: var(--accent);
    }
 
+   .disclosure-summary:hover .disclosure-glyph,
+   .disclosure[data-state="hover"] .disclosure-glyph {
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .disclosure-summary:active .disclosure-glyph,
+   .disclosure[data-state="pressed"] .disclosure-glyph {
+      transform: scale(0.92);
+   }
+
+   .disclosure[data-state="focus"] .disclosure-summary {
+      outline: 2px solid var(--focus);
+      outline-offset: 4px;
+      border-radius: var(--radius-control);
+   }
+
    .disclosure-summary:focus-visible {
-      outline-offset: -2px;
+      outline-offset: 4px;
+      border-radius: var(--radius-control);
    }
 
    .disclosure-glyph {
@@ -68,7 +85,20 @@ const { summary, open = false, name, id, class: className } = Astro.props;
       width: 28px;
       height: 28px;
       flex: none;
-      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      border-radius: 50%;
+      color: var(--text);
+      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         box-shadow var(--dur-immediate) var(--ease-out),
+         color var(--dur-immediate) var(--ease-out),
+         transform var(--dur-press) var(--ease-out);
+   }
+
+   .disclosure[open] .disclosure-glyph {
+      background-color: var(--signal);
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+      color: var(--on-selection);
    }
 
    .disclosure-glyph :global(.icon) {

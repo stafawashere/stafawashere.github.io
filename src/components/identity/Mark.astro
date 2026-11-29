@@ -1,38 +1,90 @@
 ---
 import { Image } from "astro:assets";
-import mark from "@/assets/brand/mark.png";
+import glassMark from "@/assets/brand/mark.png";
+import { markDrawing, type MarkCut } from "./markGeometry";
+
+type Cut = MarkCut | "display" | "auto";
 
 interface Props {
    size?: number | undefined;
+   cut?: Cut | undefined;
    label?: string | undefined;
    class?: string | undefined;
    loading?: "eager" | "lazy" | undefined;
 }
 
-const { size = 32, label, class: className, loading = "eager" } = Astro.props;
-const aspectRatio = mark.width / mark.height;
-const renderedWidth = Math.round(size * aspectRatio);
+const { size = 32, cut = "auto", label, class: className, loading = "eager" } = Astro.props;
+
+const microLimit = 24;
+const displayFrom = 96;
+const isMicroSize = size <= microLimit;
+const isDisplaySize = size >= displayFrom;
+const autoCut: Cut = isMicroSize ? "micro" : isDisplaySize ? "display" : "standard";
+const resolvedCut = cut === "auto" ? autoCut : cut;
+const isDisplay = resolvedCut === "display";
 const isDecorative = !label;
+
+const drawing = isDisplay ? undefined : markDrawing(resolvedCut as MarkCut);
+const vectorWidth = drawing ? Math.round((size * drawing.width) / drawing.height) : 0;
+
+const glassAspect = glassMark.width / glassMark.height;
+const glassWidth = Math.round(size * glassAspect);
 const pixelDensities = [1, 2, 3];
 ---
 
-<Image
-   src={mark}
-   alt={label ?? ""}
-   width={renderedWidth}
-   height={size}
-   widths={pixelDensities.map((density) => renderedWidth * density)}
-   sizes={`${renderedWidth}px`}
-   format="webp"
-   loading={loading}
-   class:list={["mark", className]}
-   aria-hidden={isDecorative ? "true" : undefined}
-/>
+{drawing ? (
+   <svg
+      class:list={["mark", `mark-${resolvedCut}`, className]}
+      viewBox={drawing.viewBox}
+      width={vectorWidth}
+      height={size}
+      role={isDecorative ? undefined : "img"}
+      aria-label={label}
+      aria-hidden={isDecorative ? "true" : undefined}
+      focusable="false"
+   >
+      {drawing.traces.map((trace) => (
+         <path d={trace} fill="none" stroke="currentColor" stroke-width={drawing.stroke} />
+      ))}
+      <path d={drawing.spike} fill="currentColor" />
+      {drawing.rings.map((ring) => (
+         <circle
+            cx={ring.cx}
+            cy={ring.cy}
+            r={ring.r}
+            fill="none"
+            stroke="currentColor"
+            stroke-width={ring.width}
+         />
+      ))}
+   </svg>
+) : (
+   <Image
+      src={glassMark}
+      alt={label ?? ""}
+      width={glassWidth}
+      height={size}
+      widths={pixelDensities.map((density) => glassWidth * density)}
+      sizes={`${glassWidth}px`}
+      format="webp"
+      loading={loading}
+      class:list={["mark", "mark-display", className]}
+      aria-hidden={isDecorative ? "true" : undefined}
+   />
+)}
 
 <style>
    .mark {
       flex: none;
       display: block;
       width: auto;
+      overflow: visible;
+      color: var(--mark-ink, var(--accent));
+   }
+
+   @media (forced-colors: active) {
+      .mark {
+         color: CanvasText;
+      }
    }
 </style>

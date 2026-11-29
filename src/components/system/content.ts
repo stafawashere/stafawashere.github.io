@@ -79,17 +79,17 @@ export const sectionIndex = [
 ];
 
 export const pigments = [
-   { name: "Porcelain", token: "--porcelain", hex: "#F5F2F7", role: "Primary reading surface." },
+   { name: "Porcelain", token: "--porcelain", hex: "#F0EDF4", role: "Primary reading surface." },
    {
       name: "Lunar Ceramic",
       token: "--ceramic",
-      hex: "#EAE5F0",
+      hex: "#F8F6F4",
       role: "Inset panels, quiet identity surfaces.",
    },
    {
       name: "Lavender Alloy",
       token: "--alloy",
-      hex: "#D2CADF",
+      hex: "#E1D9EC",
       role: "Engineering ground, technical panels.",
    },
    {
@@ -101,37 +101,37 @@ export const pigments = [
    {
       name: "Graphite",
       token: "--graphite",
-      hex: "#292432",
+      hex: "#30283E",
       role: "Ink on light grounds, dark exhibits.",
    },
    {
       name: "Obsidian Violet",
       token: "--obsidian",
-      hex: "#211C2A",
+      hex: "#211C29",
       role: "Research ground, immersive figures.",
    },
    {
       name: "Amethyst",
       token: "--amethyst",
-      hex: "#6950AD",
+      hex: "#6847BC",
       role: "The only interaction color on light grounds.",
    },
    {
       name: "Ion Lavender",
       token: "--ion",
-      hex: "#C4AEFF",
+      hex: "#C6B4FF",
       role: "The only signal color on dark grounds.",
    },
    {
       name: "Smoked Plum",
       token: "--plum",
-      hex: "#78677E",
+      hex: "#7A5F7C",
       role: "Human accent. Graphics only on Blush, 4.04:1.",
    },
    {
       name: "Blush",
       token: "--blush",
-      hex: "#EEDFE6",
+      hex: "#EADDE2",
       role: "Human ground, derived warm from Porcelain.",
    },
 ];
