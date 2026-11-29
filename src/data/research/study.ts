@@ -1,15 +1,15 @@
-import frame00 from "@/assets/images/research/frame-00.webp";
-import frame13 from "@/assets/images/research/frame-13.webp";
-import frame39 from "@/assets/images/research/frame-39.webp";
-import { projectById } from "./projects";
-import type { RmseSample, Screenshot } from "./types";
+import { projectBySlug } from "../projects";
+import type { RmseSample, Screenshot } from "../types";
+import { FINAL_FRAME, PEAK_FRAME, frameImage, getFrame } from "./runs";
 
-const project = projectById("PRJ-01");
+const project = projectBySlug("psychedelic-vision-study");
 const repositoryName = "psychedelic-vision-study";
 const sourceUrl = `https://github.com/stafawashere/${repositoryName}`;
+const doi = "10.5281/zenodo.24592604";
 
 export const study = {
    id: project.id,
+   slug: project.slug,
    title: project.name,
    period: "Jun 2026–present",
    question:
@@ -18,7 +18,182 @@ export const study = {
       "I gave Stable Diffusion 1.5 the same forest-road photo and caption at every frame. As a simulated dose rose, I reduced the weight of both inputs and increased denoising strength, gain in the first U-Net block, and feedback from the previous frame. I ran the same 40-frame schedule with three starting seeds.",
    sourceUrl,
    paperUrl: "https://zenodo.org/records/24592604",
+   doiUrl: `https://doi.org/${doi}`,
+   peakFrame: PEAK_FRAME,
+   finalFrame: FINAL_FRAME,
 };
+
+export const citation = {
+   title: "Can a forest road turn into organized geometry and come back?",
+   authors: [
+      {
+         family: "Mustafa",
+         given: "Mahfuj",
+         orcid: "0009-0002-1782-2580",
+      },
+   ],
+   year: 2026,
+   datePublished: "2026-11-27",
+   version: "1.0",
+   type: "Preprint",
+   publisher: "Zenodo",
+   doi,
+   doiUrl: `https://doi.org/${doi}`,
+   recordUrl: "https://zenodo.org/records/24592604",
+   paperLicense: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+   software: {
+      title: "Psychedelic Vision Study",
+      url: sourceUrl,
+      license: "MIT",
+      citationFile: `${sourceUrl}/blob/main/CITATION.cff`,
+   },
+   licenseNote:
+      "Code and configs are MIT. The paper, study notes, figures and experiment data are CC BY 4.0. The source photographs in the repository's resources folder are excluded.",
+   keywords: [
+      "Stable Diffusion",
+      "latent diffusion",
+      "psychedelics",
+      "geometric hallucinations",
+      "REBUS",
+      "U-Net",
+      "visual perception",
+      "computational psychiatry",
+   ],
+   formatted:
+      "Mustafa, M. (2026). Can a forest road turn into organized geometry and come back? (Version 1.0) [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.24592604",
+   sources: ["CITATION.cff in the study repository", "Zenodo record 24592604"],
+};
+
+export interface Reference {
+   id: string;
+   authors: string;
+   year: number;
+   title: string;
+   venue: string;
+   details: string;
+   href: string;
+   citedFor: string;
+}
+
+export const references: Reference[] = [
+   {
+      id: "carhart-harris-friston-2019",
+      authors: "Carhart-Harris, R. L., and Friston, K. J.",
+      year: 2019,
+      title: "REBUS and the Anarchic Brain: Toward a Unified Model of the Brain Action of Psychedelics",
+      venue: "Pharmacological Reviews",
+      details: "71, 316–344",
+      href: "https://doi.org/10.1124/pr.118.017160",
+      citedFor: "The idea that psychedelics loosen the weight given to high-level beliefs.",
+   },
+   {
+      id: "bressloff-2001",
+      authors: "Bressloff, P. C., Cowan, J. D., Golubitsky, M., Thomas, P. J., and Wiener, M. C.",
+      year: 2001,
+      title: "Geometric visual hallucinations, Euclidean symmetry and the functional architecture of striate cortex",
+      venue: "Philosophical Transactions of the Royal Society B",
+      details: "356, 299–330",
+      href: "https://doi.org/10.1098/rstb.2000.0769",
+      citedFor:
+         "How connections in a model of visual cortex can organize activity into geometric patterns.",
+   },
+   {
+      id: "rombach-2022",
+      authors: "Rombach, R., Blattmann, A., Lorenz, D., Esser, P., and Ommer, B.",
+      year: 2022,
+      title: "High-Resolution Image Synthesis With Latent Diffusion Models",
+      venue: "Proceedings of CVPR",
+      details: "10684–10695",
+      href: "https://openaccess.thecvf.com/content/CVPR2022/html/Rombach_High-Resolution_Image_Synthesis_With_Latent_Diffusion_Models_CVPR_2022_paper.html",
+      citedFor: "Latent diffusion, the method behind Stable Diffusion.",
+   },
+];
+
+export const interests = [
+   "How sensory evidence, expectation and feedback shape what we see",
+   "Whether the wiring already inside a trained image model can organize a pattern by itself",
+   "Measurements set before the runs, so a prediction is allowed to fail",
+];
+
+export const methodology = [
+   {
+      id: "frame",
+      title: "Making a frame",
+      text: "The VAE encodes the photo, blended with some of the previous render. Noise is added to the blend and 30 DDIM steps remove it, while a forward hook amplifies the output of the first U-Net down block. After decoding, the frame fed back is matched to the photo's average color and contrast. The original photo comes in fresh every frame.",
+   },
+   {
+      id: "schedule",
+      title: "The dose schedule",
+      text: "Dose is a number, not a drug. It rises to 1.0 at four simulated minutes and falls more slowly until twelve. Photo weight, caption guidance, gain, feedback and denoise strength all follow it, so this run measures what they do together, not each one alone.",
+   },
+   {
+      id: "held",
+      title: "What stayed fixed",
+      text: "One 512 by 512 photo, one caption, a frozen model, no spatial warp, and the same starting noise within each seed. Seeds 0, 1 and 2 each ran the full 40-frame arc.",
+   },
+   {
+      id: "scores",
+      title: "How it was scored",
+      text: "M-1 measures repetition as a spectral bump and checks mirror and rotation symmetry. M-2 measures whether fine edges still line up with frame 00. M-3 measures motion while the dose is held. M-4 is return: pixel error of at most 0.05 and fine-detail match of at least 0.8 against frame 00 of the same seed.",
+   },
+   {
+      id: "thresholds",
+      title: "Thresholds first",
+      text: "The criteria were recorded before the runs they judged, and every seed is reported, including the checks that missed.",
+   },
+];
+
+export const materials = [
+   {
+      label: "Preprint (PDF)",
+      href: `https://doi.org/${doi}`,
+      note: "Zenodo, version 1.0",
+   },
+   {
+      label: "Research supplement (ZIP)",
+      href: `${sourceUrl}/blob/main/docs/project-study/paper/forest-road-supplement.zip`,
+      note: "Run configs, experiment report, metric definitions, activation study, the nine seed-comparison frames and the eleven lattice PNGs",
+   },
+   {
+      label: "Recorded frames and configs",
+      href: `${sourceUrl}/tree/main/results`,
+      note: "40 PNG frames and the resolved config for each of the three seeds",
+   },
+   {
+      label: "Frame-by-frame data (JSON)",
+      href: "/research/forest-road-runs.json",
+      note: "Schedule values and measurements for all 120 frames, derived from the archived frames with the study's own code",
+   },
+   {
+      label: "Source code",
+      href: sourceUrl,
+      note: "Schedule, controls, U-Net hooks and metrics",
+   },
+];
+
+export const openQuestions = [
+   {
+      question: "Where in the network does an injected lattice lose its layout?",
+      context:
+         "A lattice put into the first U-Net block reached the image with almost no mirror structure. Locating the loss needs measurements after successive blocks.",
+      status: "Proposed in the paper, not run",
+      source: "paper/manuscript.md, Discussion; experiments/lattice-probe.md",
+   },
+   {
+      question: "Does the round trip work on other photographs?",
+      context:
+         "All three seeds used one photo. The beach image was a different-scene control, not a second three-seed arc.",
+      status: "Proposed in the paper, not run",
+      source: "paper/manuscript.md, Discussion",
+   },
+   {
+      question: "Would a fourth seed pass the detail test?",
+      context:
+         "Seed 1 cleared the fine-detail cutoff by only 0.013, small enough to want more seeds before predicting another pass.",
+      status: "Stated in the paper",
+      source: "paper/manuscript.md, Results",
+   },
+];
 
 export const outcomes = [
    {
@@ -35,14 +210,14 @@ export const outcomes = [
    },
 ] as const;
 
-export const LAST_FRAME = 39;
+export const LAST_FRAME = FINAL_FRAME;
 
-export const rmseSeries: RmseSample[] = [
-   { frame: 0, rmse: 0 },
-   { frame: 5, rmse: 0.0485 },
-   { frame: 13, rmse: 0.2766 },
-   { frame: 39, rmse: 0.0241 },
-];
+const roundTo = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits;
+
+export const rmseSeries: RmseSample[] = [0, 5, PEAK_FRAME, FINAL_FRAME].map((frame) => ({
+   frame,
+   rmse: roundTo(getFrame(0, frame).rmse, 4),
+}));
 
 export interface FigureFrame extends Screenshot {
    figure: string;
@@ -112,14 +287,14 @@ export const researchMeta: MetaItem[] = [
 
 export const figureFrames: FigureFrame[] = [
    {
-      src: frame00,
+      src: frameImage(0, 0),
       alt: "First render of a dirt road through a green forest.",
       figure: "FIG. 1a",
       caption: "Frame 00 · first render",
       frame: 0,
    },
    {
-      src: frame13,
+      src: frameImage(0, PEAK_FRAME),
       alt: "Repeating dark patches obscure the forest road at peak dose.",
       figure: "FIG. 1b",
       caption: "Frame 13 · peak, 4 simulated min",
@@ -127,7 +302,7 @@ export const figureFrames: FigureFrame[] = [
       peak: true,
    },
    {
-      src: frame39,
+      src: frameImage(0, FINAL_FRAME),
       alt: "The dirt road and surrounding trees are visible again.",
       figure: "FIG. 1c",
       caption: "Frame 39 · return, 12 simulated min",
@@ -264,14 +439,14 @@ export const findingSection = {
    title: "What happened when I added structure or motion?",
    paragraphs: [
       "The peak spacing ranged from 20.5 to 46.5 pixels across seeds, and even a flat gray input produced repeating texture. A separate log-polar warp failed to increase the expected measures of radial order on either the flat field or the forest road.",
-      "I injected a hexagonal lattice directly into the first U-Net block. It had a mirror score of 1.000 at injection and averaged 0.066 in the rendered images over eight seeds. Where the layout was lost remains open.",
+      "I injected a hexagonal lattice directly into the first U-Net block. It had a mirror score of 1.000 at injection and averaged 0.120 (sample SD 0.231) in the rendered images over eight seeds. Where the layout was lost remains open.",
       "Drifting the starting noise increased movement during a separate peak hold. Only two of three seeds sustained it. The tested full arc with drift missed both return thresholds, ending at 0.1498 pixel error and 0.028 fine-detail match.",
    ],
    stats: [
       { label: "Peak spectral bump", value: "1.80", comparison: "vs 0.44 for the photo" },
       {
          label: "Mirror score after lattice injection",
-         value: "0.066",
+         value: "0.120",
          comparison: "vs 1.000 at injection",
       },
    ] satisfies Stat[],
