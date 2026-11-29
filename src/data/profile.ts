@@ -1,3 +1,4 @@
+import { citation } from "./research/study";
 import type { Contact, EvidenceFigure, HeadlineOption, LedgerEntry } from "./types";
 
 export const profile = {
@@ -19,17 +20,17 @@ export const profile = {
 export const headlineOptions: HeadlineOption[] = [
    {
       id: "take-apart",
-      text: "I take systems apart to see how they work.",
+      text: "I take systems apart to see how they work",
       isDefault: true,
    },
    {
       id: "understand-engineer",
-      text: "Understanding systems. Engineering what comes next.",
+      text: "Understanding systems. Engineering what comes next",
       isDefault: false,
    },
    {
       id: "why-it-works",
-      text: "I want to know why things work, then build on that.",
+      text: "I want to know why things work, then build on that",
       isDefault: false,
    },
 ];
@@ -56,50 +57,56 @@ export const hero = {
    secondaryAction: { label: "Resume", href: "/resume" },
 };
 
-export const evidenceLedger: LedgerEntry[] = [
+export interface LedgerFigure extends LedgerEntry {
+   identifier?: { prefix: string; value: string; href: string };
+}
+
+export const evidenceLedger: LedgerFigure[] = [
    {
       id: "E.01",
+      source: "Psychedelic Vision Study",
+      value: "1 preprint",
+      label: "Published study, my own research",
+      claim: "published on Zenodo with its code and data, my own study.",
+      attribution: "On Zenodo with its code and data.",
+      identifier: { prefix: "DOI", value: citation.doi, href: citation.doiUrl },
+      isTeamResult: false,
+      href: "/research/psychedelic-model",
+      contextLabel: "The study on this site",
+   },
+   {
+      id: "E.02",
       source: "Merge Box",
       value: "78M+",
-      label: "Combined game visits",
+      label: "Combined game visits, a team result",
       claim: "combined visits on the Roblox games I worked on as one of five developers.",
-      attribution: "Team result. I was one of five developers.",
+      attribution: "I was one of five developers on Merge Box.",
       isTeamResult: true,
       href: "/about#experience",
       contextLabel: "Merge Box in my experience",
    },
    {
-      id: "E.02",
+      id: "E.03",
       source: "Freelance",
       value: "100+",
-      label: "Freelance clients",
+      label: "Freelance clients, my own work",
       claim: "clients since 2021: APIs, Discord bots, marketplace tools and full games, maintained after launch.",
-      attribution: "My own client work, since 2021.",
+      attribution: "APIs, Discord bots, marketplace tools and full games, since 2021.",
       isTeamResult: false,
       href: "/about#experience",
       contextLabel: "Freelance work in my experience",
    },
    {
-      id: "E.03",
+      id: "E.04",
       source: "Allusion",
-      value: "6 / 6",
-      label: "Reported security findings patched",
-      claim: "exploits in Rivals reported with a server-side fix, and patched before I published.",
-      attribution: "My own research. The Rivals developers made the patches.",
+      value: "6 of 6",
+      label: "Security findings, my own research",
+      claim: "security findings in Rivals, each with a server-side fix, all reported and patched before publication.",
+      attribution:
+         "All six reported and patched before publication. The Rivals developers made the patches.",
       isTeamResult: false,
       href: "/work/allusion",
       contextLabel: "Allusion case study",
-   },
-   {
-      id: "E.04",
-      source: "LinkNYC",
-      value: "1,700+",
-      label: "Public Wi-Fi kiosks in scope",
-      claim: "public Wi-Fi kiosks in scope for our six-week student team challenge.",
-      attribution: "Scope of a six-week student team challenge, not a system I secured alone.",
-      isTeamResult: true,
-      href: "/about#experience",
-      contextLabel: "LinkNYC student team challenge in my experience",
    },
 ];
 

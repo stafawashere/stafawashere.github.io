@@ -90,6 +90,7 @@
    --space-7: clamp(2.5rem, 2.071rem + 2.143vw, 3.5rem);
    --space-8: clamp(3.5rem, 2.643rem + 4.286vw, 6rem);
    --space-9: clamp(5rem, 3.571rem + 7.143vw, 10rem);
+   --page-end: clamp(4.5rem, 3rem + 5.5vw, 7.5rem);
 
    --chamfer-s: 8px;
    --chamfer-m: 14px;

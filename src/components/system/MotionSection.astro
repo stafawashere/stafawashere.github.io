@@ -105,7 +105,7 @@ const curvePath = (value: string) => {
       <li class="micro-item">
          <p class="micro-name">External links</p>
          <div class="micro-demo micro-row">
-            <TextLink href="https://github.com/stafawashere" external>
+            <TextLink href="https://github.com/stafawashere" external class="tap-target">
                Source
             </TextLink>
             <Button variant="quiet" href="https://github.com/stafawashere" external>
@@ -191,7 +191,7 @@ const curvePath = (value: string) => {
          <p class="micro-name">Focus indicators</p>
          <div class="micro-demo micro-row">
             <Button data-state="focus">Focused</Button>
-            <a class="link focus-sample" href="#motion">
+            <a class="link tap-target focus-sample" href="#motion">
                Focused link
             </a>
          </div>
@@ -522,7 +522,7 @@ const curvePath = (value: string) => {
 
    .sync-table th,
    .sync-table td {
-      padding: 0.45rem 0;
+      padding: 0.7rem 0;
       border-bottom: var(--hairline) solid var(--rule);
       font-weight: 400;
       text-align: start;

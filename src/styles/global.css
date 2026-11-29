@@ -79,6 +79,11 @@ a,
       text-decoration-color var(--dur-link) var(--ease-out);
 }
 
+a[href^="mailto:"] {
+   max-width: 100%;
+   overflow-wrap: anywhere;
+}
+
 a:hover,
 .link:hover,
 .link[data-state="hover"] {
@@ -179,4 +184,25 @@ a:hover,
 
 [hidden] {
    display: none !important;
+}
+
+@media (forced-colors: active) {
+   [aria-pressed="true"],
+   [aria-selected="true"] {
+      forced-color-adjust: none;
+      background: Highlight !important;
+      color: HighlightText !important;
+      box-shadow: none !important;
+   }
+
+   [aria-pressed="true"] *,
+   [aria-selected="true"] * {
+      color: HighlightText !important;
+   }
+
+   [aria-current="page"] {
+      text-decoration-line: underline !important;
+      text-decoration-thickness: 2px !important;
+      text-decoration-color: currentColor !important;
+   }
 }

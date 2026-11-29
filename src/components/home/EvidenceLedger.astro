@@ -14,23 +14,44 @@ import { ledgerCopy } from "@/data/home";
          <p class="ledger-note">{ledgerCopy.note}</p>
       </div>
       <ol class="ledger-rows" role="list">
-         {evidenceLedger.map((entry) => (
-            <li class="ledger-entry">
-               <p class="ledger-value">{entry.value}</p>
-               <p class="ledger-label">{entry.label}</p>
-               <p class="ledger-attribution">
-                  <span
-                     class:list={["ledger-marker", { "ledger-marker-team": entry.isTeamResult }]}
-                     aria-hidden="true"
-                  />
-                  {entry.attribution}
-               </p>
-               <a class="ledger-link" href={entry.href}>
-                  <span>{entry.contextLabel}</span>
-                  <Icon name="arrow-right" size={16} />
-               </a>
-            </li>
-         ))}
+         {evidenceLedger.map((entry) => {
+            const labelWords = entry.contextLabel.split(" ");
+            const lastWord = labelWords.pop();
+
+            return (
+               <li class="ledger-entry">
+                  <p class="ledger-value">{entry.value}</p>
+                  <p class="ledger-label">{entry.label}</p>
+                  <p class="ledger-attribution">
+                     <span
+                        class:list={["ledger-marker", { "ledger-marker-team": entry.isTeamResult }]}
+                        aria-hidden="true"
+                     />
+                     <span>
+                        {entry.attribution}
+                        {entry.identifier && (
+                           <>
+                              {" "}
+                              {entry.identifier.prefix}{" "}
+                              <a class="link identifier" href={entry.identifier.href}>
+                                 {entry.identifier.value}
+                              </a>
+                           </>
+                        )}
+                     </span>
+                  </p>
+                  <p class="ledger-more">
+                     <a class="ledger-link" href={entry.href}>
+                        {labelWords.join(" ")}{" "}
+                        <span class="ledger-link-end">
+                           {lastWord}
+                           <Icon name="arrow-right" size={16} />
+                        </span>
+                     </a>
+                  </p>
+               </li>
+            );
+         })}
       </ol>
    </div>
 </section>
@@ -58,7 +79,6 @@ import { ledgerCopy } from "@/data/home";
 
    .ledger-rows {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--grid-gap);
    }
 
@@ -113,38 +133,44 @@ import { ledgerCopy } from "@/data/home";
       box-shadow: inset 0 0 0 1.5px var(--text-muted);
    }
 
-   .ledger-link {
-      display: inline-flex;
-      justify-self: start;
-      align-items: center;
-      gap: var(--space-2);
-      min-height: 44px;
-      margin-top: var(--space-1);
+   .ledger-more {
+      margin-top: var(--space-2) !important;
       font-size: var(--type-data);
+      line-height: 1.4;
+   }
+
+   .ledger-attribution .identifier {
+      padding-block: max(0px, (44px - 1lh) / 2);
+   }
+
+   .ledger-attribution .identifier {
+      margin-block: min(0px, (1lh - 44px) / 2);
+   }
+
+   .ledger-link {
+      display: inline;
+      padding-block: calc((44px - 1em) / 2);
       font-weight: 500;
-      color: var(--accent);
-      text-decoration: none;
    }
 
-   .ledger-link span {
-      text-decoration-line: underline;
-      text-decoration-thickness: 1px;
-      text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-      text-underline-offset: 0.18em;
-      transition: text-decoration-color var(--dur-link) var(--ease-out);
-   }
-
-   .ledger-link:hover span {
-      text-decoration-color: currentColor;
+   .ledger-link-end {
+      white-space: nowrap;
    }
 
    .ledger-link :global(.icon) {
-      flex: none;
+      margin-left: 0.3em;
+      vertical-align: -0.2em;
       transition: transform var(--dur-link) var(--ease-out);
    }
 
    .ledger-link:hover :global(.icon) {
       transform: translateX(3px);
+   }
+
+   @media (min-width: 480px) {
+      .ledger-rows {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
    }
 
    @media (min-width: 1024px) {
@@ -168,7 +194,7 @@ import { ledgerCopy } from "@/data/home";
          font-size: var(--type-secondary);
       }
 
-      .ledger-link {
+      .ledger-more {
          font-size: var(--type-secondary);
       }
    }

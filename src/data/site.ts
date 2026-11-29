@@ -25,7 +25,7 @@ export const routes: RouteInfo[] = [
       path: "/work/allusion",
       title: "Allusion, a security case study · Mahfuj Mustafa",
       description:
-         "Six places where a Roblox shooter trusted the player's machine, each reported with a server-side fix and patched before publication.",
+         "Six places where a Roblox shooter trusted the player's machine, each with a server-side fix, all reported and patched before publication.",
       ogImageAlt:
          "Card titled Where trust breaks, with the six Allusion findings split between the client and the server.",
    },

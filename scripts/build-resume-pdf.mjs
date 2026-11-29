@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFile, stat, writeFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { chromium } from "playwright";
+import { pdfLinkProblems } from "./check-resume-pdf.mjs";
 
 const contentTypes = {
    ".html": "text/html; charset=utf-8",
@@ -24,6 +25,17 @@ function option(name, fallback) {
 
 const distDir = resolve(option("dist", "dist"));
 const outFile = resolve(option("out", "public/resume.pdf"));
+
+async function siteOrigin() {
+   const source = await readFile(resolve(import.meta.dirname, "../src/data/site.ts"), "utf8");
+   const match = source.match(/export const siteUrl = "(https:\/\/[^"]+)";/);
+
+   if (!match) {
+      throw new Error("No siteUrl in src/data/site.ts");
+   }
+
+   return new URL(match[1]).origin;
+}
 
 async function fileFor(urlPath) {
    const cleanPath = decodeURIComponent(urlPath.split("?")[0]);
@@ -70,6 +82,19 @@ try {
 
    await page.emulateMedia({ media: "print" });
    await page.evaluate(() => document.fonts.ready);
+   await page.evaluate(
+      (origin) => {
+         for (const link of document.querySelectorAll("a[href]")) {
+            const target = new URL(link.href);
+            const isLocal = target.origin === location.origin;
+
+            if (isLocal) {
+               link.href = `${origin}${target.pathname}${target.search}${target.hash}`;
+            }
+         }
+      },
+      await siteOrigin(),
+   );
 
    const pdf = await page.pdf({
       format: "Letter",
@@ -79,8 +104,14 @@ try {
       outline: true,
    });
 
+   const { targets, problems } = pdfLinkProblems(pdf);
+
+   if (problems.length) {
+      throw new Error(`resume PDF not written, it ${problems.join("; ")}`);
+   }
+
    await writeFile(outFile, pdf);
-   console.log(`wrote ${outFile} (${Math.round(pdf.length / 1024)} KB)`);
+   console.log(`wrote ${outFile} (${Math.round(pdf.length / 1024)} KB, ${targets.length} links)`);
 } finally {
    await browser.close();
    server.close();

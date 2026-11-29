@@ -67,7 +67,8 @@ const column = Math.min(Math.max(at, 1), 11);
    .seam-plate::before {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: 0 0 auto;
+      height: calc(var(--step) + 2px);
       background: var(--edge-highlight);
       clip-path: var(--seam-shape);
    }

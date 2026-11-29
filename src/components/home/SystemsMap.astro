@@ -65,7 +65,7 @@ const mapTitle = mapCopy.title(rows.length, disciplines.length);
       <div class="matrix-frame">
          <div class="core" aria-hidden="true">
             <p class="core-plate material-graphite">
-               <span class="core-approach">{systemsCore.approach}</span>
+               <span class="core-approach">{systemsCore.mapLabel}</span>
             </p>
             <div class="core-drops">
                {disciplines.map((discipline) => (
@@ -399,8 +399,10 @@ const mapTitle = mapCopy.title(rows.length, disciplines.length);
    }
 
    .relation-projects a {
-      display: inline-block;
-      padding-block: var(--space-2);
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
    }
 
    @container systems (min-width: 45rem) {
@@ -587,6 +589,7 @@ const mapTitle = mapCopy.title(rows.length, disciplines.length);
    .project-link {
       display: inline-flex;
       align-items: center;
+      min-width: 44px;
       min-height: 44px;
       margin-block: -1px;
       font-size: var(--type-secondary);
@@ -669,6 +672,32 @@ const mapTitle = mapCopy.title(rows.length, disciplines.length);
    .matrix-cell[data-member][data-active] {
       background: radial-gradient(circle at 50% 50%, var(--signal) 0 5.5px, transparent 5.5px);
       transition: background var(--dur-state) var(--ease-out);
+   }
+
+   @media (forced-colors: active) {
+      .matrix-cell[data-member] {
+         forced-color-adjust: none;
+         background: radial-gradient(
+            circle at 50% 50%,
+            Canvas 0 4px,
+            CanvasText 4px 5.5px,
+            transparent 5.5px
+         );
+      }
+
+      .matrix-cell[data-member][data-active] {
+         background: radial-gradient(circle at 50% 50%, Highlight 0 6.5px, transparent 6.5px);
+      }
+
+      .matrix-cell::before {
+         forced-color-adjust: none;
+         background: GrayText;
+      }
+
+      .matrix-cell::after {
+         forced-color-adjust: none;
+         background: Highlight;
+      }
    }
 
    @container systems (min-width: 45rem) and (max-width: 79.99rem) {

@@ -19,6 +19,25 @@ const studyArticleId = `${absoluteUrl(studyPath)}#article`;
 
 const personRef = { "@id": personId };
 
+const languageByStackItem: Record<string, string> = {
+   Python: "Python",
+   TypeScript: "TypeScript",
+   JavaScript: "JavaScript",
+   PostgreSQL: "SQL",
+   Bash: "Bash",
+   HTML: "HTML",
+   CSS: "CSS",
+   "Lua (Roblox)": "Lua",
+};
+
+export function programmingLanguages(stack: string[]): string[] {
+   const languages = stack
+      .map((item) => languageByStackItem[item])
+      .filter((language) => language !== undefined);
+
+   return [...new Set(languages)];
+}
+
 function graph(...nodes: Node[]): Node {
    return { "@context": "https://schema.org", "@graph": nodes };
 }
@@ -246,15 +265,15 @@ export function caseStudyStructuredData(slug: string, crumbs?: Crumb[]): Node {
    const image = pageImage(path);
    const articleId = `${absoluteUrl(path)}#article`;
    const code: Node = {
-      "@type": "SoftwareSourceCode",
+      "@type": source ? "SoftwareSourceCode" : "CreativeWork",
       name: project.name,
       description: project.summary,
-      programmingLanguage: project.stack,
       author: personRef,
    };
 
    if (source) {
       code["codeRepository"] = source.href;
+      code["programmingLanguage"] = programmingLanguages(project.stack);
    }
 
    const article: Node = {

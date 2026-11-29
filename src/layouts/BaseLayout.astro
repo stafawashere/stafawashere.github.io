@@ -69,6 +69,7 @@ const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
       <meta name="description" content={description} />
       <meta name="theme-color" content={themeColor} />
       <meta name="color-scheme" content="light dark" />
+      <meta name="referrer" content="strict-origin-when-cross-origin" />
       {noindex && <meta name="robots" content="noindex" />}
       {!noindex && <link rel="canonical" href={canonical} />}
       <FontFaces />

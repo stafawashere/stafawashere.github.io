@@ -22,6 +22,7 @@ const axisEnd = (lastYear + 1) * 12;
 const axisSpan = axisEnd - axisStart;
 const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index);
 const percentAt = (month: number) => `${((month - axisStart) / axisSpan) * 100}%`;
+const yearSlotWidth = `${100 / years.length}%`;
 
 const rows = ordered.map((entry) => {
    const isOngoing = entry.end === null;
@@ -58,9 +59,12 @@ const rows = ordered.map((entry) => {
             {chronologyCopy.legendTeam}
          </p>
          <div class="axis-track" aria-hidden="true">
-            {years.map((year) => (
-               <span class="axis-year" style={`left: ${percentAt(year * 12)};`}>
-                  {year}
+            {years.map((year, index) => (
+               <span
+                  class:list={["axis-year", { "axis-year-alternate": index % 2 === 1 }]}
+                  style={`left: ${percentAt(year * 12)}; width: ${yearSlotWidth};`}
+               >
+                  <span class="axis-year-label">{year}</span>
                </span>
             ))}
          </div>
@@ -185,7 +189,31 @@ const rows = ordered.map((entry) => {
    }
 
    .axis-track {
-      display: none;
+      position: relative;
+      height: 1.5rem;
+      margin-right: 2.25rem;
+   }
+
+   .axis-year {
+      position: absolute;
+      top: 0;
+      container: year-slot / inline-size;
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      line-height: 1.5rem;
+      color: var(--text-muted);
+   }
+
+   .axis-year-label {
+      display: block;
+      padding-left: 0.4ch;
+      white-space: nowrap;
+   }
+
+   @container year-slot (max-width: 6ch) {
+      .axis-year-alternate .axis-year-label {
+         visibility: hidden;
+      }
    }
 
    .roles {
@@ -324,8 +352,6 @@ const rows = ordered.map((entry) => {
 
    @container chronology (max-width: 44.99rem) {
       .role {
-         grid-template-columns: auto minmax(0, 1fr);
-         column-gap: var(--space-4);
          row-gap: var(--space-2);
       }
 
@@ -334,25 +360,16 @@ const rows = ordered.map((entry) => {
       }
 
       .role-period {
-         grid-column: 1;
-         grid-row: 1;
+         order: -2;
       }
 
       .role-lane {
-         grid-column: 2;
-         grid-row: 1;
-         align-self: center;
+         order: -1;
          margin-right: 2.25rem;
       }
 
-      .role-title,
-      .role-org,
-      .role-detail {
-         grid-column: 1 / -1;
-      }
-
       .role-title {
-         margin-top: 0;
+         margin-top: var(--space-1);
       }
 
       .role-org {
@@ -366,9 +383,24 @@ const rows = ordered.map((entry) => {
          align-items: end;
       }
 
-      .role {
+      .role,
+      .axis {
          grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
          column-gap: var(--grid-gap);
+      }
+
+      .axis {
+         display: grid;
+         align-items: end;
+      }
+
+      .axis-legend {
+         grid-column: 1;
+         margin: 0;
+      }
+
+      .axis-track {
+         grid-column: 2;
       }
 
       .role-lane {
@@ -398,32 +430,6 @@ const rows = ordered.map((entry) => {
 
       .chronology-lede {
          grid-column: 3;
-      }
-
-      .axis {
-         display: grid;
-         align-items: end;
-      }
-
-      .axis-legend {
-         grid-column: 1;
-         margin: 0;
-      }
-
-      .axis-track {
-         display: block;
-         height: 1.5rem;
-         position: relative;
-         grid-column: 2;
-         margin-right: 2.25rem;
-      }
-
-      .axis-year {
-         position: absolute;
-         translate: 0.3rem 0;
-         font-family: var(--font-mono);
-         font-size: var(--type-annotation);
-         color: var(--text-muted);
       }
 
       .role-lane {

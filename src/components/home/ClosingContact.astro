@@ -121,7 +121,7 @@ const [mailbox, domain] = primary.value.split("@");
 <style>
    .contact {
       padding-block: var(--space-6) 0;
-      margin-bottom: calc(var(--space-7) - var(--space-9));
+      margin-bottom: calc(var(--space-7) - var(--page-end));
    }
 
    .contact-grid {
@@ -186,6 +186,7 @@ const [mailbox, domain] = primary.value.split("@");
       --edge-highlight: rgb(255 255 255 / 0.08);
       position: relative;
       isolation: isolate;
+      container: housing / inline-size;
       padding: var(--space-6) var(--space-5);
       color: var(--text);
       color-scheme: dark;
@@ -226,15 +227,15 @@ const [mailbox, domain] = primary.value.split("@");
    .housing-email {
       display: inline-flex;
       align-items: center;
+      max-width: 100%;
       min-height: 44px;
       margin-top: var(--space-1);
-      font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+      font-size: min(clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem), 100cqi / 14);
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration-color: color-mix(in srgb, var(--signal) 0%, transparent);
       text-underline-offset: 0.2em;
-      overflow-wrap: normal;
    }
 
    .housing-email:hover,

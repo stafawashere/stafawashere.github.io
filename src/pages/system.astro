@@ -14,6 +14,7 @@ import SignalSection from "@/components/system/SignalSection.astro";
 import TypeSection from "@/components/system/TypeSection.astro";
 import { sectionIndex, systemChrome, systemPage } from "@/components/system/content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { routeInfo } from "@/data/site";
 import { trailFor } from "@/lib/breadcrumbs";
 import { systemStructuredData } from "@/lib/structured-data";
 
@@ -22,7 +23,7 @@ const crumbs = trailFor("/system");
 
 <BaseLayout
    title={systemPage.title}
-   description={systemPage.description}
+   description={routeInfo("/system").description}
    structuredData={systemStructuredData(crumbs)}
 >
    <header class="wrap system-head">
