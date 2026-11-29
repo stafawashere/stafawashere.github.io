@@ -7,32 +7,57 @@ import ExhibitFrame from "./ExhibitFrame.astro";
 const project = projectBySlug("sujood");
 const labels = exhibitLabels.sujood;
 const figureSpan = 100;
-const sequenceWidth = salahPositions.length * figureSpan;
+const figuresPerLine = 4;
+const lineWidth = figuresPerLine * figureSpan;
+
+const splitLines = [0, 1].map((lineIndex) => {
+   const first = lineIndex * figuresPerLine;
+
+   return {
+      kind: "split",
+      viewBox: `${first * figureSpan} 0 ${lineWidth} 100`,
+      positions: salahPositions.slice(first, first + figuresPerLine),
+   };
+});
+
+const singleLine = {
+   kind: "single",
+   viewBox: `0 0 ${salahPositions.length * figureSpan} 100`,
+   positions: [],
+};
+const lines = [singleLine, ...splitLines];
 ---
 
 <ExhibitFrame project={project} env="human" caption={labels.caption} shape="wide">
    <div class="sujood">
-      <svg
+      <div
          class="sequence"
-         viewBox={`0 0 ${sequenceWidth} 100`}
          role="img"
          aria-label={`${labels.sequence}: ${salahPositions.map((position) => position.name).join(", ")}`}
       >
-         <path class="trail" d={salahTrail} />
-         {salahPositions.map((position, index) => (
-            <g transform={`translate(${index * figureSpan} 0)`}>
-               <path class="body" d={position.body} />
-               <path class="body" d={position.arm} />
-               {position.finger && <path class="body" d={position.finger} />}
-               <circle class="head" cx={position.head[0]} cy={position.head[1]} r="7.5" />
-            </g>
+         {lines.map((line) => (
+            <div class="sequence-line" data-line={line.kind}>
+               <svg viewBox={line.viewBox} aria-hidden="true">
+                  <path class="trail" d={salahTrail} />
+                  {salahPositions.map((position, index) => (
+                     <g transform={`translate(${index * figureSpan} 0)`}>
+                        <path class="body" d={position.body} />
+                        <path class="body" d={position.arm} />
+                        {position.finger && <path class="body" d={position.finger} />}
+                        <circle class="head" cx={position.head[0]} cy={position.head[1]} r="7.5" />
+                     </g>
+                  ))}
+               </svg>
+               {line.positions.length > 0 && (
+                  <ol class="names" role="list" aria-hidden="true">
+                     {line.positions.map((position) => (
+                        <li>{position.name}</li>
+                     ))}
+                  </ol>
+               )}
+            </div>
          ))}
-      </svg>
-      <ol class="names" role="list" aria-hidden="true">
-         {salahPositions.map((position) => (
-            <li>{position.name}</li>
-         ))}
-      </ol>
+      </div>
       <dl class="notes">
          {project.evidence.map((item) => (
             <div>
@@ -47,15 +72,22 @@ const sequenceWidth = salahPositions.length * figureSpan;
 <style>
    .sujood {
       display: grid;
-      gap: clamp(1rem, 3cqi, 1.75rem);
-      padding: clamp(1.5rem, 6cqi, 3.5rem) clamp(1rem, 5cqi, 3rem) clamp(1.25rem, 4cqi, 2.5rem);
+      grid-template-rows: 1fr auto;
+      gap: clamp(1.25rem, 4cqi, 2rem);
+      padding: clamp(1.25rem, 5cqi, 2.5rem) clamp(1rem, 5cqi, 2.5rem) clamp(1.25rem, 4cqi, 2rem);
    }
 
    .sequence {
+      display: grid;
+      align-content: space-evenly;
+      gap: clamp(1rem, 4cqi, 2rem);
+   }
+
+   .sequence-line svg {
       display: block;
       width: 100%;
       height: auto;
-      overflow: visible;
+      overflow: hidden;
    }
 
    .trail {
@@ -81,13 +113,11 @@ const sequenceWidth = salahPositions.length * figureSpan;
 
    .names {
       display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      margin: 0;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: var(--space-2) 0 0;
       padding: 0;
       list-style: none;
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: clamp(0.8125rem, 2.6cqi, 1.125rem);
+      font-size: var(--type-data);
       color: var(--text-soft);
       text-align: center;
    }
@@ -106,14 +136,23 @@ const sequenceWidth = salahPositions.length * figureSpan;
    }
 
    .notes dd {
-      font-family: var(--font-serif);
-      font-size: clamp(1.0625rem, 3cqi, 1.375rem);
-      line-height: 1.2;
+      font-size: var(--type-body);
+      font-weight: 500;
+      line-height: 1.3;
       color: var(--text);
    }
 
-   @container art (max-width: 28.75rem) {
-      .names {
+   .sequence-line[data-line="single"] {
+      display: none;
+   }
+
+   /* On a phone the tile has its own row, so one line of figures is enough. */
+   @media (max-width: 719px) {
+      .sequence-line[data-line="single"] {
+         display: block;
+      }
+
+      .sequence-line[data-line="split"] {
          display: none;
       }
    }
