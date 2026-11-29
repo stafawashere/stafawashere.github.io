@@ -30,6 +30,8 @@ const [
    study,
    runs,
    resume,
+   systemContent,
+   notFoundModule,
 ] = await Promise.all([
    load("/src/lib/seo.ts"),
    load("/src/data/site.ts"),
@@ -41,6 +43,8 @@ const [
    load("/src/data/research/study.ts"),
    load("/src/data/research/runs.ts"),
    load("/src/data/resume.ts"),
+   load("/src/components/system/content.ts"),
+   load("/src/data/notFound.ts"),
 ]);
 
 const { profile, hero, headlineOptions } = profileModule;
@@ -375,6 +379,59 @@ const templates = {
 </div>`,
       };
    },
+
+   system: () => ({
+      env: "editorial",
+      css: `
+.swatches{position:absolute;right:64px;top:56px;width:440px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px}
+.swatch{display:flex;align-items:center;gap:12px;font-size:17px;color:var(--text)}
+.chip{flex:none;width:44px;height:44px;box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.swatch .mono{font-size:13px;color:var(--text-muted)}
+.text{width:600px;display:flex;flex-direction:column;gap:22px}
+.big{font-size:92px}`,
+      body: `
+<div class="swatches">${systemContent.pigments
+         .map(
+            (pigment) =>
+               `<div class="swatch"><span class="chip" style="background:${pigment.hex}"></span><span>${escapeHtml(pigment.name)}<br/><span class="mono">${escapeHtml(pigment.hex)}</span></span></div>`,
+         )
+         .join("")}</div>
+<div class="card">
+   ${brand()}
+   <div class="text">
+      <p class="title big">${escapeHtml(shortTitle("/system"))}</p>
+      <p class="lede">${escapeHtml(site.routeInfo("/system").description)}</p>
+   </div>
+</div>`,
+   }),
+
+   404: () => {
+      const { notFound } = notFoundModule;
+
+      return {
+         env: "editorial",
+         css: `
+.routes{position:absolute;right:64px;top:56px;width:400px;display:flex;flex-direction:column}
+.routes li{list-style:none;display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--rule-strong);font-size:24px;font-weight:600}
+.routes li span:last-child{font-family:var(--font-mono);font-size:16px;font-weight:400;color:var(--text-muted);padding-top:6px}
+.text{width:600px;display:flex;flex-direction:column;gap:22px}
+.big{font-size:84px}`,
+         body: `
+<ol class="routes">${notFound.destinations
+            .map(
+               (destination) =>
+                  `<li><span>${escapeHtml(destination.label)}</span><span>${escapeHtml(destination.href)}</span></li>`,
+            )
+            .join("")}</ol>
+<div class="card">
+   ${brand()}
+   <div class="text">
+      <p class="kicker"><span class="mono">${escapeHtml(notFound.status)}</span> ${escapeHtml(notFound.statusLabel)}</p>
+      <p class="title big">${escapeHtml(notFound.title)}</p>
+   </div>
+</div>`,
+      };
+   },
 };
 
 await mkdir(outDir, { recursive: true });
@@ -396,6 +453,12 @@ try {
 
       if (!template) {
          throw new Error(`No Open Graph template for ${path}`);
+      }
+
+      const hasAltText = Boolean(site.routeInfo(path).ogImageAlt);
+
+      if (!hasAltText) {
+         throw new Error(`No ogImageAlt in src/data/site.ts for ${path}`);
       }
 
       const { env, css, body } = await template();

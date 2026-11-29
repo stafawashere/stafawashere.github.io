@@ -13,6 +13,7 @@ import {
    fullTitle,
    legacyAnchors,
    normalisePath,
+   ogImageAltFor,
    ogImageFor,
 } from "@/lib/seo";
 import { getImage } from "astro:assets";
@@ -53,6 +54,7 @@ const isHome = currentPath === "/";
 const fallbackImage = await getImage({ src: portrait, width: 900, format: "jpg" });
 const socialImage = new URL(ogImage ?? fallbackImage.src, Astro.site);
 const hasWideImage = Boolean(ogImage);
+const socialImageAlt = hasWideImage ? ogImageAltFor(currentPath, pageTitle) : profile.name;
 const structuredItems = [structuredData ?? []].flat();
 const isDarkGround = env === "research" || env === "project";
 const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
@@ -81,12 +83,13 @@ const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
       <meta property="og:image" content={socialImage} />
       {hasWideImage && <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />}
       {hasWideImage && <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />}
-      <meta property="og:image:alt" content={pageTitle} />
+      <meta property="og:image:alt" content={socialImageAlt} />
       <meta property="og:locale" content="en_US" />
       <meta name="twitter:card" content={hasWideImage ? "summary_large_image" : "summary"} />
       <meta name="twitter:title" content={pageTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={socialImage} />
+      <meta name="twitter:image:alt" content={socialImageAlt} />
       <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
       {isHome && <script is:inline define:vars={{ legacyAnchors }}>
          const legacyId = location.hash.slice(1);

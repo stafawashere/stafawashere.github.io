@@ -14,6 +14,8 @@ export const ogRoutes = [
    "/research/psychedelic-model",
    "/about",
    "/resume",
+   "/system",
+   "/404",
 ] as const;
 
 export const legacyAnchors: Record<string, string> = {
@@ -50,6 +52,10 @@ export function ogImageFor(pathname: string): string | undefined {
    const hasImage = (ogRoutes as readonly string[]).includes(path);
 
    return hasImage ? `/og/${ogImageName(path)}.png` : undefined;
+}
+
+export function ogImageAltFor(pathname: string, fallback: string): string {
+   return findRoute(pathname)?.ogImageAlt ?? fallback;
 }
 
 const titleSuffix = ` · ${siteName}`;
