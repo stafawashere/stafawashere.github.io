@@ -1,0 +1,168 @@
+---
+import slitScan from "@/assets/images/covers/study-slit-scan.webp";
+import { studyCover, type CoverSize } from "@/data/covers";
+import { frameImage, getRun } from "@/data/research/runs";
+import CoverImage from "../CoverImage.astro";
+import { frames, polylinePoints, type Box } from "../frames";
+
+interface Props {
+   size: CoverSize;
+   priority: boolean;
+}
+
+const { size, priority } = Astro.props;
+const frame = frames[size];
+const run = getRun(studyCover.seed);
+const frameCount = run.frames.length;
+const peakImage = frameImage(studyCover.seed, studyCover.peakFrame);
+
+const layouts = {
+   hero: { peakSize: 330, peakTop: 30, bandTop: 396, curveTop: 832, curveHeight: 52, labels: true },
+   feature: {
+      peakSize: 330,
+      peakTop: 40,
+      bandTop: 412,
+      curveTop: 760,
+      curveHeight: 110,
+      labels: true,
+   },
+   compact: {
+      peakSize: 440,
+      peakTop: 40,
+      bandTop: 548,
+      curveTop: 0,
+      curveHeight: 0,
+      labels: false,
+   },
+};
+
+const layout = layouts[size];
+const sliceWidth = frame.width / frameCount;
+const bandHeight = (frame.width * slitScan.height) / slitScan.width;
+const band: Box = { x: 0, y: layout.bandTop, width: frame.width, height: bandHeight };
+const sliceCenter = (index: number) => (index + 0.5) * sliceWidth;
+const peakCenter = sliceCenter(studyCover.peakFrame);
+const peakLeft = Math.max(24, peakCenter - layout.peakSize / 2);
+const peakBox: Box = {
+   x: peakLeft,
+   y: layout.peakTop,
+   width: layout.peakSize,
+   height: layout.peakSize,
+};
+const peakBottom = peakBox.y + peakBox.height;
+const sliceLeft = studyCover.peakFrame * sliceWidth;
+
+const largestRmse = Math.max(...run.frames.map((row) => row.rmse));
+const curveBase = layout.curveTop + layout.curveHeight;
+const curvePoints = polylinePoints(
+   run.frames.map((row) => [
+      sliceCenter(row.frame),
+      curveBase - (row.rmse / largestRmse) * layout.curveHeight,
+   ]),
+);
+const peakDotY = curveBase - layout.curveHeight;
+
+const tick = 26;
+const tickInset = 14;
+const corners = [
+   [peakBox.x - tickInset, peakBox.y - tickInset, 1, 1],
+   [peakBox.x + peakBox.width + tickInset, peakBox.y - tickInset, -1, 1],
+   [peakBox.x - tickInset, peakBottom + tickInset, 1, -1],
+   [peakBox.x + peakBox.width + tickInset, peakBottom + tickInset, -1, -1],
+] as const;
+const cornerPaths = corners.map(
+   ([x, y, dx, dy]) => `M${x} ${y + dy * tick} V${y} H${x + dx * tick}`,
+);
+const labelX = peakBox.x + peakBox.width + 44;
+const labelSize = size === "hero" ? 22 : 30;
+---
+
+<div class="cover-art" data-env="research">
+   <CoverImage src={slitScan} frame={frame} box={band} priority={priority} fit="fill" />
+   <CoverImage src={peakImage} frame={frame} box={peakBox} priority={priority} class="study-peak" />
+   <svg
+      class="cover-layer study-marks"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      <rect
+         class="slice"
+         x={sliceLeft}
+         y={band.y}
+         width={sliceWidth}
+         height={band.height}
+         vector-effect="non-scaling-stroke"
+      ></rect>
+      <line class="lead" x1={peakCenter} y1={peakBottom + 4} x2={peakCenter} y2={band.y}></line>
+      {cornerPaths.map((path) => (
+         <path class="tick" d={path} />
+      ))}
+      {layout.labels && (
+         <g class="peak-labels">
+            <text class="mono label" x={labelX} y={peakBox.y + 30} font-size={labelSize}>
+               {studyCover.peakLabel}
+            </text>
+            <text
+               class="mono value"
+               x={labelX}
+               y={peakBox.y + 30 + labelSize * 1.6}
+               font-size={labelSize}
+            >
+               {studyCover.peakValue}
+            </text>
+         </g>
+      )}
+      {layout.curveHeight > 0 && (
+         <g class="curve">
+            <line x1="0" y1={curveBase} x2={frame.width} y2={curveBase} class="axis" />
+            <polyline points={curvePoints} />
+            <circle cx={peakCenter} cy={peakDotY} r="6" />
+         </g>
+      )}
+   </svg>
+</div>
+
+<style>
+   .study-marks .slice {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 2;
+   }
+
+   .study-marks .lead,
+   .study-marks .tick {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 2;
+   }
+
+   .study-marks .label {
+      fill: var(--text);
+   }
+
+   .study-marks .value {
+      fill: var(--text-muted);
+   }
+
+   .study-marks .curve polyline {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+   }
+
+   .study-marks .curve .axis {
+      stroke: var(--rule);
+      stroke-width: 1;
+   }
+
+   .study-marks .curve circle {
+      fill: var(--signal);
+   }
+
+   :global(.study-peak) {
+      box-shadow: 0 18px 48px rgb(0 0 0 / 0.45);
+   }
+</style>

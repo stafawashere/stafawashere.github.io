@@ -1,0 +1,188 @@
+---
+import movements from "@/assets/images/covers/distribution-movements.webp";
+import totals from "@/assets/images/covers/distribution-totals.webp";
+import { distributionCover, type CoverSize } from "@/data/covers";
+import { inventoryTransaction } from "@/data/caseStudies/distribution";
+import CoverImage from "../CoverImage.astro";
+import { frames, type Box } from "../frames";
+
+interface Props {
+   size: CoverSize;
+   priority: boolean;
+}
+
+const { size, priority } = Astro.props;
+const frame = frames[size];
+
+// Row bounds inside distribution-movements.webp (1139 by 525), as fractions of its size.
+const tableTop = 100.3 / 525;
+const rowHeight = 41.3 / 525;
+const tableLeft = 24.8 / 1139;
+const tableRight = 1122.8 / 1139;
+
+const layouts = {
+   hero: {
+      totals: { x: 40, y: 40, width: 1440, height: 0 },
+      movements: { x: 520, y: 288, width: 1040, height: 0 },
+      box: { x: 64, y: 620, width: 420 },
+      textSize: 27,
+      labelSize: 18,
+      showText: true,
+   },
+   feature: {
+      totals: { x: 24, y: 36, width: 1150, height: 0 },
+      movements: { x: 300, y: 236, width: 880, height: 0 },
+      box: { x: 48, y: 664, width: 520 },
+      textSize: 27,
+      labelSize: 19,
+      showText: true,
+   },
+   compact: {
+      totals: { x: 0, y: 0, width: 0, height: 0 },
+      movements: { x: 24, y: 64, width: 752, height: 0 },
+      box: { x: 24, y: 470, width: 600 },
+      textSize: 36,
+      labelSize: 26,
+      showText: true,
+   },
+};
+
+const layout = layouts[size];
+const withHeight = (box: Box, aspect: number): Box => ({ ...box, height: box.width / aspect });
+const totalsBox = withHeight(layout.totals, totals.width / totals.height);
+const movementsBox = withHeight(layout.movements, movements.width / movements.height);
+const showTotals = totalsBox.width > 0;
+
+const rowTop =
+   movementsBox.y + movementsBox.height * (tableTop + rowHeight * distributionCover.highlightedRow);
+const rowBottom = rowTop + movementsBox.height * rowHeight;
+const rowLeft = movementsBox.x + movementsBox.width * tableLeft;
+const rowRight = movementsBox.x + movementsBox.width * tableRight;
+const rowMid = (rowTop + rowBottom) / 2;
+
+const writes = inventoryTransaction.steps.filter((step) =>
+   distributionCover.writes.includes(step.label),
+);
+const boxTop = layout.box.y;
+const lineGap = layout.textSize * 1.7;
+const boxHeight = layout.labelSize * 2.4 + writes.length * lineGap + 18;
+const leaderX = Math.min(rowLeft, layout.box.x + 40);
+const leaderPath = `M${rowLeft} ${rowMid} H${leaderX} V${boxTop}`;
+---
+
+<div class="cover-art distribution" data-env="project">
+   {showTotals && (
+      <CoverImage
+         src={totals}
+         frame={frame}
+         box={totalsBox}
+         priority={priority}
+         class="distribution-totals"
+      />
+   )}
+   <CoverImage
+      src={movements}
+      frame={frame}
+      box={movementsBox}
+      priority={priority}
+      class="distribution-movements"
+   />
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      <rect
+         x={rowLeft - 6}
+         y={rowTop}
+         width={rowRight - rowLeft + 12}
+         height={rowBottom - rowTop}
+         rx="6"
+         class="row-mark"
+      ></rect>
+      {layout.showText && (
+         <g class="transaction">
+            <path d={leaderPath} class="leader" />
+            <circle cx={rowLeft} cy={rowMid} r="6" class="leader-dot" />
+            <rect
+               x={layout.box.x}
+               y={boxTop}
+               width={layout.box.width}
+               height={boxHeight}
+               class="bracket"
+            />
+            <text
+               x={layout.box.x + 24}
+               y={boxTop + layout.labelSize * 1.9}
+               font-size={layout.labelSize}
+               class="mono label"
+            >
+               {distributionCover.transactionLabel}
+            </text>
+            {writes.map((step, index) => (
+               <text
+                  x={layout.box.x + 24}
+                  y={boxTop + layout.labelSize * 2.4 + (index + 1) * lineGap - 6}
+                  font-size={layout.textSize}
+                  class="write"
+               >
+                  <tspan class="mono index">{step.index}</tspan>
+                  <tspan dx="14">{step.label}</tspan>
+               </text>
+            ))}
+         </g>
+      )}
+   </svg>
+</div>
+
+<style>
+   .distribution :global(.distribution-totals) {
+      opacity: 0.55;
+      border-radius: 10px;
+   }
+
+   .distribution :global(.distribution-movements) {
+      border-radius: 12px;
+      box-shadow:
+         0 0 0 1px rgb(255 255 255 / 0.08),
+         0 28px 70px rgb(0 0 0 / 0.6);
+   }
+
+   .distribution .row-mark {
+      fill: color-mix(in srgb, var(--signal) 18%, transparent);
+      stroke: var(--signal);
+      stroke-width: 3;
+   }
+
+   .distribution .leader {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 2.5;
+   }
+
+   .distribution .leader-dot {
+      fill: var(--signal);
+   }
+
+   .distribution .bracket {
+      fill: var(--surface-raised);
+      stroke: var(--signal);
+      stroke-width: 2.5;
+   }
+
+   .distribution .label {
+      fill: var(--signal);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+   }
+
+   .distribution .write {
+      fill: var(--text);
+   }
+
+   .distribution .index {
+      fill: var(--text-muted);
+   }
+</style>

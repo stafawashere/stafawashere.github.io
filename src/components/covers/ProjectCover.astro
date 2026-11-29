@@ -1,0 +1,129 @@
+---
+import { coverBySlug, type CoverSize } from "@/data/covers";
+import AllusionArt from "./art/AllusionArt.astro";
+import DiskyArt from "./art/DiskyArt.astro";
+import DistributionArt from "./art/DistributionArt.astro";
+import InspectArt from "./art/InspectArt.astro";
+import PortfolioArt from "./art/PortfolioArt.astro";
+import ShhhnycArt from "./art/ShhhnycArt.astro";
+import SpicetifyArt from "./art/SpicetifyArt.astro";
+import StudyArt from "./art/StudyArt.astro";
+import SujoodArt from "./art/SujoodArt.astro";
+import TrashyArt from "./art/TrashyArt.astro";
+import WebappReArt from "./art/WebappReArt.astro";
+import { frames } from "./frames";
+
+interface Props {
+   slug: string;
+   size: CoverSize;
+   priority?: boolean | undefined;
+   transition?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const { slug, size, priority = false, transition = true, class: className } = Astro.props;
+
+const artBySlug = {
+   "psychedelic-vision-study": StudyArt,
+   allusion: AllusionArt,
+   "distribution-network": DistributionArt,
+   shhhnyc: ShhhnycArt,
+   "webapp-re": WebappReArt,
+   disky: DiskyArt,
+   "trashy-apocalypse": TrashyArt,
+   spicetify: SpicetifyArt,
+   "inspect-workflow": InspectArt,
+   sujood: SujoodArt,
+   portfolio: PortfolioArt,
+} as const;
+
+const cover = coverBySlug(slug);
+const Art = artBySlug[slug as keyof typeof artBySlug];
+
+if (!Art) {
+   throw new Error(`No cover artwork for project ${slug}`);
+}
+
+const isHero = size === "hero";
+const compositions: { size: CoverSize; role: string; priority: boolean }[] = isHero
+   ? [
+        { size: "hero", role: "wide", priority },
+        { size: "feature", role: "narrow", priority: false },
+     ]
+   : [{ size, role: "only", priority }];
+
+const stageStyle = (stageSize: CoverSize) =>
+   `aspect-ratio: ${frames[stageSize].width} / ${frames[stageSize].height}`;
+---
+
+<div
+   class:list={["project-cover", className]}
+   data-size={size}
+   data-slug={slug}
+   role="img"
+   aria-label={cover.alt}
+   style={transition ? `view-transition-name: cover-${slug}` : undefined}
+>
+   {compositions.map((composition) => (
+      <div class="cover-stage" data-role={composition.role} style={stageStyle(composition.size)}>
+         <Art size={composition.size} priority={composition.priority} />
+      </div>
+   ))}
+</div>
+
+<style>
+   .project-cover {
+      container-type: inline-size;
+      position: relative;
+      width: 100%;
+   }
+
+   .cover-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      isolation: isolate;
+   }
+
+   .cover-stage[data-role="wide"] {
+      display: none;
+   }
+
+   @container (min-width: 640px) {
+      .cover-stage[data-role="wide"] {
+         display: block;
+      }
+
+      .cover-stage[data-role="narrow"] {
+         display: none;
+      }
+   }
+
+   .project-cover :global(.cover-art) {
+      position: absolute;
+      inset: 0;
+   }
+
+   .project-cover :global(.cover-layer) {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+   }
+
+   .project-cover :global(.cover-layer text) {
+      font-family: var(--font-sans);
+      font-kerning: normal;
+   }
+
+   .project-cover :global(.cover-layer .mono) {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+   }
+
+   .project-cover :global(.cover-layer .serif) {
+      font-family: var(--font-serif);
+   }
+</style>

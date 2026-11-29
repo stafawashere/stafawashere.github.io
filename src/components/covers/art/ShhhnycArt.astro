@@ -1,0 +1,297 @@
+---
+import { shhhnycCover, type CoverSize } from "@/data/covers";
+import { frames } from "../frames";
+
+interface Props {
+   size: CoverSize;
+   priority: boolean;
+}
+
+const { size } = Astro.props;
+const frame = frames[size];
+const clipId = `shhhnyc-map-${size}`;
+
+const layouts = {
+   hero: {
+      map: { width: 1010, height: 900 },
+      center: { x: 505, y: 450 },
+      unitsPerMeter: 1,
+      scale: { kind: "column", x: 1150, top: 120, bottom: 660, width: 30 },
+      formulaY: 770,
+      textSize: 26,
+      smallSize: 18,
+      showText: true,
+   },
+   feature: {
+      map: { width: 1200, height: 900 },
+      center: { x: 600, y: 400 },
+      unitsPerMeter: 0.95,
+      scale: { kind: "strip", x: 60, top: 790, bottom: 0, width: 1080 },
+      formulaY: 0,
+      textSize: 22,
+      smallSize: 18,
+      showText: true,
+   },
+   compact: {
+      map: { width: 800, height: 800 },
+      center: { x: 400, y: 352 },
+      unitsPerMeter: 0.9,
+      scale: { kind: "strip", x: 40, top: 712, bottom: 0, width: 720 },
+      formulaY: 0,
+      textSize: 0,
+      smallSize: 0,
+      showText: false,
+   },
+};
+
+const layout = layouts[size];
+const { center, unitsPerMeter } = layout;
+const reach = Math.hypot(layout.map.width, layout.map.height);
+const streetSpacing = shhhnycCover.streetSpacingMeters * unitsPerMeter;
+const avenueSpacing = shhhnycCover.avenueSpacingMeters * unitsPerMeter;
+const lineOffsets = (spacing: number) => {
+   const count = Math.ceil(reach / spacing);
+   return Array.from(
+      { length: count * 2 + 1 },
+      (_, index) => (index - count) * spacing + spacing / 2,
+   );
+};
+const streets = lineOffsets(streetSpacing);
+const avenues = lineOffsets(avenueSpacing);
+const radius = shhhnycCover.radiusMeters * unitsPerMeter;
+const gridRotation = `rotate(${shhhnycCover.gridAngleDegrees} ${center.x} ${center.y})`;
+
+const bands = [...shhhnycCover.bands];
+const scale = layout.scale;
+const columnHeight = scale.bottom - scale.top;
+const columnBands = bands.map((band) => ({
+   ...band,
+   y: scale.bottom - (band.to / 100) * columnHeight,
+   height: ((band.to - band.from) / 100) * columnHeight,
+}));
+const stripBands = bands.map((band) => ({
+   ...band,
+   x: scale.x + (band.from / 100) * scale.width,
+   width: ((band.to - band.from) / 100) * scale.width,
+}));
+const stripHeight = size === "compact" ? 40 : 22;
+const thresholds = [0, 20, 40, 60, 80, 100];
+const formulaParts = shhhnycCover.formula.split(" / ");
+const ringLabelAngle = -Math.PI / 4;
+const ringLabel = {
+   x: center.x + Math.cos(ringLabelAngle) * radius + 14,
+   y: center.y + Math.sin(ringLabelAngle) * radius - 10,
+};
+---
+
+<div class="cover-art shhhnyc" data-env="project">
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      <defs>
+         <clipPath id={clipId}>
+            <rect width={layout.map.width} height={layout.map.height}></rect>
+         </clipPath>
+         <radialGradient id={`${clipId}-glow`}>
+            <stop offset="0" stop-color="#10b981" stop-opacity="0.26"></stop>
+            <stop offset="1" stop-color="#10b981" stop-opacity="0"></stop>
+         </radialGradient>
+      </defs>
+      <g clip-path={`url(#${clipId})`}>
+         <rect width={layout.map.width} height={layout.map.height} class="land"></rect>
+         <g transform={gridRotation}>
+            {streets.map((offset) => (
+               <line
+                  x1={center.x - reach}
+                  y1={center.y + offset}
+                  x2={center.x + reach}
+                  y2={center.y + offset}
+                  class="street"
+               />
+            ))}
+            {avenues.map((offset) => (
+               <line
+                  x1={center.x + offset}
+                  y1={center.y - reach}
+                  x2={center.x + offset}
+                  y2={center.y + reach}
+                  class="avenue"
+               />
+            ))}
+         </g>
+         <circle
+            cx={center.x}
+            cy={center.y}
+            r={radius * 1.1}
+            fill={`url(#${clipId}-glow)`}
+         ></circle>
+         <circle cx={center.x} cy={center.y} r={radius} class="ring"></circle>
+         <circle
+            cx={center.x}
+            cy={center.y}
+            r={size === "compact" ? 16 : 11}
+            class="pin-halo"
+         ></circle>
+         <circle cx={center.x} cy={center.y} r={size === "compact" ? 9 : 6} class="pin"></circle>
+         {layout.showText && (
+            <>
+               <text
+                  x={ringLabel.x}
+                  y={ringLabel.y}
+                  font-size={layout.textSize}
+                  class="mono ring-label"
+               >
+                  {shhhnycCover.radiusLabel}
+               </text>
+               <text x="40" y="58" font-size={layout.smallSize} class="mono note">
+                  {shhhnycCover.gridNote}
+               </text>
+               <text
+                  x={layout.map.width - 40}
+                  y="58"
+                  font-size={layout.smallSize}
+                  text-anchor="end"
+                  class="mono note"
+               >
+                  {shhhnycCover.centerLabel}
+               </text>
+            </>
+         )}
+      </g>
+
+      {scale.kind === "column" && (
+         <g class="column">
+            {columnBands.map((band) => (
+               <g>
+                  <rect
+                     x={scale.x}
+                     y={band.y}
+                     width={scale.width}
+                     height={band.height}
+                     fill={band.solid}
+                  />
+                  <text
+                     x={scale.x + scale.width + 28}
+                     y={band.y + band.height / 2 + layout.textSize * 0.35}
+                     font-size={layout.textSize}
+                     class="band-name"
+                  >
+                     {band.label}
+                  </text>
+               </g>
+            ))}
+            {thresholds.map((value) => (
+               <text
+                  x={scale.x - 18}
+                  y={scale.bottom - (value / 100) * columnHeight + layout.smallSize * 0.35}
+                  font-size={layout.smallSize}
+                  text-anchor="end"
+                  class="mono threshold"
+               >
+                  {value}
+               </text>
+            ))}
+            {formulaParts.map((part, index) => (
+               <text
+                  x={scale.x - 60}
+                  y={layout.formulaY + index * layout.smallSize * 1.6}
+                  font-size={layout.smallSize}
+                  class="mono formula"
+               >
+                  {index > 0 ? `/ ${part}` : part}
+               </text>
+            ))}
+         </g>
+      )}
+      {scale.kind === "strip" && (
+         <g class="strip">
+            {stripBands.map((band) => (
+               <g>
+                  <rect
+                     x={band.x}
+                     y={scale.top}
+                     width={band.width}
+                     height={stripHeight}
+                     fill={band.solid}
+                  />
+                  {layout.showText && (
+                     <text
+                        x={band.x + band.width / 2}
+                        y={scale.top + stripHeight + layout.smallSize * 1.7}
+                        font-size={layout.smallSize}
+                        text-anchor="middle"
+                        class="band-name"
+                     >
+                        {band.label}
+                     </text>
+                  )}
+               </g>
+            ))}
+            {layout.showText &&
+               thresholds.map((value) => (
+                  <text
+                     x={scale.x + (value / 100) * scale.width}
+                     y={scale.top - 12}
+                     font-size={layout.smallSize}
+                     text-anchor="middle"
+                     class="mono threshold"
+                  >
+                     {value}
+                  </text>
+               ))}
+         </g>
+      )}
+   </svg>
+</div>
+
+<style>
+   .shhhnyc .land {
+      fill: #17181c;
+   }
+
+   .shhhnyc .street {
+      stroke: #2a2c33;
+      stroke-width: 7;
+   }
+
+   .shhhnyc .avenue {
+      stroke: #34363e;
+      stroke-width: 15;
+   }
+
+   .shhhnyc .ring {
+      fill: none;
+      stroke: #6ee7b7;
+      stroke-width: 2.5;
+      stroke-dasharray: 10 9;
+   }
+
+   .shhhnyc .pin-halo {
+      fill: rgb(16 185 129 / 0.35);
+   }
+
+   .shhhnyc .pin {
+      fill: #ffffff;
+   }
+
+   .shhhnyc .ring-label {
+      fill: #6ee7b7;
+   }
+
+   .shhhnyc .note {
+      fill: #8c8f99;
+   }
+
+   .shhhnyc .band-name {
+      fill: var(--text);
+   }
+
+   .shhhnyc .threshold,
+   .shhhnyc .formula {
+      fill: var(--text-muted);
+   }
+</style>
