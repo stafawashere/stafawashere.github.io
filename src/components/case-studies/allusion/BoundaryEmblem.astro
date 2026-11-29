@@ -8,12 +8,14 @@ interface Props {
 }
 
 const { findings, evidence } = Astro.props;
-const width = 440;
+const width = 520;
 const rowHeight = 34;
 const top = 56;
 const boundaryX = width / 2;
 const height = top + findings.length * rowHeight + 18;
 const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
+const originX = boundaryX - 36;
+const startsWithDigit = (value: string) => /^\d/.test(value);
 ---
 
 <figure class="emblem">
@@ -35,10 +37,13 @@ const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
                <text class="emblem-id" x="16" y={rowY(position) + 4}>
                   {finding.id}
                </text>
-               <circle class="emblem-origin" cx="78" cy={rowY(position)} r="4" />
+               <text class="emblem-claim" x="56" y={rowY(position) + 5}>
+                  {finding.claim}
+               </text>
+               <circle class="emblem-origin" cx={originX} cy={rowY(position)} r="4" />
                <line
                   class="emblem-wire"
-                  x1="84"
+                  x1={originX + 6}
                   y1={rowY(position)}
                   x2={boundaryX}
                   y2={rowY(position)}
@@ -79,7 +84,7 @@ const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
    <figcaption class="emblem-caption">
       <dl class="emblem-evidence">
          {evidence.map((item) => (
-            <div>
+            <div class:list={{ "is-text": !startsWithDigit(item.value) }}>
                <dt>{item.label}</dt>
                <dd>{item.value}</dd>
             </div>
@@ -117,17 +122,22 @@ const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
 
    .emblem-side {
       font-family: var(--font-sans);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       fill: var(--text-muted);
    }
 
    .emblem-id {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 13px;
       fill: var(--text-muted);
+   }
+
+   .emblem-claim {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-style: italic;
+      fill: var(--text);
    }
 
    .emblem-origin {
@@ -183,6 +193,14 @@ const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       color: var(--text);
+   }
+
+   .emblem-evidence .is-text dd {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      line-height: var(--lh-secondary);
+      letter-spacing: 0;
+      white-space: normal;
    }
 
    @media (max-width: 1023px) {

@@ -27,13 +27,14 @@ export interface Decision {
 }
 
 export const distributionCaseStudy = {
-   kicker: "Case study · Product engineering",
+   kicker: "Case study · Full-stack",
    title: "Stock that can't drift from its history.",
    lede: "A web app for a distributor and the resellers who sell its stock. The distributor runs the catalog, inventory and sales. Each reseller logs into a portal that only ever shows their own stock and sales.",
    problem:
-      "A distributor supplies several resellers. The count of what each reseller holds has to agree with the record of how the stock got there, and no reseller should be able to see another reseller's numbers.",
+      "A distributor supplies several resellers and needs to know what each one holds. Every change to a reseller's count has to leave a record of how it happened, and each reseller should see only their own stock and sales.",
    liveUrl: "https://dms.mahfujmustafa.dev",
-   liveNote: "Everything on the live deploy is behind a login.",
+   liveNote:
+      "The live deploy is behind a login with no demo account. The screenshots on this page show it with seeded sample data.",
    screenshotNote: "The screenshot shows the admin dashboard filled with seeded sample data.",
    repository,
 };
@@ -145,13 +146,17 @@ export const inventoryTransaction = {
    ] satisfies TransactionStep[],
    orderNote:
       "In the code the movement record is written before the stock count. Inside one transaction the order doesn't change the result, because neither write is visible until both commit.",
+   knownLimit: {
+      title: "Known limit",
+      text: "The stock check in step 02 runs before the transaction opens. If two transfers out of the same reseller's stock arrive at the same moment, both can read the old count, both pass, and together take the count below zero. Logging a sale has the same gap. Moving the check inside the transaction, or making the update conditional so it only subtracts while the count is still high enough, would close it. The code in the repository does neither.",
+   },
 };
 
 export const saleTransactions = [
    {
       action: "Log a sale",
       steps: ["Create the sale as PENDING", "Take the units out of the reseller's stock"],
-      note: "Both writes go in one batch transaction. The stock check runs just before it.",
+      note: "Both writes go in one batch transaction. The stock check runs just before it, so two sales at the same moment could both pass it, the same known limit as transfers.",
       source: {
          file: "src/lib/services/sales.service.ts",
          lines: "5-44",
@@ -254,31 +259,34 @@ export const screenshotAnnotations: Annotation[] = [
       label: "Totals",
       shows: "Revenue and profit count approved sales only. Product and reseller counts sit beside them.",
       region: { x: 0.12, y: 0.137, width: 0.87, height: 0.105 },
+      phoneRegion: { x: 0.12, y: 0.137, width: 0.215, height: 0.105 },
    },
    {
       id: "low-stock",
       label: "Low stock",
       shows: "Every reseller and product pair with 10 units or fewer left.",
       region: { x: 0.12, y: 0.258, width: 0.87, height: 0.094 },
+      phoneRegion: { x: 0.12, y: 0.258, width: 0.22, height: 0.094 },
    },
    {
       id: "leaders",
       label: "Top products and resellers",
       shows: "Ranked by approved revenue.",
       region: { x: 0.12, y: 0.378, width: 0.87, height: 0.211 },
+      phoneRegion: { x: 0.12, y: 0.378, width: 0.22, height: 0.211 },
    },
    {
       id: "recent-sales",
       label: "Recent sales",
       shows: "Approved sales from the last seven days, with reseller, total and date.",
       region: { x: 0.12, y: 0.617, width: 0.43, height: 0.211 },
+      phoneRegion: { x: 0.12, y: 0.617, width: 0.22, height: 0.211 },
    },
    {
       id: "movements",
       label: "Stock movements",
       shows: "The history written in the same transaction as each stock change, with IN and OUT types.",
       region: { x: 0.56, y: 0.617, width: 0.43, height: 0.367 },
+      phoneRegion: { x: 0.757, y: 0.652, width: 0.239, height: 0.21 },
    },
 ];
-
-export const screenshotSize = { width: 1600, height: 859 };

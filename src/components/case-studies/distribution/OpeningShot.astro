@@ -1,0 +1,88 @@
+---
+import Crop from "@/components/exhibits/Crop.astro";
+import { screenshotAnnotations } from "@/data/caseStudies/distribution";
+import { distributionLabels } from "@/data/caseStudies/labels";
+import type { EvidenceItem, ProjectImage } from "@/data/types";
+
+interface Props {
+   image?: ProjectImage | undefined;
+   evidence: EvidenceItem[];
+   note: string;
+}
+
+const { image, evidence, note } = Astro.props;
+const movements = screenshotAnnotations.find((annotation) => annotation.id === "movements");
+---
+
+<figure class="pair">
+   {image && movements && (
+      <div class="pair-shot">
+         <Crop
+            src={image.src}
+            alt={`${distributionLabels.openingShot}. ${movements.shows}`}
+            region={movements.phoneRegion ?? movements.region}
+            displayWidth={382}
+            eager
+         />
+      </div>
+   )}
+   <figcaption>
+      <dl class="pair-evidence">
+         {evidence.map((item) => (
+            <div>
+               <dt>{item.label}</dt>
+               <dd>{item.value}</dd>
+            </div>
+         ))}
+      </dl>
+      <p class="pair-note">{note}</p>
+   </figcaption>
+</figure>
+
+<style>
+   .pair {
+      display: grid;
+      gap: var(--space-5);
+      margin: 0;
+   }
+
+   .pair-shot {
+      max-width: 382px;
+      box-shadow:
+         0 0 0 1px var(--rule-strong),
+         0 18px 36px -24px rgb(41 36 50 / 0.55);
+   }
+
+   .pair-evidence {
+      display: grid;
+      margin: 0;
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .pair-evidence div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--space-4);
+      padding-block: var(--space-3);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .pair-evidence dt {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .pair-evidence dd {
+      margin: 0;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+   }
+
+   .pair-note {
+      margin-top: var(--space-3);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+</style>

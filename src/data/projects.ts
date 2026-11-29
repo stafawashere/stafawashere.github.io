@@ -71,8 +71,6 @@ export const projects: Project[] = [
          src: peakFrame,
          alt: "Seed 0 at frame 13, the dose peak: the forest road has turned into repeating dark patches.",
       },
-      concept:
-         "Flagship research exhibit: the question first, the real recorded frames at baseline, peak and return, then the finding (proposal sections 13 and 23).",
    },
    {
       id: "PRJ-02",
@@ -91,13 +89,11 @@ export const projects: Project[] = [
       evidence: [
          { label: "Findings reported", value: "6" },
          { label: "Patched before publication", value: "6 of 6" },
-         { label: "Time", value: "About 10 hrs/week" },
+         { label: "Time", value: "About 10\u00a0hrs/week" },
       ],
       links: [{ label: "Case study", href: "/work/allusion", kind: "case-study" }],
       url: "/work/allusion",
       caseStudy: "/work/allusion",
-      concept:
-         "Where trust breaks: the page itself draws the client and server on either side of a trust boundary, and each finding moves a decision across it (proposal section 19).",
    },
    {
       id: "PRJ-03",
@@ -137,7 +133,6 @@ export const projects: Project[] = [
          src: distributionShot,
          alt: "Distribution Network admin dashboard with seeded sample data: revenue, profit, product and reseller counts, low stock alerts, top products and resellers, recent sales and recent stock movements.",
       },
-      concept: "A transaction integrity and system architecture exhibit (proposal section 14).",
    },
    {
       id: "PRJ-04",
@@ -174,8 +169,6 @@ export const projects: Project[] = [
       ],
       links: [{ label: "Source", href: github("shhhNYC"), kind: "source" }],
       url: github("shhhNYC"),
-      concept:
-         "A block-level map of venue quiet scores beside one venue's four score parts, with the weight fit that collapsed onto the live term shown as the note on what did not work.",
    },
    {
       id: "PRJ-05",
@@ -194,7 +187,7 @@ export const projects: Project[] = [
       evidence: [
          { label: "Stages", value: "7, from reverse to upgrade" },
          { label: "Data-changing calls", value: "Wait for the user's approval" },
-         { label: "Pacing", value: "One at a time, at least 3 s apart, stops on a 429" },
+         { label: "Pacing", value: "One at a time, at least 3\u00a0s apart, stops on a 429" },
          { label: "Tagged versions", value: "v2.0.0 to v2.2.0" },
       ],
       links: [{ label: "Source", href: github("webapp-re"), kind: "source" }],
@@ -203,7 +196,6 @@ export const projects: Project[] = [
          src: webappReBanner,
          alt: "The webapp-re banner: a slash mark beside the project name.",
       },
-      concept: "A structured workflow and approval-boundary diagram (proposal section 14).",
    },
    {
       id: "PRJ-06",
@@ -239,7 +231,6 @@ export const projects: Project[] = [
       ],
       url: "/work/disky",
       caseStudy: "/work/disky",
-      concept: "An interactive protocol exchange instrument (proposal section 14).",
    },
    {
       id: "PRJ-07",
@@ -267,7 +258,6 @@ export const projects: Project[] = [
          src: trashyShot,
          alt: "Trashy Apocalypse level map: a top-down pixel-art wasteland with stone walls, pipes, crates and green sludge pouring from drains.",
       },
-      concept: "A game-development production sheet with real artwork (proposal section 14).",
    },
    {
       id: "PRJ-08",
@@ -293,7 +283,6 @@ export const projects: Project[] = [
          src: spicetifyShot,
          alt: "Spotify desktop with the extensions: album-colored theme, a large cover and a library grid.",
       },
-      concept: "A performance laboratory with before and after comparisons (proposal section 14).",
    },
    {
       id: "PRJ-09",
@@ -317,9 +306,8 @@ export const projects: Project[] = [
       url: github("inspectworkflow"),
       image: {
          src: inspectShot,
-         alt: "Inspect Workflow showing a Claude Code transcript as a readable conversation with a sidebar of agent runs.",
+         alt: "The sidebar of Inspect Workflow listing agent runs, with how many thoughts and tool calls each one made and how long ago.",
       },
-      concept: "A live-transcript-inspired software exhibit (proposal section 14).",
    },
    {
       id: "PRJ-10",
@@ -345,8 +333,6 @@ export const projects: Project[] = [
          { label: "Source", href: github("sujood.online"), kind: "source" },
       ],
       url: "https://sujood.online",
-      concept:
-         "A quieter editorial treatment respecting the reference site's purpose (proposal section 14).",
    },
    {
       id: "PRJ-11",
@@ -367,7 +353,6 @@ export const projects: Project[] = [
          { label: "Source", href: github("stafawashere.github.io"), kind: "source" },
       ],
       url: "/system",
-      concept: "An industrial design specification and brand artifact (proposal section 14).",
    },
 ];
 
@@ -389,28 +374,8 @@ export function projectsByCapability(capability: Capability): Project[] {
    return projects.filter((project) => project.capabilities.includes(capability));
 }
 
-export function primaryCapability(project: Project): Capability {
-   const [primary] = project.capabilities;
-
-   if (!primary) {
-      throw new Error(`${project.name} has no capability`);
-   }
-
-   return primary;
-}
-
 export const projectIndex: LegacyProjectEntry[] = projects.map((project) => ({
    ...project,
    tech: project.stack.slice(0, 4).join(" · "),
    date: project.period,
 }));
-
-export function projectById(id: string): LegacyProjectEntry {
-   const match = projectIndex.find((project) => project.id === id);
-
-   if (!match) {
-      throw new Error(`Unknown project id ${id}`);
-   }
-
-   return match;
-}

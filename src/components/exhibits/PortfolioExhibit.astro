@@ -68,8 +68,8 @@ const chamferSizes = ["--chamfer-s", "--chamfer-m", "--chamfer-l"];
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      gap: clamp(1.5rem, 6cqi, 3rem);
-      padding: clamp(1.5rem, 6cqi, 3rem);
+      gap: clamp(1rem, 6cqi, 3rem);
+      padding: clamp(1rem, 6cqi, 3rem);
       background:
          linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 24px 24px,
          linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / 24px 24px,
@@ -109,6 +109,7 @@ const chamferSizes = ["--chamfer-s", "--chamfer-m", "--chamfer-l"];
 
    .spec-table {
       display: grid;
+      min-width: 0;
       gap: var(--space-4);
       padding: var(--space-4);
       background: var(--surface-raised);
@@ -121,7 +122,7 @@ const chamferSizes = ["--chamfer-s", "--chamfer-m", "--chamfer-l"];
    }
 
    .spec-row dt {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
@@ -173,7 +174,7 @@ const chamferSizes = ["--chamfer-s", "--chamfer-m", "--chamfer-l"];
    }
 
    .family-name {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-soft);
    }
 
@@ -196,11 +197,12 @@ const chamferSizes = ["--chamfer-s", "--chamfer-m", "--chamfer-l"];
    }
 
    .chamfers code {
-      font-size: var(--type-annotation);
+      overflow-wrap: anywhere;
+      font-size: var(--type-data);
       color: var(--text-soft);
    }
 
-   @container art (max-width: 480px) {
+   @container art (max-width: 30rem) {
       .spec {
          grid-template-columns: minmax(0, 1fr);
          justify-items: start;

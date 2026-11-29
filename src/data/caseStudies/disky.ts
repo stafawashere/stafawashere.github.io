@@ -22,9 +22,9 @@ export interface OpcodeRow {
 }
 
 export const diskyCaseStudy = {
-   kicker: "Case study · Protocol engineering",
-   title: "From connection to communication.",
-   lede: "Disky is a Discord client library I wrote in Python without discord.py or any other wrapper. It opens the Gateway WebSocket itself, keeps it alive and turns every message into an event you can check.",
+   kicker: "Case study · Network protocols",
+   title: "How Disky talks to Discord's Gateway.",
+   lede: "Disky is a small Python client I wrote to study the protocol: what the official Discord client sends over the Gateway, without discord.py or any other wrapper. It opens the WebSocket itself, keeps it alive and turns every message into an event you can check.",
    why: "I built it because I wanted to see exactly what goes over the wire when the official client connects, instead of trusting a library to hide it.",
    gateway: "wss://gateway.discord.gg/?v=9&encoding=json",
    terms: "Disky logs in as a user account, not a bot account. Automating a user account is against Discord's terms of service and can get the account banned. I wrote it to learn the protocol, not to run it on a real account.",
@@ -37,7 +37,7 @@ export const lifecycle: LifecycleStep[] = [
       opcode: null,
       name: "Open the socket",
       direction: "local",
-      payload: "wss://gateway.discord.gg/?v=9&encoding=json, messages up to 16 MiB",
+      payload: "wss://gateway.discord.gg/?v=9&encoding=json, messages up to 16\u00a0MiB",
       clientAction: "Connects with the websockets library and starts reading messages in a loop.",
       detail: "Each connection runs inside one asyncio event loop that start() keeps restarting.",
       source: { file: "client.py", lines: "64-73", href: fileUrl("client.py#L64-L73") },
@@ -45,7 +45,7 @@ export const lifecycle: LifecycleStep[] = [
    {
       id: "prepare",
       opcode: null,
-      name: "Look like the official client",
+      name: "Send the official client's headers",
       direction: "http",
       payload: "Fingerprint, client build number, release hash, X-Super-Properties header",
       clientAction:

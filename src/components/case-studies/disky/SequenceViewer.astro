@@ -154,7 +154,11 @@ const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       let current = 0;
 
-      if (rows.length === 0 || rows.length !== details.length) {
+      const hasRows = rows.length > 0;
+      const hasDetailPerRow = rows.length === details.length;
+      const canEnhance = hasRows && hasDetailPerRow;
+
+      if (!canEnhance) {
          return;
       }
 
@@ -176,7 +180,8 @@ const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
 
             row.toggleAttribute("data-past", index < current);
             row.tabIndex = isCurrent ? 0 : -1;
-            details[index]?.toggleAttribute("hidden", !isCurrent);
+            details[index]?.toggleAttribute("data-inactive", !isCurrent);
+            details[index]?.toggleAttribute("inert", !isCurrent);
          });
 
          stages.forEach((stage, index) => {
@@ -493,7 +498,7 @@ const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
       flex-wrap: wrap;
       gap: var(--space-5);
       padding-left: var(--number);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
@@ -542,7 +547,15 @@ const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
       );
    }
 
-   [data-enhanced] .detail:not([hidden]) {
+   [data-enhanced] .detail {
+      grid-area: 1 / 1;
+   }
+
+   [data-enhanced] .detail[data-inactive] {
+      visibility: hidden;
+   }
+
+   [data-enhanced] .detail:not([data-inactive]) {
       animation: detail-in var(--dur-state) var(--ease-out) both;
    }
 
@@ -598,7 +611,7 @@ const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
    }
 
    .detail-facts dt {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       font-weight: 600;
       letter-spacing: 0.02em;
       color: var(--text-muted);
@@ -752,7 +765,7 @@ const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
       align-self: stretch;
       margin: 1.25rem 0 1.25rem auto;
       padding-left: var(--space-3);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
       display: flex;
       align-items: center;
@@ -862,7 +875,7 @@ const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
          align-items: flex-end;
          justify-content: center;
          padding-bottom: 0.5rem;
-         font-size: var(--type-annotation);
+         font-size: var(--type-data);
          color: var(--text-muted);
       }
 

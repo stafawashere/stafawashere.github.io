@@ -153,7 +153,7 @@ const lanes = Array.from({ length: scriptCount }, (_, index) => {
       display: flex;
       flex-wrap: wrap;
       gap: 0 var(--space-4);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--spice-soft);
    }
 
@@ -169,7 +169,7 @@ const lanes = Array.from({ length: scriptCount }, (_, index) => {
       color: var(--spice-soft);
    }
 
-   @container art (max-width: 560px) {
+   @container art (max-width: 35rem) {
       .lab {
          grid-template-columns: minmax(0, 1fr);
       }

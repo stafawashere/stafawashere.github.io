@@ -36,7 +36,6 @@ export const caseStudy = {
       ],
       limitations: [
          "I only saw the client. I could tell what the server accepted, not how it was written, so I can't say which fix the developers chose.",
-         "The repository keeps the research build as a record. It is not meant to be run against the live game, and the settings menu is built on LinoriaLib, which I didn't write.",
          "Patches are what the developers shipped. My part was finding each problem and proposing a fix.",
       ],
       principle: {

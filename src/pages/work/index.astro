@@ -4,6 +4,7 @@ import Exhibition from "@/components/exhibits/Exhibition.astro";
 import TechnicalIndex from "@/components/exhibits/TechnicalIndex.astro";
 import { archivePage } from "@/data/work";
 import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
 import ViewToggle from "@/components/primitives/ViewToggle.astro";
 import { capabilities, projects } from "@/data/projects";
 import { routeInfo } from "@/data/site";
@@ -34,7 +35,7 @@ const filterRules = capabilities
       <header class="wrap archive-head">
          <Breadcrumbs items={[{ label: "Index", href: "/" }, { label: archivePage.title }]} />
          <div class="archive-title">
-            <p class="archive-kicker">{archivePage.kicker}</p>
+            <Kicker>{archivePage.kicker}</Kicker>
             <h1 class="t-headline">{archivePage.heading}</h1>
          </div>
          <p class="t-intro archive-lede">{archivePage.lede}</p>
@@ -111,7 +112,11 @@ const filterRules = capabilities
          url.searchParams.set("view", view);
       }
 
-      window.history.replaceState(window.history.state, "", url);
+      const isSameUrl = url.href === window.location.href;
+
+      if (!isSameUrl) {
+         window.history.pushState(null, "", url);
+      }
    }
 
    function countVisible(root: HTMLElement, filter: string) {
@@ -171,6 +176,17 @@ const filterRules = capabilities
       applyState(root, initial.filter, initial.view);
       root.dataset.enhanced = "";
 
+      window.addEventListener("popstate", () => {
+         const restored = readState(root);
+
+         setRadio("c", restored.filter);
+         setRadio("view", restored.view);
+         root
+            .querySelector<HTMLElement>("[data-view-toggle]")
+            ?.setAttribute("data-value", restored.view);
+         transition(() => applyState(root, restored.filter, restored.view));
+      });
+
       root.addEventListener("change", (event) => {
          const input = event.target as HTMLInputElement;
          const isControl = input.name === "c" || input.name === "view";
@@ -204,11 +220,6 @@ const filterRules = capabilities
       gap: var(--space-3);
    }
 
-   .archive-kicker {
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
-   }
-
    .archive-lede {
       max-width: 40ch;
       color: var(--text-soft);
@@ -223,11 +234,6 @@ const filterRules = capabilities
 
       .archive-head > :global(.breadcrumbs) {
          grid-column: 1 / -1;
-      }
-
-      .archive-lede {
-         font-size: var(--type-body);
-         line-height: var(--lh-body);
       }
    }
 
