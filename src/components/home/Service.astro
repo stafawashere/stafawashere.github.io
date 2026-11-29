@@ -1,14 +1,36 @@
 ---
 import HoursChart from "./HoursChart.astro";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
-import { linkNyc, service } from "@/data/experience";
+import { HOURS_SCALE_MAX, family, linkNyc, muna } from "@/data/experience";
 
-const defenseLayers = [
-   { shade: "var(--titanium)", offset: 0 },
-   { shade: "var(--rule)", offset: 8 },
-   { shade: "var(--trace-dim)", offset: 16 },
-   { shade: "var(--trace-ash)", offset: 24 },
-   { shade: "var(--violet-glow)", offset: 32 },
+const kioskDots = Array.from({ length: linkNyc.kiosks / linkNyc.kiosksPerDot });
+const menteeDots = Array.from({ length: muna.mentees });
+const monthWeeks = [1, 2, 3, 4];
+
+const priorityLadder = [
+   { tier: "P0", width: 100 },
+   { tier: "P1", width: 78 },
+   { tier: "P2", width: 56 },
+   { tier: "P3", width: 34 },
+];
+
+const defenseRings = [0, 1, 2, 3, 4].map((depth) => {
+   const inset = 2 + depth * 6;
+
+   return {
+      inset,
+      size: 56 - inset * 2,
+      isInnermost: depth === 4,
+   };
+});
+
+function hourCells(hours: number) {
+   return Array.from({ length: HOURS_SCALE_MAX }, (_, index) => index < hours);
+}
+
+const commitments = [
+   { entry: muna, cells: hourCells(muna.hoursPerWeek) },
+   { entry: family, cells: hourCells(family.hoursPerWeek) },
 ];
 ---
 
@@ -23,46 +45,186 @@ const defenseLayers = [
                <span>{linkNyc.program}</span>
                <span>{linkNyc.period}</span>
             </div>
-            <h3 class="title">{linkNyc.title}</h3>
-            <p class="summary">{linkNyc.summary}</p>
-            <div class="split">
-               <div class="layers">
-                  <span class="ss label">Defense in depth · 5 layers</span>
-                  {defenseLayers.map((layer) => (
-                     <span
-                        class="layer"
-                        aria-hidden="true"
-                        style={`background: ${layer.shade}; margin-left: ${layer.offset}%`}
-                     />
+
+            <div class="headline">
+               <h3 class="title">{linkNyc.title}</h3>
+               <p class="brief">{linkNyc.brief}</p>
+               <p class="visually-hidden">{linkNyc.summary}</p>
+            </div>
+
+            <div class="scope">
+               <p class="stat">
+                  <span class="figure">{linkNyc.kiosks.toLocaleString("en-US")}+</span>
+                  <span class="ss caption">Public Wi-Fi kiosks in scope</span>
+               </p>
+               <div class="kiosk-field" aria-hidden="true">
+                  {kioskDots.map(() => (
+                     <span class="kiosk" />
                   ))}
                </div>
-               <div class="frameworks">
-                  <span class="ss label">Benchmarked against</span>
-                  <span class="ss list">
-                     {linkNyc.frameworks.map((line) => (
-                        <span>{line}</span>
-                     ))}
-                  </span>
-                  <span class="ss label spaced">Threat priority</span>
-                  <span class="priorities">
-                     <span class="ss p0">P0</span>
-                     <span class="ss p1">P1</span>
-                     <span class="ss p2">P2</span>
-                     <span class="ss p3">P3</span>
-                  </span>
+               <span class="ss key" aria-hidden="true">
+                  <span class="kiosk" /> = {linkNyc.kiosksPerDot} kiosks
+               </span>
+            </div>
+
+            <div class="timeline">
+               <div class="span" aria-hidden="true">
+                  <span class="ss span-label">{linkNyc.weeks} weeks</span>
+                  <span class="span-line" />
                </div>
+               <ol class="stages" aria-label={`${linkNyc.weeks}-week project`}>
+                  {linkNyc.stages.map((stage, index) => (
+                     <li class="stage">
+                        <span class="ss step">0{index + 1}</span>
+                        <div class="glyph" aria-hidden="true">
+                           {stage.id === "rank" && (
+                              <span class="ladder">
+                                 {priorityLadder.map((rung) => (
+                                    <span
+                                       class:list={["ss", "rung", rung.tier.toLowerCase()]}
+                                       style={`width: ${rung.width}%`}
+                                    >
+                                       {rung.tier}
+                                    </span>
+                                 ))}
+                              </span>
+                           )}
+                           {stage.id === "defend" && (
+                              <svg viewBox="0 0 56 56" class="rings">
+                                 {defenseRings.map((ring) => (
+                                    <rect
+                                       x={ring.inset}
+                                       y={ring.inset}
+                                       width={ring.size}
+                                       height={ring.size}
+                                       class:list={["ring", { core: ring.isInnermost }]}
+                                    />
+                                 ))}
+                              </svg>
+                           )}
+                           {stage.id === "respond" && (
+                              <svg viewBox="0 0 56 56" class="pages">
+                                 <rect x="14" y="2" width="34" height="42" class="page back" />
+                                 <rect x="8" y="8" width="34" height="42" class="page front" />
+                                 <line x1="14" y1="18" x2="36" y2="18" class="text-line" />
+                                 <line x1="14" y1="25" x2="36" y2="25" class="text-line" />
+                                 <line x1="14" y1="32" x2="30" y2="32" class="text-line" />
+                                 <line x1="14" y1="39" x2="33" y2="39" class="text-line" />
+                              </svg>
+                           )}
+                           {stage.id === "present" && (
+                              <svg viewBox="0 0 56 56" class="screen">
+                                 <rect x="4" y="4" width="48" height="32" class="frame" />
+                                 <rect x="12" y="22" width="6" height="8" class="bar" />
+                                 <rect x="22" y="16" width="6" height="14" class="bar" />
+                                 <rect x="32" y="11" width="6" height="19" class="bar accent" />
+                                 <line x1="28" y1="36" x2="28" y2="48" class="stand" />
+                                 <line x1="18" y1="50" x2="38" y2="50" class="stand" />
+                              </svg>
+                           )}
+                        </div>
+                        <span class="stage-label">{stage.label}</span>
+                        <span class="ss stage-detail">{stage.detail}</span>
+                     </li>
+                  ))}
+               </ol>
+            </div>
+
+            <div class="frameworks">
+               <span class="ss label">Benchmarked against</span>
+               <ul class="stamps">
+                  {linkNyc.frameworks.map((framework) => (
+                     <li class="ss stamp">{framework}</li>
+                  ))}
+               </ul>
             </div>
          </article>
+
          <div class="s5 commitments">
-            {service.map((entry) => (
-               <div class="entry">
+            {commitments.map(({ entry, cells }) => (
+               <article class="entry">
                   <div class="ss entry-meta">
                      <span class="period">{entry.period}</span>
-                     <span>~{entry.hoursPerWeek} hrs/week</span>
+                     <span class="load">
+                        <span class="cells" aria-hidden="true">
+                           {cells.map((isFilled) => (
+                              <span class:list={["cell", { filled: isFilled }]} />
+                           ))}
+                        </span>
+                        ~{entry.hoursPerWeek} hrs/week
+                     </span>
                   </div>
-                  <h3 class="entry-title">{entry.title}</h3>
-                  <p class="entry-summary">{entry.summary}</p>
-               </div>
+                  <h3 class="entry-title">
+                     {entry.title}
+                     <span class="ss role">{entry.role}</span>
+                  </h3>
+                  <p class="visually-hidden">{entry.summary}</p>
+
+                  {entry === muna && (
+                     <div class="facts" aria-hidden="true">
+                        <div class="fact">
+                           <span class="mentees">
+                              {menteeDots.map(() => (
+                                 <span class="person-dot" />
+                              ))}
+                           </span>
+                           <span class="fact-figure">{muna.mentees}</span>
+                           <span class="fact-label">Younger members I mentor</span>
+                        </div>
+                        <div class="fact">
+                           <span class="month">
+                              {monthWeeks.map((week) => (
+                                 <span class:list={["week", { monthly: week === 4 }]} />
+                              ))}
+                           </span>
+                           <span class="fact-figure">Weekly</span>
+                           <span class="fact-label">Gatherings, plus a monthly event</span>
+                        </div>
+                        <div class="fact">
+                           <svg viewBox="0 0 48 28" class="masjid">
+                              <path d="M14 18 a10 10 0 0 1 20 0 z" class="dome" />
+                              <rect x="10" y="18" width="28" height="10" class="hall" />
+                              <rect x="40" y="6" width="4" height="22" class="minaret" />
+                           </svg>
+                           <span class="fact-figure">{muna.openingAttendance}</span>
+                           <span class="fact-label">At the opening of the masjid we renovated</span>
+                        </div>
+                     </div>
+                  )}
+
+                  {entry === family && (
+                     <div class="household" aria-hidden="true">
+                        <div class="bridge">
+                           <span class="ss tongue">Bengali</span>
+                           <svg viewBox="0 0 48 12" class="arrow">
+                              <line x1="2" y1="6" x2="44" y2="6" />
+                              <polyline points="38,1 45,6 38,11" />
+                           </svg>
+                           <span class="ss tongue target">English</span>
+                        </div>
+                        <ul class="paperwork">
+                           {family.paperwork.map((item) => (
+                              <li class="ss paper">{item}</li>
+                           ))}
+                        </ul>
+                        <div class="care">
+                           <span class="ss care-label">Care for</span>
+                           {family.caredFor.map((person, index) => (
+                              <span class="dependent">
+                                 <svg
+                                    viewBox="0 0 20 32"
+                                    class:list={["figure-glyph", { small: index === 0 }]}
+                                 >
+                                    <circle cx="10" cy="6" r="5" />
+                                    <path d="M1 32 v-10 a9 9 0 0 1 18 0 v10 z" />
+                                 </svg>
+                                 <span class="dependent-label">{person}</span>
+                              </span>
+                           ))}
+                        </div>
+                     </div>
+                  )}
+               </article>
             ))}
          </div>
       </div>
@@ -99,7 +261,7 @@ const defenseLayers = [
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 32px;
       padding: 36px;
       background: var(--graphite);
       color: var(--on-dark);
@@ -119,85 +281,278 @@ const defenseLayers = [
       color: var(--on-dark-muted);
    }
 
+   .headline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: -8px;
+   }
+
    .title {
       font-size: 32px;
       letter-spacing: -0.03em;
       font-weight: 600;
    }
 
-   .summary {
+   .brief {
       font-size: 16px;
-      line-height: 1.55;
+      line-height: 1.5;
       color: var(--on-dark-soft);
    }
 
-   .split {
+   .scope {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 24px;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 28px;
+      row-gap: 8px;
+      align-items: center;
    }
 
-   .layers,
-   .frameworks {
+   .stat {
       display: flex;
       flex-direction: column;
       gap: 4px;
    }
 
-   .frameworks {
-      gap: 6px;
+   .figure {
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
    }
 
-   .label {
-      margin-bottom: 6px;
+   .caption {
+      max-width: 18ch;
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--on-dark-muted);
+   }
+
+   .kiosk-field {
+      display: grid;
+      grid-template-columns: repeat(34, minmax(0, 1fr));
+      gap: 5px;
+   }
+
+   .kiosk {
+      display: block;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--violet-glow);
+      opacity: 0.85;
+   }
+
+   .key {
+      grid-column: 2;
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 10px;
       color: var(--on-dark-muted);
    }
 
-   .spaced {
-      margin: 6px 0 0;
+   .key .kiosk {
+      width: 6px;
    }
 
-   .layer {
-      height: 12px;
-   }
-
-   .list {
+   .timeline {
       display: flex;
       flex-direction: column;
-      font-size: 11px;
-      line-height: 1.9;
+      gap: 14px;
    }
 
-   .priorities {
+   .span {
       display: flex;
-      gap: 4px;
+      align-items: center;
+      gap: 12px;
    }
 
-   .priorities .ss {
-      padding: 3px 7px;
+   .span-label {
       font-size: 10px;
+      color: var(--violet-glow);
    }
 
-   .p0 {
+   .span-line {
+      flex: 1;
+      height: 9px;
+      border: 1px solid var(--trace-dim);
+      border-bottom: 0;
+      transform: translateY(4px);
+   }
+
+   .stages {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+   }
+
+   .step {
+      font-size: 10px;
+      color: var(--violet-glow);
+   }
+
+   .glyph {
+      display: flex;
+      align-items: flex-end;
+      height: 60px;
+      margin: 4px 0 8px;
+   }
+
+   .ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 100%;
+      max-width: 120px;
+   }
+
+   .rung {
+      padding: 1px 6px;
+      font-size: 9px;
+      line-height: 1.4;
+   }
+
+   .rung.p0 {
       background: var(--on-dark);
       color: var(--graphite);
    }
 
-   .p1 {
+   .rung.p1 {
       background: var(--titanium);
       color: var(--graphite);
    }
 
-   .p2 {
+   .rung.p2 {
       background: var(--trace-dim);
       color: var(--graphite-deep);
    }
 
-   .priorities .p3 {
-      padding: 2px 6px;
-      border: 1px solid var(--trace-dim);
+   .rung.p3 {
+      box-shadow: inset 0 0 0 1px var(--trace-dim);
       color: var(--on-dark-soft);
+   }
+
+   .glyph svg {
+      width: 60px;
+      height: 60px;
+      overflow: visible;
+   }
+
+   .ring {
+      fill: none;
+      stroke: var(--titanium);
+      stroke-width: 1.5;
+   }
+
+   .ring:nth-child(1) {
+      stroke: var(--trace-ash);
+   }
+
+   .ring:nth-child(2) {
+      stroke: var(--trace-dim);
+   }
+
+   .ring:nth-child(3) {
+      stroke: var(--rule);
+   }
+
+   .ring.core {
+      fill: var(--violet-glow);
+      stroke: var(--violet-glow);
+   }
+
+   .page {
+      stroke: var(--titanium);
+      stroke-width: 1.5;
+   }
+
+   .page.back {
+      fill: var(--graphite-raised);
+   }
+
+   .page.front {
+      fill: var(--graphite);
+   }
+
+   .text-line {
+      stroke: var(--trace-dim);
+      stroke-width: 2;
+   }
+
+   .text-line:first-of-type {
+      stroke: var(--violet-glow);
+   }
+
+   .frame {
+      fill: none;
+      stroke: var(--titanium);
+      stroke-width: 1.5;
+   }
+
+   .bar {
+      fill: var(--trace-dim);
+   }
+
+   .bar.accent {
+      fill: var(--violet-glow);
+   }
+
+   .stand {
+      stroke: var(--titanium);
+      stroke-width: 1.5;
+   }
+
+   .stage-label {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+   }
+
+   .stage-detail {
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--on-dark-muted);
+   }
+
+   .frameworks {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 20px;
+      border-top: 1px solid var(--graphite-raised);
+   }
+
+   .label {
+      font-size: 10px;
+      color: var(--on-dark-muted);
+   }
+
+   .stamps {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .stamp {
+      padding: 4px 8px;
+      font-size: 10px;
+      color: var(--on-dark);
+      box-shadow: inset 0 0 0 1px var(--trace-dim);
    }
 
    .commitments {
@@ -209,14 +564,17 @@ const defenseLayers = [
    .entry {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 22px 0;
+      gap: 14px;
+      padding: 24px 0 28px;
       border-bottom: 1px solid var(--rule);
    }
 
    .entry-meta {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
       font-size: 11px;
       color: var(--ink);
    }
@@ -225,26 +583,246 @@ const defenseLayers = [
       color: var(--violet-link);
    }
 
+   .load {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+   }
+
+   .cells {
+      display: inline-flex;
+      gap: 2px;
+   }
+
+   .cell {
+      width: 6px;
+      height: 10px;
+      box-shadow: inset 0 0 0 1px var(--rule);
+   }
+
+   .cell.filled {
+      background: var(--violet-signal);
+      box-shadow: none;
+   }
+
    .entry-title {
-      font-size: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 24px;
       font-weight: 600;
       letter-spacing: -0.02em;
    }
 
-   .entry-summary {
-      font-size: 15px;
-      line-height: 1.55;
+   .role {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+   }
+
+   .facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 4px;
+   }
+
+   .fact {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+   }
+
+   .fact > :first-child {
+      height: 30px;
+      margin-bottom: 6px;
+   }
+
+   .fact-figure {
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--graphite);
+   }
+
+   .fact-label {
+      font-size: 13px;
+      line-height: 1.35;
       color: var(--ink);
    }
 
+   .mentees {
+      display: grid;
+      grid-template-columns: repeat(10, 7px);
+      gap: 4px;
+      align-content: end;
+   }
+
+   .person-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--violet-signal);
+   }
+
+   .month {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+   }
+
+   .week {
+      width: 14px;
+      height: 14px;
+      background: var(--graphite);
+   }
+
+   .week.monthly {
+      height: 28px;
+      background: var(--violet-signal);
+   }
+
+   .masjid {
+      width: 52px;
+   }
+
+   .dome,
+   .minaret {
+      fill: var(--violet-signal);
+   }
+
+   .hall {
+      fill: var(--graphite);
+   }
+
+   .household {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 4px;
+   }
+
+   .bridge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+   }
+
+   .tongue {
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--graphite);
+      box-shadow: inset 0 0 0 1px var(--trace-dim);
+   }
+
+   .tongue.target {
+      background: var(--graphite);
+      color: var(--on-dark);
+      box-shadow: none;
+   }
+
+   .arrow {
+      width: 48px;
+      height: 12px;
+      fill: none;
+      stroke: var(--violet-signal);
+      stroke-width: 1.5;
+   }
+
+   .paperwork {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .paper {
+      padding: 4px 8px;
+      font-size: 10px;
+      background: var(--ceramic);
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--rule);
+   }
+
+   .care {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+   }
+
+   .care-label {
+      align-self: center;
+      font-size: 10px;
+      color: var(--ink-muted);
+   }
+
+   .dependent {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 8px;
+   }
+
+   .figure-glyph {
+      width: 18px;
+      height: 30px;
+      fill: var(--violet-signal);
+   }
+
+   .figure-glyph.small {
+      width: 13px;
+      height: 21px;
+   }
+
+   .dependent-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--graphite);
+   }
+
    @media (max-width: 700px) {
-      .split {
+      .linknyc {
+         padding: 28px 22px;
+      }
+
+      .scope {
          grid-template-columns: 1fr;
+      }
+
+      .kiosk-field {
+         gap: 3px;
+      }
+
+      .key {
+         grid-column: 1;
+      }
+
+      .stages {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
          row-gap: 28px;
       }
 
-      .linknyc {
-         padding: 28px 24px;
+      .facts {
+         gap: 12px;
+      }
+
+      .mentees {
+         grid-template-columns: repeat(5, 7px);
+      }
+
+      .fact-figure {
+         font-size: 22px;
+      }
+
+      .fact-label {
+         font-size: 12px;
       }
    }
 </style>
