@@ -1,0 +1,167 @@
+---
+import { projectBySlug } from "@/data/projects";
+import { exhibitLabels } from "./content";
+import Crop from "./Crop.astro";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("trashy-apocalypse");
+const labels = exhibitLabels.trashy;
+const image = project.image;
+const engine = project.stack.find((item) => item.startsWith("Arcade"));
+const fullMap = { x: 0, y: 0, width: 1, height: 1 };
+const detailRegions = [
+   { label: labels.details[0], region: { x: 0.045, y: 0.045, width: 0.085, height: 0.125 } },
+   { label: labels.details[1], region: { x: 0.385, y: 0.62, width: 0.055, height: 0.08 } },
+];
+const titleBlock = [
+   ...project.evidence,
+   ...(engine ? [{ label: labels.engine, value: engine }] : []),
+   { label: labels.period, value: project.period },
+];
+---
+
+<ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
+   <div class="sheet">
+      {image && (
+         <div class="sheet-map">
+            <Crop src={image.src} alt={image.alt} region={fullMap} displayWidth={760} pixelated />
+            <span class="sheet-tag">{labels.level}</span>
+         </div>
+      )}
+      <div class="sheet-side">
+         {image && (
+            <ul class="details" role="list">
+               {detailRegions.map((detail) => (
+                  <li>
+                     <Crop
+                        src={image.src}
+                        alt=""
+                        region={detail.region}
+                        displayWidth={120}
+                        pixelated
+                     />
+                     <span>{detail.label}</span>
+                  </li>
+               ))}
+            </ul>
+         )}
+         <dl class="title-block">
+            <div class="title-row title-name">
+               <dt>{labels.sheet}</dt>
+               <dd>{project.name}</dd>
+            </div>
+            {titleBlock.map((row) => (
+               <div class="title-row">
+                  <dt>{row.label}</dt>
+                  <dd>{row.value}</dd>
+               </div>
+            ))}
+         </dl>
+      </div>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .sheet {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      gap: clamp(0.75rem, 2.5cqi, 1.5rem);
+      padding: clamp(0.75rem, 2.5cqi, 1.5rem);
+      background: var(--surface-inset);
+   }
+
+   .sheet-map {
+      position: relative;
+      align-self: start;
+      outline: 1px solid var(--rule-strong);
+      outline-offset: 6px;
+      margin: 6px;
+   }
+
+   .sheet-tag {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      padding: 0.25rem 0.5rem;
+      background: var(--surface-inset);
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-soft);
+   }
+
+   .sheet-side {
+      display: grid;
+      align-content: space-between;
+      gap: var(--space-4);
+   }
+
+   .details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .details li {
+      display: grid;
+      gap: var(--space-1);
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .details :global(.crop) {
+      box-shadow: 0 0 0 1px var(--rule-strong);
+   }
+
+   .title-block {
+      display: grid;
+      border: 1px solid var(--rule-strong);
+      font-size: var(--type-data);
+   }
+
+   .title-row {
+      display: grid;
+      gap: 0.125rem;
+      padding: 0.5rem 0.625rem;
+      border-top: 1px solid var(--rule-strong);
+   }
+
+   .title-row:first-child {
+      border-top: 0;
+   }
+
+   .title-row dt {
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .title-row dd {
+      color: var(--text);
+   }
+
+   .title-name dd {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   @container art (max-width: 620px) {
+      .sheet {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .title-block {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .title-name {
+         grid-column: 1 / -1;
+      }
+
+      .title-row:nth-child(2) {
+         border-top: 0;
+      }
+   }
+</style>

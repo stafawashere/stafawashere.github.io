@@ -1,0 +1,115 @@
+---
+import { projectBySlug } from "@/data/projects";
+import { exhibitLabels } from "./content";
+import Crop from "./Crop.astro";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("inspect-workflow");
+const labels = exhibitLabels.inspect;
+const image = project.image;
+const runsRegion = { x: 0, y: 0.09, width: 0.17, height: 0.255 };
+const transcriptRegion = { x: 0.265, y: 0.185, width: 0.38, height: 0.42 };
+---
+
+<ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
+   <div class="reader">
+      {image && (
+         <>
+            <div class="reader-runs">
+               <Crop src={image.src} alt="" region={runsRegion} displayWidth={200} />
+               <span class="reader-tag">{labels.runs}</span>
+            </div>
+            <span class="reader-link" aria-hidden="true"></span>
+            <div class="reader-transcript">
+               <Crop src={image.src} alt={image.alt} region={transcriptRegion} displayWidth={560} />
+               <span class="reader-tag">{labels.transcript}</span>
+            </div>
+         </>
+      )}
+      <dl class="reader-facts">
+         {project.evidence.map((item) => (
+            <div>
+               <dt>{item.label}</dt>
+               <dd>{item.value}</dd>
+            </div>
+         ))}
+      </dl>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .reader {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) 2.5rem minmax(0, 2.6fr);
+      grid-template-areas:
+         "runs link transcript"
+         "facts facts transcript";
+      align-items: start;
+      gap: var(--space-4) 0;
+      padding: clamp(1rem, 4cqi, 2.5rem);
+      background: var(--surface-inset);
+   }
+
+   .reader-runs {
+      grid-area: runs;
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .reader-transcript {
+      grid-area: transcript;
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .reader-runs :global(.crop),
+   .reader-transcript :global(.crop) {
+      box-shadow: 0 0 0 1px var(--rule);
+   }
+
+   .reader-link {
+      grid-area: link;
+      align-self: start;
+      margin-top: 22%;
+      height: 0;
+      border-top: 1.5px solid var(--signal);
+   }
+
+   .reader-tag {
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .reader-facts {
+      grid-area: facts;
+      align-self: end;
+      display: grid;
+      gap: var(--space-3);
+      padding-right: var(--space-4);
+      font-size: var(--type-data);
+   }
+
+   .reader-facts dt {
+      color: var(--text-muted);
+      font-size: var(--type-annotation);
+   }
+
+   .reader-facts dd {
+      color: var(--text);
+   }
+
+   @container art (max-width: 560px) {
+      .reader {
+         grid-template-columns: minmax(0, 1fr);
+         grid-template-areas:
+            "transcript"
+            "facts";
+      }
+
+      .reader-runs,
+      .reader-link {
+         display: none;
+      }
+   }
+</style>

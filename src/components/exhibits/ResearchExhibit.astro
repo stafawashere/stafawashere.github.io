@@ -1,0 +1,240 @@
+---
+import { Image } from "astro:assets";
+import { projectBySlug } from "@/data/projects";
+import { FINAL_FRAME, getFrame, RETURN_RMSE_MAX, runs } from "@/data/research/runs";
+import { figureFrames } from "@/data/research/study";
+import { exhibitLabels } from "./content";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("psychedelic-vision-study");
+const labels = exhibitLabels.research;
+
+const plotWidth = 600;
+const plotHeight = 150;
+const leaderHeight = 56;
+const peakRmse = Math.max(...runs.flatMap((run) => run.frames.map((frame) => frame.rmse)));
+const ceiling = Math.ceil(peakRmse * 10) / 10;
+
+const xAt = (frame: number) => (frame / FINAL_FRAME) * plotWidth;
+const yAt = (rmse: number) => plotHeight - (rmse / ceiling) * (plotHeight - 8);
+
+const seedPaths = runs.map((run) => ({
+   seed: run.seed,
+   isPrimary: run.seed === 0,
+   d: run.frames
+      .map(
+         (frame, index) =>
+            `${index === 0 ? "M" : "L"}${xAt(frame.frame).toFixed(1)} ${yAt(frame.rmse).toFixed(1)}`,
+      )
+      .join(" "),
+}));
+
+const columnWeights = [1, 1.5, 1];
+const totalWeight = columnWeights.reduce((sum, weight) => sum + weight, 0);
+const columnCentres = columnWeights.map((weight, index) => {
+   const before = columnWeights.slice(0, index).reduce((sum, value) => sum + value, 0);
+   return ((before + weight / 2) / totalWeight) * plotWidth;
+});
+
+const pinned = figureFrames.map((figure, index) => {
+   const recorded = getFrame(0, figure.frame);
+
+   return {
+      ...figure,
+      label: labels.pinned[index] ?? "",
+      rmse: recorded.rmse.toFixed(4),
+      pointX: xAt(figure.frame),
+      pointY: yAt(recorded.rmse),
+      columnX: columnCentres[index] ?? 0,
+   };
+});
+
+const thresholdY = yAt(RETURN_RMSE_MAX);
+---
+
+<ExhibitFrame project={project} env="research" caption={labels.caption} shape="wide">
+   <div class="research-art">
+      <div class="plot-head">
+         <span>{labels.plotLabel}</span>
+         <span class="legend">
+            <span class="legend-dash" aria-hidden="true"></span>
+            {labels.threshold} {RETURN_RMSE_MAX}
+         </span>
+      </div>
+      <svg
+         class="plot"
+         viewBox={`0 0 ${plotWidth} ${plotHeight + leaderHeight}`}
+         preserveAspectRatio="none"
+         aria-hidden="true"
+      >
+         <line
+            class="threshold"
+            x1="0"
+            x2={plotWidth}
+            y1={thresholdY}
+            y2={thresholdY}
+            vector-effect="non-scaling-stroke"
+         ></line>
+         <line
+            class="axis"
+            x1="0"
+            x2={plotWidth}
+            y1={plotHeight}
+            y2={plotHeight}
+            vector-effect="non-scaling-stroke"
+         ></line>
+         {seedPaths.map((path) => (
+            <path
+               class:list={["seed", { primary: path.isPrimary }]}
+               d={path.d}
+               vector-effect="non-scaling-stroke"
+            />
+         ))}
+         {pinned.map((pin) => (
+            <path
+               class="leader"
+               d={`M${pin.pointX} ${pin.pointY} V${plotHeight + 12} L${pin.columnX} ${plotHeight + leaderHeight}`}
+               vector-effect="non-scaling-stroke"
+            />
+         ))}
+      </svg>
+      <ol class="frames" role="list">
+         {pinned.map((pin) => (
+            <li class:list={["frame", { peak: pin.peak }]}>
+               <Image
+                  src={pin.src}
+                  alt={pin.alt}
+                  widths={[240, 480]}
+                  sizes="(max-width: 720px) 30vw, 260px"
+                  loading="lazy"
+               />
+               <p class="frame-label">
+                  <span class="frame-name">{pin.label}</span>
+                  <span class="frame-data">{pin.caption}</span>
+                  <span class="frame-data">RMSE {pin.rmse}</span>
+               </p>
+            </li>
+         ))}
+      </ol>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .research-art {
+      position: relative;
+      display: grid;
+      gap: 0;
+      padding: clamp(1rem, 4cqi, 2.5rem);
+      padding-bottom: clamp(1.25rem, 4cqi, 2.5rem);
+   }
+
+   .plot-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-bottom: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .plot {
+      display: block;
+      width: 100%;
+      height: clamp(130px, 30cqi, 230px);
+      overflow: visible;
+   }
+
+   .axis {
+      stroke: var(--rule-strong);
+      stroke-width: 1;
+   }
+
+   .threshold {
+      stroke: var(--text-muted);
+      stroke-width: 1;
+      stroke-dasharray: 3 4;
+   }
+
+   .seed {
+      fill: none;
+      stroke: var(--rule-strong);
+      stroke-width: 1.25;
+      stroke-linejoin: round;
+   }
+
+   .seed.primary {
+      stroke: var(--signal);
+      stroke-width: 2;
+   }
+
+   .leader {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 1;
+      opacity: 0.7;
+   }
+
+   .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      white-space: nowrap;
+   }
+
+   .legend-dash {
+      width: 18px;
+      border-top: 1px dashed var(--text-muted);
+   }
+
+   .frames {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      align-items: start;
+      gap: clamp(0.5rem, 2cqi, 1.25rem);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .frame {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .frame :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      box-shadow: 0 0 0 1px var(--rule);
+   }
+
+   .frame.peak :global(img) {
+      box-shadow: 0 0 0 1px var(--signal);
+   }
+
+   .frame-label {
+      display: grid;
+      gap: 0.125rem;
+   }
+
+   .frame-name {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .frame-data {
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   @container art (max-width: 420px) {
+      .frame-data:last-child {
+         display: none;
+      }
+   }
+</style>

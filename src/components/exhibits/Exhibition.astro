@@ -1,0 +1,103 @@
+---
+import { projects } from "@/data/projects";
+import AllusionExhibit from "./AllusionExhibit.astro";
+import DiskyExhibit from "./DiskyExhibit.astro";
+import DistributionExhibit from "./DistributionExhibit.astro";
+import InspectExhibit from "./InspectExhibit.astro";
+import LedgerExhibit from "./LedgerExhibit.astro";
+import PortfolioExhibit from "./PortfolioExhibit.astro";
+import ResearchExhibit from "./ResearchExhibit.astro";
+import SpicetifyExhibit from "./SpicetifyExhibit.astro";
+import SujoodExhibit from "./SujoodExhibit.astro";
+import TaskbenchExhibit from "./TaskbenchExhibit.astro";
+import TrashyExhibit from "./TrashyExhibit.astro";
+import WebappReExhibit from "./WebappReExhibit.astro";
+
+const exhibitBySlug = {
+   "psychedelic-vision-study": ResearchExhibit,
+   allusion: AllusionExhibit,
+   disky: DiskyExhibit,
+   "distribution-network": DistributionExhibit,
+   "trashy-apocalypse": TrashyExhibit,
+   spicetify: SpicetifyExhibit,
+   "inspect-workflow": InspectExhibit,
+   "webapp-re": WebappReExhibit,
+   sujood: SujoodExhibit,
+   taskbench: TaskbenchExhibit,
+   ledger: LedgerExhibit,
+   portfolio: PortfolioExhibit,
+} as const;
+
+const exhibits = projects.map((project) => ({
+   slug: project.slug,
+   caps: project.capabilities.join(" "),
+   Component: exhibitBySlug[project.slug as keyof typeof exhibitBySlug],
+}));
+---
+
+<div class="exhibition">
+   {exhibits.map(({ slug, caps, Component }) => (
+      <div
+         class="slot"
+         data-slot={slug}
+         data-caps={caps}
+         style={`view-transition-name: exhibit-${slug}`}
+      >
+         <Component />
+      </div>
+   ))}
+</div>
+
+<style>
+   .exhibition {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-flow: row dense;
+      align-items: start;
+      gap: var(--space-8) var(--grid-gap);
+   }
+
+   .slot {
+      grid-column: span 12;
+      min-width: 0;
+   }
+
+   .exhibition :global(.exhibit-art) {
+      box-shadow: 0 0 0 1px var(--rule);
+   }
+
+   @media (min-width: 720px) and (max-width: 1023px) {
+      [data-slot="spicetify"],
+      [data-slot="webapp-re"],
+      [data-slot="taskbench"],
+      [data-slot="ledger"] {
+         grid-column: span 6;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      [data-slot="psychedelic-vision-study"],
+      [data-slot="trashy-apocalypse"],
+      [data-slot="sujood"],
+      [data-slot="portfolio"] {
+         grid-column: span 8;
+      }
+
+      [data-slot="allusion"],
+      [data-slot="spicetify"],
+      [data-slot="taskbench"],
+      [data-slot="ledger"] {
+         grid-column: span 4;
+      }
+
+      [data-slot="disky"],
+      [data-slot="webapp-re"] {
+         grid-column: span 5;
+      }
+
+      [data-slot="distribution-network"],
+      [data-slot="inspect-workflow"] {
+         grid-column: span 7;
+      }
+   }
+</style>

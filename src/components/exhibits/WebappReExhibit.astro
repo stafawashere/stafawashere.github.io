@@ -1,0 +1,169 @@
+---
+import { projectBySlug } from "@/data/projects";
+import { exhibitLabels } from "./content";
+import Crop from "./Crop.astro";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("webapp-re");
+const labels = exhibitLabels.webappRe;
+const image = project.image;
+const [stages, approval] = project.evidence;
+const stageCount = stages ? Number.parseInt(stages.value, 10) : 0;
+const stageMarks = Array.from({ length: stageCount }, (_, index) =>
+   String(index + 1).padStart(2, "0"),
+);
+const markRegion = { x: 0.058, y: 0.285, width: 0.13, height: 0.39 };
+---
+
+<ExhibitFrame project={project} env="engineering" caption={labels.caption} shape="wide">
+   <div class="workflow">
+      {image && (
+         <div class="workflow-mark">
+            <Crop src={image.src} alt="" region={markRegion} displayWidth={72} />
+         </div>
+      )}
+      {stages && (
+         <div class="stage-line">
+            <ol class="stages" role="list" aria-label={`${stages.label}: ${stages.value}`}>
+               {stageMarks.map((mark) => (
+                  <li>
+                     <span class="stage-via" aria-hidden="true"></span>
+                     <span class="stage-index" aria-hidden="true">
+                        {mark}
+                     </span>
+                  </li>
+               ))}
+            </ol>
+            <p class="workflow-note">
+               <span class="note-label">{stages.label}</span>
+               <span>{stages.value}</span>
+            </p>
+         </div>
+      )}
+      {approval && (
+         <div class="gate-line">
+            <div class="gate-track" aria-hidden="true">
+               <span class="gate-wire"></span>
+               <span class="gate"></span>
+               <span class="gate-wire held"></span>
+               <span class="gate-end"></span>
+            </div>
+            <p class="workflow-note">
+               <span class="note-label">{approval.label}</span>
+               <span>{approval.value}</span>
+            </p>
+         </div>
+      )}
+   </div>
+</ExhibitFrame>
+
+<style>
+   .workflow {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: clamp(1rem, 4cqi, 2rem) clamp(1rem, 4cqi, 2.5rem);
+      padding: clamp(1.25rem, 5cqi, 3rem) clamp(1rem, 4cqi, 2.5rem);
+   }
+
+   .workflow-mark {
+      grid-row: span 2;
+      width: clamp(48px, 12cqi, 72px);
+   }
+
+   .workflow-mark :global(.crop) {
+      border-radius: 6px;
+   }
+
+   .stage-line,
+   .gate-line {
+      display: grid;
+      gap: var(--space-3);
+   }
+
+   .stages {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .stages::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      border-top: var(--trace-width) solid var(--signal);
+   }
+
+   .stages li {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: var(--space-2);
+   }
+
+   .stage-via {
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid var(--signal);
+      border-radius: 50%;
+      background: var(--surface);
+   }
+
+   .stages li:first-child .stage-via,
+   .stages li:last-child .stage-via {
+      background: var(--signal);
+   }
+
+   .stage-index {
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .gate-track {
+      display: flex;
+      align-items: center;
+      height: 28px;
+   }
+
+   .gate-wire {
+      flex: 1;
+      border-top: var(--trace-width) solid var(--signal);
+   }
+
+   .gate-wire.held {
+      flex: 0.6;
+      border-top-style: dashed;
+      border-top-color: var(--rule-strong);
+   }
+
+   .gate {
+      width: 12px;
+      height: 28px;
+      margin-inline: 6px;
+      border-inline: 2px solid var(--text);
+   }
+
+   .gate-end {
+      width: 13px;
+      height: 13px;
+      border: 1.5px dashed var(--rule-strong);
+      border-radius: 50%;
+   }
+
+   .workflow-note {
+      display: grid;
+      gap: 0.125rem;
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+
+   .note-label {
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+</style>
