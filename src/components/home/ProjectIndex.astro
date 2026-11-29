@@ -2,14 +2,24 @@
 import { projectIndex } from "@/data/projects";
 ---
 
-<div id="index" class="index">
-   <div class="ss heading">
-      <h3 class="label">Project index</h3>
-      <span>{projectIndex.length} entries</span>
-   </div>
+<details id="index" class="index">
+   <summary class="summary">
+      <span class="ss label">Project index</span>
+      <span class="bus" aria-hidden="true">
+         {projectIndex.map((_project, position) => (
+            <span class="pin" style={`--pin: ${position}`} />
+         ))}
+      </span>
+      <span class="ss toggle">
+         <span class="count">{projectIndex.length}</span>
+         <span class="when-closed">Show all</span>
+         <span class="when-open">Hide</span>
+         <span class="glyph" aria-hidden="true"></span>
+      </span>
+   </summary>
    <ul class="rows">
-      {projectIndex.map((project) => (
-         <li>
+      {projectIndex.map((project, position) => (
+         <li style={`--row: ${position}`}>
             <a href={project.url} class="row">
                <span class="ss id">{project.id}</span>
                <span class="name">{project.name}</span>
@@ -20,31 +30,184 @@ import { projectIndex } from "@/data/projects";
          </li>
       ))}
    </ul>
-</div>
+</details>
+
+<script>
+   const projectIndex = document.getElementById("index");
+
+   function openProjectIndex() {
+      if (projectIndex instanceof HTMLDetailsElement) {
+         projectIndex.open = true;
+      }
+   }
+
+   for (const indexLink of document.querySelectorAll('a[href="#index"]')) {
+      indexLink.addEventListener("click", openProjectIndex);
+   }
+
+   if (location.hash === "#index") {
+      openProjectIndex();
+   }
+</script>
 
 <style>
    .index {
-      margin-top: 96px;
+      margin-top: 72px;
       scroll-margin-top: 24px;
+      border-top: 1.5px solid var(--graphite);
+      border-bottom: 1px solid var(--titanium);
+      interpolate-size: allow-keywords;
    }
 
-   .heading {
+   .index::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+         block-size var(--dur-signal) var(--ease-signal),
+         content-visibility var(--dur-signal) allow-discrete;
+   }
+
+   .index[open]::details-content {
+      block-size: auto;
+   }
+
+   .summary {
       display: flex;
-      justify-content: space-between;
-      padding-bottom: 14px;
-      color: var(--ink-muted);
-      border-bottom: 1.5px solid var(--graphite);
+      align-items: center;
+      gap: 28px;
+      min-height: 64px;
+      cursor: pointer;
+      list-style: none;
+      color: var(--graphite);
+   }
+
+   .summary::-webkit-details-marker {
+      display: none;
+   }
+
+   .summary:focus-visible {
+      outline: 2px solid var(--violet-signal);
+      outline-offset: 4px;
    }
 
    .label {
-      font: inherit;
+      flex-shrink: 0;
+   }
+
+   .bus {
+      position: relative;
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+   }
+
+   .bus::before {
+      content: "";
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 1px;
+      background: var(--titanium);
+   }
+
+   .pin {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--trace-dim);
+      background: var(--ceramic);
+      transition:
+         background-color var(--dur-fast) ease,
+         border-color var(--dur-fast) ease,
+         transform var(--dur-signal) var(--ease-signal);
+      transition-delay: calc(var(--pin) * 22ms);
+   }
+
+   .summary:hover .pin,
+   .index[open] .pin {
+      border-color: var(--violet-link);
+      background: var(--violet-link);
+   }
+
+   .summary:hover .pin {
+      transform: translateY(-2px);
+   }
+
+   .toggle {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-muted);
+      transition: color var(--dur-fast) ease;
+   }
+
+   .summary:hover .toggle {
+      color: var(--violet-link);
+   }
+
+   .count {
       color: var(--graphite);
+   }
+
+   .when-open,
+   .index[open] .when-closed {
+      display: none;
+   }
+
+   .index[open] .when-open {
+      display: inline;
+   }
+
+   .glyph {
+      position: relative;
+      width: 11px;
+      height: 11px;
+      transition: transform var(--dur-signal) var(--ease-signal);
+   }
+
+   .glyph::before,
+   .glyph::after {
+      content: "";
+      position: absolute;
+      background: currentColor;
+   }
+
+   .glyph::before {
+      inset: 5px 0 auto;
+      height: 1.5px;
+   }
+
+   .glyph::after {
+      inset: 0 auto 0 5px;
+      width: 1.5px;
+   }
+
+   .index[open] .glyph {
+      transform: rotate(45deg);
    }
 
    .rows {
       margin: 0;
       padding: 0;
       list-style: none;
+      border-top: 1px solid var(--titanium);
+   }
+
+   .rows li + li .row {
+      border-top: 1px solid var(--titanium);
+   }
+
+   .index[open] .rows li {
+      animation: row-in var(--dur-signal) var(--ease-signal) both;
+      animation-delay: calc(var(--row) * 24ms);
+   }
+
+   @keyframes row-in {
+      from {
+         opacity: 0;
+         transform: translateY(-6px);
+      }
    }
 
    .row {
@@ -52,9 +215,8 @@ import { projectIndex } from "@/data/projects";
       grid-template-columns: 72px minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 2.4fr) 120px;
       column-gap: 20px;
       align-items: baseline;
-      padding: 15px 0;
+      padding: 13px 0;
       color: var(--graphite);
-      border-bottom: 1px solid var(--titanium);
       transition: background-color var(--dur-fast) ease;
    }
 
@@ -64,10 +226,6 @@ import { projectIndex } from "@/data/projects";
 
    .row:hover .name {
       color: var(--violet-link);
-   }
-
-   .name {
-      transition: color var(--dur-fast) ease;
    }
 
    .id,
@@ -82,9 +240,10 @@ import { projectIndex } from "@/data/projects";
    }
 
    .name {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
       letter-spacing: -0.015em;
+      transition: color var(--dur-fast) ease;
    }
 
    .kind {
@@ -108,6 +267,15 @@ import { projectIndex } from "@/data/projects";
    }
 
    @media (max-width: 700px) {
+      .summary {
+         gap: 16px;
+      }
+
+      .pin {
+         width: 5px;
+         height: 5px;
+      }
+
       .row {
          grid-template-columns: 56px minmax(0, 1fr) 88px;
       }
