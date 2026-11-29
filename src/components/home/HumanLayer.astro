@@ -78,32 +78,28 @@ const dialLabels = [
             opacity="0.55"
          ></circle>
          <g stroke="var(--violet-glow)" stroke-width="1">
-            {
-               dialTicks.map((tick) => (
-                  <line
-                     x1={dialCenterX}
-                     y1={dialTop}
-                     x2={dialCenterX}
-                     y2={dialTop + tick.tickLength}
-                     opacity={tick.isMajor ? 1 : 0.6}
-                     transform={`rotate(${tick.angle} ${dialCenterX} ${dialCenterY})`}
-                  ></line>
-               ))
-            }
+            {dialTicks.map((tick) => (
+               <line
+                  x1={dialCenterX}
+                  y1={dialTop}
+                  x2={dialCenterX}
+                  y2={dialTop + tick.tickLength}
+                  opacity={tick.isMajor ? 1 : 0.6}
+                  transform={`rotate(${tick.angle} ${dialCenterX} ${dialCenterY})`}
+               ></line>
+            ))}
          </g>
-         {
-            dialLabels.map((label) => (
-               <text
-                  x={dialCenterX}
-                  y={dialTop - 7}
-                  text-anchor="middle"
-                  class="dial-label"
-                  transform={`rotate(${label.angle} ${dialCenterX} ${dialCenterY})`}
-               >
-                  {label.text}
-               </text>
-            ))
-         }
+         {dialLabels.map((label) => (
+            <text
+               x={dialCenterX}
+               y={dialTop - 7}
+               text-anchor="middle"
+               class="dial-label"
+               transform={`rotate(${label.angle} ${dialCenterX} ${dialCenterY})`}
+            >
+               {label.text}
+            </text>
+         ))}
       </g>
 
       <g class="index">
