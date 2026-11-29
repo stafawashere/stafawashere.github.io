@@ -67,7 +67,7 @@ export const routes: RouteInfo[] = [
       path: "/system",
       title: "Identity system · Mahfuj Mustafa",
       description:
-         "The identity system behind mahfujmustafa.dev: palette and contrast, type, the MM mark, materials and motion.",
+         "The identity system behind mahfujmustafa.dev: palette and contrast, type, the M icon, materials and motion.",
    },
    {
       path: "/404",
