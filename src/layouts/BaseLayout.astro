@@ -1,0 +1,94 @@
+---
+import "@/styles/global.css";
+import portrait from "@/assets/images/portrait.webp";
+import SiteFooter from "@/components/navigation/SiteFooter.astro";
+import SiteHeader from "@/components/navigation/SiteHeader.astro";
+import { profile } from "@/data/profile";
+import { getImage } from "astro:assets";
+import FontFaces from "./FontFaces.astro";
+
+type Environment = "editorial" | "engineering" | "research" | "human" | "project";
+
+interface Props {
+   title?: string | undefined;
+   description?: string | undefined;
+   ogImage?: string | undefined;
+   ogType?: "website" | "article" | "profile" | undefined;
+   env?: Environment | undefined;
+   structuredData?: Record<string, unknown> | Record<string, unknown>[] | undefined;
+   noindex?: boolean | undefined;
+   bare?: boolean | undefined;
+   footerSeamFrom?: Environment | undefined;
+}
+
+const {
+   title,
+   description = profile.description,
+   ogImage,
+   ogType = "website",
+   env = "editorial",
+   structuredData,
+   noindex = false,
+   bare = false,
+   footerSeamFrom,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${profile.name}` : profile.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fallbackImage = await getImage({ src: portrait, width: 900, format: "jpg" });
+const socialImage = new URL(ogImage ?? fallbackImage.src, Astro.site);
+const hasWideImage = Boolean(ogImage);
+const structuredItems = structuredData
+   ? Array.isArray(structuredData)
+      ? structuredData
+      : [structuredData]
+   : [];
+const themeColor = env === "research" || env === "project" ? "#211c2a" : "#f5f2f7";
+---
+
+<!doctype html>
+<html lang="en" data-env-root={env}>
+   <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>{pageTitle}</title>
+      <meta name="description" content={description} />
+      <meta name="theme-color" content={themeColor} />
+      <meta name="color-scheme" content="light dark" />
+      {noindex && <meta name="robots" content="noindex" />}
+      <link rel="canonical" href={canonical} />
+      <FontFaces />
+      <link rel="icon" href="/favicon.ico" sizes="32x32" />
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="manifest" href="/site.webmanifest" />
+      <meta property="og:type" content={ogType} />
+      <meta property="og:site_name" content={profile.name} />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:image" content={socialImage} />
+      <meta name="twitter:card" content={hasWideImage ? "summary_large_image" : "summary"} />
+      {structuredItems.map((item) => (
+         <script type="application/ld+json" set:html={JSON.stringify(item)} />
+      ))}
+      <slot name="head" />
+   </head>
+   <body data-env={env}>
+      <a class="skip-link" href="#main">
+         Skip to content
+      </a>
+      {!bare && <SiteHeader />}
+      <main id="main" tabindex="-1">
+         <slot />
+      </main>
+      {!bare && <SiteFooter seamFrom={footerSeamFrom ?? env} />}
+   </body>
+</html>
+
+<style>
+   main {
+      display: block;
+      outline: none;
+   }
+</style>
