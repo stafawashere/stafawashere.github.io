@@ -2,19 +2,45 @@
 import { Image } from "astro:assets";
 import portrait from "@/assets/images/portrait.webp";
 import { profile } from "@/data/profile";
+
+const dialCenterX = 260;
+const dialCenterY = 272;
+const dialRadius = 178;
+const dialTop = dialCenterY - dialRadius;
+
+const dialTicks = Array.from({ length: 120 }, (_, index) => {
+   const isMajor = index % 10 === 0;
+   const isMid = index % 5 === 0;
+   const tickLength = isMajor ? 12 : isMid ? 7 : 3.5;
+
+   return { angle: index * 3, tickLength, isMajor };
+});
+
+const dialLabels = [
+   { angle: 0, text: "000" },
+   { angle: 90, text: "090" },
+   { angle: 270, text: "270" },
+];
 ---
 
-<div class="human-layer">
+<figure class="human-layer">
    <svg viewBox="0 0 520 640" aria-hidden="true" class="layer overflow">
+      <g class="crop" fill="none" stroke="var(--rule)" stroke-width="1">
+         <path d="M-14 176H-4M0 162V172"></path>
+         <path d="M534 176H524M520 162V172"></path>
+      </g>
+
       <g fill="none" stroke="var(--rule)" stroke-width="1">
-         <path d="M-40 150H0L28 178V200"></path>
-         <path d="M-40 158H-4L18 180V200"></path>
+         <path d="M-56 236H-18L-8 226H0"></path>
+         <path d="M-56 244H-14L-4 234H0"></path>
       </g>
       <g fill="var(--ceramic)" stroke="var(--rule)" stroke-width="1">
-         <circle cx="-43" cy="150" r="3"></circle>
-         <circle cx="-43" cy="158" r="3"></circle>
+         <circle cx="-59" cy="236" r="3"></circle>
+         <circle cx="-59" cy="244" r="3"></circle>
       </g>
-      <path d="M8 116v14M1 123h14" stroke="var(--rule)" stroke-width="1"></path>
+
+      <path d="M520 112H448" stroke="var(--rule)" stroke-width="1"></path>
+      <rect x="444" y="109" width="6" height="6" fill="var(--violet-signal)"></rect>
       <text x="520" y="100" text-anchor="end" class="fig-label">
          FIG. 00 / PORTRAIT
       </text>
@@ -22,47 +48,73 @@ import { profile } from "@/data/profile";
 
    <div class="substrate grain"></div>
 
-   <svg viewBox="0 0 520 640" aria-hidden="true" class="layer">
-      <path
-         d="M0 360H70L130 300H200"
-         fill="none"
-         stroke="var(--graphite-raised)"
-         stroke-width="7"
-      ></path>
-      <path
-         d="M520 300H470L430 260"
-         fill="none"
-         stroke="var(--graphite-raised)"
-         stroke-width="6"
-      ></path>
+   <svg viewBox="0 0 520 640" aria-hidden="true" class="layer overflow">
       <g fill="none" stroke="var(--trace-dark)" stroke-width="0.9">
-         <path d="M14 262H80L110 232H150"></path>
-         <path d="M14 270H86L116 240H150"></path>
-         <path d="M14 278H92L122 248H150"></path>
-         <path d="M520 340H492L478 354V420"></path>
-         <path d="M520 348H500L486 362V420"></path>
+         <path d="M0 226H24L38 212H56"></path>
+         <path d="M0 234H28L42 220H56"></path>
       </g>
       <g fill="var(--graphite)" stroke="var(--trace-dim)" stroke-width="1">
-         <circle cx="153" cy="232" r="3"></circle>
-         <circle cx="153" cy="240" r="3"></circle>
-         <circle cx="153" cy="248" r="3"></circle>
-         <circle cx="478" cy="423" r="3"></circle>
-         <circle cx="486" cy="423" r="3"></circle>
+         <circle cx="59" cy="212" r="3"></circle>
+         <circle cx="59" cy="220" r="3"></circle>
       </g>
-      <path
-         d="M0 240L36 200H302L322 218H520"
-         fill="none"
-         stroke="var(--titanium)"
-         stroke-width="1.2"
-      ></path>
-      <g fill="var(--titanium)">
-         <rect x="0" y="292" width="10" height="5"></rect>
-         <rect x="0" y="300" width="10" height="5"></rect>
-         <rect x="0" y="308" width="10" height="5"></rect>
-         <rect x="0" y="332" width="10" height="5"></rect>
-         <rect x="0" y="340" width="10" height="5"></rect>
+
+      <g class="dial">
+         <circle
+            cx={dialCenterX}
+            cy={dialCenterY}
+            r={dialRadius}
+            fill="none"
+            stroke="var(--violet-signal)"
+            stroke-width="1"
+         ></circle>
+         <circle
+            cx={dialCenterX}
+            cy={dialCenterY}
+            r={dialRadius - 22}
+            fill="none"
+            stroke="var(--violet-signal)"
+            stroke-width="0.8"
+            stroke-dasharray="2 6"
+            opacity="0.55"
+         ></circle>
+         <g stroke="var(--violet-glow)" stroke-width="1">
+            {
+               dialTicks.map((tick) => (
+                  <line
+                     x1={dialCenterX}
+                     y1={dialTop}
+                     x2={dialCenterX}
+                     y2={dialTop + tick.tickLength}
+                     opacity={tick.isMajor ? 1 : 0.6}
+                     transform={`rotate(${tick.angle} ${dialCenterX} ${dialCenterY})`}
+                  ></line>
+               ))
+            }
+         </g>
+         {
+            dialLabels.map((label) => (
+               <text
+                  x={dialCenterX}
+                  y={dialTop - 7}
+                  text-anchor="middle"
+                  class="dial-label"
+                  transform={`rotate(${label.angle} ${dialCenterX} ${dialCenterY})`}
+               >
+                  {label.text}
+               </text>
+            ))
+         }
       </g>
-      <text x="508" y="244" transform="rotate(90 508 244)" class="serial">
+
+      <g class="index">
+         <path
+            d={`M${dialCenterX} ${dialTop - 4}L${dialCenterX - 5} ${dialTop - 14}H${dialCenterX + 5}Z`}
+            fill="var(--violet-signal)"
+            transform={`rotate(-38 ${dialCenterX} ${dialCenterY})`}
+         ></path>
+      </g>
+
+      <text x="506" y="214" transform="rotate(90 506 214)" class="serial">
          MM-00 · NYC · REV.01
       </text>
    </svg>
@@ -77,24 +129,16 @@ import { profile } from "@/data/profile";
       class="portrait"
    />
 
-   <svg viewBox="0 0 520 640" aria-hidden="true" class="layer">
-      <path d="M0 596H48L78 566H118" fill="none" stroke="var(--titanium)" stroke-width="1.4"></path>
-      <circle
-         cx="121"
-         cy="566"
-         r="3.6"
-         fill="var(--graphite)"
-         stroke="var(--titanium)"
-         stroke-width="1.4"
-      ></circle>
+   <svg viewBox="0 0 520 640" aria-hidden="true" class="layer overflow">
       <g fill="var(--titanium)">
-         <rect x="0" y="606" width="14" height="4"></rect>
-         <rect x="0" y="614" width="14" height="4"></rect>
-         <rect x="0" y="622" width="14" height="4"></rect>
+         <rect x="0" y="600" width="14" height="4"></rect>
+         <rect x="0" y="608" width="14" height="4"></rect>
+         <rect x="0" y="616" width="14" height="4"></rect>
       </g>
+      <path d="M461 640L520 581" stroke="var(--rule)" stroke-width="1"></path>
       <path d="M496 618v14M489 625h14" stroke="var(--trace-dim)" stroke-width="1"></path>
    </svg>
-</div>
+</figure>
 
 <style>
    .human-layer {
@@ -102,7 +146,7 @@ import { profile } from "@/data/profile";
       width: 100%;
       max-width: 540px;
       aspect-ratio: 13 / 16;
-      margin-left: auto;
+      margin: 0 0 0 auto;
    }
 
    .layer {
@@ -118,7 +162,8 @@ import { profile } from "@/data/profile";
    }
 
    .fig-label,
-   .serial {
+   .serial,
+   .dial-label {
       font-family: var(--font-mono);
    }
 
@@ -134,14 +179,38 @@ import { profile } from "@/data/profile";
       fill: var(--trace-dim);
    }
 
+   .dial-label {
+      font-size: 7.5px;
+      letter-spacing: 1px;
+      fill: var(--violet-signal);
+   }
+
    .substrate {
       position: absolute;
       left: 0;
-      top: 31.25%;
+      top: 27.5%;
       width: 100%;
-      height: 68.75%;
-      background-color: var(--graphite);
-      clip-path: polygon(0 9%, 7% 0, 58% 0, 62% 4%, 100% 4%, 100% 86%, 88% 100%, 0 100%);
+      height: 72.5%;
+      background:
+         radial-gradient(
+            circle at 50% 21%,
+            rgb(166 147 224 / 0.32),
+            rgb(120 98 189 / 0.12) 34%,
+            transparent 62%
+         ),
+         var(--graphite);
+      clip-path: polygon(0 8.6%, 7.7% 0, 100% 0, 100% 87%, 88.5% 100%, 0 100%);
+   }
+
+   .dial {
+      transform-origin: 260px 272px;
+      animation:
+         dial-in 1100ms var(--ease-signal) both,
+         dial-turn 160s linear 1100ms infinite;
+   }
+
+   .index {
+      animation: fade-in 600ms ease 700ms both;
    }
 
    .portrait {
@@ -150,8 +219,47 @@ import { profile } from "@/data/profile";
       bottom: 0;
       width: 100%;
       height: auto;
-      clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
-      filter: contrast(1.03) saturate(0.97);
+      clip-path: polygon(0 -6%, 100% -6%, 100% 88.3%, 88.5% 100%, 0 100%);
+      filter: contrast(1.03) saturate(0.97) drop-shadow(-7px -6px 0 rgb(120 98 189 / 0.42));
+      animation: echo-in 900ms var(--ease-signal) 250ms both;
+   }
+
+   @keyframes dial-in {
+      from {
+         opacity: 0;
+         transform: rotate(-24deg) scale(0.96);
+      }
+
+      to {
+         opacity: 1;
+         transform: rotate(0deg) scale(1);
+      }
+   }
+
+   @keyframes dial-turn {
+      to {
+         transform: rotate(360deg);
+      }
+   }
+
+   @keyframes fade-in {
+      from {
+         opacity: 0;
+      }
+   }
+
+   @keyframes echo-in {
+      from {
+         filter: contrast(1.03) saturate(0.97) drop-shadow(0 0 0 rgb(120 98 189 / 0));
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .dial,
+      .index,
+      .portrait {
+         animation: none;
+      }
    }
 
    @media (max-width: 1024px) {
