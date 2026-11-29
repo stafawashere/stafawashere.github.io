@@ -114,7 +114,9 @@ const rows = ordered.map((entry) => {
                         {entry.teamScope}
                      </p>
                      {entry.hoursPerWeek !== undefined && (
-                        <p class="role-hours">{journey.hoursLabel(entry.hoursPerWeek)}</p>
+                        <p class="role-hours">
+                           {journey.hoursLabel(entry.hoursPerWeek, isOngoing)}
+                        </p>
                      )}
                      {related.length > 0 && (
                         <p class="role-related">

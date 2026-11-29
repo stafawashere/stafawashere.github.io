@@ -1,6 +1,6 @@
 import { education, skills } from "./education";
 import { experience } from "./experience";
-import { contacts, profile } from "./profile";
+import { contacts, hero, profile } from "./profile";
 import { projectBySlug, projectsByTier } from "./projects";
 import { citation } from "./research/study";
 import { service } from "./service";
@@ -54,17 +54,24 @@ function withOptional(
    return result;
 }
 
-function fromExperience(id: string): ResumeItem {
+function fromExperience(id: string, teamNote?: string): ResumeItem {
    const entry = experienceById(id);
+   const bullets = teamNote ? [teamNote, ...entry.contributions] : entry.contributions;
    const item: ResumeItem = {
       id: entry.id,
       title: entry.title,
       org: entry.org,
       period: entry.period,
-      bullets: entry.contributions,
+      bullets,
    };
 
    return withOptional(item, hoursMeta(entry.hoursPerWeek), entry.href);
+}
+
+function firstSentence(text: string): string {
+   const sentenceEnd = text.indexOf(". ");
+
+   return sentenceEnd === -1 ? text : text.slice(0, sentenceEnd + 1);
 }
 
 function fromProject(project: Project, title: string): ResumeItem {
@@ -73,7 +80,7 @@ function fromProject(project: Project, title: string): ResumeItem {
       title,
       org: project.name,
       period: project.period,
-      bullets: [project.summary, project.role],
+      bullets: [firstSentence(project.summary), project.role],
    };
 
    return withOptional(item, project.team, project.url);
@@ -89,7 +96,7 @@ const supportingProjects = projectsByTier("supporting").filter(
 const supportingNames = supportingProjects.map((project) => {
    const name = project.team ? `${project.name} (${project.team})` : project.name;
 
-   return `${name}: ${project.summary}`;
+   return `${name}: ${firstSentence(project.summary)}`;
 });
 const earliestSupportingStart = [...supportingProjects]
    .sort((first, second) => first.start.localeCompare(second.start))
@@ -98,16 +105,35 @@ const earliestSupportingStart = [...supportingProjects]
 
 export const resumeHeader = {
    name: profile.name,
-   line: "Researcher · Software developer · New York",
+   line: `${hero.kicker} · ${hero.place} · ${hero.classYear}`,
    contacts: contacts.map(({ label, value, href }) => ({ label, value, href })),
    site: profile.site,
 };
 
+const educationSection: ResumeSection = {
+   id: "education",
+   title: "Education",
+   items: education.map((school) => {
+      const item: ResumeItem = {
+         id: school.id,
+         title: school.name,
+         period: school.period,
+         bullets: school.details,
+      };
+
+      return withOptional(item, school.program, undefined);
+   }),
+};
+
 export const resumeSections: ResumeSection[] = [
+   educationSection,
    {
       id: "experience",
       title: "Experience",
-      items: [fromExperience("merge-box"), fromExperience("freelance")],
+      items: [
+         fromExperience("merge-box", "One of five developers on the team"),
+         fromExperience("freelance"),
+      ],
    },
    {
       id: "research",
@@ -150,7 +176,7 @@ export const resumeSections: ResumeSection[] = [
          fromProject(projectBySlug("webapp-re"), "Author"),
          {
             id: "tools",
-            title: "Developer tools and smaller projects",
+            title: "Smaller projects",
             period: `${earliestSupportingStart ?? "2026"}–present`,
             bullets: supportingNames,
             href: "/work",
@@ -173,20 +199,6 @@ export const resumeSections: ResumeSection[] = [
             undefined,
          ),
       ),
-   },
-   {
-      id: "education",
-      title: "Education",
-      items: education.map((school) => {
-         const item: ResumeItem = {
-            id: school.id,
-            title: school.name,
-            period: school.period,
-            bullets: school.details,
-         };
-
-         return withOptional(item, school.program, undefined);
-      }),
    },
    {
       id: "skills",

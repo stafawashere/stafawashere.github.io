@@ -194,16 +194,6 @@ const thresholdEnd = (threshold: PlotThreshold) =>
          </span>
       ))}
 
-      {thresholds.map((threshold) => (
-         <span
-            class="plot-threshold-label"
-            data-segment={threshold.through === undefined ? undefined : ""}
-            style={`top: ${topOf(threshold.value)}`}
-         >
-            {threshold.label}
-         </span>
-      ))}
-
       {thresholds
          .filter((threshold) => typeof threshold.at === "number")
          .map((threshold) => (
@@ -241,6 +231,14 @@ const thresholdEnd = (threshold: PlotThreshold) =>
          </span>
       ))}
    </div>
+
+   {thresholds.length > 0 && (
+      <ul class="plot-key" role="list">
+         {thresholds.map((threshold) => (
+            <li class="plot-threshold-label">{threshold.label}</li>
+         ))}
+      </ul>
+   )}
 </div>
 
 <style>
@@ -268,6 +266,10 @@ const thresholdEnd = (threshold: PlotThreshold) =>
       height: 28px;
       margin-bottom: var(--space-3);
       border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .quant-plot:has(.plot-marker-label) .plot-lane {
+      margin-bottom: calc(var(--space-3) + 1.25rem);
    }
 
    .plot-lane-label {
@@ -398,21 +400,31 @@ const thresholdEnd = (threshold: PlotThreshold) =>
       transform: translateY(-100%);
    }
 
-   .plot-threshold-label {
-      position: absolute;
-      right: var(--space-4);
-      padding: 2px 6px;
-      transform: translateY(-115%);
-      background: var(--surface);
-      font-size: var(--type-annotation);
-      line-height: 1.2;
-      color: var(--text);
-      white-space: nowrap;
+   .plot-key {
+      grid-row: 4;
+      grid-column: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-5);
+      margin: var(--space-2) 0 0;
+      padding: 0;
+      list-style: none;
    }
 
-   .plot-threshold-label[data-segment] {
-      right: auto;
-      left: var(--space-2);
+   .plot-threshold-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--type-annotation);
+      line-height: 1.3;
+      color: var(--text);
+   }
+
+   .plot-threshold-label::before {
+      content: "";
+      flex: none;
+      width: 1.5rem;
+      border-top: 1px dashed var(--text-soft);
    }
 
    .plot-threshold-judged {

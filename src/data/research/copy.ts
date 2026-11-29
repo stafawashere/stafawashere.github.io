@@ -142,6 +142,9 @@ export const viewerCopy = {
    scrubber: "Frame",
    controls: "Scheduled controls",
    measures: "Measured on this frame",
+   plotShow: "Plot each measure across the run",
+   controlsShow: "Scheduled controls on this frame",
+   measuresShow: "Every measurement on this frame",
    derived: "Derived",
    derivedNote: "Derived from the archived configs and frames with the study's own code",
    threshold: "Return threshold",
@@ -224,8 +227,8 @@ export const studyCopy = {
    downloadCsv: "Download CSV",
    tableSeed: "Seed",
    tableSummary: "Every frame of seed",
-   scheduleTableSummary: "Scheduled controls at every frame, shared by every seed",
-   measuresTableSummary: "Measured values at every frame of seed",
+   scheduleTableSummary: "Scheduled controls, all seeds",
+   measuresTableSummary: "Measured values, seed",
    notesTitle: "How each value is computed",
    citationTitle: "Cite this study",
    referencesTitle: "References",
@@ -236,6 +239,13 @@ export const studyCopy = {
    sourceCommit: "Data generated from commit",
    sourceLabel: "Source",
    sourceAt: "at",
+   scoringShow: "How each frame was made and scored",
+   returnShow: "Final values for each seed",
+   tablesShow: "Field notes and frame tables",
+   tilesShow: "The eight rendered tiles",
+   referencesShow: "Show the references",
+   contactLead:
+      "If you have a question, try to replicate the study or find a mistake, you can email me at",
 };
 
 export const landingCopy = {

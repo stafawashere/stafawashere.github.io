@@ -135,8 +135,8 @@ export const competencies: Competency[] = [
       ],
    },
    {
-      id: "statistical-modelling",
-      name: "Statistical modelling",
+      id: "statistical-modeling",
+      name: "Statistical modeling",
       group: "practice",
       proofs: [
          proof(

@@ -336,6 +336,8 @@ export interface SideNote {
 export const researchPage = {
    kind: "Independent student research",
    lede: "I translated ideas about sensory evidence, expectation, and feedback into controls on a frozen image model. At peak dose, the forest road dissolved into repeating patches. Across three seeds, its fine detail returned as the dose fell. The patches never showed the symmetry I was looking for.",
+   result:
+      "At peak dose the forest road dissolved into repeating patches, and across three seeds its fine detail came back as the dose fell. The patches never showed the symmetry I was looking for.",
    description:
       "Mahfuj Mustafa tests whether brain-inspired changes to photo weight, caption guidance, gain, and feedback in Stable Diffusion 1.5 can produce organized geometry.",
    rmseCaption: "FIG. 2 · Pixel error (RMSE) against the first render at selected frames · seed 0",
@@ -353,14 +355,14 @@ export const figureFrames: FigureFrame[] = [
       src: frameImage(0, 0),
       alt: "First render of a dirt road through a green forest.",
       figure: "FIG. 1a",
-      caption: "Frame 00 · first render",
+      caption: "Frame 00\u00a0· first render",
       frame: 0,
    },
    {
       src: frameImage(0, PEAK_FRAME),
       alt: "Repeating dark patches obscure the forest road at peak dose.",
       figure: "FIG. 1b",
-      caption: "Frame 13 · peak, 4 simulated min",
+      caption: "Frame 13\u00a0· peak, 4 simulated min",
       frame: 13,
       peak: true,
    },
@@ -368,7 +370,7 @@ export const figureFrames: FigureFrame[] = [
       src: frameImage(0, FINAL_FRAME),
       alt: "The dirt road and surrounding trees are visible again.",
       figure: "FIG. 1c",
-      caption: "Frame 39 · return, 12 simulated min",
+      caption: "Frame 39\u00a0· return, 12 simulated min",
       frame: 39,
    },
 ];
@@ -391,9 +393,14 @@ export const questionSection = {
    ],
 };
 
+const zeroDoseKnobs = getRun(0).config.knobs;
+const zeroDosePhoto = zeroDoseKnobs.scene_max?.toFixed(2);
+const zeroDoseDenoise = zeroDoseKnobs.ds_min?.toFixed(2);
+
 export const knobsSection = {
    label: "Model controls",
    title: "Five brain-inspired controls in the image model",
+   paperNote: `The paper gives each control's range from zero dose, so photo weight starts at ${zeroDosePhoto} there and denoise strength at ${zeroDoseDenoise}. Dose is already ${startDose} at frame 00, so the values above start a little past those.`,
 };
 
 export const knobs: Knob[] = [
@@ -552,7 +559,7 @@ export const findingSection = {
 
 export const limitsSection = {
    label: "Limits",
-   statement: "The three-seed result comes from one photograph.",
+   statement: "The three-seed result comes from one photograph",
    items: [
       "The aligned source photo was available at every frame. In the one jittered-input run, final fine-detail match dropped to 0.686.",
       "Several settings changed together, so the time course cannot isolate the effect of any one control.",

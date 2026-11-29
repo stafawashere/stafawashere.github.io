@@ -74,6 +74,17 @@ const { statement, items, label, class: className } = Astro.props;
       background: var(--rule-strong);
    }
 
+   @media (max-width: 719px) {
+      .limits {
+         gap: var(--space-4);
+         padding-inline: var(--space-4);
+      }
+
+      .limits-list li {
+         padding-left: var(--space-4);
+      }
+   }
+
    @media (min-width: 720px) {
       .limits {
          padding: var(--space-7);

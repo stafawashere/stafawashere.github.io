@@ -91,8 +91,8 @@ if (!returned || !failed) {
 
 export const opening = {
    kicker: "About",
-   headline: headline("why-it-works").text,
-   standfirst: `I’m ${profile.firstName}, a high school student in ${hero.place}, ${hero.classYear.toLowerCase()}. I build software and run small experiments, and most of it starts the same way: taking a working system apart to see what it assumes.`,
+   headline: headline("why-it-works").text.replace(/\.$/, ""),
+   standfirst: `I’m ${profile.firstName}, a high school student in ${hero.place}, ${hero.classYear.toLowerCase()}. I build software and run small experiments.`,
    facts: [
       { label: "Based in", value: profile.location },
       { label: "School", value: school.name },
@@ -115,8 +115,8 @@ export const approach = {
    kicker: "Curiosity",
    title: "How I approach problems",
    paragraphs: [
-      "Most of my projects begin with something that already works and a question about how. Who decides whether a shot landed, the player’s machine or the server? What is a Discord library doing underneath? What does an image model do when you turn down what it expects to see?",
-      `For Allusion I studied Rivals, a competitive Roblox shooter, from the client side and found ${spelled(findingCount)} places where the server trusted the player’s machine. I wrote a server-side fix for each one and reported all ${spelled(findingCount)} to the developers. They patched every one before I published anything.`,
+      "Each project below started with a question about how something worked. Who decides whether a shot landed, the player’s machine or the server? What is a Discord library doing underneath? What does an image model do when you turn down what it expects to see?",
+      `For Allusion I studied Rivals, a competitive Roblox shooter, from the client side and found ${spelled(findingCount)} places where the server trusted the player’s machine. I wrote a server-side fix for each one, and all ${spelled(findingCount)} were reported and patched before publication.`,
       `Disky started because I wanted to see what goes over the wire. I wrote a Discord client that talks to the Gateway over a raw WebSocket and to the REST API over plain HTTP, with no wrapper library. It parses ${eventTypes} event types. It does not resume a dropped session yet, and the case study says so.`,
    ],
 };
@@ -138,13 +138,16 @@ export const journey = {
    paragraphs: [
       `I started freelancing in ${freelance.start}, building ${lowerFirst(freelance.summary)}`,
       `In ${monthYear(mergeBox.start)} I joined ${mergeBox.org.replace(" · ", " on ")} as ${lowerFirst(mergeBox.summary)} The visit count belongs to the whole team.`,
-      `From ${allusion.start.slice(0, 4)} my time moved toward security and research: Allusion, a ${spelled(linkNyc.weeks)}-week student team challenge on LinkNYC’s public Wi-Fi, and since ${monthYear(research.start)} the perception study.`,
+      `From ${allusion.start.slice(0, 4)} my time moved toward security and research. I did Allusion, my own security research on Rivals, then joined a ${spelled(linkNyc.weeks)}-week student team challenge on LinkNYC’s public Wi-Fi. Since ${monthYear(research.start)} I have been running the perception study.`,
    ],
    timelineLabel: "Roles and projects, oldest first",
    legendSolo: "Solid bar: solo work",
    legendTeam: "Outline: team work",
    presentLabel: "now",
-   hoursLabel: (hours: number) => `About ${hours}\u00a0hours a week while it ran`,
+   hoursLabel: (hours: number, isOngoing: boolean) =>
+      isOngoing
+         ? `About ${hours}\u00a0hours a week`
+         : `About ${hours}\u00a0hours a week while it ran`,
 };
 
 export const educationCopy = {

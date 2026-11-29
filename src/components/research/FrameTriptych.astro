@@ -32,7 +32,7 @@ const markOf = (index: number) => String.fromCharCode(97 + index);
                   src={entry.src}
                   alt={entry.alt}
                   widths={[320, 512]}
-                  sizes="(min-width: 1024px) 22vw, (min-width: 720px) 30vw, 100vw"
+                  sizes="(min-width: 1024px) 22vw, (min-width: 720px) 30vw, 144px"
                   loading="lazy"
                   fetchpriority="low"
                />
@@ -126,6 +126,27 @@ const markOf = (index: number) => String.fromCharCode(97 + index);
    .triptych-link {
       justify-self: start;
       font-size: var(--type-secondary);
+   }
+
+   @media (max-width: 719px) {
+      .triptych {
+         gap: var(--space-5);
+      }
+
+      .triptych-item {
+         grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+         column-gap: var(--space-4);
+      }
+
+      .triptych-values {
+         display: grid;
+         gap: 0;
+      }
+
+      .triptych-values div {
+         grid-template-columns: minmax(0, 1fr) auto;
+         gap: var(--space-2);
+      }
    }
 
    @media (min-width: 720px) {

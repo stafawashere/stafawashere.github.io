@@ -16,6 +16,7 @@ import ComparisonViewer from "./ComparisonViewer.astro";
 import FrameScrubber from "./FrameScrubber.astro";
 import ParameterPanel, { type ParameterGroup } from "./ParameterPanel.astro";
 import QuantPlot from "./QuantPlot.astro";
+import WideOpenDetails from "./WideOpenDetails.astro";
 import {
    controlLabels,
    formatValue,
@@ -237,37 +238,39 @@ const rmseNote = fieldNotes.rmse?.formula;
          <p class="visually-hidden" role="status" aria-live="polite" data-viewer-status></p>
       </div>
 
-      <div class="viewer-plot">
-         <div class="viewer-plot-head">
-            <ViewToggle
-               name="metric"
-               label={viewerCopy.metric}
-               options={metricOptions}
-               value="rmse"
-            />
-         </div>
-         <div class="viewer-plots">
-            {plotted.map((key) => {
-               const label = metricLabel(key);
+      <WideOpenDetails class="viewer-plot-details" summary={viewerCopy.plotShow}>
+         <div class="viewer-plot">
+            <div class="viewer-plot-head">
+               <ViewToggle
+                  name="metric"
+                  label={viewerCopy.metric}
+                  options={metricOptions}
+                  value="rmse"
+               />
+            </div>
+            <div class="viewer-plots">
+               {plotted.map((key) => {
+                  const label = metricLabel(key);
 
-               return (
-                  <QuantPlot
-                     metric={key}
-                     label={label.label}
-                     unit={label.short}
-                     series={seriesFor(key)}
-                     activeSeries={String(seed)}
-                     thresholds={thresholdsFor(key)}
-                     markers={markers}
-                     xTicks={xTicks()}
-                     lane={doseLane}
-                     cursor={frame}
-                     digits={label.digits}
-                  />
-               );
-            })}
+                  return (
+                     <QuantPlot
+                        metric={key}
+                        label={label.label}
+                        unit={label.short}
+                        series={seriesFor(key)}
+                        activeSeries={String(seed)}
+                        thresholds={thresholdsFor(key)}
+                        markers={markers}
+                        xTicks={xTicks()}
+                        lane={doseLane}
+                        cursor={frame}
+                        digits={label.digits}
+                     />
+                  );
+               })}
+            </div>
          </div>
-      </div>
+      </WideOpenDetails>
 
       <div class="viewer-scrub" data-needs-js hidden>
          <FrameScrubber
@@ -284,14 +287,20 @@ const rmseNote = fieldNotes.rmse?.formula;
       </div>
 
       <div class="viewer-controls">
-         <ParameterPanel groups={[controlGroup]} />
+         <WideOpenDetails summary={viewerCopy.controlsShow}>
+            <ParameterPanel groups={[controlGroup]} />
+         </WideOpenDetails>
       </div>
 
       <div class="viewer-measures">
-         <ParameterPanel groups={[measureGroup]} />
-         <p class="viewer-derived">
-            {viewerCopy.derivedNote}. {rmse.label}: <span class="mono">{rmseNote}</span>
-         </p>
+         <WideOpenDetails summary={viewerCopy.measuresShow}>
+            <div class="viewer-measures-body">
+               <ParameterPanel groups={[measureGroup]} />
+               <p class="viewer-derived">
+                  {viewerCopy.derivedNote}. {rmse.label}: <span class="mono">{rmseNote}</span>
+               </p>
+            </div>
+         </WideOpenDetails>
       </div>
 
       <noscript>
@@ -448,9 +457,13 @@ const rmseNote = fieldNotes.rmse?.formula;
       display: none;
    }
 
-   .viewer-plot {
+   .viewer-grid > :global(.viewer-plot-details) {
       grid-area: plot;
+   }
+
+   .viewer-plot {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       align-content: start;
       gap: var(--space-5);
       min-width: 0;
@@ -462,6 +475,35 @@ const rmseNote = fieldNotes.rmse?.formula;
 
    .viewer-plot-head :global(.view-toggle-face) {
       white-space: nowrap;
+   }
+
+   @media (max-width: 479px) {
+      .viewer-plot-head :global(.view-toggle) {
+         display: flex;
+         flex-wrap: nowrap;
+         min-inline-size: 0;
+         max-width: 100%;
+         overflow-x: auto;
+         scrollbar-width: thin;
+      }
+
+      .viewer-plot-head :global(.view-toggle-option) {
+         flex: 1 0 auto;
+      }
+
+      .viewer-plot-head :global(.view-toggle-face) {
+         justify-content: center;
+         width: 100%;
+         padding-inline: 0.625rem;
+      }
+   }
+
+   @media (forced-colors: active) {
+      .viewer :global(.view-toggle-input:checked + .view-toggle-face) {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
    }
 
    .viewer-plots {
@@ -488,10 +530,12 @@ const rmseNote = fieldNotes.rmse?.formula;
 
    .viewer-measures {
       grid-area: measures;
-      display: grid;
-      align-content: start;
-      gap: var(--space-4);
       min-width: 0;
+   }
+
+   .viewer-measures-body {
+      display: grid;
+      gap: var(--space-4);
    }
 
    .viewer-derived {
@@ -506,6 +550,12 @@ const rmseNote = fieldNotes.rmse?.formula;
       max-width: var(--measure);
       font-size: var(--type-secondary);
       color: var(--text);
+   }
+
+   @media (max-width: 719px) {
+      .viewer-grid {
+         gap: var(--space-5);
+      }
    }
 
    @media (max-width: 479px) {
