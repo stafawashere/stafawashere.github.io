@@ -1,0 +1,177 @@
+---
+import { projectBySlug } from "@/data/projects";
+import { exhibitLabels } from "./content";
+import Crop from "./Crop.astro";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("spicetify");
+const labels = exhibitLabels.spicetify;
+const image = project.image;
+const [merged, idle] = project.evidence;
+
+const scriptCount = merged ? Number.parseInt(merged.value, 10) : 0;
+const idleShare = idle ? Number.parseFloat(idle.value.match(/(\d+(?:\.\d+)?)%/)?.[1] ?? "0") : 0;
+const albumHeader = { x: 0.345, y: 0.115, width: 0.29, height: 0.245 };
+
+const manifoldWidth = 240;
+const manifoldHeight = 132;
+const lanePitch = manifoldHeight / (scriptCount + 1);
+const coreY = manifoldHeight / 2;
+const lanes = Array.from({ length: scriptCount }, (_, index) => {
+   const y = lanePitch * (index + 1);
+   return `M0 ${y.toFixed(1)} H70 C120 ${y.toFixed(1)} 120 ${coreY} 170 ${coreY}`;
+});
+---
+
+<ExhibitFrame project={project} env="project" caption={labels.caption} shape="wide">
+   <div class="lab">
+      {image && (
+         <div class="lab-shot">
+            <Crop src={image.src} alt={image.alt} region={albumHeader} displayWidth={520} />
+         </div>
+      )}
+      <div class="lab-bench">
+         {merged && (
+            <figure class="bench-row">
+               <svg
+                  class="manifold"
+                  viewBox={`0 0 ${manifoldWidth} ${manifoldHeight}`}
+                  aria-hidden="true"
+               >
+                  {lanes.map((d) => (
+                     <path d={d} class="lane" />
+                  ))}
+                  <path d={`M170 ${coreY} H${manifoldWidth}`} class="core" />
+                  <circle cx="170" cy={coreY} r="4" class="core-via" />
+               </svg>
+               <figcaption class="bench-copy">
+                  <span class="bench-tags">
+                     <span>
+                        {labels.before}: {labels.separate}
+                     </span>
+                     <span>
+                        {labels.after}: {labels.merged}
+                     </span>
+                  </span>
+                  <span class="bench-value">{merged.value}</span>
+                  <span class="bench-label">{merged.label}</span>
+               </figcaption>
+            </figure>
+         )}
+         {idle && (
+            <figure class="bench-row">
+               <div class="gauge" aria-hidden="true" style={`--share: ${idleShare}%`}>
+                  <span class="gauge-cut"></span>
+               </div>
+               <figcaption class="bench-copy">
+                  <span class="bench-tags">
+                     <span>{labels.core}</span>
+                  </span>
+                  <span class="bench-value">{idle.value}</span>
+                  <span class="bench-label">{idle.label}</span>
+               </figcaption>
+            </figure>
+         )}
+      </div>
+   </div>
+</ExhibitFrame>
+
+<style>
+   .lab {
+      --spice-ground: #2a150f;
+      --spice-ink: #f6e7da;
+      --spice-soft: #d9bfae;
+      --spice-amber: #eba54b;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: clamp(1rem, 4cqi, 2.5rem);
+      padding: clamp(1rem, 4cqi, 2.5rem);
+      background:
+         radial-gradient(120% 90% at 20% 0%, #6b2e16 0%, transparent 70%), var(--spice-ground);
+      color: var(--spice-ink);
+   }
+
+   .lab-shot {
+      align-self: center;
+      box-shadow: 0 20px 44px -24px rgb(0 0 0 / 0.7);
+   }
+
+   .lab-bench {
+      display: grid;
+      align-content: center;
+      gap: clamp(1.25rem, 4cqi, 2rem);
+   }
+
+   .bench-row {
+      display: grid;
+      gap: var(--space-3);
+   }
+
+   .manifold {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+   }
+
+   .lane {
+      fill: none;
+      stroke: var(--spice-soft);
+      stroke-width: 1;
+      opacity: 0.55;
+   }
+
+   .core {
+      stroke: var(--spice-amber);
+      stroke-width: 2.5;
+   }
+
+   .core-via {
+      fill: var(--spice-amber);
+   }
+
+   .gauge {
+      position: relative;
+      height: 14px;
+      max-width: 260px;
+      background: rgb(246 231 218 / 0.12);
+      box-shadow: inset 0 0 0 1px rgb(246 231 218 / 0.3);
+   }
+
+   .gauge-cut {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--share);
+      background: repeating-linear-gradient(135deg, var(--spice-amber) 0 3px, transparent 3px 6px);
+   }
+
+   .bench-copy {
+      display: grid;
+      gap: 0.125rem;
+   }
+
+   .bench-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-4);
+      font-size: var(--type-annotation);
+      color: var(--spice-soft);
+   }
+
+   .bench-value {
+      font-size: clamp(1.125rem, 4cqi, 1.5rem);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--spice-ink);
+   }
+
+   .bench-label {
+      font-size: var(--type-data);
+      color: var(--spice-soft);
+   }
+
+   @container art (max-width: 560px) {
+      .lab {
+         grid-template-columns: minmax(0, 1fr);
+      }
+   }
+</style>

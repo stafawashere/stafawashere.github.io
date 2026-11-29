@@ -1,0 +1,184 @@
+---
+import Icon from "@/components/primitives/Icon.astro";
+import type { Project } from "@/data/types";
+import { archivePage } from "./content";
+
+type ArtEnvironment = "editorial" | "engineering" | "research" | "human" | "project";
+
+interface Props {
+   project: Project;
+   env: ArtEnvironment;
+   caption: string;
+   shape?: "wide" | "tall" | "square" | undefined;
+}
+
+const { project, env, caption, shape = "wide" } = Astro.props;
+
+const isInternal = (href: string) => href.startsWith("/");
+const primaryHref = project.url;
+const secondaryLinks = project.links.filter((link) => link.href !== primaryHref);
+const headingId = `exhibit-${project.slug}`;
+const metaParts = [project.discipline, project.period];
+---
+
+<article
+   class="exhibit"
+   id={project.slug}
+   aria-labelledby={headingId}
+   data-exhibit={project.slug}
+   data-tier={project.tier}
+   data-shape={shape}
+>
+   <figure class="exhibit-figure">
+      <div class="exhibit-art" data-env={env}>
+         <slot />
+      </div>
+      <figcaption class="exhibit-caption">{caption}</figcaption>
+   </figure>
+
+   <div class="exhibit-label">
+      <p class="exhibit-meta">
+         {metaParts.map((part) => (
+            <span>{part}</span>
+         ))}
+      </p>
+      <h3 class="exhibit-name" id={headingId}>
+         <a href={primaryHref} class="exhibit-primary">
+            {project.name}
+            <Icon name={isInternal(primaryHref) ? "arrow-right" : "arrow-up-right"} size={20} />
+         </a>
+      </h3>
+      <p class="exhibit-summary">{project.summary}</p>
+      {project.team && (
+         <p class="exhibit-team">
+            {archivePage.teamLabel}: {project.team}
+         </p>
+      )}
+      {secondaryLinks.length > 0 && (
+         <ul class="exhibit-links" role="list">
+            {secondaryLinks.map((link) => (
+               <li>
+                  <a class="link" href={link.href}>
+                     {link.label}
+                     <span class="visually-hidden">, {project.name}</span>
+                  </a>
+               </li>
+            ))}
+         </ul>
+      )}
+   </div>
+</article>
+
+<style>
+   .exhibit {
+      container-type: inline-size;
+      container-name: exhibit;
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+      min-width: 0;
+   }
+
+   .exhibit-art {
+      position: relative;
+      display: grid;
+      container-type: inline-size;
+      container-name: art;
+      min-width: 0;
+      background: var(--surface);
+      color: var(--text);
+   }
+
+   .exhibit-figure {
+      display: grid;
+      gap: var(--space-2);
+      min-width: 0;
+   }
+
+   .exhibit-caption {
+      font-size: var(--type-annotation);
+      line-height: var(--lh-annotation);
+      letter-spacing: var(--track-annotation);
+      color: var(--text-muted);
+   }
+
+   .exhibit-label {
+      display: grid;
+      gap: var(--space-2);
+      max-width: 62ch;
+   }
+
+   .exhibit-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .exhibit-meta span + span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 1px;
+      margin-right: var(--space-3);
+      vertical-align: middle;
+      background: var(--rule-strong);
+   }
+
+   .exhibit-name {
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+   }
+
+   .exhibit-primary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.35em;
+      color: inherit;
+      text-decoration: none;
+   }
+
+   .exhibit-primary :global(svg) {
+      flex: none;
+      align-self: center;
+      color: var(--accent);
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .exhibit-primary:hover {
+      color: var(--accent);
+   }
+
+   .exhibit-primary:hover :global(svg) {
+      transform: translateX(3px);
+   }
+
+   .exhibit-summary {
+      color: var(--text-soft);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .exhibit-team {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .exhibit-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-5);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--type-secondary);
+   }
+
+   .exhibit-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+   }
+</style>

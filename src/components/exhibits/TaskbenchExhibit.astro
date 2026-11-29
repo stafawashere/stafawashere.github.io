@@ -1,0 +1,137 @@
+---
+import Icon from "@/components/primitives/Icon.astro";
+import { competenciesForProject } from "@/data/competencies";
+import { projectBySlug } from "@/data/projects";
+import { exhibitLabels } from "./content";
+import ExhibitFrame from "./ExhibitFrame.astro";
+
+const project = projectBySlug("taskbench");
+const labels = exhibitLabels.taskbench;
+const [dependencies, taskFile] = project.evidence;
+const entryProof = competenciesForProject(project.slug)
+   .flatMap((competency) => competency.proofs)
+   .find((proof) => proof.project === project.slug);
+
+const stations = [
+   { title: labels.file, detail: taskFile?.value ?? "" },
+   { title: labels.sidebar, detail: entryProof?.file ?? "" },
+   { title: labels.run, detail: "" },
+];
+---
+
+<ExhibitFrame project={project} env="engineering" caption={labels.caption} shape="wide">
+   <div class="bench">
+      <ol class="stations" role="list">
+         {stations.map((station, index) => (
+            <li class="station">
+               <span class="station-title">{station.title}</span>
+               {station.detail && <span class="station-detail">{station.detail}</span>}
+               {index < stations.length - 1 && (
+                  <span class:list={["hop", { run: index === 1 }]} aria-hidden="true">
+                     {index === 1 && <Icon name="play" size={14} />}
+                  </span>
+               )}
+            </li>
+         ))}
+      </ol>
+      {dependencies && (
+         <p class="bench-note">
+            <span>{dependencies.label}</span>
+            <strong>{dependencies.value}</strong>
+         </p>
+      )}
+   </div>
+</ExhibitFrame>
+
+<style>
+   .bench {
+      display: grid;
+      gap: var(--space-5);
+      padding: clamp(1.25rem, 5cqi, 2.5rem) clamp(1rem, 4cqi, 2rem);
+   }
+
+   .stations {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(1.75rem, 7cqi, 3rem);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .station {
+      position: relative;
+      display: grid;
+      align-content: start;
+      gap: var(--space-1);
+      min-height: 5.5rem;
+      padding: var(--space-3);
+      background: var(--surface-raised);
+      box-shadow:
+         inset 1px 1px 0 var(--light-highlight),
+         2px 3px 0 -1px var(--light-shadow);
+   }
+
+   .station-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .station-detail {
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-soft);
+      overflow-wrap: anywhere;
+   }
+
+   .hop {
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      display: grid;
+      place-items: center;
+      width: clamp(1.75rem, 7cqi, 3rem);
+      height: 0;
+      border-top: var(--trace-width) solid var(--signal);
+   }
+
+   .hop.run :global(svg) {
+      padding: 4px;
+      background: var(--signal);
+      color: var(--surface);
+      box-sizing: content-box;
+      transform: translateY(-0.5px);
+   }
+
+   .bench-note {
+      display: flex;
+      gap: var(--space-3);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .bench-note strong {
+      color: var(--text);
+      font-weight: 500;
+   }
+
+   @container art (max-width: 440px) {
+      .stations {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .station {
+         min-height: 0;
+      }
+
+      .hop {
+         top: 100%;
+         left: 1.5rem;
+         width: 0;
+         height: clamp(1.75rem, 7cqi, 3rem);
+         border-top: 0;
+         border-left: var(--trace-width) solid var(--signal);
+      }
+   }
+</style>

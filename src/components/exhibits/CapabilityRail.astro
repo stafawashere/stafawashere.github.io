@@ -1,0 +1,111 @@
+---
+import { capabilities, projects, projectsByCapability } from "@/data/projects";
+import { archivePage } from "./content";
+
+const options = [
+   { value: "all", label: archivePage.allLabel, count: projects.length },
+   ...capabilities.map((capability) => ({
+      value: capability.id,
+      label: capability.label,
+      count: projectsByCapability(capability.id).length,
+   })),
+];
+---
+
+<fieldset class="rail" data-capability-rail>
+   <legend class="visually-hidden">{archivePage.filterLabel}</legend>
+   {options.map((option) => (
+      <label class="rail-option">
+         <input
+            class="rail-input"
+            type="radio"
+            name="c"
+            value={option.value}
+            checked={option.value === "all"}
+         />
+         <span class="rail-face">
+            <span class="rail-label">{option.label}</span>
+            <span class="rail-count">{option.count}</span>
+         </span>
+      </label>
+   ))}
+</fieldset>
+
+<style>
+   .rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 clamp(0.75rem, 2vw, 1.75rem);
+      margin: 0;
+      padding: 0;
+      border: 0;
+   }
+
+   .rail-option {
+      position: relative;
+      display: inline-flex;
+   }
+
+   .rail-input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+   }
+
+   .rail-face {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.375rem;
+      min-height: 44px;
+      padding-top: 0.75rem;
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text-soft);
+      pointer-events: none;
+      transition: color var(--dur-state) var(--ease-out);
+   }
+
+   .rail-face::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--signal);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--dur-state) var(--ease-out);
+   }
+
+   .rail-count {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+   }
+
+   .rail-option:hover .rail-face {
+      color: var(--text);
+   }
+
+   .rail-input:checked + .rail-face {
+      color: var(--text);
+   }
+
+   .rail-input:checked + .rail-face::after {
+      transform: scaleX(1);
+   }
+
+   .rail-input:checked + .rail-face .rail-count {
+      color: var(--accent);
+   }
+
+   .rail-input:focus-visible + .rail-face {
+      outline: 2px solid var(--focus);
+      outline-offset: 4px;
+   }
+</style>
