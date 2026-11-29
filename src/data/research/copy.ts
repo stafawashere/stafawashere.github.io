@@ -118,6 +118,16 @@ export const viewerCopy = {
    frame: "Frame",
    minute: "Simulated minute",
    minuteUnit: "min",
+   of: "of",
+   jumpGroup: "Jump to frame",
+   reference: "Reference",
+   wipeShown: "of the width shows frame 00",
+   wipePresets: [
+      { value: 100, label: "Frame 00" },
+      { value: 50, label: "Half and half" },
+      { value: 0, label: "Current frame" },
+   ],
+   wipePresetGroup: "Wipe position",
    metric: "Plotted measure",
    compare: "Compare",
    compareSingle: "Frame",
@@ -224,11 +234,14 @@ export const studyCopy = {
    questionsTitle: "Open questions",
    materialsTitle: "Materials",
    sourceCommit: "Data generated from commit",
+   sourceLabel: "Source",
+   sourceAt: "at",
 };
 
 export const landingCopy = {
    kicker: "Research",
-   title: "A place for questions about how we see",
+   title: "Small experiments on perception",
+   lede: "I run small experiments on how seeing works, using an image model I can change and measure. There is one study so far.",
    interestsTitle: "What I study",
    publicationTitle: "Publication",
    methodTitle: "How the work is done",
@@ -242,4 +255,9 @@ export const landingCopy = {
    license: "License",
    version: "Version",
    status: "Status",
+   materialColumns: { item: "Item", contents: "Contents", format: "Format" },
+   questionColumns: { question: "Question", context: "Why it is open", status: "Status" },
+   newTab: "(opens in a new tab)",
+   pass: "Pass",
+   miss: "Miss",
 };

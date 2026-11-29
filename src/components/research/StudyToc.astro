@@ -30,6 +30,19 @@ const { items, label, class: className } = Astro.props;
 
 <script>
    function initToc(nav: HTMLElement) {
+      const list = nav.querySelector<HTMLElement>(".toc-list");
+
+      const revealInRail = (link: HTMLAnchorElement) => {
+         const scrollsSideways = list !== null && list.scrollWidth > list.clientWidth;
+
+         if (!scrollsSideways) {
+            return;
+         }
+
+         const target = link.offsetLeft - list.clientWidth / 2 + link.offsetWidth / 2;
+         list.scrollTo({ left: target });
+      };
+
       const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")];
       const sections = links
          .map((link) => document.getElementById(link.dataset.tocLink ?? ""))
@@ -44,6 +57,7 @@ const { items, label, class: className } = Astro.props;
 
             if (isCurrent) {
                link.setAttribute("aria-current", "location");
+               revealInRail(link);
             } else {
                link.removeAttribute("aria-current");
             }
@@ -89,8 +103,8 @@ const { items, label, class: className } = Astro.props;
       display: flex;
       align-items: baseline;
       gap: var(--space-3);
-      min-height: 36px;
-      padding: 0.4rem 0 0.4rem var(--space-4);
+      min-height: 44px;
+      padding: 0.6rem 0 0.6rem var(--space-4);
       font-size: var(--type-secondary);
       color: var(--text-soft);
       text-decoration: none;
@@ -123,7 +137,41 @@ const { items, label, class: className } = Astro.props;
 
    .toc-index {
       min-width: 2ch;
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
+   }
+
+   @media (max-width: 1023px) {
+      .toc {
+         grid-template-columns: auto minmax(0, 1fr);
+         align-items: center;
+         gap: var(--space-4);
+      }
+
+      .toc-list {
+         position: relative;
+         display: flex;
+         overflow-x: auto;
+         border-left: 0;
+         scrollbar-width: thin;
+      }
+
+      .toc-list li {
+         flex: none;
+      }
+
+      .toc-link {
+         padding: 0 var(--space-3);
+         align-items: center;
+         white-space: nowrap;
+      }
+
+      .toc-link::before {
+         top: auto;
+         right: var(--space-3);
+         left: var(--space-3);
+         width: auto;
+         height: 2px;
+      }
    }
 </style>

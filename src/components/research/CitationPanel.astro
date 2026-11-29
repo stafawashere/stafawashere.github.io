@@ -45,6 +45,7 @@ const {
    class: className,
 } = Astro.props;
 
+const slashParts = (value: string) => value.split(/\/(?!\/)/);
 const firstAuthor = citation.authors[0];
 const titleWord = citation.title.split(/\s+/).find((word) => word.length > 3) ?? "work";
 const key = `${firstAuthor?.family ?? "anon"}${citation.year}${titleWord}`
@@ -69,7 +70,18 @@ const bibtex = [
 
 <div class:list={["citation", className]}>
    <blockquote class="citation-text">
-      <p>{citation.formatted}</p>
+      <p>
+         {slashParts(citation.formatted).map((part, index) => (
+            <>
+               {index > 0 && (
+                  <>
+                     /<wbr />
+                  </>
+               )}
+               {part}
+            </>
+         ))}
+      </p>
    </blockquote>
    <div class="citation-actions">
       <CopyButton value={citation.formatted} label={copyLabel} />
@@ -83,7 +95,16 @@ const bibtex = [
                <dd>
                   {item.href ? (
                      <a class="link" href={item.href}>
-                        {item.value}
+                        {slashParts(item.value).map((part, index) => (
+                           <>
+                              {index > 0 && (
+                                 <>
+                                    /<wbr />
+                                 </>
+                              )}
+                              {part}
+                           </>
+                        ))}
                      </a>
                   ) : (
                      item.value
@@ -94,7 +115,12 @@ const bibtex = [
       </dl>
    )}
    <Disclosure summary={bibtexLabel}>
-      <pre class="citation-bibtex"><code>{bibtex}</code></pre>
+      <pre
+         class="citation-bibtex"
+         tabindex="0"
+         role="region"
+         aria-label={bibtexLabel}
+      ><code>{bibtex}</code></pre>
    </Disclosure>
 </div>
 
@@ -113,7 +139,8 @@ const bibtex = [
       font-size: var(--type-intro);
       line-height: var(--lh-intro);
       color: var(--text);
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+      word-break: keep-all;
    }
 
    .citation-actions {
@@ -124,7 +151,7 @@ const bibtex = [
 
    .citation-meta {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
       gap: var(--space-4) var(--space-5);
       margin: 0;
    }
@@ -137,7 +164,7 @@ const bibtex = [
    }
 
    .citation-meta-row dt {
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
@@ -145,16 +172,22 @@ const bibtex = [
       margin: 0;
       font-size: var(--type-secondary);
       color: var(--text);
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+      word-break: keep-all;
    }
 
    .citation-bibtex {
       margin: 0;
+      outline-offset: -2px;
       padding: var(--space-4);
       overflow-x: auto;
       background: var(--surface-inset);
       font-size: var(--type-data);
       line-height: 1.6;
       color: var(--text);
+   }
+
+   .citation-bibtex code {
+      font-size: 1em;
    }
 </style>

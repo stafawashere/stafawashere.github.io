@@ -1,40 +1,130 @@
 ---
 import { experience } from "@/data/experience";
+import { projectBySlug } from "@/data/projects";
 import Chapter from "./Chapter.astro";
 import { journey } from "@/data/about";
 
-const entries = [...experience].sort((first, second) => first.start.localeCompare(second.start));
+const monthIndex = (value: string) => {
+   const [year = "0", month = "1"] = value.split("-");
+
+   return Number(year) * 12 + (Number(month) - 1);
+};
+
+const ordered = [...experience].sort(
+   (first, second) => monthIndex(first.start) - monthIndex(second.start),
+);
+const firstYear = Math.min(...ordered.map((entry) => Number(entry.start.slice(0, 4))));
+const lastYear = Math.max(
+   ...ordered.map((entry) => Number((entry.end ?? entry.start).slice(0, 4))),
+);
+const axisStart = firstYear * 12;
+const axisEnd = (lastYear + 1) * 12;
+const axisSpan = axisEnd - axisStart;
+const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index);
+const percentAt = (month: number) => `${((month - axisStart) / axisSpan) * 100}%`;
+
+const rows = ordered.map((entry) => {
+   const isOngoing = entry.end === null;
+   const startMonth = monthIndex(entry.start);
+   const endMonth = isOngoing ? axisEnd : monthIndex(entry.end ?? entry.start) + 1;
+   const hasOwnPage = !entry.href.startsWith("/about");
+
+   return {
+      entry,
+      isOngoing,
+      hasOwnPage,
+      left: percentAt(startMonth),
+      width: `${((endMonth - startMonth) / axisSpan) * 100}%`,
+      related: entry.related.map((slug) => projectBySlug(slug)),
+   };
+});
 ---
 
-<Chapter id="experience" index={journey.index} kicker={journey.kicker} title={journey.title}>
+<Chapter id="experience" index={journey.index} kicker={journey.kicker} title={journey.title} wide>
    <div class="prose">
       {journey.paragraphs.map((paragraph) => (
          <p>{paragraph}</p>
       ))}
    </div>
-   <ol class="timeline" role="list" aria-label={journey.timelineLabel}>
-      {entries.map((entry) => {
-         const hasOwnPage = !entry.href.startsWith("/about");
-         const tag = entry.isTeamWork ? journey.teamLabel : journey.soloLabel;
-         const scopeAddsDetail = entry.teamScope !== tag;
 
-         return (
-            <li class="moment" id={`experience-${entry.id}`}>
-               <p class="moment-period">{entry.period}</p>
-               <div class="moment-body">
-                  <h3 class="moment-title">
+   <div class="lanes">
+      <div class="axis" aria-hidden="true">
+         <p class="legend">
+            <span class="legend-item">
+               <span class="scope-marker" />
+               {journey.legendSolo}
+            </span>
+            <span class="legend-item">
+               <span class="scope-marker scope-marker-team" />
+               {journey.legendTeam}
+            </span>
+         </p>
+         <div class="axis-track">
+            {years.map((year) => (
+               <span class="axis-year" style={`left: ${percentAt(year * 12)};`}>
+                  {year}
+               </span>
+            ))}
+         </div>
+      </div>
+
+      <ol class="roles" role="list" aria-label={journey.timelineLabel}>
+         {rows.map(({ entry, isOngoing, hasOwnPage, left, width, related }) => (
+            <li class="role" id={`experience-${entry.id}`}>
+               <div class="role-id">
+                  <p class="role-period">{entry.period}</p>
+                  <h3 class="role-title">
                      {hasOwnPage ? <a href={entry.href}>{entry.title}</a> : entry.title}
                   </h3>
-                  <p class="moment-org">{entry.org}</p>
-                  <p class="moment-scope">
-                     <span class="moment-tag">{tag}</span>
-                     {scopeAddsDetail && entry.teamScope}
-                  </p>
+                  <p class="role-org">{entry.org}</p>
+               </div>
+
+               <div class="role-lane" aria-hidden="true">
+                  {years.map((year) => (
+                     <span class="lane-tick" style={`left: ${percentAt(year * 12)};`} />
+                  ))}
+                  <span
+                     class:list={[
+                        "lane-bar",
+                        { "lane-bar-team": entry.isTeamWork, "lane-bar-open": isOngoing },
+                     ]}
+                     style={`left: ${left}; width: ${width};`}
+                  />
+                  {isOngoing && (
+                     <span class="lane-now" style={`left: ${percentAt(axisEnd)};`}>
+                        {journey.presentLabel}
+                     </span>
+                  )}
+               </div>
+
+               <div class="role-detail">
+                  <p class="role-summary">{entry.summary}</p>
+                  <div class="role-meta">
+                     <p class="role-scope">
+                        <span
+                           class:list={["scope-marker", { "scope-marker-team": entry.isTeamWork }]}
+                           aria-hidden="true"
+                        />
+                        {entry.teamScope}
+                     </p>
+                     {entry.hoursPerWeek !== undefined && (
+                        <p class="role-hours">{journey.hoursLabel(entry.hoursPerWeek)}</p>
+                     )}
+                     {related.length > 0 && (
+                        <p class="role-related">
+                           {related.map((project) => (
+                              <a class="link" href={project.caseStudy ?? project.url}>
+                                 {project.name}
+                              </a>
+                           ))}
+                        </p>
+                     )}
+                  </div>
                </div>
             </li>
-         );
-      })}
-   </ol>
+         ))}
+      </ol>
+   </div>
 </Chapter>
 
 <style>
@@ -47,99 +137,246 @@ const entries = [...experience].sort((first, second) => first.start.localeCompar
       color: var(--text-soft);
    }
 
-   .timeline {
-      position: relative;
+   .axis {
+      padding-bottom: var(--space-3);
+   }
+
+   .axis-track {
+      display: none;
+   }
+
+   .roles {
       display: grid;
-      margin-top: var(--space-4);
+      border-top: 1px solid var(--rule-strong);
    }
 
-   .moment {
-      position: relative;
+   .role {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-2);
-      padding: var(--space-4) 0 var(--space-4) var(--space-6);
-      border-left: var(--hairline) solid var(--rule-strong);
+      gap: var(--space-3);
+      padding-block: var(--space-4);
+      border-bottom: 1px solid var(--rule);
    }
 
-   .moment::before {
-      content: "";
-      position: absolute;
-      top: calc(var(--space-4) + 0.45em);
-      left: -4px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1.5px solid var(--signal);
+   .role p {
+      margin: 0;
    }
 
-   .moment:first-child {
-      padding-top: 0;
-   }
-
-   .moment:first-child::before {
-      top: 0.45em;
-   }
-
-   .moment:last-child {
-      padding-bottom: 0;
-   }
-
-   .moment-period {
+   .role-period {
       font-family: var(--font-mono);
       font-size: var(--type-data);
-      line-height: var(--lh-data);
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
    }
 
-   .moment-body {
-      display: grid;
-      gap: var(--space-1);
-   }
-
-   .moment-title {
+   .role-title {
+      margin: var(--space-1) 0 0;
       font-size: var(--type-body);
-      line-height: 1.3;
       font-weight: 600;
+      line-height: 1.3;
    }
 
-   .moment-title a {
+   .role-title a {
       color: var(--text);
       text-decoration-color: var(--rule-strong);
+      text-underline-offset: 0.18em;
    }
 
-   .moment-title a:hover {
+   .role-title a:hover {
       color: var(--accent);
    }
 
-   .moment-org {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 1.125rem;
+   .role-org {
+      font-size: var(--type-secondary);
       color: var(--text-soft);
    }
 
-   .moment-scope {
-      font-size: var(--type-secondary);
-      line-height: var(--lh-secondary);
+   .role-lane {
+      position: relative;
+      height: 14px;
+   }
+
+   .lane-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--rule);
+   }
+
+   .role-lane::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: var(--rule);
+   }
+
+   .lane-bar {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      min-width: 16px;
+      background: var(--text);
+   }
+
+   .lane-bar-team {
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--text);
+   }
+
+   .lane-bar-open {
+      mask: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
+   }
+
+   .lane-now {
+      position: absolute;
+      top: 50%;
+      translate: 0.25rem -50%;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
       color: var(--text-muted);
    }
 
-   .moment-tag {
-      margin-right: var(--space-2);
-      padding: 0.1em 0.45em;
-      border: var(--hairline) solid var(--rule-strong);
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--text);
+   .role-summary {
+      max-width: 56ch;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .role-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1) var(--space-5);
+      margin-top: var(--space-2);
+   }
+
+   .role-scope,
+   .role-hours {
+      display: flex;
+      gap: var(--space-2);
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+      color: var(--text-muted);
+   }
+
+   .scope-marker {
+      flex: none;
+      display: inline-block;
+      width: 16px;
+      height: 7px;
+      margin-top: 0.45em;
+      background: var(--text);
+   }
+
+   .scope-marker-team {
+      background: none;
+      box-shadow: inset 0 0 0 1.5px var(--text);
+   }
+
+   .role-related {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      font-size: var(--type-secondary);
+   }
+
+   .role-related a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+   }
+
+   .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-4);
+      margin: 0;
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .legend-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-2);
+   }
+
+   .legend .scope-marker {
+      margin-top: 0;
+   }
+
+   @media (max-width: 719px) {
+      .role-lane {
+         margin-right: 2.25rem;
+      }
    }
 
    @media (min-width: 720px) {
-      .moment {
-         grid-template-columns: minmax(9rem, 2fr) minmax(0, 5fr);
+      .role {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
          column-gap: var(--grid-gap);
+      }
+
+      .role-lane {
+         grid-column: 2;
+         grid-row: 1;
+         align-self: start;
+         margin-top: 1.6rem;
+         margin-right: 2.25rem;
+      }
+
+      .role-detail {
+         grid-column: 2;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .role,
+      .axis {
+         grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 6fr);
+         column-gap: calc(var(--grid-gap) * 2);
+      }
+
+      .axis {
+         display: grid;
+         align-items: end;
+         padding-bottom: var(--space-2);
+      }
+
+      .legend {
+         grid-column: 1;
+      }
+
+      .axis-track {
+         display: block;
+         position: relative;
+         grid-column: 2;
+         height: 1.5rem;
+         margin-right: 2.25rem;
+      }
+
+      .axis-year {
+         position: absolute;
+         bottom: 0;
+         translate: 0.3rem 0;
+         font-family: var(--font-mono);
+         font-size: var(--type-data);
+         color: var(--text-muted);
+      }
+
+      .role-lane {
+         grid-column: 2;
+         margin-top: 1.6rem;
+         margin-right: 2.25rem;
+      }
+
+      .role-detail {
+         grid-column: 3;
+         grid-row: 1;
       }
    }
 </style>

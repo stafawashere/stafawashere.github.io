@@ -3,14 +3,12 @@ import TextLink from "@/components/primitives/TextLink.astro";
 import Chapter from "./Chapter.astro";
 import PhotoSlot from "./PhotoSlot.astro";
 import { approach, perception } from "@/data/about";
-
-const mottoParts = approach.motto.split("·").map((part) => part.trim());
 ---
 
 <Chapter id="approach" index={approach.index} kicker={approach.kicker} title={approach.title}>
    <div class="prose">
-      {approach.paragraphs.map((paragraph, index) => (
-         <p class:list={{ "prose-opening": index === 0 }}>{paragraph}</p>
+      {approach.paragraphs.map((paragraph) => (
+         <p>{paragraph}</p>
       ))}
    </div>
    <div class="prose bridge">
@@ -22,17 +20,7 @@ const mottoParts = approach.motto.split("·").map((part) => part.trim());
          <TextLink href={perception.link.href}>{perception.link.label}</TextLink>
       </p>
    </div>
-   <Fragment slot="aside">
-      <figure class="motto">
-         <figcaption>{approach.mottoLabel}</figcaption>
-         <p class="motto-line">
-            {mottoParts.map((part) => (
-               <span>{part}</span>
-            ))}
-         </p>
-      </figure>
-      <PhotoSlot placement="approach" />
-   </Fragment>
+   <PhotoSlot placement="approach" />
 </Chapter>
 
 <style>
@@ -43,15 +31,6 @@ const mottoParts = approach.motto.split("·").map((part) => part.trim());
       font-size: var(--type-body);
       line-height: 1.68;
       color: var(--text-soft);
-   }
-
-   .prose-opening::first-letter {
-      float: left;
-      margin: 0.08em 0.1em 0 -0.04em;
-      font-family: var(--font-serif);
-      font-size: 4.4em;
-      line-height: 0.78;
-      color: var(--signal);
    }
 
    .bridge {
@@ -65,36 +44,5 @@ const mottoParts = approach.motto.split("·").map((part) => part.trim());
       font-weight: 400;
       font-size: var(--type-intro);
       line-height: var(--lh-intro);
-   }
-
-   .motto {
-      display: grid;
-      gap: var(--space-3);
-      margin: 0;
-   }
-
-   .motto figcaption {
-      font-size: var(--type-kicker);
-      font-weight: 500;
-      color: var(--text-muted);
-   }
-
-   .motto-line {
-      padding-left: var(--space-4);
-      border-left: 2px solid var(--signal);
-      display: grid;
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: var(--type-intro);
-      line-height: 1.2;
-      color: var(--text);
-   }
-
-   @media (max-width: 1023px) {
-      .motto-line {
-         display: flex;
-         flex-wrap: wrap;
-         column-gap: 0.6em;
-      }
    }
 </style>

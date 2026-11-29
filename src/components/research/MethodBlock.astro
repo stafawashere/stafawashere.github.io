@@ -33,6 +33,7 @@ const indexOf = (step: MethodStep, position: number) =>
 
 <style>
    .method {
+      container-type: inline-size;
       display: grid;
       margin: 0;
       padding: 0;
@@ -70,9 +71,10 @@ const indexOf = (step: MethodStep, position: number) =>
 
    .method-text {
       color: var(--text-soft);
+      overflow-wrap: break-word;
    }
 
-   @media (min-width: 720px) {
+   @container (min-width: 36rem) {
       .method[data-variant="titled"] .method-body {
          grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
          column-gap: var(--space-6);

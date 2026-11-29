@@ -140,6 +140,10 @@ export function latticeImage(name: string): ImageMetadata {
    return assetImage(match.image);
 }
 
+export function minuteLabel(row: Pick<RunFrame, "minute">): string {
+   return row.minute.toFixed(1);
+}
+
 export function frameLabel(frame: number): string {
    return String(frame).padStart(2, "0");
 }

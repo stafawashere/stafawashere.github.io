@@ -8,12 +8,12 @@ export const education: EducationRecord[] = [
       period: "Class of 2027",
       classYear: 2027,
       summary:
-         "AP exams: Computer Science Principles 4, Precalculus 4, US History 4. Cumulative average 82.96 (weighted); junior spring 89.46, my strongest term.",
+         "AP exams: Computer Science Principles 4, Precalculus 4, US History 4. Weighted cumulative average 82.96. Junior spring term 89.46.",
       details: [
          "AP Computer Science Principles: 4",
          "AP Precalculus: 4",
          "AP US History: 4",
-         "Cumulative average 82.96 (weighted); junior spring 89.46, my strongest term",
+         "Weighted cumulative average 82.96. Junior spring term 89.46",
       ],
    },
    {

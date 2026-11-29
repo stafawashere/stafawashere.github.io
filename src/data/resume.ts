@@ -120,7 +120,7 @@ export const resumeSections: ResumeSection[] = [
                org: research.name,
                period: researchEntry.period,
                bullets: [
-                  research.summary,
+                  researchEntry.summary,
                   ...researchEntry.contributions,
                   `Preprint: ${citation.formatted}`,
                ],

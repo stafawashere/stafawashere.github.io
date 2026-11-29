@@ -16,6 +16,8 @@ interface Props {
    peers?: ComparedImage[] | undefined;
    mode?: "single" | "wipe" | "peers" | undefined;
    wipeLabel?: string | undefined;
+   wipePresets?: { value: number; label: string }[] | undefined;
+   wipePresetLabel?: string | undefined;
    sizes?: string | undefined;
    peerSizes?: string | undefined;
    eager?: boolean | undefined;
@@ -28,6 +30,8 @@ const {
    peers = [],
    mode = "single",
    wipeLabel = "Wipe",
+   wipePresets = [],
+   wipePresetLabel = wipeLabel,
    sizes = "(min-width: 1024px) 560px, 100vw",
    peerSizes = "(min-width: 1024px) 33vw, 33vw",
    eager = false,
@@ -90,6 +94,26 @@ const isPeers = mode === "peers";
             aria-label={wipeLabel}
             data-compare-wipe
          />
+      )}
+      {reference && wipePresets.length > 0 && (
+         <div
+            class="comparison-presets"
+            role="group"
+            aria-label={wipePresetLabel}
+            data-needs-js
+            hidden
+         >
+            {wipePresets.map((preset) => (
+               <button
+                  type="button"
+                  class="comparison-preset"
+                  data-wipe-preset={preset.value}
+                  aria-pressed={preset.value === 50 ? "true" : "false"}
+               >
+                  {preset.label}
+               </button>
+            ))}
+         </div>
       )}
    </div>
 
@@ -175,7 +199,7 @@ const isPeers = mode === "peers";
       bottom: var(--space-3);
       padding: 0.25rem 0.5rem;
       background: var(--surface);
-      font-size: var(--type-annotation);
+      font-size: var(--type-data);
       line-height: 1.3;
       color: var(--text);
    }
@@ -203,6 +227,42 @@ const isPeers = mode === "peers";
 
    .comparison[data-compare-mode="wipe"] .comparison-wipe {
       display: block;
+   }
+
+   .comparison-presets {
+      display: none;
+      flex-wrap: wrap;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .comparison[data-compare-mode="wipe"] .comparison-presets:not([hidden]) {
+      display: inline-flex;
+   }
+
+   .comparison-preset {
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+   }
+
+   .comparison-preset:hover {
+      color: var(--text);
+   }
+
+   .comparison-preset[aria-pressed="true"] {
+      background: var(--text);
+      color: var(--surface);
+   }
+
+   .comparison-preset:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
    }
 
    .comparison-peers {

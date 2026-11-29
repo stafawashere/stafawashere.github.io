@@ -11,8 +11,32 @@ import {
    frameImage,
    frameLabel,
    getFrame,
+   getRun,
    latticeProbe,
 } from "./runs";
+
+const startFrame = getFrame(0, 0);
+const peakFrame = getFrame(0, PEAK_FRAME);
+const finalFrame = getFrame(0, FINAL_FRAME);
+const configuredSteps = getRun(0).denoiseSteps;
+
+type ScheduledControl = "scene" | "prior" | "gain" | "recurrence" | "denoise";
+
+function startAndPeak(key: ScheduledControl, digits: number) {
+   return {
+      start: startFrame[key].toFixed(digits),
+      peak: peakFrame[key].toFixed(digits),
+   };
+}
+
+function peakThenStart(key: ScheduledControl, digits: number): string {
+   const range = startAndPeak(key, digits);
+
+   return `${range.peak} at the peak, ${range.start} at frame 00`;
+}
+
+const denoiseRange = startAndPeak("denoise", 2);
+const startDose = startFrame.dose.toFixed(3);
 
 const latticeIn = latticeProbe.injectedField.mirror.toFixed(3);
 const latticeMean = latticeProbe.rendered.mirrorMean.toFixed(3);
@@ -137,7 +161,7 @@ export const methodology = [
    {
       id: "frame",
       title: "Making a frame",
-      text: "The VAE encodes the photo, blended with some of the previous render. Noise is added to the blend and 30 DDIM steps remove it, while a forward hook amplifies the output of the first U-Net down block. After decoding, the frame fed back is matched to the photo's average color and contrast. The original photo comes in fresh every frame.",
+      text: `The VAE encodes the photo, blended with some of the previous render. Noise is added to the blend and DDIM removes it, while a forward hook amplifies the output of the first U-Net down block. The schedule has ${configuredSteps} DDIM steps and denoise strength sets how many of them run: ${startFrame.steps} at frame 00, ${peakFrame.steps} at the peak and ${finalFrame.steps} at the final frame. After decoding, the frame fed back is matched to the photo's average color and contrast. The original photo comes in fresh every frame.`,
    },
    {
       id: "schedule",
@@ -157,35 +181,40 @@ export const methodology = [
    {
       id: "thresholds",
       title: "Thresholds first",
-      text: "The criteria were recorded before the runs they judged, and every seed is reported, including the checks that missed.",
+      text: "I set the thresholds before the runs they judge, and every seed is reported, including the checks that missed. The public repository’s history starts at publication, so it does not show when the thresholds were written.",
    },
 ];
 
 export const materials = [
    {
-      label: "Preprint (PDF)",
+      label: "Preprint",
       href: `https://doi.org/${doi}`,
-      note: "Zenodo, version 1.0",
+      note: "Version 1.0 of the paper, with every figure and check",
+      format: "PDF on Zenodo",
    },
    {
-      label: "Research supplement (ZIP)",
+      label: "Research supplement",
       href: `${sourceUrl}/blob/main/docs/project-study/paper/forest-road-supplement.zip`,
       note: "Run configs, experiment report, metric definitions, activation study, the nine seed-comparison frames and the eleven lattice PNGs",
+      format: "ZIP on GitHub",
    },
    {
       label: "Recorded frames and configs",
       href: `${sourceUrl}/tree/main/results`,
       note: "40 PNG frames and the resolved config for each of the three seeds",
+      format: "Folder on GitHub",
    },
    {
-      label: "Frame-by-frame data (JSON)",
+      label: "Frame-by-frame data",
       href: "/research/forest-road-runs.json",
       note: "Schedule values and measurements for all 120 frames, derived from the archived frames with the study's own code",
+      format: "JSON, this site",
    },
    {
       label: "Source code",
       href: sourceUrl,
       note: "Schedule, controls, U-Net hooks and metrics",
+      format: "Repository on GitHub",
    },
 ];
 
@@ -213,20 +242,33 @@ export const openQuestions = [
    },
 ];
 
-export const outcomes = [
+export interface Outcome {
+   id: "returned" | "repetition" | "geometry";
+   verdict: string;
+   status: Verdict;
+   text: string;
+}
+
+export const outcomes: Outcome[] = [
    {
+      id: "returned",
       verdict: "Returned",
+      status: "pass",
       text: "All three seeds passed both return tests. Mean pixel error was 0.0277 and mean fine-detail match was 0.846 against each seed’s first render.",
    },
    {
-      verdict: "Repeated",
-      text: "All three peaks developed repeating texture. The mean spectral bump was 1.80 versus 0.44 for the photo.",
+      id: "repetition",
+      verdict: "Some repetition",
+      status: "miss",
+      text: `All three peaks showed repeating texture, below the threshold. The mean spectral bump was 1.80 against 0.44 for the source photograph, short of the ${BUMP_MIN} the check required.`,
    },
    {
-      verdict: "Failed",
-      text: "The peaks fell short of the geometry threshold, showed little symmetry, and lost motion when I held the settings steady.",
+      id: "geometry",
+      verdict: "No geometry",
+      status: "miss",
+      text: "The peaks showed little symmetry and lost motion when I held the settings steady.",
    },
-] as const;
+];
 
 export const LAST_FRAME = FINAL_FRAME;
 
@@ -270,8 +312,11 @@ export interface Rule {
 
 export type Verdict = "pass" | "miss";
 
+export type CheckKind = "science" | "implementation";
+
 export interface ExperimentCheck {
    check: string;
+   kind: CheckKind;
    verdict: Verdict;
    result: string;
    criterion: string;
@@ -356,19 +401,19 @@ export const knobs: Knob[] = [
       name: "scene_precision",
       inModel: "Weight of the encoded photo",
       role: "Confidence in sensory evidence",
-      atPeak: "0.40, from 0.85",
+      atPeak: peakThenStart("scene", 2),
    },
    {
       name: "prior_precision",
       inModel: "Caption guidance scale",
       role: "Confidence in a high-level expectation",
-      atPeak: "6, from 12",
+      atPeak: peakThenStart("prior", 2),
    },
    {
       name: "gain",
       inModel: "Multiplier on the block output, with soft clipping",
       role: "How strongly a layer responds",
-      atPeak: "2.8, from 1",
+      atPeak: peakThenStart("gain", 2),
    },
    {
       name: "depth",
@@ -380,7 +425,7 @@ export const knobs: Knob[] = [
       name: "recurrence",
       inModel: "Weight of the previous render",
       role: "How much prior activity feeds back",
-      atPeak: "0.12, from 0",
+      atPeak: peakThenStart("recurrence", 3),
    },
 ];
 
@@ -400,7 +445,7 @@ export const rules: Rule[] = [
    },
    {
       index: "03",
-      text: "Dose is a number that schedules the model settings. Four controls varied as it rose and fell over twelve simulated minutes. Depth stayed fixed at the first down block. Denoise strength also rose from 0.45 to 0.82, so the model started from more noise at the four-minute peak.",
+      text: `Dose is a number that schedules the model settings. Four controls varied as it rose and fell over twelve simulated minutes. Depth stayed fixed at the first down block. Denoise strength also rose, from ${denoiseRange.start} at frame 00 to ${denoiseRange.peak} at the four-minute peak, so the model started from more noise there. Dose is already ${startDose} at frame 00, so the first frame carries a little of every change.`,
    },
    {
       index: "04",
@@ -408,49 +453,80 @@ export const rules: Rule[] = [
    },
 ];
 
-export const scoreboardSection = {
-   label: "§4 · Results",
-   title: "Two of six checks passed",
-};
-
 export const scoreboard: ExperimentCheck[] = [
    {
       check: "Early detail",
+      kind: "science",
       verdict: "miss",
       result: "Seed 0 dropped to 0.509 by frame 06.",
       criterion: `Fine-detail match above ${EARLY_DETAIL_MIN} through frame ${frameLabel(EARLY_DETAIL_THROUGH_FRAME)}`,
    },
    {
       check: "Repetition",
+      kind: "science",
       verdict: "miss",
-      result: "Mean peak spectral bump was 1.80. The photo scored 0.44.",
+      result: "Mean peak spectral bump was 1.80. The source photograph scored 0.44.",
       criterion: `Spectral bump above ${BUMP_MIN}`,
    },
    {
       check: "Symmetry",
+      kind: "science",
       verdict: "miss",
       result: "Mean mirror score was 0.101. Mean 60-degree rotation score was −0.024.",
       criterion: "Spatial order under reflection or rotation",
    },
    {
       check: "Peak motion",
+      kind: "science",
       verdict: "miss",
       result: "Frame-to-frame change decayed at all three seeds during the hold.",
       criterion: "Sustained change with patterns that still line up",
    },
    {
       check: "Return",
+      kind: "science",
       verdict: "pass",
       result: "All three seeds passed. Mean RMSE was 0.0277 and mean detail match was 0.846.",
       criterion: `RMSE of ${RETURN_RMSE_MAX} or less and detail match of ${RETURN_DETAIL_MIN} or more`,
    },
    {
       check: "Implementation",
+      kind: "implementation",
       verdict: "pass",
       result: "The configuration and hook checks passed.",
       criterion: "Controls work as specified",
    },
 ];
+
+const scientificChecks = scoreboard.filter((check) => check.kind === "science");
+const scientificPassed = scientificChecks.filter((check) => check.verdict === "pass").length;
+const implementationPassed = scoreboard.some(
+   (check) => check.kind === "implementation" && check.verdict === "pass",
+);
+const countWords = ["Zero", "One", "Two", "Three", "Four", "Five"];
+const scientificTotalWord = (
+   countWords[scientificChecks.length] ?? String(scientificChecks.length)
+).toLowerCase();
+const scientificCount = `${countWords[scientificPassed] ?? scientificPassed} of ${scientificTotalWord}`;
+const implementationClause = implementationPassed
+   ? "plus the implementation check"
+   : "and the implementation check missed";
+
+export const scoreTally = {
+   scientificPassed,
+   scientificTotal: scientificChecks.length,
+   implementationPassed,
+   text: `scientific checks passed, ${implementationClause}`,
+};
+
+export const scoreboardSection = {
+   label: "§4 · Results",
+   title: `${scientificCount} scientific checks passed, ${implementationClause}`,
+   paperQuote: "Of the six deliverable checks, return and implementation integrity passed.",
+   paperSource: "The paper counts it this way",
+   implementationNote:
+      "The implementation check confirms the controls worked as specified. It does not test the question, so it is counted apart from the five scientific checks.",
+};
 
 export const findingSection = {
    label: "§5 · Follow-up tests",
@@ -461,7 +537,11 @@ export const findingSection = {
       "Drifting the starting noise increased movement during a separate peak hold. Only two of three seeds sustained it. The tested full arc with drift missed both return thresholds, ending at 0.1498 pixel error and 0.028 fine-detail match.",
    ],
    stats: [
-      { label: "Peak spectral bump", value: "1.80", comparison: "vs 0.44 for the photo" },
+      {
+         label: "Peak spectral bump",
+         value: "1.80",
+         comparison: "vs 0.44 for the source photograph",
+      },
       {
          label: "Mirror score after lattice injection",
          value: latticeMean,
@@ -491,9 +571,3 @@ export const sideNotes: SideNote[] = [
       text: "Repeat the full arc on other photos and measure the injected lattice after successive blocks to locate where its layout breaks down.",
    },
 ];
-
-export const nextProject = {
-   kicker: "Next · Security research",
-   title: "Allusion",
-   href: "/work/allusion",
-};

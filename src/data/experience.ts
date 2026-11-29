@@ -1,4 +1,4 @@
-import { linkNyc } from "./service";
+import { family, linkNyc, muna } from "./service";
 import type { ChronologyLane, ExperienceEntry, Role, WeeklyLoad } from "./types";
 
 export { family, linkNyc, muna } from "./service";
@@ -80,19 +80,14 @@ export const experience: ExperienceEntry[] = [
    {
       id: "linknyc",
       lane: "linknyc",
-      title: "Security Analyst",
+      title: linkNyc.title,
       org: "NYC DOE Workplace Challenge with LinkNYC",
       period: linkNyc.period,
       start: "2026-03",
       end: "2026-04",
       summary: linkNyc.summary,
-      contributions: [
-         "Ranked threats P0 to P3",
-         "Built a five-layer defense benchmarked against NIST, ISO 27001, IEC 62443 and OWASP IoT",
-         "Wrote incident-response playbooks",
-         "Presented to an industry stakeholder",
-      ],
-      teamScope: "Team project. Every item here was done together.",
+      contributions: linkNyc.points,
+      teamScope: "Student team project. Every item here was done together.",
       isTeamWork: true,
       related: [],
       href: "/about#experience",
@@ -119,10 +114,6 @@ export const experience: ExperienceEntry[] = [
       href: "/research/psychedelic-model",
    },
 ];
-
-export function experienceByLane(lane: string): ExperienceEntry[] {
-   return experience.filter((entry) => entry.lane === lane);
-}
 
 const legacyRoleOrder: { id: string; shortName: string; highlight?: boolean }[] = [
    { id: "merge-box", shortName: "Merge Box", highlight: true },
@@ -159,11 +150,24 @@ export const roles: Role[] = legacyRoleOrder.map(({ id, shortName, highlight }) 
 
 export const HOURS_SCALE_MAX = 15;
 
-export const weeklyHours: WeeklyLoad[] = [
-   { label: "Merge Box live ops", when: "2024–26", hours: 15, tone: "work" },
-   { label: "Family responsibilities", when: "ongoing", hours: 15, tone: "care" },
-   { label: "Perception research", when: "2026–", hours: 10, tone: "work" },
-   { label: "Allusion", when: "2025–26", hours: 10, tone: "work" },
-   { label: "Freelance", when: "2021–26", hours: 6, tone: "work" },
-   { label: "MUNA youth chapter", when: "2022–", hours: 4, tone: "care" },
-];
+const timedWork: WeeklyLoad[] = experience.flatMap((entry) =>
+   entry.hoursPerWeek === undefined
+      ? []
+      : [
+           {
+              label: entry.org,
+              when: entry.period,
+              hours: entry.hoursPerWeek,
+              tone: "work" as const,
+           },
+        ],
+);
+
+const timedCare: WeeklyLoad[] = [family, muna].map((entry) => ({
+   label: entry.title,
+   when: entry.period,
+   hours: entry.hoursPerWeek,
+   tone: "care" as const,
+}));
+
+export const weeklyHours: WeeklyLoad[] = [...timedWork, ...timedCare];

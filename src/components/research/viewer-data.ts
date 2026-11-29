@@ -9,6 +9,7 @@ import {
    RETURN_RMSE_MAX,
    frameImage,
    frameLabel,
+   minuteLabel,
    runs,
 } from "@/data/research/runs";
 import { knobs } from "@/data/research/study";
@@ -17,7 +18,6 @@ import {
    plottedMetrics,
    readField,
    viewerCopy,
-   type ControlKey,
    type MetricKey,
 } from "@/data/research/copy";
 import type { PlotThreshold } from "./QuantPlot.astro";
@@ -34,7 +34,7 @@ export interface ViewerPayload {
    final: number;
    rmseDigits: number;
    widths: [number, number];
-   seeds: { seed: number; images: [string, string][] }[];
+   seeds: { seed: number; minutes: string[]; images: [string, string][] }[];
 }
 
 const SMALL_WIDTH = 256;
@@ -62,6 +62,7 @@ export async function buildViewerPayload(): Promise<ViewerPayload> {
    const seeds = await Promise.all(
       runs.map(async (run) => ({
          seed: run.seed,
+         minutes: run.frames.map(minuteLabel),
          images: await Promise.all(run.frames.map((row) => imagePair(run.seed, row.frame))),
       })),
    );
@@ -118,16 +119,6 @@ export function thresholdsFor(metric: MetricKey): PlotThreshold[] {
    }
 
    return [];
-}
-
-export function rangeOf(key: MetricKey | ControlKey): { min: number; max: number } {
-   const values = runs.flatMap((run) =>
-      run.frames
-         .map((row) => readField(row, key))
-         .filter((value): value is number => value !== undefined),
-   );
-
-   return { min: Math.min(...values), max: Math.max(...values) };
 }
 
 export function knobFor(name: string | undefined) {

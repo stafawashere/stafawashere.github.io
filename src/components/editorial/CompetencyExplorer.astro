@@ -78,6 +78,9 @@ function projectLink(slug: string) {
                                        rel={isInternal ? undefined : "noopener noreferrer"}
                                     >
                                        {project.name}
+                                       {!isInternal && (
+                                          <span class="visually-hidden"> {skillsCopy.newTab}</span>
+                                       )}
                                     </a>
                                     <p class="proof-shows">{proof.shows}</p>
                                     {sourceIsLinkable(proof.project) ? (
@@ -88,10 +91,10 @@ function projectLink(slug: string) {
                                           rel="noopener noreferrer"
                                        >
                                           <span class="visually-hidden">
-                                             {skillsCopy.fileLabel}:{" "}
+                                             {project.name} {skillsCopy.fileLabel}:{" "}
                                           </span>
                                           {proof.file}
-                                          <span class="visually-hidden"> (opens in a new tab)</span>
+                                          <span class="visually-hidden"> {skillsCopy.newTab}</span>
                                        </a>
                                     ) : (
                                        <span class="proof-file">
@@ -113,9 +116,15 @@ function projectLink(slug: string) {
       ))}
    </fieldset>
    {unproven.length > 0 && (
-      <p class="unproven">
-         {skillsCopy.noProof}: {unproven.join(", ")}.
-      </p>
+      <div class="unproven">
+         <p class="unproven-title">{skillsCopy.noProofTitle}</p>
+         <p class="unproven-note">{skillsCopy.noProof}</p>
+         <ul class="unproven-list" role="list">
+            {unproven.map((skill) => (
+               <li>{skill}</li>
+            ))}
+         </ul>
+      </div>
    )}
    <Disclosure summary={skillsCopy.tableSummary}>
       <div class="table-scroll">
@@ -288,14 +297,41 @@ function projectLink(slug: string) {
 
    .proof-file {
       justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       overflow-wrap: anywhere;
       font-family: var(--font-mono);
       font-size: var(--type-data);
    }
 
    .unproven {
+      display: grid;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: var(--hairline) dashed var(--rule-strong);
+   }
+
+   .unproven-title {
+      font-size: var(--type-kicker);
+      font-weight: 500;
+      color: var(--text);
+   }
+
+   .unproven-note {
       font-size: var(--type-secondary);
       color: var(--text-muted);
+   }
+
+   .unproven-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
    }
 
    .table-scroll {

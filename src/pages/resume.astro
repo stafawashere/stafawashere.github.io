@@ -65,10 +65,9 @@ const crumbs = trailFor("/resume");
 
    .resume-lede {
       max-width: 34ch;
-      font-family: var(--font-serif);
-      font-size: var(--type-intro);
-      line-height: var(--lh-intro);
-      color: var(--text);
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
+      color: var(--text-soft);
    }
 
    .resume-actions {
@@ -102,7 +101,8 @@ const crumbs = trailFor("/resume");
       .resume-tools {
          grid-column: 1 / span 3;
          position: sticky;
-         top: 6rem;
+         top: 7.5rem;
+         align-self: start;
       }
 
       .resume-sheet {

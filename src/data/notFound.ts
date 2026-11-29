@@ -1,5 +1,13 @@
 import { profile } from "@/data/profile";
-import { navItems, routeInfo } from "@/data/site";
+import { navItems } from "@/data/site";
+
+const descriptions: Record<string, string> = {
+   "/": "Who I am, a few projects and how to reach me.",
+   "/work": "Every project I have built or taken part in, with code and write-ups.",
+   "/research": "My perception study, its preprint and the data behind it.",
+   "/about": "How I got into this, what I do outside of code, and school.",
+   "/resume": "My resume, with links to the work behind each line, also as a PDF.",
+};
 
 export const notFound = {
    status: "404",
@@ -9,7 +17,7 @@ export const notFound = {
    destinations: navItems.map((item) => ({
       label: item.label,
       href: item.href,
-      description: routeInfo(item.href).description,
+      description: descriptions[item.href] ?? "",
    })),
    contact: `If you expected something here, tell me at ${profile.email}.`,
    email: profile.email,
