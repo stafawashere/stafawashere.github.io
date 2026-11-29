@@ -225,23 +225,21 @@ import { allusion, findings } from "@/data/security";
 
       position: relative;
       padding-top: 112px;
+      padding-bottom: 96px;
       overflow: hidden;
    }
 
    .stage {
       position: relative;
       isolation: isolate;
-      padding: 40px 0;
+      padding: 36px 40px 0;
+      border: 1px solid var(--graphite);
    }
 
    .stage-bg {
       position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
+      inset: 0;
       z-index: -1;
-      width: 100vw;
-      transform: translateX(-50%);
       background: linear-gradient(90deg, var(--graphite) 50%, var(--ceramic) 50%);
    }
 
@@ -279,7 +277,7 @@ import { allusion, findings } from "@/data/security";
 
    .top {
       align-items: end;
-      padding-bottom: 72px;
+      padding-bottom: 56px;
    }
 
    .client-side {
@@ -511,7 +509,8 @@ import { allusion, findings } from "@/data/security";
 
    .wire {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
+      padding-top: 52px;
    }
 
    .wire svg {
@@ -624,7 +623,7 @@ import { allusion, findings } from "@/data/security";
 
    .server {
       display: grid;
-      align-items: center;
+      align-items: start;
       padding: 26px 0 28px 32px;
       border-bottom: 1px solid var(--titanium);
    }
@@ -698,8 +697,8 @@ import { allusion, findings } from "@/data/security";
    }
 
    .foot {
-      align-items: center;
-      padding-top: 22px;
+      align-items: start;
+      padding: 22px 0 28px;
    }
 
    .disclosure {
@@ -711,7 +710,8 @@ import { allusion, findings } from "@/data/security";
    }
 
    .writeup {
-      justify-self: end;
+      justify-self: start;
+      padding-left: 32px;
       font-size: 15px;
       font-weight: 600;
    }
@@ -735,8 +735,13 @@ import { allusion, findings } from "@/data/security";
          padding-top: 88px;
       }
 
+      .security {
+         padding-bottom: 72px;
+      }
+
       .stage {
-         padding-top: 0;
+         padding: 0;
+         border: 0;
       }
 
       .stage-bg,
@@ -799,6 +804,7 @@ import { allusion, findings } from "@/data/security";
          position: relative;
          height: 28px;
          margin-left: 26px;
+         padding-top: 0;
       }
 
       .wire svg {
@@ -850,7 +856,7 @@ import { allusion, findings } from "@/data/security";
       }
 
       .writeup {
-         justify-self: start;
+         padding-left: 0;
       }
    }
 </style>
