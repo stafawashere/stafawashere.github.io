@@ -9,7 +9,7 @@ export const routes: RouteInfo[] = [
       navLabel: "Index",
       title: "Mahfuj Mustafa",
       description:
-         "Mahfuj Mustafa is a New York high school researcher and developer working on game security, real-time APIs and computational experiments on perception.",
+         "Mahfuj Mustafa is a New York high school researcher and developer working on network protocols, game security and computational experiments on perception.",
    },
    {
       path: "/work",
@@ -67,7 +67,7 @@ export const routes: RouteInfo[] = [
       path: "/system",
       title: "Identity system · Mahfuj Mustafa",
       description:
-         "The identity system behind mahfujmustafa.dev: palette and contrast, type, the M icon, materials and motion.",
+         "The colors, type, logo and components behind mahfujmustafa.dev, with measured contrast.",
    },
    {
       path: "/404",
@@ -75,6 +75,22 @@ export const routes: RouteInfo[] = [
       description: "This page does not exist on mahfujmustafa.dev.",
    },
 ];
+
+export const chromeCopy = {
+   skipLink: "Skip to content",
+   primaryNavLabel: "Primary",
+   panelNavLabel: "Site",
+   footerNavLabel: "Footer",
+   resumeLabel: "Resume",
+   contactLabel: "Contact",
+   contactHref: "/#contact",
+   menuFallbackLabel: "Site navigation",
+   menuOpenLabel: "Open navigation",
+   menuCloseLabel: "Close navigation",
+   newTabSuffix: " (opens in a new tab)",
+   copyFailed: "Copy failed, select the text instead",
+   copiedSuffix: "copied to clipboard",
+};
 
 export const navItems = routes
    .filter((route) => route.navLabel !== undefined)

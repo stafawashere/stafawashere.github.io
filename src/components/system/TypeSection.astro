@@ -1,15 +1,10 @@
 ---
 import NameDisplay from "@/components/identity/NameDisplay.astro";
 import SystemSection from "./SystemSection.astro";
-import { typeRoles, typeRules } from "./content";
+import { typeRoles, typeRules, sectionHeads } from "./content";
 ---
 
-<SystemSection
-   id="type"
-   kicker="Typography"
-   title="Nine roles on three families"
-   lede="Sizes are fluid between 320 and 1440px and stop at the proposal's desktop range. The measured column reads the rendered size at the width you are viewing."
->
+<SystemSection id="type" {...sectionHeads.type}>
    <div class="type-name">
       <NameDisplay as="p" />
    </div>

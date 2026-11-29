@@ -3,16 +3,10 @@ import ConnectorEdge from "@/components/materials/ConnectorEdge.astro";
 import Trace from "@/components/materials/Trace.astro";
 import Button from "@/components/primitives/Button.astro";
 import SystemSection from "./SystemSection.astro";
-import { edgeChoice, lightRules, materialSpecs } from "./content";
+import { edgeChoice, lightRules, materialSpecs, sectionHeads } from "./content";
 ---
 
-<SystemSection
-   id="materials"
-   env="engineering"
-   kicker="Materials"
-   title="Constructed, not decorated"
-   lede="Five materials with fixed rules for texture, edges and shadow. Texture is generated, light and never under body copy."
->
+<SystemSection id="materials" env="engineering" {...sectionHeads.materials}>
    <div class="specimens">
       {materialSpecs.map((material) => (
          <figure class="specimen">

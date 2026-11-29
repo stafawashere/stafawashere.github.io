@@ -30,6 +30,11 @@ const projectHref = (slug: string) => {
    return project.caseStudy ?? project.url ?? "/work";
 };
 const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "research";
+const fieldIds = (slug: string) =>
+   disciplinesOf(slug)
+      .map((discipline) => discipline.id)
+      .join(" ");
+const mapTitle = mapCopy.title(rows.length, disciplines.length);
 ---
 
 <section class="systems" data-env="engineering" aria-labelledby="systems-title">
@@ -37,13 +42,13 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       <div class="systems-intro">
          <Kicker>{mapCopy.kicker}</Kicker>
          <h2 class="systems-title" id="systems-title">
-            {mapCopy.title}
+            {mapTitle}
          </h2>
          <p class="systems-summary">{systemsCore.summary}</p>
 
          <div class="readout" aria-live="polite">
             {disciplines.map((discipline) => (
-               <div class="readout-item" data-readout={discipline.id}>
+               <div class="readout-item" id={`field-${discipline.id}`} data-readout={discipline.id}>
                   <p class="readout-name">
                      {discipline.name}
                      <span class="readout-field">{discipline.field}</span>
@@ -60,7 +65,6 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       <div class="matrix-frame">
          <div class="core" aria-hidden="true">
             <p class="core-plate material-graphite">
-               <span class="core-name">{systemsCore.name}</span>
                <span class="core-approach">{systemsCore.approach}</span>
             </p>
             <div class="core-drops">
@@ -89,9 +93,14 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
                   </th>
                   {disciplines.map((discipline) => (
                      <th scope="col" class="matrix-head">
+                        <span class="discipline discipline-static" data-discipline-static>
+                           <span class="discipline-name">{discipline.name}</span>
+                           <span class="discipline-field">{discipline.field}</span>
+                        </span>
                         <button
                            type="button"
                            class="discipline"
+                           hidden
                            aria-pressed="false"
                            data-discipline={discipline.id}
                            data-signal-source={signalId(discipline.id)}
@@ -107,6 +116,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
                {rows.map((project, rowIndex) => (
                   <tr
                      class="matrix-row"
+                     data-fields={fieldIds(project.slug)}
                      data-signal={rowSignals(project.slug)}
                      style={`--row: ${rowIndex};`}
                   >
@@ -138,22 +148,27 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       </div>
 
       <ol class="relations" role="list">
-         {disciplines.map((discipline) => (
+         {disciplines.map((discipline, index) => (
             <li class="relation">
-               <h3 class="relation-name">
-                  {discipline.name}
-                  <span class="relation-field">{discipline.field}</span>
-               </h3>
-               <p class="relation-approach">{discipline.approach}</p>
-               <ul class="relation-projects" role="list">
-                  {discipline.projects.map((slug) => (
-                     <li>
-                        <a class="link" href={projectHref(slug)}>
-                           {projectBySlug(slug).name}
-                        </a>
-                     </li>
-                  ))}
-               </ul>
+               <details class="relation-details" open={index === 0}>
+                  <summary class="relation-summary">
+                     <h3 class="relation-name">
+                        {discipline.name}
+                        <span class="relation-field">{discipline.field}</span>
+                     </h3>
+                     <span class="relation-toggle" aria-hidden="true"></span>
+                  </summary>
+                  <p class="relation-approach">{discipline.approach}</p>
+                  <ul class="relation-projects" role="list">
+                     {discipline.projects.map((slug) => (
+                        <li>
+                           <a class="link" href={projectHref(slug)}>
+                              {projectBySlug(slug).name}
+                           </a>
+                        </li>
+                     ))}
+                  </ul>
+               </details>
             </li>
          ))}
       </ol>
@@ -163,8 +178,34 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
 <script>
    import { activateSignal, initSignals, releaseSignal } from "@/scripts/signal";
 
+   const fieldParam = "field";
+
+   function requestedField(ids: string[]) {
+      const fromQuery = new URLSearchParams(location.search).get(fieldParam) ?? "";
+      const fromHash = location.hash.replace("#field-", "");
+      const candidates = [fromQuery, fromHash];
+
+      return candidates.find((candidate) => ids.includes(candidate));
+   }
+
+   function writeField(id: string) {
+      const url = new URL(location.href);
+      url.searchParams.set(fieldParam, id);
+      history.replaceState(history.state, "", url);
+   }
+
    function initSystemsMap(root: HTMLElement) {
-      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-discipline]"));
+      const buttons = Array.from(
+         root.querySelectorAll<HTMLButtonElement>("button[data-discipline]"),
+      );
+      const ids = buttons.map((button) => button.dataset.discipline ?? "");
+
+      root.querySelectorAll<HTMLElement>("[data-discipline-static]").forEach((label) => {
+         label.hidden = true;
+      });
+      buttons.forEach((button) => {
+         button.hidden = false;
+      });
 
       const select = (id: string) => {
          root.dataset.selected = id;
@@ -183,27 +224,38 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       };
 
       buttons.forEach((button, index) => {
-         button.addEventListener("click", () => select(button.dataset.discipline ?? ""));
+         button.addEventListener("click", () => {
+            const id = button.dataset.discipline ?? "";
+            select(id);
+            writeField(id);
+         });
          button.addEventListener("keydown", (event) => {
-            const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+            const isNext = event.key === "ArrowRight";
+            const isPrevious = event.key === "ArrowLeft";
 
-            if (step === 0) {
+            if (!isNext && !isPrevious) {
                return;
             }
 
             event.preventDefault();
+            const step = isNext ? 1 : -1;
             const next = buttons[(index + step + buttons.length) % buttons.length];
             next?.focus();
          });
       });
 
-      const first = buttons[0]?.dataset.discipline;
+      const initial = requestedField(ids) ?? ids[0];
 
-      if (first) {
-         select(first);
+      if (initial) {
+         select(initial);
       }
 
       root.dataset.ready = "";
+      requestAnimationFrame(() => {
+         requestAnimationFrame(() => {
+            root.dataset.settled = "";
+         });
+      });
    }
 
    initSignals();
@@ -212,6 +264,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
 
 <style>
    .systems {
+      container: systems / inline-size;
       padding-block: var(--space-6);
    }
 
@@ -257,8 +310,55 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
    }
 
    .relation {
-      padding-block: var(--space-5);
       border-top: 1px solid var(--rule-strong);
+   }
+
+   .relation-details {
+      padding-bottom: var(--space-4);
+   }
+
+   .relation-details:not([open]) {
+      padding-bottom: 0;
+   }
+
+   .relation-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      min-height: 44px;
+      padding-block: var(--space-4);
+      list-style: none;
+      cursor: pointer;
+   }
+
+   .relation-summary::-webkit-details-marker {
+      display: none;
+   }
+
+   .relation-toggle {
+      position: relative;
+      flex: none;
+      width: 14px;
+      height: 14px;
+   }
+
+   .relation-toggle::before,
+   .relation-toggle::after {
+      content: "";
+      position: absolute;
+      inset: 6px 0 auto;
+      height: 1.5px;
+      background: var(--text);
+      transition: transform var(--dur-state) var(--ease-out);
+   }
+
+   .relation-toggle::after {
+      transform: rotate(90deg);
+   }
+
+   [open] > .relation-summary .relation-toggle::after {
+      transform: rotate(0deg);
    }
 
    .relation-name {
@@ -282,7 +382,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
 
    .relation-approach,
    .readout-approach {
-      margin: var(--space-3) 0 0;
+      margin: 0;
       font-family: var(--font-serif);
       font-style: italic;
       font-size: var(--type-intro);
@@ -303,7 +403,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       padding-block: var(--space-2);
    }
 
-   @media (min-width: 720px) {
+   @container systems (min-width: 45rem) {
       .relations {
          display: none;
       }
@@ -415,7 +515,8 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       flex-direction: column;
       align-items: center;
       width: 100%;
-      min-height: 4.75rem;
+      height: 100%;
+      min-height: 6.375rem;
       padding: var(--space-3) var(--space-2) var(--space-4);
       border: 0;
       background: var(--surface-raised);
@@ -423,6 +524,9 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
          inset 1px 1px 0 var(--edge-highlight),
          inset 0 0 0 var(--hairline) var(--rule);
       text-align: center;
+   }
+
+   [data-settled] .discipline {
       transition:
          background-color var(--dur-state) var(--ease-out),
          color var(--dur-state) var(--ease-out);
@@ -437,6 +541,10 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
    .discipline-field {
       font-size: var(--type-data);
       line-height: 1.3;
+   }
+
+   .discipline-static {
+      justify-content: flex-start;
    }
 
    .discipline:hover {
@@ -473,9 +581,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       padding: 0 var(--space-4) 0 0;
       text-align: start;
       font-weight: 400;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.25;
    }
 
    .project-link {
@@ -502,7 +608,14 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       color: var(--text-muted);
    }
 
-   .matrix-row[data-active] .project-link {
+   [data-selected="reverse-engineering"]
+      .matrix-row[data-fields~="reverse-engineering"]
+      .project-link,
+   [data-selected="perception"] .matrix-row[data-fields~="perception"] .project-link,
+   [data-selected="software-systems"] .matrix-row[data-fields~="software-systems"] .project-link,
+   [data-selected="product-engineering"]
+      .matrix-row[data-fields~="product-engineering"]
+      .project-link {
       color: var(--accent);
    }
 
@@ -558,7 +671,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       transition: background var(--dur-state) var(--ease-out);
    }
 
-   @media (min-width: 720px) and (max-width: 1279px) {
+   @container systems (min-width: 45rem) and (max-width: 79.99rem) {
       .systems-intro {
          display: grid;
          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -581,7 +694,7 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
       }
    }
 
-   @media (min-width: 1280px) {
+   @container systems (min-width: 80rem) {
       .matrix-frame {
          --lane: 7.5rem;
       }
@@ -592,9 +705,18 @@ const isResearch = (slug: string) => projectBySlug(slug).capabilities[0] === "re
          align-items: start;
       }
 
+      .systems-grid {
+         align-items: stretch;
+      }
+
       .systems-intro {
-         position: sticky;
-         top: 6rem;
+         display: flex;
+         flex-direction: column;
+      }
+
+      [data-ready] .systems-instruction {
+         margin-top: auto;
+         padding-top: var(--space-5);
       }
    }
 

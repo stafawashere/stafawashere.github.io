@@ -1,4 +1,5 @@
 ---
+import { chromeCopy } from "@/data/site";
 import type { HTMLAttributes } from "astro/types";
 
 interface Props extends HTMLAttributes<"a"> {
@@ -17,5 +18,5 @@ const { href, external = false, class: className, ...rest } = Astro.props;
    {...rest}
 >
    <slot />
-   {external && <span class="visually-hidden"> (opens in a new tab)</span>}
+   {external && <span class="visually-hidden">{chromeCopy.newTabSuffix}</span>}
 </a>

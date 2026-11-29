@@ -1,7 +1,7 @@
 export const markHeights = {
-   header: 36,
-   condensed: 28,
-   footer: 28,
+   header: 40,
+   condensed: 30,
+   footer: 32,
    minimum: 24,
    lockup: 56,
    specimen: 120,

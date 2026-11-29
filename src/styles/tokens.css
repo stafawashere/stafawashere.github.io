@@ -8,7 +8,7 @@
    --amethyst: #6950ad;
    --ion: #c4aeff;
    --plum: #78677e;
-   --blush: #f3e9ec;
+   --blush: #eedfe6;
 
    --porcelain-lift: #fbfafc;
    --alloy-lift: #e0d9ea;
@@ -16,7 +16,7 @@
    --graphite-lift: #332d3e;
    --obsidian-deep: #1a1621;
    --blush-lift: #faf4f6;
-   --blush-deep: #eadde2;
+   --blush-deep: #e8dadf;
    --amethyst-deep: #553d97;
    --ion-deep: #8f78d6;
 
@@ -33,7 +33,7 @@
    --rule-light-strong: #8b7f9c;
    --rule-alloy: #bcb2cb;
    --rule-alloy-strong: #6c5f7f;
-   --rule-blush: #e0d0d7;
+   --rule-blush: #dbc7d0;
    --rule-blush-strong: #866f83;
    --rule-dark: #3b3447;
    --rule-dark-strong: #81769a;
@@ -45,12 +45,14 @@
    --type-signature: clamp(3.5rem, 2.214rem + 6.429vw, 8.5rem);
    --type-headline: clamp(2.25rem, 1.679rem + 2.857vw, 4.75rem);
    --type-statement: clamp(1.75rem, 1.393rem + 1.786vw, 3.5rem);
-   --type-intro: clamp(1.3125rem, 1.152rem + 0.804vw, 2.125rem);
+   --type-intro: clamp(1.5rem, 1.3rem + 0.85vw, 2.125rem);
    --type-project: clamp(1.5rem, 1.321rem + 0.893vw, 2.5rem);
    --type-body: clamp(1.0625rem, 1.045rem + 0.089vw, 1.1875rem);
    --type-secondary: clamp(0.875rem, 0.857rem + 0.089vw, 1rem);
    --type-data: clamp(0.75rem, 0.732rem + 0.089vw, 0.875rem);
-   --type-annotation: clamp(0.6875rem, 0.67rem + 0.089vw, 0.75rem);
+   --type-annotation: clamp(0.75rem, 0.732rem + 0.089vw, 0.8125rem);
+   --type-figure-note: 0.6875rem;
+   --type-lede: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
    --type-kicker: 0.875rem;
 
    --lh-signature: 0.88;
@@ -62,6 +64,7 @@
    --lh-secondary: 1.5;
    --lh-data: 1.45;
    --lh-annotation: 1.4;
+   --lh-lede: 1.5;
 
    --track-signature: -0.045em;
    --track-headline: -0.034em;

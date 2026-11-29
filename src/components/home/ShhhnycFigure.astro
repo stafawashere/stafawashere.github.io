@@ -14,7 +14,7 @@ const rows = [
 ];
 
 const observedWeeks = baseline.windowDays / 7;
-const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)} · n = ${fit.venues}`;
+const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)} · n\u00a0=\u00a0${fit.venues}`;
 ---
 
 <figure class="quiet">
@@ -24,16 +24,18 @@ const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)}
          <div class="share-row" data-row={row.key}>
             <span class="share-name">{row.label}</span>
             <span class="share-bar">
-               {parts.map((part) => (
-                  <span
-                     class="share-part"
-                     data-part={part.key}
-                     style={`flex-grow: ${part[row.key]}`}
-                     data-empty={part[row.key] === 0 ? "" : undefined}
-                  >
-                     {part[row.key] > 0 && `${percent(part[row.key], row.total)}%`}
-                  </span>
-               ))}
+               {parts
+                  .filter((part) => part[row.key] > 0)
+                  .map((part) => (
+                     <span
+                        class="share-part"
+                        data-part={part.key}
+                        style={`flex-grow: ${part[row.key]}`}
+                     >
+                        <span class="share-part-name">{part.name}</span>
+                        <span class="share-part-value">{percent(part[row.key], row.total)}%</span>
+                     </span>
+                  ))}
             </span>
          </div>
       ))}
@@ -87,7 +89,8 @@ const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)}
 
 <style>
    .quiet {
-      margin: var(--space-5) 0 0;
+      container: shares / inline-size;
+      margin: 0;
    }
 
    .quiet-label {
@@ -103,9 +106,8 @@ const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)}
    }
 
    .share-row {
-      grid-template-columns: 7.5rem minmax(0, 1fr);
-      align-items: center;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-1);
    }
 
@@ -117,50 +119,50 @@ const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)}
    .share-bar {
       display: flex;
       gap: 2px;
-      height: 30px;
+      min-height: 32px;
    }
 
    .share-part {
       display: flex;
       align-items: center;
+      gap: var(--space-2);
       flex-basis: 0;
       min-width: 0;
-      padding-inline: var(--space-2);
-      font-family: var(--font-mono);
+      padding: var(--space-1) var(--space-2);
       font-size: var(--type-annotation);
+      line-height: 1.2;
+      color: var(--porcelain);
+      background: var(--graphite);
+   }
+
+   .share-part-name {
+      display: none;
+   }
+
+   .share-part-value {
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      color: var(--surface);
-      background: var(--text-soft);
-   }
-
-   .share-part[data-empty] {
-      flex: 0 0 2px;
-      padding: 0;
-      background: var(--rule-strong);
-   }
-
-   .share-part[data-part="s"],
-   .share-key [data-part="s"]::before {
-      background: var(--text);
    }
 
    .share-part[data-part="t"],
    .share-key [data-part="t"]::before {
-      background: var(--text-soft);
+      color: var(--graphite);
+      background: var(--titanium);
    }
 
    .share-part[data-part="r"],
    .share-key [data-part="r"]::before {
-      background: var(--accent);
+      background: var(--amethyst);
    }
 
    .share-part[data-part="tp"],
    .share-key [data-part="tp"]::before {
-      background: var(--text-muted);
+      color: var(--graphite);
+      background: color-mix(in srgb, var(--graphite) 40%, var(--ceramic));
    }
 
-   .share-part[data-empty][data-part] {
-      background: var(--rule-strong);
+   .share-key [data-part="s"]::before {
+      background: var(--graphite);
    }
 
    .share-key {
@@ -210,13 +212,13 @@ const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)}
    }
 
    .baseline-observed {
-      background: var(--text);
-      color: var(--surface);
+      background: var(--graphite);
+      color: var(--porcelain);
    }
 
    .baseline-prior {
       box-shadow: inset 0 0 0 1px var(--rule-strong);
-      background: repeating-linear-gradient(-45deg, var(--rule) 0 1.5px, transparent 1.5px 6px);
+      background: var(--surface-raised);
       color: var(--text);
    }
 
@@ -231,5 +233,32 @@ const fitLine = `R² ${fit.r2.toFixed(2)} · Spearman ${fit.spearman.toFixed(2)}
       margin-top: var(--space-4);
       font-size: var(--type-data);
       color: var(--text-muted);
+   }
+
+   @container shares (min-width: 30rem) {
+      .share-row {
+         grid-template-columns: 7.5rem minmax(0, 1fr);
+         align-items: center;
+      }
+
+      .share-bar {
+         min-height: 44px;
+      }
+
+      .share-part {
+         flex-direction: column;
+         align-items: flex-start;
+         justify-content: center;
+         gap: 0;
+      }
+
+      .share-part-name {
+         display: block;
+         overflow-wrap: normal;
+      }
+
+      .share-key {
+         display: none;
+      }
    }
 </style>

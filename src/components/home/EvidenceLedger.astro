@@ -119,7 +119,7 @@ import { ledgerCopy } from "@/data/home";
       align-items: center;
       gap: var(--space-2);
       min-height: 44px;
-      margin-top: var(--space-2);
+      margin-top: var(--space-1);
       font-size: var(--type-data);
       font-weight: 500;
       color: var(--accent);
@@ -127,12 +127,15 @@ import { ledgerCopy } from "@/data/home";
    }
 
    .ledger-link span {
-      background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
-      transition: background-size var(--dur-link) var(--ease-out);
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      text-underline-offset: 0.18em;
+      transition: text-decoration-color var(--dur-link) var(--ease-out);
    }
 
    .ledger-link:hover span {
-      background-size: 100% 1px;
+      text-decoration-color: currentColor;
    }
 
    .ledger-link :global(.icon) {
@@ -142,15 +145,6 @@ import { ledgerCopy } from "@/data/home";
 
    .ledger-link:hover :global(.icon) {
       transform: translateX(3px);
-   }
-
-   @media (max-width: 479px) {
-      .ledger-link span {
-         display: -webkit-box;
-         -webkit-line-clamp: 2;
-         -webkit-box-orient: vertical;
-         overflow: hidden;
-      }
    }
 
    @media (min-width: 1024px) {

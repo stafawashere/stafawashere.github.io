@@ -1,11 +1,69 @@
 export const systemPage = {
    title: "Identity system",
    heading: "Lunar / Human",
-   statement: "An engineered identity with a human core.",
-   intro: "This page is the working reference for mahfujmustafa.dev. Every colour, size, material and movement on the site comes from what is documented here, and every component on this page is the live component, not a picture of it.",
+   statement: "The colors, type, logo and components this site is built from.",
+   intro: "This page is the working reference for mahfujmustafa.dev. Every color, size, material and movement on the site comes from what is documented here, and the components shown are the same ones the site uses.",
    description:
       "The Lunar / Human identity system behind mahfujmustafa.dev: palette and measured contrast, environments, type, the glass M mark, materials, graphics, composition and motion.",
    revision: "Revision 2, November 2026",
+};
+
+export const sectionHeads = {
+   palette: {
+      kicker: "Palette",
+      title: "Ten pigments, each with one job.",
+      lede: "Pigments are raw values. Components never read them directly. They read the semantic tokens that each environment binds.",
+   },
+   environments: {
+      kicker: "Environments",
+      title: "Five grounds, each measured for contrast.",
+      lede: "Set data-env on a section and every semantic token rebinds. Each pair below was computed from tokens.css; text pairs clear 4.5:1 and graphic pairs clear 3:1 on all three surfaces.",
+   },
+   type: {
+      kicker: "Typography",
+      title: "Nine text roles on three typefaces.",
+      lede: "Sizes are fluid between 320 and 1440px and stop at the proposal's desktop range. The measured column reads the rendered size at the width you are viewing.",
+   },
+   materials: {
+      kicker: "Materials",
+      title: "Five surfaces with fixed rules.",
+      lede: "Five materials with fixed rules for texture, edges and shadow. Texture is generated, light and never under body copy.",
+   },
+   geometry: {
+      kicker: "Chamfer and seams",
+      title: "One cut corner in three sizes.",
+      lede: "A 45 degree cut, top right by default. A seam is the same cut at section scale: the next material rises with a chamfered step on a grid column, lit along its top edge.",
+   },
+   graphics: {
+      kicker: "Graphics vocabulary",
+      title: "Circuit lines only where they show a connection.",
+      lede: "Every graphic is original SVG. A trace means this connects to that; a via means it ends or changes layer. Nothing is drawn for texture.",
+   },
+   composition: {
+      kicker: "Composition",
+      title: "Six layouts used in place of cards.",
+      lede: "Each section declares one pattern. A grid of equal cards is not one of them.",
+   },
+   motion: {
+      kicker: "Motion",
+      title: "Short motion that answers an action.",
+      lede: "Six durations and one easing family, shared by every component. Press Run to see each duration side by side.",
+   },
+   components: {
+      kicker: "Components",
+      title: "Every component in every state.",
+      lede: "Hover, focus and pressed states are pinned here with data-state so they can be compared without a pointer. Switch the ground to see the same set on Obsidian.",
+   },
+};
+
+export const systemChrome = {
+   indexLabel: "On this page",
+   accentSuffix: (environment: string) => ` text on the ${environment} ground`,
+   benchToggleLabel: "Ground for the component sheet",
+   benchGrounds: [
+      { value: "editorial", label: "On Porcelain" },
+      { value: "research", label: "On Obsidian" },
+   ],
 };
 
 export const sectionIndex = [
@@ -58,24 +116,24 @@ export const pigments = [
       name: "Amethyst",
       token: "--amethyst",
       hex: "#6950AD",
-      role: "The only interaction colour on light grounds.",
+      role: "The only interaction color on light grounds.",
    },
    {
       name: "Ion Lavender",
       token: "--ion",
       hex: "#C4AEFF",
-      role: "The only signal colour on dark grounds.",
+      role: "The only signal color on dark grounds.",
    },
    {
       name: "Smoked Plum",
       token: "--plum",
       hex: "#78677E",
-      role: "Human accent. Graphics only on Blush, 4.38:1.",
+      role: "Human accent. Graphics only on Blush, 4.04:1.",
    },
    {
       name: "Blush",
       token: "--blush",
-      hex: "#F3E9EC",
+      hex: "#EEDFE6",
       role: "Human ground, derived warm from Porcelain.",
    },
 ];
@@ -83,7 +141,7 @@ export const pigments = [
 export const paletteNotes = [
    "Amethyst on Lavender Alloy measures 3.95:1, under the 4.5:1 text minimum, so links in the engineering environment use Amethyst Deep (#553D97, 5.30:1).",
    "Structural rules were raised until they cleared 3:1 on every surface they sit on, so table heads and outlined buttons remain visible as UI boundaries.",
-   "Smoked Plum stays a graphic accent. Text in the human environment uses a plum-leaning ink (#66566B, 5.69:1).",
+   "Smoked Plum stays a graphic accent. Text in the human environment uses a plum-leaning ink (#66566B, 5.25:1).",
 ];
 
 export const environments = [
@@ -114,8 +172,8 @@ export const environments = [
    {
       id: "project",
       name: "Project",
-      ground: "Native colours of the work",
-      use: "Screenshots, game art and frames keep their own colour. The frame around them stays neutral and dark.",
+      ground: "Native colors of the work",
+      use: "Screenshots, game art and frames keep their own color. The frame around them stays neutral and dark.",
    },
 ] as const;
 
@@ -197,7 +255,7 @@ export const typeRules = [
 export const markSection = {
    kicker: "Mark",
    title: "The glass M",
-   lede: "The site's icon is the original M: one circuit trace drawn as the letter, ending in a via at each foot, rendered as soft amethyst glass. It is finished artwork. It is placed and scaled, never redrawn, recoloured or filtered.",
+   lede: "The site's icon is the original M: one circuit trace drawn as the letter, ending in a via at each foot, rendered as soft amethyst glass. It is finished artwork. It is placed and scaled, never redrawn, recolored or filtered.",
    groundsTitle: "Grounds",
    sizesTitle: "Sizes in use",
    faviconTitle: "Favicon set",
@@ -240,7 +298,7 @@ export const markRules = [
    },
    {
       label: "Alignment",
-      value: "Beside the name the mark is centred on the name's lowercase letters rather than its line box, so the trace and the letters share a midline.",
+      value: "Beside the name the mark is centered on the name's lowercase letters rather than its line box, so the trace and the letters share a midline.",
    },
    {
       label: "Below the smallest size",
@@ -280,7 +338,7 @@ export const lightRules = [
    "One virtual light, top left, at 35 degrees.",
    "Raised: 1px highlight on the top and left edges, a short soft shadow down and to the right.",
    "Engraved: the reverse. Shadow inside the top left edge, highlight outside the bottom right.",
-   "Nothing glows. A lit trace is a colour change, not a blur.",
+   "Nothing glows. A lit trace is a color change, not a blur.",
 ];
 
 export const edgeChoice =
@@ -324,7 +382,7 @@ export const compositionPatterns = [
       id: "spread",
       name: "Technical spread",
       className: "comp-spread",
-      rule: "Diagram in the centre six columns, notes in the margins pointing at real parts.",
+      rule: "Diagram in the center six columns, notes in the margins pointing at real parts.",
    },
    {
       id: "collection",
@@ -348,7 +406,7 @@ export const compositionPatterns = [
 
 export const motionTokens = [
    { token: "--dur-press", ms: 120, use: "Button press" },
-   { token: "--dur-link", ms: 160, use: "Link and colour change" },
+   { token: "--dur-link", ms: 160, use: "Link and color change" },
    { token: "--dur-state", ms: 260, use: "Component state" },
    { token: "--dur-signal", ms: 340, use: "Connector signal" },
    { token: "--dur-layout", ms: 380, use: "Layout and reflow" },

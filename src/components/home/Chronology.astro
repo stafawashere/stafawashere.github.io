@@ -44,14 +44,20 @@ const rows = ordered.map((entry) => {
          <div>
             <Kicker>{chronologyCopy.kicker}</Kicker>
             <h2 class="chronology-title" id="chronology-title">
-               {chronologyCopy.title}
+               {chronologyCopy.title(firstYear)}
             </h2>
          </div>
          <p class="chronology-lede">{chronologyCopy.lede}</p>
       </header>
 
-      <div class="axis" aria-hidden="true">
-         <div class="axis-track">
+      <div class="axis">
+         <p class="axis-legend">
+            <span class="scope-marker" aria-hidden="true" />
+            {chronologyCopy.legendSolo}
+            <span class="scope-marker scope-marker-team" aria-hidden="true" />
+            {chronologyCopy.legendTeam}
+         </p>
+         <div class="axis-track" aria-hidden="true">
             {years.map((year) => (
                <span class="axis-year" style={`left: ${percentAt(year * 12)};`}>
                   {year}
@@ -88,9 +94,7 @@ const rows = ordered.map((entry) => {
                </div>
 
                <div class="role-detail">
-                  <p class="role-contributions">
-                     {entry.contributions.map((contribution) => `${contribution}.`).join(" ")}
-                  </p>
+                  <p class="role-contributions">{entry.contributions[0]}.</p>
                   <div class="role-meta">
                      <p class="role-scope">
                         <span
@@ -113,12 +117,48 @@ const rows = ordered.map((entry) => {
             </li>
          ))}
       </ol>
+      <p class="chronology-more">
+         <a class="link" href={chronologyCopy.aboutHref}>
+            {chronologyCopy.aboutAction}
+         </a>
+      </p>
    </div>
 </section>
 
 <style>
    .chronology {
+      container: chronology / inline-size;
       padding-block: var(--space-6);
+   }
+
+   .chronology-more {
+      display: flex;
+      margin: var(--space-4) 0 0;
+      font-size: var(--type-secondary);
+   }
+
+   .chronology-more a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+   }
+
+   .axis-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      margin: 0 0 var(--space-3);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .axis-legend .scope-marker {
+      margin-top: 0;
+   }
+
+   .axis-legend .scope-marker-team {
+      margin-left: var(--space-3);
    }
 
    .chronology-head {
@@ -144,7 +184,7 @@ const rows = ordered.map((entry) => {
       color: var(--text-muted);
    }
 
-   .axis {
+   .axis-track {
       display: none;
    }
 
@@ -210,7 +250,7 @@ const rows = ordered.map((entry) => {
       position: absolute;
       top: 2px;
       bottom: 2px;
-      min-width: 6px;
+      min-width: 16px;
       background: var(--text);
    }
 
@@ -233,7 +273,7 @@ const rows = ordered.map((entry) => {
    }
 
    .role-contributions {
-      max-width: 52ch;
+      max-width: 62ch;
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
       color: var(--text-soft);
@@ -282,13 +322,45 @@ const rows = ordered.map((entry) => {
       margin-top: var(--space-2);
    }
 
-   @media (max-width: 719px) {
+   @container chronology (max-width: 44.99rem) {
+      .role {
+         grid-template-columns: auto minmax(0, 1fr);
+         column-gap: var(--space-4);
+         row-gap: var(--space-2);
+      }
+
+      .role-id {
+         display: contents;
+      }
+
+      .role-period {
+         grid-column: 1;
+         grid-row: 1;
+      }
+
       .role-lane {
+         grid-column: 2;
+         grid-row: 1;
+         align-self: center;
          margin-right: 2.25rem;
+      }
+
+      .role-title,
+      .role-org,
+      .role-detail {
+         grid-column: 1 / -1;
+      }
+
+      .role-title {
+         margin-top: 0;
+      }
+
+      .role-org {
+         margin-top: calc(var(--space-2) * -1) !important;
       }
    }
 
-   @media (min-width: 720px) {
+   @container chronology (min-width: 45rem) {
       .chronology-head {
          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
          align-items: end;
@@ -312,23 +384,35 @@ const rows = ordered.map((entry) => {
       }
    }
 
-   @media (min-width: 1024px) {
+   @container chronology (min-width: 64rem) {
       .role,
-      .axis {
+      .axis,
+      .chronology-head {
          grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 6fr);
          column-gap: calc(var(--grid-gap) * 2);
       }
 
-      .chronology-head {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      .chronology-head > div {
+         grid-column: 1 / 3;
+      }
+
+      .chronology-lede {
+         grid-column: 3;
       }
 
       .axis {
          display: grid;
-         height: 1.5rem;
+         align-items: end;
+      }
+
+      .axis-legend {
+         grid-column: 1;
+         margin: 0;
       }
 
       .axis-track {
+         display: block;
+         height: 1.5rem;
          position: relative;
          grid-column: 2;
          margin-right: 2.25rem;

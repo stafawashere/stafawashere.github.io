@@ -1,89 +1,122 @@
 ---
 import ConnectorEdge from "@/components/materials/ConnectorEdge.astro";
-import Trace from "@/components/materials/Trace.astro";
 import Button from "@/components/primitives/Button.astro";
 import CopyButton from "@/components/primitives/CopyButton.astro";
-import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
-import type { IconName } from "@/components/primitives/icons";
 import { contacts } from "@/data/profile";
 import { contactCopy } from "@/data/home";
 
 const primary = contacts.find((contact) => contact.isPreferred) ?? contacts[0];
-const secondary = contacts.filter((contact) => contact !== primary);
-const connectedPads = [0, 1, 2, 3, 4, 5];
 
 if (!primary) {
    throw new Error("No contact to show");
 }
+
+const [mailbox, domain] = primary.value.split("@");
 ---
 
 <section id="contact" class="contact" aria-labelledby="contact-title">
-   <div class="wrap contact-grid">
+   <div class="wrap contact-grid" data-contact-grid>
+      <svg class="contact-wire" aria-hidden="true" focusable="false" data-contact-wire>
+         <path class="wire-path" d=""></path>
+         <circle class="wire-via" cx="0" cy="0" r="4.5"></circle>
+      </svg>
+
       <div class="invitation">
          <Kicker>{contactCopy.kicker}</Kicker>
          <h2 class="invitation-title" id="contact-title">
-            {contactCopy.title}
+            <span data-contact-title>{contactCopy.title}</span>
          </h2>
          <p class="invitation-lede">{contactCopy.lede}</p>
       </div>
 
-      <div class="assembly">
-         <div class="assembly-bus" aria-hidden="true">
-            <Trace
-               width={96}
-               height={60}
-               from={[0, 30]}
-               to={[96, 30]}
-               lanes={3}
-               pitch={8}
-               active
-               vias="start"
-               class="assembly-trace"
+      <div class="housing">
+         <div class="housing-ground" aria-hidden="true">
+            <div class="housing-plate"></div>
+         </div>
+         <ConnectorEdge pads={3} side="left" class="housing-pads" />
+         <p class="housing-label">{primary.label}</p>
+         <a class="housing-email" href={primary.href} data-contact-email>
+            {mailbox}@<wbr />
+            {domain}
+         </a>
+         <div class="housing-actions">
+            <Button href={primary.href} icon="mail">
+               {contactCopy.writeLabel}
+            </Button>
+            <CopyButton
+               value={primary.value}
+               label={contactCopy.copyLabel}
+               confirmation={contactCopy.copiedLabel}
             />
-         </div>
-
-         <div class="housing material-graphite">
-            <div class="housing-ground" aria-hidden="true">
-               <div class="housing-plate"></div>
-            </div>
-            <ConnectorEdge pads={6} side="left" active={connectedPads} class="housing-pads" />
-            <p class="housing-label">{primary.label}</p>
-            <a class="housing-email" href={primary.href}>
-               {primary.value}
-            </a>
-            <div class="housing-actions">
-               <Button href={primary.href} icon="mail">
-                  {contactCopy.writeLabel}
-               </Button>
-               <CopyButton
-                  value={primary.value}
-                  label={contactCopy.copyLabel}
-                  confirmation={contactCopy.copiedLabel}
-               />
-            </div>
-         </div>
-
-         <div class="ports">
-            <p class="ports-label">{contactCopy.secondaryLabel}</p>
-            <ul class="ports-list" role="list">
-               {secondary.map((contact) => (
-                  <li>
-                     <a class="port" href={contact.href} rel="me noopener" target="_blank">
-                        <span class="port-pad material-titanium" aria-hidden="true" />
-                        <Icon name={contact.glyph as IconName} size={18} class="port-glyph" />
-                        <span class="port-label">{contact.label}</span>
-                        <span class="port-value">{contact.value}</span>
-                        <Icon name="arrow-up-right" size={16} class="port-arrow" />
-                        <span class="visually-hidden"> (opens in a new tab)</span>
-                     </a>
-                  </li>
-               ))}
-            </ul>
          </div>
       </div>
    </div>
 </section>
+
+<script>
+   const grid = document.querySelector<HTMLElement>("[data-contact-grid]");
+   const wire = grid?.querySelector<SVGSVGElement>("[data-contact-wire]");
+   const path = wire?.querySelector<SVGPathElement>(".wire-path");
+   const via = wire?.querySelector<SVGCircleElement>(".wire-via");
+   const title = grid?.querySelector<HTMLElement>("[data-contact-title]");
+   const email = grid?.querySelector<HTMLElement>("[data-contact-email]");
+   const housing = grid?.querySelector<HTMLElement>(".housing");
+
+   function lastLineBox(element: HTMLElement) {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const boxes = Array.from(range.getClientRects());
+
+      return boxes[boxes.length - 1];
+   }
+
+   function routeWire() {
+      const hasParts = grid && wire && path && via && title && email && housing;
+
+      if (!hasParts) {
+         return;
+      }
+
+      const isShown = getComputedStyle(wire).display !== "none";
+
+      if (!isShown) {
+         return;
+      }
+
+      const gridBox = grid.getBoundingClientRect();
+      const titleLine = lastLineBox(title);
+      const emailLine = lastLineBox(email);
+
+      if (!titleLine || !emailLine) {
+         return;
+      }
+
+      const titleSize = parseFloat(getComputedStyle(title).fontSize);
+      const emailSize = parseFloat(getComputedStyle(email).fontSize);
+      const housingLeft = housing.getBoundingClientRect().left - gridBox.left;
+      const startX = titleLine.right - gridBox.left + titleSize * 0.18;
+      const startY = titleLine.bottom - gridBox.top - titleSize * 0.42;
+      const endX = housingLeft - 7;
+      const endY = emailLine.bottom - gridBox.top - emailSize * 0.48;
+      const rise = Math.abs(endY - startY);
+      const bendStart = Math.max(startX + 16, endX - 24 - rise);
+      const bendEnd = Math.min(endX - 8, bendStart + rise);
+      const pinOffset = endY - (housing.getBoundingClientRect().top - gridBox.top);
+
+      path.setAttribute("d", `M ${startX} ${startY} H ${bendStart} L ${bendEnd} ${endY} H ${endX}`);
+      via.setAttribute("cx", String(startX));
+      via.setAttribute("cy", String(startY));
+      housing.style.setProperty("--pin-y", `${pinOffset}px`);
+      grid.toggleAttribute("data-wired", true);
+   }
+
+   if (grid) {
+      const observer = new ResizeObserver(routeWire);
+      observer.observe(grid);
+      document.fonts?.ready.then(routeWire);
+   }
+</script>
 
 <style>
    .contact {
@@ -92,8 +125,32 @@ if (!primary) {
    }
 
    .contact-grid {
+      position: relative;
       display: grid;
       gap: var(--space-7);
+   }
+
+   .contact-wire {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      fill: none;
+   }
+
+   .wire-path {
+      stroke: var(--titanium);
+      stroke-width: 2;
+      stroke-linejoin: round;
+   }
+
+   .wire-via {
+      fill: var(--surface);
+      stroke: var(--rule-strong);
+      stroke-width: 1.5;
    }
 
    .invitation-title {
@@ -114,29 +171,32 @@ if (!primary) {
       color: var(--text-soft);
    }
 
-   .assembly {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-5);
-   }
-
-   .assembly-bus {
-      display: none;
-   }
-
    .housing {
+      --surface: var(--graphite);
+      --surface-raised: var(--graphite-lift);
+      --text: var(--porcelain);
+      --text-soft: var(--paper-soft);
+      --text-muted: var(--paper-muted);
+      --rule: var(--rule-dark);
+      --rule-strong: var(--rule-dark-strong);
+      --accent: var(--ion);
+      --accent-strong: #dccfff;
+      --signal: var(--ion);
+      --focus: var(--ion);
+      --edge-highlight: rgb(255 255 255 / 0.08);
       position: relative;
       isolation: isolate;
       padding: var(--space-6) var(--space-5);
-      background: none;
+      color: var(--text);
+      color-scheme: dark;
    }
 
    .housing-ground {
       position: absolute;
       inset: 0;
       z-index: -1;
-      filter: drop-shadow(1px 1px 0 color-mix(in srgb, var(--edge-shadow) 60%, transparent))
-         drop-shadow(4px 6px 8px var(--edge-shadow));
+      filter: drop-shadow(1px 1px 0 rgb(33 28 42 / 0.2))
+         drop-shadow(4px 6px 8px rgb(33 28 42 / 0.16));
    }
 
    .housing-plate {
@@ -164,22 +224,23 @@ if (!primary) {
    }
 
    .housing-email {
-      display: inline-block;
-      margin-top: var(--space-2);
-      padding-block: var(--space-1);
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: var(--space-1);
       font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--text);
-      text-decoration: none;
-      overflow-wrap: anywhere;
-      background: linear-gradient(var(--signal), var(--signal)) 0 100% / 0% 2px no-repeat;
-      transition: background-size var(--dur-signal) var(--ease-signal);
+      text-decoration-color: color-mix(in srgb, var(--signal) 0%, transparent);
+      text-underline-offset: 0.2em;
+      overflow-wrap: normal;
    }
 
    .housing-email:hover,
    .housing-email:focus-visible {
-      background-size: 100% 2px;
+      color: var(--text);
+      text-decoration-color: var(--signal);
    }
 
    .housing-actions {
@@ -187,69 +248,6 @@ if (!primary) {
       flex-wrap: wrap;
       gap: var(--space-3);
       margin-top: var(--space-5);
-   }
-
-   .ports-label {
-      margin: 0 0 var(--space-2);
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
-   }
-
-   .ports-list {
-      display: grid;
-      border-top: 1px solid var(--rule);
-   }
-
-   .port {
-      display: grid;
-      grid-template-columns: auto auto 5.5rem minmax(0, 1fr) auto;
-      align-items: center;
-      gap: var(--space-3);
-      min-height: 3.25rem;
-      border-bottom: 1px solid var(--rule);
-      color: var(--text);
-      text-decoration: none;
-      font-size: var(--type-secondary);
-   }
-
-   .port-pad {
-      width: 7px;
-      height: 18px;
-      transition: background var(--dur-state) var(--ease-out);
-   }
-
-   .port:hover .port-pad,
-   .port:focus-visible .port-pad {
-      background: var(--signal);
-      box-shadow: none;
-   }
-
-   .port :global(.port-glyph) {
-      color: var(--text-muted);
-   }
-
-   .port-label {
-      font-weight: 600;
-   }
-
-   .port-value {
-      color: var(--text-muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-   }
-
-   .port:hover .port-value {
-      color: var(--accent);
-   }
-
-   .port :global(.port-arrow) {
-      color: var(--text-muted);
-      transition: transform var(--dur-link) var(--ease-out);
-   }
-
-   .port:hover :global(.port-arrow) {
-      transform: translate(2px, -2px);
    }
 
    @media (min-width: 720px) {
@@ -260,37 +258,20 @@ if (!primary) {
 
    @media (min-width: 1024px) {
       .contact-grid {
-         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-         column-gap: 0;
+         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+         column-gap: calc(var(--grid-gap) * 5);
          align-items: center;
       }
 
-      .assembly {
-         grid-template-columns: 6rem minmax(0, 1fr);
-         column-gap: 0;
-         row-gap: var(--space-5);
-      }
-
-      .assembly-bus {
+      .contact-wire {
          display: block;
-         align-self: center;
       }
 
-      .assembly :global(.assembly-trace) {
-         width: 6rem;
-         height: auto;
-      }
-
-      .housing,
-      .ports {
-         grid-column: 2;
-      }
-
-      .housing :global(.housing-pads) {
+      .contact-grid[data-wired] .housing :global(.housing-pads) {
          display: flex;
          position: absolute;
-         left: -14px;
-         top: 50%;
+         left: -7px;
+         top: var(--pin-y);
          translate: 0 -50%;
       }
    }

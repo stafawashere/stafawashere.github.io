@@ -1,7 +1,7 @@
 ---
 import contrast from "./contrast.json";
 import SystemSection from "./SystemSection.astro";
-import { environments } from "./content";
+import { environments, sectionHeads, systemChrome } from "./content";
 
 const tokenLabels: Record<string, string> = {
    text: "Text",
@@ -30,12 +30,7 @@ const tightestFor = (env: string) => {
 };
 ---
 
-<SystemSection
-   id="environments"
-   kicker="Environments"
-   title="Five grounds, measured"
-   lede="Set data-env on a section and every semantic token rebinds. Each pair below was computed from tokens.css; text pairs clear 4.5:1 and graphic pairs clear 3:1 on all three surfaces."
->
+<SystemSection id="environments" {...sectionHeads.environments}>
    <div class="envs">
       {environments.map((environment) => {
          const rows = rowsFor(environment.id);
@@ -53,6 +48,9 @@ const tightestFor = (env: string) => {
                      <span class="sample-muted">muted</span>
                      <a class="link" href={`#${tableId}`}>
                         accent
+                        <span class="visually-hidden">
+                           {systemChrome.accentSuffix(environment.name)}
+                        </span>
                      </a>
                   </p>
                   <div class="env-surfaces" aria-hidden="true">

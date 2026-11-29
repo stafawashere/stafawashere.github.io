@@ -4,7 +4,7 @@ export const systemsCore = {
    name: "Systems",
    approach: "Understand it, then build",
    summary:
-      "The projects look unrelated until you see the habit behind them: work out what a system actually does before deciding what to change or build.",
+      "Most of my projects start the same way: I find out what a system does before I change it or build on it.",
 };
 
 export const disciplines: Discipline[] = [
@@ -21,7 +21,7 @@ export const disciplines: Discipline[] = [
       name: "Perception",
       field: "Computational research",
       approach:
-         "I turn an idea about how seeing works into controls I can schedule and scores that are allowed to fail.",
+         "I turn ideas about how we see into settings on an image model, and set pass and fail scores before I run it.",
       projects: ["psychedelic-vision-study"],
    },
    {
@@ -37,7 +37,7 @@ export const disciplines: Discipline[] = [
       name: "Product engineering",
       field: "Usability and performance",
       approach:
-         "I build for the person using it, and measure before calling something faster or easier.",
+         "I measure before I call something faster, like an idle loop in my Spotify extensions that cost about 8% of a core.",
       projects: ["distribution-network", "sujood", "spicetify", "trashy-apocalypse", "portfolio"],
    },
 ];

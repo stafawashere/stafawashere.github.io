@@ -11,9 +11,15 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
 
 <section id="top" class="hero">
    <div class="wrap">
-      <div class="stage" data-env="engineering">
+      <div class="stage">
          <div class="stage-plate" aria-hidden="true">
-            <div class="stage-edge material-titanium"></div>
+            <span class="plate-face"></span>
+            <span class="plate-aperture"></span>
+            <svg class="plate-detail" viewBox="0 0 120 72" width="120" height="72">
+               <path d="M 22 10 H 91.86 L 110 28.14 V 62"></path>
+               <circle class="plate-via-start" cx="18" cy="10" r="3.5"></circle>
+               <circle class="plate-via-end" cx="110" cy="66" r="3.5"></circle>
+            </svg>
          </div>
          <Kicker class="stage-kicker">{hero.kicker}</Kicker>
          <div class="stage-name">
@@ -28,8 +34,8 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
             <Image
                src={portrait}
                alt={portraitAlt}
-               widths={[400, 600, 900]}
-               sizes="(max-width: 719px) 92vw, (max-width: 1023px) 46vw, 500px"
+               widths={[400, 600, 720, 900]}
+               sizes="(max-width: 719px) 78vw, (max-width: 1023px) 46vw, 528px"
                loading="eager"
                fetchpriority="high"
                class="portrait"
@@ -38,7 +44,11 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
       </div>
 
       <div class="hero-copy">
-         <p class="hero-headline">{hero.headline}</p>
+         <p class="hero-headline">
+            {hero.headlineLines.map((line) => (
+               <span class="hero-headline-line">{line} </span>
+            ))}
+         </p>
          <div class="hero-detail">
             <p class="hero-supporting">{hero.supporting}</p>
             <div class="hero-actions">
@@ -59,6 +69,9 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
       --hair-room: 4.25rem;
       --plate-chamfer: var(--chamfer-l);
       --plate-bleed: calc(var(--gutter) * -1);
+      --plate-ground: var(--alloy);
+      --plate-edge: var(--rule-alloy);
+      --plate-detail: var(--rule-alloy-strong);
       padding-block: var(--space-5) var(--space-6);
       overflow-x: clip;
    }
@@ -71,35 +84,73 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
          "kicker"
          "name"
          "figure";
-      background: none;
    }
 
    .stage-plate {
-      position: relative;
-      grid-area: figure;
-      align-self: end;
-      height: 80%;
-      margin-right: var(--plate-bleed);
-      background: linear-gradient(
-         138deg,
-         var(--surface-raised) 0%,
-         var(--surface) 36%,
-         var(--surface) 100%
-      );
-      box-shadow: inset 1px 1px 0 var(--edge-highlight);
-      clip-path: polygon(
+      --plate-shape: polygon(
          0 0,
          calc(100% - var(--plate-chamfer)) 0,
          100% var(--plate-chamfer),
          100% 100%,
          0 100%
       );
+      position: relative;
+      grid-area: figure;
+      align-self: end;
+      height: 80%;
+      margin-right: var(--plate-bleed);
+      filter: drop-shadow(1px 1px 0 color-mix(in srgb, var(--graphite) 10%, transparent))
+         drop-shadow(3px 5px 10px color-mix(in srgb, var(--graphite) 9%, transparent));
    }
 
-   .stage-edge {
+   .stage-plate::before,
+   .plate-face {
       position: absolute;
-      inset: auto 0 0 0;
-      height: 4px;
+      clip-path: var(--plate-shape);
+   }
+
+   .stage-plate::before {
+      content: "";
+      inset: 0;
+      background: var(--plate-edge);
+   }
+
+   .plate-face {
+      inset: 1px;
+      background-color: var(--plate-ground);
+      background-image: var(--texture-ceramic);
+      box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.6);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--plate-chamfer) + 0.42px) 0,
+         100% calc(var(--plate-chamfer) - 0.42px),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .plate-detail {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 120px;
+      height: 72px;
+      fill: none;
+   }
+
+   .plate-detail path {
+      stroke: var(--plate-detail);
+      stroke-width: 1.25;
+   }
+
+   .plate-detail circle {
+      fill: var(--alloy);
+      stroke: var(--plate-detail);
+      stroke-width: 1.25;
+   }
+
+   .plate-detail .plate-via-end {
+      fill: var(--plate-detail);
    }
 
    .stage :global(.stage-kicker) {
@@ -121,8 +172,9 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
 
    .hero-meta {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-3);
+      gap: var(--space-2) var(--space-3);
       margin: var(--space-4) 0 0;
       font-size: var(--type-secondary);
       line-height: 1.3;
@@ -141,39 +193,53 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
       position: relative;
       z-index: 1;
       justify-self: end;
-      width: 84%;
+      width: 78%;
       margin: var(--space-5) var(--plate-bleed) 0 0;
-      clip-path: inset(-50% 0 4px -50%);
+      clip-path: inset(-50% 1px 1px -50%);
+   }
+
+   .stage-figure::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: auto -4% 0 8%;
+      height: 34%;
+      background: radial-gradient(
+         ellipse 60% 70% at 58% 100%,
+         rgb(41 36 50 / 0.26),
+         rgb(41 36 50 / 0.1) 55%,
+         transparent 80%
+      );
+      transform: translate(12px, 6px);
+      filter: blur(10px);
    }
 
    .portrait {
       width: 100%;
-      filter: drop-shadow(12px 12px 16px var(--edge-shadow))
-         drop-shadow(2px 2px 2px color-mix(in srgb, var(--edge-shadow) 70%, transparent));
    }
 
    .hero-copy {
       display: grid;
       gap: var(--space-5);
-      margin-top: var(--space-6);
+      margin-top: var(--space-5);
    }
 
    .hero-headline {
       margin: 0;
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: var(--type-statement);
-      line-height: var(--lh-statement);
-      letter-spacing: var(--track-statement);
+      font-size: clamp(2rem, 1rem + 2.6vw, 3.25rem);
+      line-height: 1.04;
+      letter-spacing: -0.012em;
       color: var(--text);
       text-wrap: balance;
    }
 
    .hero-supporting {
       margin: 0;
-      max-width: 46ch;
-      font-size: var(--type-body);
-      line-height: var(--lh-body);
+      max-width: 40ch;
+      font-size: var(--type-lede);
+      line-height: var(--lh-lede);
       color: var(--text-soft);
    }
 
@@ -206,6 +272,25 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
          inset: var(--hair-room) 0 0 0;
          height: auto;
          margin: 0;
+         --plate-ground: var(--porcelain-lift);
+         --plate-edge: var(--rule-light);
+      }
+
+      .plate-aperture {
+         position: absolute;
+         top: 1px;
+         right: 1px;
+         bottom: 1px;
+         width: calc(45% - var(--grid-gap));
+         background: var(--alloy);
+         box-shadow: inset 1px 0 0 var(--rule-alloy);
+         clip-path: polygon(
+            0 0,
+            calc(100% - var(--plate-chamfer)) 0,
+            100% var(--plate-chamfer),
+            100% 100%,
+            0 100%
+         );
       }
 
       .stage :global(.stage-kicker) {
@@ -242,7 +327,14 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
 
       .hero-headline {
          padding-left: var(--space-6);
-         max-width: 15ch;
+      }
+
+      .hero-headline-line {
+         display: block;
+      }
+
+      .hero-detail {
+         padding-top: 0.35rem;
       }
    }
 
@@ -253,20 +345,16 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
          column-gap: calc(var(--grid-gap) * 2);
       }
 
+      .plate-aperture {
+         width: calc(42% - var(--grid-gap));
+      }
+
       .stage :global(.hero-name) {
          font-size: clamp(3.5rem, 1.5rem + 9vw, 11rem);
       }
 
       .stage-figure {
          width: min(100%, 33rem);
-      }
-
-      .hero-copy {
-         margin-top: var(--space-6);
-      }
-
-      .hero-detail {
-         padding-top: var(--space-2);
       }
    }
 </style>

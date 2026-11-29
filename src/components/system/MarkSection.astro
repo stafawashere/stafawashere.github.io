@@ -154,6 +154,7 @@ const previewSize = (size: number) => Math.min(size, largestPreview);
 
    .details {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-7);
    }
 
@@ -227,6 +228,10 @@ const previewSize = (size: number) => Math.min(size, largestPreview);
       border-bottom: var(--hairline) solid var(--rule);
       max-width: 100%;
       overflow-x: clip;
+   }
+
+   .lockups :global(.wordmark-name) {
+      white-space: normal;
    }
 
    .favicons {

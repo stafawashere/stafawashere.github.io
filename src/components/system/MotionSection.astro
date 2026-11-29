@@ -12,7 +12,7 @@ import ViewToggle from "@/components/primitives/ViewToggle.astro";
 import { contacts } from "@/data/profile";
 import contrast from "./contrast.json";
 import SystemSection from "./SystemSection.astro";
-import { easingTokens, motionRules, motionTokens } from "./content";
+import { easingTokens, motionRules, motionTokens, sectionHeads } from "./content";
 
 const email = contacts.find((contact) => contact.glyph === "mail");
 const editorialText = contrast.filter(
@@ -39,15 +39,10 @@ const curvePath = (value: string) => {
 };
 ---
 
-<SystemSection
-   id="motion"
-   kicker="Motion"
-   title="Responsive, not animated"
-   lede="Six durations and one easing family, shared by every component. Press Run to see each duration side by side."
->
+<SystemSection id="motion" {...sectionHeads.motion}>
    <div class="tokens" data-motion-tokens>
       <div class="tokens-head">
-         <Button variant="line" icon="play" data-motion-run>
+         <Button variant="line" icon="play" data-motion-run data-needs-script hidden>
             Run
          </Button>
       </div>
@@ -182,7 +177,7 @@ const curvePath = (value: string) => {
                   size="headline"
                />
             )}
-            <Button variant="line" icon="arrow-right" data-number-next>
+            <Button variant="line" icon="arrow-right" data-number-next data-needs-script hidden>
                Next environment
             </Button>
             <script
@@ -223,7 +218,13 @@ const curvePath = (value: string) => {
       <li class="micro-item">
          <p class="micro-name">Signals</p>
          <div class="micro-demo signal-mini">
-            <button class="signal-pad" type="button" data-signal-source="mini">
+            <button
+               class="signal-pad"
+               type="button"
+               data-signal-source="mini"
+               data-needs-script
+               hidden
+            >
                Hover me
             </button>
             <Trace

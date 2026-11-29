@@ -53,7 +53,7 @@ const boards = [
    </div>
 
    <div class="live-row">
-      <figure class="board board-live">
+      <figure class="board board-live" data-needs-script hidden>
          <figcaption class="board-state">Try it: hover, focus or press the source</figcaption>
          <div class="board-route">
             <button
@@ -86,8 +86,15 @@ const boards = [
          </div>
       </figure>
       <div class="usage">
-         <p class="usage-title">Wiring it</p>
-         <pre class="usage-code"><code>{usageCode}</code></pre>
+         <p class="usage-title" id="usage-title">
+            Wiring it
+         </p>
+         <pre
+            class="usage-code"
+            tabindex="0"
+            role="region"
+            aria-labelledby="usage-title"
+         ><code>{usageCode}</code></pre>
          <p class="usage-note">
             Any element can be a source or a destination. The script sets data-signal-active on
             sources and data-active on every element whose data-signal lists the id. Selection
@@ -98,6 +105,10 @@ const boards = [
 </SystemSection>
 
 <script>
+   document.querySelectorAll<HTMLElement>("[data-needs-script]").forEach((element) => {
+      element.hidden = false;
+   });
+
    document.querySelectorAll<HTMLButtonElement>("[data-pad-toggle]").forEach((pad) => {
       pad.addEventListener("click", () => {
          const isPressed = pad.getAttribute("aria-pressed") === "true";
