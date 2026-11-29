@@ -74,6 +74,13 @@ const indexOf = (step: MethodStep, position: number) =>
       overflow-wrap: break-word;
    }
 
+   @container (max-width: 30rem) {
+      .method-step {
+         grid-template-columns: 1.75rem minmax(0, 1fr);
+         gap: var(--space-3);
+      }
+   }
+
    @container (min-width: 36rem) {
       .method[data-variant="titled"] .method-body {
          grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);

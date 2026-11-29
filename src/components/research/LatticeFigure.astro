@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { latticeImage, latticeProbe } from "@/data/research/runs";
 import { formatValue, metricLabel, viewerCopy } from "@/data/research/copy";
 import { domainOf, fraction } from "./plot";
+import WideOpenDetails from "./WideOpenDetails.astro";
 
 interface Props {
    axisLabel: string;
@@ -10,9 +11,10 @@ interface Props {
    meanLabel: string;
    controlsLabel: string;
    injectedLabel: string;
+   tilesLabel: string;
 }
 
-const { axisLabel, inLabel, meanLabel, controlsLabel, injectedLabel } = Astro.props;
+const { axisLabel, inLabel, meanLabel, controlsLabel, injectedLabel, tilesLabel } = Astro.props;
 
 const mirror = metricLabel("mirror");
 const injected = latticeProbe.images.filter((entry) => entry.kind === "injected");
@@ -72,27 +74,29 @@ const format = (value: number) => formatValue(value, mirror.digits);
       <p class="lattice-axis-label">{axisLabel}</p>
    </div>
 
-   <ol class="lattice-tiles" role="list">
-      {injected.map((entry) => (
-         <li class="lattice-tile">
-            <div class="lattice-image">
-               <Image
-                  src={latticeImage(entry.name)}
-                  alt={`${viewerCopy.seed} ${entry.seed} ${injectedLabel.toLowerCase()} output, ${mirror.label.toLowerCase()} ${format(entry.mirror)}`}
-                  widths={[160, 320]}
-                  sizes="(min-width: 1024px) 160px, 25vw"
-                  loading="lazy"
-               />
-            </div>
-            <p class="lattice-caption">
-               <span>
-                  {viewerCopy.seed} {entry.seed}
-               </span>
-               <span class="mono">{format(entry.mirror)}</span>
-            </p>
-         </li>
-      ))}
-   </ol>
+   <WideOpenDetails summary={tilesLabel}>
+      <ol class="lattice-tiles" role="list">
+         {injected.map((entry) => (
+            <li class="lattice-tile">
+               <div class="lattice-image">
+                  <Image
+                     src={latticeImage(entry.name)}
+                     alt={`${viewerCopy.seed} ${entry.seed} ${injectedLabel.toLowerCase()} output, ${mirror.label.toLowerCase()} ${format(entry.mirror)}`}
+                     widths={[160, 320]}
+                     sizes="(min-width: 1024px) 160px, 25vw"
+                     loading="lazy"
+                  />
+               </div>
+               <p class="lattice-caption">
+                  <span>
+                     {viewerCopy.seed} {entry.seed}
+                  </span>
+                  <span class="mono">{format(entry.mirror)}</span>
+               </p>
+            </li>
+         ))}
+      </ol>
+   </WideOpenDetails>
 
    <div class="visually-hidden">
       <table>
@@ -237,6 +241,7 @@ const format = (value: number) => formatValue(value, mirror.digits);
 
    .lattice-tile {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-2);
       min-width: 0;
    }
@@ -257,11 +262,14 @@ const format = (value: number) => formatValue(value, mirror.digits);
    }
 
    .lattice-caption {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--space-2);
+      display: grid;
+      min-width: 0;
       font-size: var(--type-data);
       color: var(--text-soft);
+   }
+
+   .lattice-caption span {
+      white-space: nowrap;
    }
 
    .lattice-caption .mono {

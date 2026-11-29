@@ -265,6 +265,19 @@ const isPeers = mode === "peers";
       outline-offset: -2px;
    }
 
+   @media (forced-colors: active) {
+      .comparison-preset[aria-pressed="true"] {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
+
+      .comparison-peer[data-active] .comparison-frame {
+         outline: 3px solid Highlight;
+         outline-offset: 2px;
+      }
+   }
+
    .comparison-peers {
       display: grid;
       grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);

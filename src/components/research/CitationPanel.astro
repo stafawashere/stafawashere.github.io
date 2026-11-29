@@ -151,7 +151,7 @@ const bibtex = [
 
    .citation-meta {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
       gap: var(--space-4) var(--space-5);
       margin: 0;
    }
@@ -189,5 +189,12 @@ const bibtex = [
 
    .citation-bibtex code {
       font-size: 1em;
+   }
+
+   @media (max-width: 719px) {
+      .citation-text {
+         padding-left: var(--space-4);
+         font-size: 1.25rem;
+      }
    }
 </style>

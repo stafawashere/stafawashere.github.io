@@ -265,6 +265,14 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
       color: var(--surface);
    }
 
+   @media (forced-colors: active) {
+      .scrubber-jump[aria-pressed="true"] {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
+   }
+
    .scrubber-jump-index {
       font-size: var(--type-data);
       opacity: 0.75;

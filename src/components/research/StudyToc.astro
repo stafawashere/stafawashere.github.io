@@ -135,6 +135,13 @@ const { items, label, class: className } = Astro.props;
       background: var(--accent);
    }
 
+   @media (forced-colors: active) {
+      .toc-link[aria-current]::before {
+         forced-color-adjust: none;
+         background: Highlight;
+      }
+   }
+
    .toc-index {
       min-width: 2ch;
       font-size: var(--type-data);
@@ -154,10 +161,25 @@ const { items, label, class: className } = Astro.props;
          overflow-x: auto;
          border-left: 0;
          scrollbar-width: thin;
+         mask-image: linear-gradient(
+            to right,
+            transparent,
+            black var(--space-4),
+            black calc(100% - var(--space-4)),
+            transparent
+         );
       }
 
       .toc-list li {
          flex: none;
+      }
+
+      .toc-list li:first-child {
+         padding-left: var(--space-4);
+      }
+
+      .toc-list li:last-child {
+         padding-right: var(--space-4);
       }
 
       .toc-link {
