@@ -1,5 +1,5 @@
 export const ledgerCopy = {
-   kicker: "Selected evidence",
+   kicker: "Selected figures",
    note: "Each figure links to where the claim is described on this site.",
    teamLabel: "Team result",
    ownLabel: "My own work",
@@ -10,7 +10,7 @@ const numberWords: Record<number, string> = { 2: "two", 3: "three", 4: "four", 5
 export const mapCopy = {
    kicker: "The Systems Map",
    title: (projectCount: number, fieldCount: number) =>
-      `${projectCount} projects across ${numberWords[fieldCount] ?? fieldCount} kinds of work.`,
+      `${projectCount} projects across ${numberWords[fieldCount] ?? fieldCount} kinds of work`,
    instruction: "Choose a field to see the work that came out of it.",
    projectsHeading: "Projects",
    researchNote: "Research",
@@ -30,7 +30,7 @@ export const researchCopy = {
 
 export const workCopy = {
    kicker: "Selected work",
-   title: "Four projects, each shown the way it works.",
+   title: "Four projects, each shown the way it works",
    archivePrefix: (count: number) => `${count} more in the archive:`,
    sourceAction: "Source on GitHub",
    figureToggle: "How it works",
@@ -82,7 +82,7 @@ export const chronologyCopy = {
 
 export const personCopy = {
    kicker: "Beyond engineering",
-   title: "Outside of code.",
+   title: "Outside of code",
    lede: "I handle English paperwork for my family and help care for my younger brother and grandmother. I also help run weekly gatherings and events for my youth chapter, MUNA Manhattan Youth.",
    educationLabel: "School",
    action: "More about me, my family and the chapter",
@@ -91,7 +91,7 @@ export const personCopy = {
 
 export const contactCopy = {
    kicker: "Contact",
-   title: "Write to me.",
+   title: "Write to me",
    lede: "Email is the fastest way to reach me, for work, research or anything on this site.",
    copyLabel: "Copy address",
    copiedLabel: "Copied",
