@@ -34,9 +34,11 @@ const {
 <style>
    .name-display {
       margin: 0;
+      margin-inline-start: -0.05em;
       font-family: var(--font-sans);
       font-weight: 600;
       color: var(--text);
+      font-kerning: normal;
       font-feature-settings: "kern", "calt";
       text-wrap: nowrap;
    }
@@ -51,26 +53,22 @@ const {
 
    .name-signature {
       font-size: var(--type-signature);
-      line-height: 0.88;
-      letter-spacing: -0.047em;
+      line-height: var(--lh-signature);
+      letter-spacing: var(--track-signature);
    }
 
    .name-headline {
       font-size: var(--type-headline);
-      line-height: 0.92;
-      letter-spacing: -0.04em;
+      line-height: 0.98;
+      letter-spacing: -0.026em;
    }
 
    .name-stacked > span {
       display: block;
    }
 
-   .name-display {
-      margin-inline-start: -0.053em;
-   }
-
    .name-period {
+      margin-inline-start: 0.03em;
       color: var(--name-period);
-      margin-inline-start: 0.01em;
    }
 </style>

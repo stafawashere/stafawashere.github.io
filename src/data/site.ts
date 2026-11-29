@@ -6,7 +6,7 @@ export const siteUrl = "https://mahfujmustafa.dev";
 export const routes: RouteInfo[] = [
    {
       path: "/",
-      navLabel: "Index",
+      navLabel: "Home",
       title: "Mahfuj Mustafa",
       description:
          "Mahfuj Mustafa is a New York high school researcher and developer working on network protocols, game security and computational experiments on perception.",
@@ -73,7 +73,7 @@ export const routes: RouteInfo[] = [
    },
    {
       path: "/resume",
-      navLabel: "Resume",
+      navLabel: "Résumé",
       title: "Resume · Mahfuj Mustafa",
       description:
          "Resume of Mahfuj Mustafa: experience, research, selected projects, service, education and skills.",
@@ -99,15 +99,39 @@ export const chromeCopy = {
    primaryNavLabel: "Primary",
    panelNavLabel: "Site",
    footerNavLabel: "Footer",
-   resumeLabel: "Resume",
+   homeLinkSuffix: "home",
+   resumeLabel: "Résumé",
+   resumePdfLabel: "Download PDF",
    contactLabel: "Contact",
    contactHref: "/#contact",
+   identitySystemLabel: "Identity system",
    menuFallbackLabel: "Site navigation",
    menuOpenLabel: "Open navigation",
    menuCloseLabel: "Close navigation",
    newTabSuffix: " (opens in a new tab)",
    copyFailed: "Copy failed, select the text instead",
+   copyFailedShort: "Not copied",
    copiedSuffix: "copied to clipboard",
+};
+
+export interface NavDestination {
+   label: string;
+   href: string;
+   section?: string;
+}
+
+export const primaryDestinations: NavDestination[] = [
+   { label: "Home", href: "/", section: "/" },
+   { label: "Work", href: "/work", section: "/work" },
+   { label: "Research", href: "/research", section: "/research" },
+   { label: "About", href: "/about", section: "/about" },
+   { label: chromeCopy.contactLabel, href: chromeCopy.contactHref },
+];
+
+export const resumeDestination: NavDestination = {
+   label: chromeCopy.resumeLabel,
+   href: "/resume",
+   section: "/resume",
 };
 
 export const navItems = routes
