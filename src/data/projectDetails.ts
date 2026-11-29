@@ -58,7 +58,7 @@ export const webappReWorkflow = {
    writes: "Data-changing calls",
    gate: "Wait here for your approval, one call at a time",
    noRequests: "No requests to the site",
-   pacing: "One request at a time, at least 3 s apart. A 429 stops the whole client.",
+   pacing: "One request at a time, at least 3\u00a0s apart. A 429 stops the whole client.",
    terms: "Use it on accounts you own, and read the site's terms first.",
 };
 

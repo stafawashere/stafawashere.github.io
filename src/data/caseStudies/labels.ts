@@ -104,6 +104,7 @@ export const distributionLabels = {
       { id: "decisions", label: "Decisions" },
    ],
    interfaceTitle: "The distributor's dashboard",
+   openingShot: "Recent stock movements on the admin dashboard, seeded sample data",
    regions: "Regions on the screen",
    showAll: "Show all regions",
    transactionInside: "One database transaction",

@@ -1,7 +1,9 @@
+import inspectSessionShot from "@/assets/images/projects/inspect-workflow-session.webp";
+
 export const archivePage = {
    title: "Work",
    kicker: "Engineering archive",
-   heading: "Selected work.",
+   heading: "Selected work",
    lede: "Research, security, systems, products and the tools I built along the way. Each exhibit is made from the project itself: its screenshots, its recorded frames or the order its code runs in.",
    allLabel: "All",
    filterLabel: "Filter by capability",
@@ -65,7 +67,7 @@ export const exhibitLabels = {
       period: "Period",
    },
    spicetify: {
-      caption: "The album-coloured theme the extensions apply, beside what changed in the code.",
+      caption: "The album-colored theme the extensions apply, beside what changed in the code.",
       before: "Before",
       after: "After",
       merged: "one file on a shared core",
@@ -74,11 +76,13 @@ export const exhibitLabels = {
    },
    inspect: {
       caption:
-         "Crops of one screenshot: the list of agent runs and, on wider screens, the transcript it opens.",
+         "Two crops of one screenshot: the header of an open run with its filters and activity bars, and the list of agent runs.",
       runs: "Agent runs",
-      runsAlt:
-         "The sidebar of Inspect Workflow listing agent runs, with how many thoughts and tool calls each one made and how long ago.",
-      transcript: "Transcript",
+      session: {
+         src: inspectSessionShot,
+         alt: "The header of one agent run in Inspect Workflow: two open tabs, filter buttons for thinking, tools, results, answer, prompt and follow-ups, and a bar chart of activity over the run.",
+         label: "Open run",
+      },
    },
    webappRe: {
       caption:
@@ -92,7 +96,7 @@ export const exhibitLabels = {
       productionLabel: "In production",
       fittedLabel: "Fitted",
       baselineLabel: "Complaint baseline",
-      observedLabel: "60 days of 311 complaints within 300 m",
+      observedLabel: "60 days of 311 complaints within 300\u00a0m",
       priorLabel: "Borough prior, worth 4 weeks",
       weeksUnit: "weeks",
       fitLabel: "What didn't work",

@@ -39,7 +39,6 @@ export interface Project {
    url: string;
    caseStudy?: string;
    image?: ProjectImage;
-   concept: string;
 }
 
 export interface LegacyProjectEntry extends Project {
@@ -234,6 +233,7 @@ export interface Annotation {
    label: string;
    shows: string;
    region: { x: number; y: number; width: number; height: number };
+   phoneRegion?: { x: number; y: number; width: number; height: number };
 }
 
 export interface RouteInfo {
