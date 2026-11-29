@@ -1,0 +1,160 @@
+---
+import CopyButton from "@/components/primitives/CopyButton.astro";
+import Disclosure from "@/components/primitives/Disclosure.astro";
+
+export interface CitationAuthor {
+   family: string;
+   given: string;
+   orcid?: string | undefined;
+}
+
+export interface CitationSource {
+   title: string;
+   authors: CitationAuthor[];
+   year: number;
+   datePublished: string;
+   version: string;
+   type: string;
+   publisher: string;
+   doi: string;
+   doiUrl: string;
+   formatted: string;
+}
+
+export interface CitationMeta {
+   label: string;
+   value: string;
+   href?: string | undefined;
+}
+
+interface Props {
+   citation: CitationSource;
+   meta?: CitationMeta[] | undefined;
+   copyLabel?: string | undefined;
+   bibtexLabel?: string | undefined;
+   copyBibtexLabel?: string | undefined;
+   class?: string | undefined;
+}
+
+const {
+   citation,
+   meta = [],
+   copyLabel = "Copy citation",
+   bibtexLabel = "BibTeX",
+   copyBibtexLabel = "Copy BibTeX",
+   class: className,
+} = Astro.props;
+
+const firstAuthor = citation.authors[0];
+const titleWord = citation.title.split(/\s+/).find((word) => word.length > 3) ?? "work";
+const key = `${firstAuthor?.family ?? "anon"}${citation.year}${titleWord}`
+   .toLowerCase()
+   .replace(/[^a-z0-9]/g, "");
+const authorList = citation.authors
+   .map((author) => `${author.family}, ${author.given}`)
+   .join(" and ");
+const bibtex = [
+   `@misc{${key},`,
+   `   author = {${authorList}},`,
+   `   title = {${citation.title}},`,
+   `   year = {${citation.year}},`,
+   `   publisher = {${citation.publisher}},`,
+   `   version = {${citation.version}},`,
+   `   doi = {${citation.doi}},`,
+   `   url = {${citation.doiUrl}},`,
+   `   note = {${citation.type}}`,
+   "}",
+].join("\n");
+---
+
+<div class:list={["citation", className]}>
+   <blockquote class="citation-text">
+      <p>{citation.formatted}</p>
+   </blockquote>
+   <div class="citation-actions">
+      <CopyButton value={citation.formatted} label={copyLabel} />
+      <CopyButton value={bibtex} label={copyBibtexLabel} />
+   </div>
+   {meta.length > 0 && (
+      <dl class="citation-meta">
+         {meta.map((item) => (
+            <div class="citation-meta-row">
+               <dt>{item.label}</dt>
+               <dd>
+                  {item.href ? (
+                     <a class="link" href={item.href}>
+                        {item.value}
+                     </a>
+                  ) : (
+                     item.value
+                  )}
+               </dd>
+            </div>
+         ))}
+      </dl>
+   )}
+   <Disclosure summary={bibtexLabel}>
+      <pre class="citation-bibtex"><code>{bibtex}</code></pre>
+   </Disclosure>
+</div>
+
+<style>
+   .citation {
+      display: grid;
+      gap: var(--space-5);
+      min-width: 0;
+   }
+
+   .citation-text {
+      margin: 0;
+      padding-left: var(--space-5);
+      border-left: 2px solid var(--signal);
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+      overflow-wrap: anywhere;
+   }
+
+   .citation-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+   }
+
+   .citation-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: var(--space-4) var(--space-5);
+      margin: 0;
+   }
+
+   .citation-meta-row {
+      display: grid;
+      gap: var(--space-1);
+      padding-top: var(--space-2);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .citation-meta-row dt {
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .citation-meta-row dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      color: var(--text);
+      overflow-wrap: anywhere;
+   }
+
+   .citation-bibtex {
+      margin: 0;
+      padding: var(--space-4);
+      overflow-x: auto;
+      background: var(--surface-inset);
+      font-size: var(--type-data);
+      line-height: 1.6;
+      color: var(--text);
+   }
+</style>

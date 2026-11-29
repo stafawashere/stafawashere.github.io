@@ -1,0 +1,136 @@
+---
+import { Image } from "astro:assets";
+import type { FigureFrame } from "@/data/research/study";
+import { getFrame } from "@/data/research/runs";
+import FigureAnnotation from "./FigureAnnotation.astro";
+import { formatValue, metricLabel, viewerCopy } from "./copy";
+
+interface Props {
+   frames: FigureFrame[];
+   seed: number;
+   instrumentHref?: string | undefined;
+   linkLabel?: string | undefined;
+}
+
+const { frames, seed, instrumentHref, linkLabel = viewerCopy.frame } = Astro.props;
+const rmse = metricLabel("rmse");
+const detail = metricLabel("detail");
+const markOf = (index: number) => String.fromCharCode(97 + index);
+---
+
+<ol class="triptych" role="list">
+   {frames.map((entry, index) => {
+      const row = getFrame(seed, entry.frame);
+      const href = instrumentHref
+         ? `${instrumentHref}?seed=${seed}&frame=${entry.frame}#instrument`
+         : undefined;
+
+      return (
+         <li class="triptych-item" data-peak={entry.peak ? "" : undefined}>
+            <div class="triptych-image">
+               <Image
+                  src={entry.src}
+                  alt={entry.alt}
+                  widths={[320, 512]}
+                  sizes="(min-width: 1024px) 22vw, (min-width: 720px) 30vw, 100vw"
+                  loading="lazy"
+               />
+            </div>
+            <FigureAnnotation
+               mark={markOf(index)}
+               title={entry.caption}
+               tone={entry.peak ? "signal" : "default"}
+            >
+               <dl class="triptych-values">
+                  <div>
+                     <dt>{rmse.label}</dt>
+                     <dd class="mono">{formatValue(row.rmse, rmse.digits)}</dd>
+                  </div>
+                  <div>
+                     <dt>{detail.label}</dt>
+                     <dd class="mono">{formatValue(row.detail, detail.digits)}</dd>
+                  </div>
+               </dl>
+               {href && (
+                  <a class="link triptych-link" href={href}>
+                     {linkLabel}
+                     <span class="visually-hidden">, {entry.caption}</span>
+                  </a>
+               )}
+            </FigureAnnotation>
+         </li>
+      );
+   })}
+</ol>
+
+<style>
+   .triptych {
+      display: grid;
+      gap: var(--space-6);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .triptych-item {
+      display: grid;
+      gap: var(--space-4);
+      align-content: start;
+      min-width: 0;
+   }
+
+   .triptych-image {
+      position: relative;
+      aspect-ratio: 1;
+      box-shadow:
+         0 0 0 var(--hairline) var(--rule-strong),
+         0 14px 30px -20px var(--edge-shadow);
+   }
+
+   .triptych-image :global(img) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+   }
+
+   .triptych-item[data-peak] .triptych-image {
+      box-shadow:
+         0 0 0 2px var(--signal),
+         0 14px 30px -20px var(--edge-shadow);
+   }
+
+   .triptych-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-5);
+      margin: var(--space-2) 0 0;
+   }
+
+   .triptych-values div {
+      display: grid;
+   }
+
+   .triptych-values dt {
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .triptych-values dd {
+      margin: 0;
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+
+   .triptych-link {
+      justify-self: start;
+      font-size: var(--type-secondary);
+   }
+
+   @media (min-width: 720px) {
+      .triptych {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+         gap: var(--space-4);
+      }
+   }
+</style>

@@ -1,0 +1,513 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Button from "@/components/primitives/Button.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import MethodBlock from "@/components/research/MethodBlock.astro";
+import { landingCopy, studyCopy } from "@/components/research/copy";
+import { RESEARCH_PATH } from "@/data/projects";
+import {
+   citation,
+   figureFrames,
+   interests,
+   materials,
+   methodology,
+   openQuestions,
+   outcomes,
+   researchPage,
+   scoreboard,
+   scoreboardSection,
+   study,
+} from "@/data/research/study";
+import { routeInfo } from "@/data/site";
+
+const route = routeInfo("/research");
+const homeRoute = routeInfo("/");
+const crumbs = [
+   { label: homeRoute.navLabel ?? "", href: homeRoute.path },
+   { label: route.navLabel ?? "" },
+];
+const passed = scoreboard.filter((check) => check.verdict === "pass").length;
+
+const studies = [
+   {
+      href: RESEARCH_PATH,
+      title: citation.title,
+      kind: researchPage.kind,
+      summary: study.question,
+      frames: figureFrames,
+      meta: [
+         { label: studyCopy.published, value: citation.datePublished },
+         { label: landingCopy.doi, value: citation.doi, href: citation.doiUrl },
+         { label: landingCopy.version, value: `${citation.type} ${citation.version}` },
+         { label: landingCopy.license, value: citation.paperLicense.name },
+      ],
+      verdict: `${passed}/${scoreboard.length} ${studyCopy.tallyLabel}`,
+      verdictTitle: scoreboardSection.title,
+   },
+];
+const isExternal = (href: string) => href.startsWith("http");
+---
+
+<BaseLayout title={route.navLabel} description={route.description}>
+   <header class="lab-head" data-env="editorial">
+      <div class="wrap lab-head-grid">
+         <Breadcrumbs items={crumbs} />
+         <div class="lab-title">
+            <Kicker>{landingCopy.kicker}</Kicker>
+            <h1 class="lab-h1">{landingCopy.title}</h1>
+         </div>
+         <p class="lab-lede">{route.description}</p>
+      </div>
+   </header>
+
+   <section class="lab-interests" data-env="editorial" aria-labelledby="interests-title">
+      <div class="wrap lab-split">
+         <h2 class="lab-h2" id="interests-title">
+            {landingCopy.interestsTitle}
+         </h2>
+         <ol class="lab-interest-list" role="list">
+            {interests.map((interest) => (
+               <li>{interest}</li>
+            ))}
+         </ol>
+      </div>
+   </section>
+
+   <section class="lab-studies" data-env="research" aria-labelledby="studies-title">
+      <div class="wrap">
+         <h2 class="lab-h2" id="studies-title">
+            {landingCopy.publicationTitle}
+         </h2>
+         <ol class="lab-study-list" role="list">
+            {studies.map((entry) => (
+               <li class="lab-study">
+                  <div class="lab-study-frames" aria-hidden="true">
+                     {entry.frames.map((frame) => (
+                        <figure class="lab-frame" data-peak={frame.peak ? "" : undefined}>
+                           <Image
+                              src={frame.src}
+                              alt=""
+                              widths={[240, 480]}
+                              sizes="(min-width: 1024px) 18vw, 30vw"
+                              loading="lazy"
+                           />
+                           <figcaption class="mono">{frame.caption}</figcaption>
+                        </figure>
+                     ))}
+                  </div>
+                  <div class="lab-study-text">
+                     <p class="lab-study-kind">{entry.kind}</p>
+                     <h3 class="lab-study-title">
+                        <a href={entry.href}>{entry.title}</a>
+                     </h3>
+                     <p class="lab-study-summary">{entry.summary}</p>
+                     <p class="lab-study-verdict">
+                        <span class="mono">{entry.verdict}</span>
+                        <span class="lab-study-verdicts">
+                           {outcomes.map((outcome) => (
+                              <span data-verdict={outcome.verdict}>{outcome.verdict}</span>
+                           ))}
+                        </span>
+                     </p>
+                     <dl class="lab-study-meta">
+                        {entry.meta.map((item) => (
+                           <div>
+                              <dt>{item.label}</dt>
+                              <dd class="mono">
+                                 {item.href ? (
+                                    <a class="link" href={item.href}>
+                                       {item.value}
+                                    </a>
+                                 ) : (
+                                    item.value
+                                 )}
+                              </dd>
+                           </div>
+                        ))}
+                     </dl>
+                     <div class="lab-study-actions">
+                        <Button href={entry.href} icon="arrow-right">
+                           {landingCopy.readStudy}
+                        </Button>
+                        <Button href={`${entry.href}#instrument`} variant="line">
+                           {landingCopy.explore}
+                        </Button>
+                     </div>
+                  </div>
+               </li>
+            ))}
+         </ol>
+      </div>
+   </section>
+
+   <section class="lab-method" data-env="editorial" aria-labelledby="method-title">
+      <div class="wrap lab-split">
+         <h2 class="lab-h2" id="method-title">
+            {landingCopy.methodTitle}
+         </h2>
+         <MethodBlock steps={methodology} label={landingCopy.methodTitle} />
+      </div>
+   </section>
+
+   <section class="lab-materials" data-env="editorial" aria-labelledby="materials-title">
+      <div class="wrap lab-split">
+         <h2 class="lab-h2" id="materials-title">
+            {landingCopy.materialsTitle}
+         </h2>
+         <ul class="lab-material-list" role="list">
+            {materials.map((item) => (
+               <li>
+                  <a
+                     class="lab-material"
+                     href={item.href}
+                     rel={isExternal(item.href) ? "noopener" : undefined}
+                  >
+                     <span class="lab-material-label">{item.label}</span>
+                     <span class="lab-material-note">{item.note}</span>
+                     <Icon
+                        name={isExternal(item.href) ? "arrow-up-right" : "download"}
+                        size={18}
+                        class="lab-material-icon"
+                     />
+                  </a>
+               </li>
+            ))}
+         </ul>
+      </div>
+   </section>
+
+   <section class="lab-questions" data-env="editorial" aria-labelledby="questions-title">
+      <div class="wrap lab-split">
+         <h2 class="lab-h2" id="questions-title">
+            {landingCopy.questionsTitle}
+         </h2>
+         <ol class="lab-question-list" role="list">
+            {openQuestions.map((item) => (
+               <li>
+                  <p class="lab-question">{item.question}</p>
+                  <p class="lab-question-context">{item.context}</p>
+                  <p class="lab-question-status">
+                     <span>{landingCopy.status}:</span> {item.status}
+                  </p>
+               </li>
+            ))}
+         </ol>
+      </div>
+   </section>
+</BaseLayout>
+
+<style>
+   .lab-head {
+      padding-block: var(--space-6) var(--space-8);
+      background: var(--surface);
+   }
+
+   .lab-head-grid {
+      display: grid;
+      gap: var(--space-6);
+   }
+
+   .lab-title {
+      display: grid;
+      gap: var(--space-4);
+      padding-top: var(--space-6);
+   }
+
+   .lab-h1 {
+      max-width: 16ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-signature);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+   }
+
+   .lab-lede {
+      max-width: 52ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text-soft);
+   }
+
+   .lab-interests,
+   .lab-method,
+   .lab-materials,
+   .lab-questions {
+      padding-block: var(--space-8);
+      background: var(--surface);
+   }
+
+   .lab-split {
+      display: grid;
+      gap: var(--space-5);
+      padding-top: var(--space-5);
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .lab-h2 {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .lab-interest-list {
+      display: grid;
+      gap: var(--space-5);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .lab-interest-list li {
+      max-width: 30ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-statement);
+      line-height: var(--lh-statement);
+      letter-spacing: var(--track-statement);
+      color: var(--text);
+   }
+
+   .lab-studies {
+      padding-block: var(--space-8) var(--space-9);
+      background: var(--surface);
+   }
+
+   .lab-studies .lab-h2 {
+      margin-bottom: var(--space-6);
+   }
+
+   .lab-study-list {
+      display: grid;
+      gap: var(--space-8);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .lab-study {
+      display: grid;
+      gap: var(--space-6);
+   }
+
+   .lab-study-frames {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-2);
+   }
+
+   .lab-frame {
+      display: grid;
+      gap: var(--space-2);
+      margin: 0;
+   }
+
+   .lab-frame :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .lab-frame[data-peak] :global(img) {
+      box-shadow: 0 0 0 2px var(--signal);
+   }
+
+   .lab-frame figcaption {
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .lab-study-text {
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+   }
+
+   .lab-study-kind {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .lab-study-title {
+      max-width: 22ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-headline);
+      font-weight: 400;
+      line-height: 1.02;
+   }
+
+   .lab-study-title a {
+      color: var(--text);
+      text-decoration: none;
+      background-image: linear-gradient(var(--signal), var(--signal));
+      background-position: 0 100%;
+      background-repeat: no-repeat;
+      background-size: 0 1px;
+      transition: background-size var(--dur-link) var(--ease-out);
+   }
+
+   .lab-study-title a:hover {
+      background-size: 100% 1px;
+   }
+
+   .lab-study-summary {
+      max-width: var(--measure);
+      color: var(--text-soft);
+   }
+
+   .lab-study-verdict {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2) var(--space-5);
+      padding-block: var(--space-3);
+      border-block: var(--hairline) solid var(--rule);
+      font-size: var(--type-secondary);
+      color: var(--text);
+   }
+
+   .lab-study-verdicts {
+      display: inline-flex;
+      gap: var(--space-4);
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: 1;
+   }
+
+   .lab-study-verdicts [data-verdict="Failed"] {
+      font-style: italic;
+      color: var(--text-muted);
+   }
+
+   .lab-study-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: var(--space-4);
+      margin: 0;
+   }
+
+   .lab-study-meta div {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .lab-study-meta dt {
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .lab-study-meta dd {
+      margin: 0;
+      font-size: var(--type-data);
+      color: var(--text);
+      overflow-wrap: anywhere;
+   }
+
+   .lab-study-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding-top: var(--space-2);
+   }
+
+   .lab-material-list,
+   .lab-question-list {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .lab-material {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-1) var(--space-4);
+      padding-block: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .lab-material-label {
+      font-weight: 500;
+      transition: color var(--dur-link) var(--ease-out);
+   }
+
+   .lab-material-note {
+      grid-column: 1;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .lab-material :global(.lab-material-icon) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      color: var(--text-muted);
+      transition:
+         color var(--dur-link) var(--ease-out),
+         transform var(--dur-link) var(--ease-out);
+   }
+
+   .lab-material:hover .lab-material-label,
+   .lab-material:hover :global(.lab-material-icon) {
+      color: var(--accent);
+   }
+
+   .lab-material:hover :global(.lab-material-icon) {
+      transform: translate(2px, -2px);
+   }
+
+   .lab-question-list li {
+      display: grid;
+      gap: var(--space-2);
+      padding-block: var(--space-5);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .lab-question {
+      max-width: 34ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .lab-question-context {
+      max-width: var(--measure);
+      color: var(--text-soft);
+   }
+
+   .lab-question-status {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   @media (min-width: 1024px) {
+      .lab-head-grid {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: var(--space-7);
+         align-items: end;
+      }
+
+      .lab-head-grid > :global(.breadcrumbs) {
+         grid-column: 1 / -1;
+      }
+
+      .lab-split {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+         column-gap: var(--space-7);
+      }
+
+      .lab-study {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: var(--space-7);
+         align-items: start;
+      }
+   }
+</style>
