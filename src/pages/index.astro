@@ -1,26 +1,31 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Contact from "@/components/home/Contact.astro";
-import EducationSkills from "@/components/home/EducationSkills.astro";
-import Evidence from "@/components/home/Evidence.astro";
-import Experience from "@/components/home/Experience.astro";
+import Seam from "@/components/materials/Seam.astro";
+import Chronology from "@/components/home/Chronology.astro";
+import ClosingContact from "@/components/home/ClosingContact.astro";
+import EvidenceLedger from "@/components/home/EvidenceLedger.astro";
 import Hero from "@/components/home/Hero.astro";
-import Projects from "@/components/home/Projects.astro";
-import ResearchFeature from "@/components/home/ResearchFeature.astro";
-import Security from "@/components/home/Security.astro";
-import Service from "@/components/home/Service.astro";
+import PersonBehind from "@/components/home/PersonBehind.astro";
+import ResearchExhibit from "@/components/home/ResearchExhibit.astro";
+import SelectedWork from "@/components/home/SelectedWork.astro";
+import SystemsMap from "@/components/home/SystemsMap.astro";
+import { routeInfo } from "@/data/site";
+
+const page = routeInfo("/");
 ---
 
-<BaseLayout>
-   <div>
-      <Hero />
-      <Evidence />
-      <ResearchFeature />
-      <Security />
-      <Projects />
-      <Experience />
-      <Service />
-      <EducationSkills />
-      <Contact />
-   </div>
+<BaseLayout description={page.description} ogType="profile">
+   <Hero />
+   <EvidenceLedger />
+   <Seam from="editorial" to="engineering" at={7} />
+   <SystemsMap />
+   <Seam from="engineering" to="research" at={5} step="m" />
+   <ResearchExhibit />
+   <Seam from="research" to="editorial" at={7} flip />
+   <SelectedWork />
+   <Chronology />
+   <Seam from="editorial" to="human" at={5} step="m" />
+   <PersonBehind />
+   <Seam from="human" to="editorial" at={7} flip step="m" />
+   <ClosingContact />
 </BaseLayout>

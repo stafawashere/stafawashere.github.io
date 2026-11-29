@@ -1,0 +1,777 @@
+---
+import { Image } from "astro:assets";
+import Button from "@/components/primitives/Button.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import { inventoryTransaction } from "@/data/caseStudies/distribution";
+import { lifecycle } from "@/data/caseStudies/disky";
+import { projectBySlug, projectsByTier } from "@/data/projects";
+import { allusion, findings } from "@/data/security";
+import { workCopy } from "./content";
+
+const allusionProject = projectBySlug("allusion");
+const disky = projectBySlug("disky");
+const distribution = projectBySlug("distribution-network");
+const trashy = projectBySlug("trashy-apocalypse");
+const supporting = projectsByTier("supporting");
+const protocolSteps = lifecycle.filter((step) => step.opcode !== null);
+const transactionSteps = inventoryTransaction.steps;
+const firstInside = transactionSteps.findIndex((step) => step.insideTransaction);
+const stepsBefore = transactionSteps.slice(0, firstInside);
+const stepsInside = transactionSteps.slice(firstInside);
+const sourceLink = (slug: string) =>
+   projectBySlug(slug).links.find((link) => link.kind === "source");
+const allusionSource = sourceLink("allusion");
+const trashySource = sourceLink("trashy-apocalypse");
+const isOutbound = (direction: string) => direction === "client-to-gateway";
+---
+
+<section id="projects" class="work" aria-labelledby="work-title">
+   <div class="wrap">
+      <header class="work-head">
+         <Kicker>{workCopy.kicker}</Kicker>
+         <h2 class="work-title" id="work-title">
+            {workCopy.title}
+         </h2>
+      </header>
+
+      <article id="security" class="allusion material-graphite" aria-labelledby="allusion-name">
+         <div class="allusion-text">
+            <p class="exhibit-kind">
+               {allusionProject.kind} · {allusionProject.period}
+            </p>
+            <h3 class="exhibit-name exhibit-name-large" id="allusion-name">
+               {allusionProject.name}
+               <span class="exhibit-period" aria-hidden="true">
+                  .
+               </span>
+            </h3>
+            <p class="allusion-headline">{allusion.headline}</p>
+            <p class="exhibit-summary">{allusionProject.summary}</p>
+            <dl class="exhibit-evidence">
+               {allusionProject.evidence.slice(0, 2).map((item) => (
+                  <div>
+                     <dt>{item.label}</dt>
+                     <dd>{item.value}</dd>
+                  </div>
+               ))}
+            </dl>
+            <div class="exhibit-actions">
+               {allusionProject.caseStudy && (
+                  <Button href={allusionProject.caseStudy} icon="arrow-right">
+                     {workCopy.caseStudyAction}
+                  </Button>
+               )}
+               {allusionSource && (
+                  <Button href={allusionSource.href} variant="quiet" external>
+                     {allusionSource.label}
+                  </Button>
+               )}
+            </div>
+         </div>
+
+         <figure class="trust">
+            <div class="trust-head" aria-hidden="true">
+               <span>{workCopy.allusionDiagram.client}</span>
+               <span class="trust-boundary-label">{workCopy.allusionDiagram.boundary}</span>
+               <span>{workCopy.allusionDiagram.server}</span>
+            </div>
+            <ol class="trust-rows" role="list">
+               {findings.map((finding) => (
+                  <li class="trust-row">
+                     <span class="trust-id">{finding.id}</span>
+                     <span class="trust-client">{finding.title}</span>
+                     <span class="trust-route" aria-hidden="true" />
+                     <span class="trust-server">{finding.after.server}</span>
+                  </li>
+               ))}
+            </ol>
+            <figcaption class="exhibit-caption">{workCopy.allusionDiagram.caption}</figcaption>
+         </figure>
+      </article>
+
+      <div class="pair">
+         <article class="distribution" aria-labelledby="distribution-name">
+            {distribution.image && (
+               <div class="distribution-shot">
+                  <Image
+                     src={distribution.image.src}
+                     alt={distribution.image.alt}
+                     widths={[480, 800, 1200]}
+                     sizes="(max-width: 1023px) 92vw, 760px"
+                     loading="lazy"
+                     class="distribution-image"
+                  />
+               </div>
+            )}
+            <div class="distribution-body">
+               <div>
+                  <p class="exhibit-kind">
+                     {distribution.kind} · {distribution.period}
+                  </p>
+                  <h3 class="exhibit-name" id="distribution-name">
+                     <a href={distribution.caseStudy ?? distribution.url}>{distribution.name}</a>
+                  </h3>
+                  <p class="exhibit-summary">{distribution.summary}</p>
+               </div>
+               <figure class="transaction">
+                  <ol class="transaction-steps" role="list">
+                     {stepsBefore.map((step) => (
+                        <li class="transaction-step">
+                           <span class="step-index">{step.index}</span>
+                           {step.label}
+                        </li>
+                     ))}
+                     <li class="transaction-bracket">
+                        <span class="transaction-label">
+                           {workCopy.distributionDiagram.transactionLabel}
+                        </span>
+                        <ol role="list">
+                           {stepsInside.map((step) => (
+                              <li class="transaction-step">
+                                 <span class="step-index">{step.index}</span>
+                                 {step.label}
+                              </li>
+                           ))}
+                        </ol>
+                     </li>
+                  </ol>
+                  <figcaption class="exhibit-caption">
+                     {workCopy.distributionDiagram.caption}
+                  </figcaption>
+               </figure>
+            </div>
+         </article>
+
+         <article class="disky" data-env="engineering" aria-labelledby="disky-name">
+            <p class="exhibit-kind">
+               {disky.kind} · {disky.period}
+            </p>
+            <h3 class="exhibit-name" id="disky-name">
+               <a href={disky.caseStudy ?? disky.url}>{disky.name}</a>
+            </h3>
+            <p class="exhibit-summary">{disky.summary}</p>
+            <figure class="protocol">
+               <div class="protocol-ends" aria-hidden="true">
+                  <span>{workCopy.diskyDiagram.client}</span>
+                  <span>{workCopy.diskyDiagram.gateway}</span>
+               </div>
+               <ol class="protocol-steps" role="list">
+                  {protocolSteps.map((step) => (
+                     <li
+                        class:list={[
+                           "protocol-step",
+                           isOutbound(step.direction) ? "protocol-out" : "protocol-in",
+                        ]}
+                     >
+                        <span class="protocol-op">
+                           {workCopy.diskyDiagram.opcodePrefix} {step.opcode}
+                        </span>
+                        <span class="protocol-name">{step.name}</span>
+                        <span class="visually-hidden">
+                           {isOutbound(step.direction)
+                              ? `${workCopy.diskyDiagram.client} to ${workCopy.diskyDiagram.gateway}`
+                              : `${workCopy.diskyDiagram.gateway} to ${workCopy.diskyDiagram.client}`}
+                        </span>
+                     </li>
+                  ))}
+               </ol>
+               <figcaption class="exhibit-caption">{workCopy.diskyDiagram.caption}</figcaption>
+            </figure>
+         </article>
+      </div>
+
+      <article class="trashy" data-env="project" aria-labelledby="trashy-name">
+         {trashy.image && (
+            <div class="trashy-art">
+               <Image
+                  src={trashy.image.src}
+                  alt={trashy.image.alt}
+                  widths={[640, 1000, 1400]}
+                  sizes="(max-width: 1023px) 92vw, 860px"
+                  loading="lazy"
+                  class="trashy-image"
+               />
+            </div>
+         )}
+         <div class="trashy-sheet">
+            <p class="exhibit-kind">
+               {trashy.kind} · {trashy.period}
+            </p>
+            <h3 class="exhibit-name" id="trashy-name">
+               {trashy.name}
+            </h3>
+            <p class="exhibit-summary">{trashy.summary}</p>
+            <dl class="sheet">
+               {trashy.team && (
+                  <div>
+                     <dt>{workCopy.sheetLabels.team}</dt>
+                     <dd>{trashy.team}</dd>
+                  </div>
+               )}
+               <div>
+                  <dt>{workCopy.sheetLabels.role}</dt>
+                  <dd>{trashy.role}</dd>
+               </div>
+               <div>
+                  <dt>{workCopy.sheetLabels.stack}</dt>
+                  <dd>{trashy.stack.join(", ")}</dd>
+               </div>
+            </dl>
+            {trashySource && (
+               <Button href={trashySource.href} variant="quiet" external>
+                  {trashySource.label}
+               </Button>
+            )}
+         </div>
+      </article>
+
+      <p class="archive">
+         <span class="archive-prefix">{workCopy.archivePrefix(supporting.length)}</span>
+         <span class="archive-names">{supporting.map((project) => project.name).join(", ")}.</span>
+         <a class="archive-link" href="/work">
+            {workCopy.archiveAction}
+            <Icon name="arrow-right" size={18} />
+         </a>
+      </p>
+   </div>
+</section>
+
+<style>
+   .work {
+      padding-block: var(--space-7);
+   }
+
+   .work-head {
+      margin-bottom: var(--space-6);
+   }
+
+   .work-title {
+      margin: var(--space-3) 0 0;
+      font-size: var(--type-statement);
+      font-weight: 600;
+      line-height: var(--lh-statement);
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+   }
+
+   .exhibit-kind {
+      margin: 0;
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .exhibit-name {
+      margin: var(--space-2) 0 0;
+      font-size: var(--type-project);
+      font-weight: 600;
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+   }
+
+   .exhibit-name a {
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .exhibit-name a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+   }
+
+   .exhibit-name-large {
+      font-size: var(--type-headline);
+      line-height: var(--lh-headline);
+      letter-spacing: var(--track-headline);
+   }
+
+   .exhibit-period {
+      color: var(--name-period);
+   }
+
+   .exhibit-summary {
+      margin: var(--space-3) 0 0;
+      max-width: 52ch;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .exhibit-caption {
+      margin-top: var(--space-3);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .exhibit-evidence {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-6);
+      margin: var(--space-5) 0 0;
+   }
+
+   .exhibit-evidence dt {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .exhibit-evidence dd {
+      margin: var(--space-1) 0 0;
+      font-size: var(--type-project);
+      font-weight: 600;
+      letter-spacing: var(--track-project);
+      font-variant-numeric: tabular-nums;
+   }
+
+   .exhibit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-5);
+      align-items: center;
+      margin-top: var(--space-5);
+   }
+
+   .allusion {
+      display: grid;
+      gap: var(--space-7);
+      padding: var(--space-6) var(--space-5);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--chamfer-l)) 0,
+         100% var(--chamfer-l),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .allusion-headline {
+      margin: var(--space-4) 0 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+      max-width: 26ch;
+   }
+
+   .trust {
+      margin: 0;
+   }
+
+   .trust-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: var(--space-3);
+      padding-bottom: var(--space-3);
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-soft);
+   }
+
+   .trust-head span:last-child {
+      text-align: end;
+   }
+
+   .trust-boundary-label {
+      color: var(--signal);
+      font-weight: 400;
+   }
+
+   .trust-rows {
+      position: relative;
+      display: grid;
+   }
+
+   .trust-rows::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      border-left: 1.5px dashed var(--signal);
+   }
+
+   .trust-row {
+      display: grid;
+      grid-template-columns: 2.75rem minmax(0, 1fr) 3rem minmax(0, 1fr);
+      align-items: center;
+      column-gap: var(--space-2);
+      min-height: 3.5rem;
+      padding-block: var(--space-2);
+      border-top: 1px solid var(--rule);
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+   }
+
+   .trust-id {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+   }
+
+   .trust-client {
+      color: var(--text);
+      font-weight: 500;
+      padding-right: var(--space-3);
+   }
+
+   .trust-route {
+      position: relative;
+      height: 1.5px;
+      background: var(--signal);
+   }
+
+   .trust-route::after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      translate: 0 -50%;
+      border-radius: 50%;
+      background: var(--signal);
+   }
+
+   .trust-server {
+      padding-left: var(--space-3);
+      color: var(--text-soft);
+   }
+
+   .pair {
+      display: grid;
+      gap: var(--space-7);
+      margin-top: var(--space-7);
+   }
+
+   .distribution-shot {
+      overflow: hidden;
+      aspect-ratio: 16 / 7;
+      box-shadow:
+         0 0 0 1px var(--rule),
+         3px 5px 14px -6px var(--edge-shadow);
+   }
+
+   .distribution-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+   }
+
+   .distribution-body {
+      display: grid;
+      gap: var(--space-5);
+      margin-top: var(--space-5);
+   }
+
+   .transaction {
+      margin: 0;
+   }
+
+   .transaction-steps,
+   .transaction-bracket ol {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      padding: 0;
+   }
+
+   .transaction-step {
+      display: flex;
+      gap: var(--space-3);
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+      color: var(--text-soft);
+   }
+
+   .step-index {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+   }
+
+   .transaction-bracket {
+      position: relative;
+      margin-top: var(--space-2);
+      padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+      box-shadow: inset 2px 0 0 var(--signal);
+      background: var(--surface-inset);
+   }
+
+   .transaction-bracket .transaction-step {
+      color: var(--text);
+   }
+
+   .transaction-label {
+      display: block;
+      margin-bottom: var(--space-2);
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--accent);
+   }
+
+   .disky {
+      padding: var(--space-6) var(--space-5);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--chamfer-m)) 0,
+         100% var(--chamfer-m),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .protocol {
+      margin: var(--space-6) 0 0;
+   }
+
+   .protocol-ends {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: var(--space-2);
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .protocol-steps {
+      position: relative;
+      display: grid;
+      padding-block: var(--space-2);
+   }
+
+   .protocol-steps::before,
+   .protocol-steps::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--rule-strong);
+   }
+
+   .protocol-steps::before {
+      left: 1.5rem;
+   }
+
+   .protocol-steps::after {
+      right: 1.5rem;
+   }
+
+   .protocol-step {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0 var(--space-2);
+      margin-inline: 1.5rem;
+      padding: var(--space-2) var(--space-3) var(--space-1);
+      font-size: var(--type-data);
+   }
+
+   .protocol-step::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: var(--signal);
+   }
+
+   .protocol-step::after {
+      content: "";
+      position: absolute;
+      bottom: -3.5px;
+      width: 0;
+      height: 0;
+      border-block: 4px solid transparent;
+   }
+
+   .protocol-out::after {
+      right: 0;
+      border-left: 7px solid var(--signal);
+   }
+
+   .protocol-in::after {
+      left: 0;
+      border-right: 7px solid var(--signal);
+   }
+
+   .protocol-op {
+      flex: none;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      white-space: nowrap;
+   }
+
+   .protocol-name {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      color: var(--text);
+      text-align: center;
+      text-wrap: balance;
+   }
+
+   .trashy {
+      display: grid;
+      margin-top: var(--space-7);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--chamfer-l)) 0,
+         100% var(--chamfer-l),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .trashy-art {
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+   }
+
+   .trashy-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+   }
+
+   .trashy-sheet {
+      padding: var(--space-6) var(--space-5);
+   }
+
+   .sheet {
+      display: grid;
+      margin: var(--space-5) 0 var(--space-3);
+      border-top: 1px solid var(--rule-strong);
+   }
+
+   .sheet div {
+      display: grid;
+      grid-template-columns: 6rem 1fr;
+      gap: var(--space-3);
+      padding-block: var(--space-3);
+      border-bottom: 1px solid var(--rule);
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+   }
+
+   .sheet dt {
+      color: var(--text-muted);
+   }
+
+   .sheet dd {
+      margin: 0;
+      color: var(--text-soft);
+   }
+
+   .archive {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2) var(--space-4);
+      margin: var(--space-7) 0 0;
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--rule-strong);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .archive-prefix {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .archive-names {
+      flex: 1 1 24rem;
+      color: var(--text-muted);
+   }
+
+   .archive-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      font-weight: 600;
+      text-decoration: none;
+   }
+
+   .archive-link :global(.icon) {
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .archive-link:hover :global(.icon) {
+      transform: translateX(3px);
+   }
+
+   @media (max-width: 719px) {
+      .trust-row {
+         grid-template-columns: 2.5rem minmax(0, 1fr);
+         row-gap: var(--space-1);
+      }
+
+      .trust-rows::before,
+      .trust-route,
+      .trust-head {
+         display: none;
+      }
+
+      .trust-server {
+         grid-column: 2;
+         padding-left: 0;
+      }
+
+      .trust-server::before {
+         content: "\2192\00a0";
+         color: var(--signal);
+      }
+   }
+
+   @media (min-width: 720px) {
+      .allusion,
+      .disky,
+      .trashy-sheet {
+         padding: var(--space-7);
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .allusion {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         column-gap: calc(var(--grid-gap) * 3);
+         align-items: start;
+      }
+
+      .pair {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: calc(var(--grid-gap) * 2);
+         align-items: start;
+      }
+
+      .distribution-body {
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+         column-gap: var(--grid-gap);
+      }
+
+      .trashy {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      }
+
+      .trashy-art {
+         position: relative;
+         aspect-ratio: auto;
+      }
+
+      .trashy-image {
+         position: absolute;
+         inset: 0;
+      }
+
+      .trashy-sheet {
+         padding: var(--space-6);
+      }
+   }
+</style>
