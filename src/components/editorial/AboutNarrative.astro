@@ -1,0 +1,193 @@
+---
+import Icon from "@/components/primitives/Icon.astro";
+import type { Narrative } from "@/data/about";
+
+interface Props {
+   narrative: Narrative;
+   leadStyle?: "display" | "intro" | undefined;
+   anchors?: Record<number, string> | undefined;
+}
+
+const { narrative, leadStyle = "intro", anchors = {} } = Astro.props;
+const headingId = `${narrative.id}-title`;
+const hasLinks = narrative.links.length > 0;
+---
+
+<section
+   class:list={["narrative", `narrative-${narrative.env}`]}
+   id={narrative.id}
+   data-env={narrative.env}
+   aria-labelledby={headingId}
+>
+   <div class="wrap narrative-grid">
+      <header class="narrative-head">
+         <p class="narrative-meta">
+            <span class="narrative-index">{narrative.index}</span>
+            {narrative.label}
+         </p>
+         <h2 id={headingId} class="narrative-title">
+            {narrative.title}
+         </h2>
+      </header>
+
+      <div class="narrative-body">
+         <p class:list={["narrative-lead", `narrative-lead-${leadStyle}`]}>{narrative.lead}</p>
+         {narrative.paragraphs.map((paragraph, index) => (
+            <p id={anchors[index]}>{paragraph}</p>
+         ))}
+      </div>
+
+      {hasLinks && (
+         <ul class="narrative-links" role="list">
+            {narrative.links.map((link) => (
+               <li>
+                  <a href={link.href}>
+                     <span class="narrative-link-label">
+                        {link.label}
+                        <Icon name="arrow-right" size={16} class="narrative-link-icon" />
+                     </span>
+                     <span class="narrative-link-note">{link.note}</span>
+                  </a>
+               </li>
+            ))}
+         </ul>
+      )}
+   </div>
+</section>
+
+<style>
+   .narrative {
+      background: var(--surface);
+      color: var(--text);
+   }
+
+   .narrative-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5) var(--grid-gap);
+      padding-block: var(--space-8);
+   }
+
+   .narrative-head {
+      display: grid;
+      gap: var(--space-2);
+   }
+
+   .narrative-meta {
+      display: flex;
+      gap: var(--space-2);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .narrative-index {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      line-height: inherit;
+   }
+
+   .narrative-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: var(--type-section);
+      line-height: var(--lh-section);
+      letter-spacing: -0.01em;
+   }
+
+   .narrative-body {
+      display: grid;
+      gap: 1.1em;
+      max-width: var(--measure);
+      font-size: var(--type-body);
+      line-height: 1.68;
+      color: var(--text-soft);
+   }
+
+   .narrative-lead {
+      color: var(--text);
+      font-family: var(--font-serif);
+      text-wrap: pretty;
+   }
+
+   .narrative-lead-intro {
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+   }
+
+   .narrative-lead-display {
+      margin-bottom: 0.4em;
+      font-style: italic;
+      font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+   }
+
+   .narrative-links {
+      display: grid;
+      align-content: start;
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .narrative-links a {
+      display: grid;
+      gap: var(--space-1);
+      min-height: 44px;
+      padding-block: var(--space-3);
+      border-bottom: var(--hairline) solid var(--rule);
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .narrative-link-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-weight: 500;
+      transition: color var(--dur-link) var(--ease-out);
+   }
+
+   .narrative-links :global(.narrative-link-icon) {
+      color: var(--accent);
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .narrative-link-note {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .narrative-links a:hover .narrative-link-label {
+      color: var(--accent);
+   }
+
+   .narrative-links a:hover :global(.narrative-link-icon) {
+      transform: translateX(3px);
+   }
+
+   @media (min-width: 1024px) {
+      .narrative-grid {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+         row-gap: var(--space-6);
+      }
+
+      .narrative-head {
+         grid-column: 2 / span 8;
+      }
+
+      .narrative-body {
+         grid-column: 2 / span 7;
+      }
+
+      .narrative-links {
+         grid-column: 10 / span 3;
+         grid-row: 2;
+         margin-top: 0.4em;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .narrative-links a:hover :global(.narrative-link-icon) {
+         transform: none;
+      }
+   }
+</style>

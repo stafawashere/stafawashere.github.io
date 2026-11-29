@@ -1,0 +1,151 @@
+---
+import ConnectorEdge from "@/components/materials/ConnectorEdge.astro";
+import Trace from "@/components/materials/Trace.astro";
+import ExhibitSection from "./ExhibitSection.astro";
+import { exhibitMaterials, exhibitSections } from "../content";
+---
+
+<ExhibitSection id="materials" {...exhibitSections.materials}>
+   <div class="specimens">
+      {exhibitMaterials.map((material) => (
+         <figure class="specimen">
+            <div class:list={["stage", `stage-${material.className}`]}>
+               {material.className === "material-porcelain" && (
+                  <div class="material-porcelain depth-raised porcelain-plate" />
+               )}
+               {material.className === "material-alloy" && (
+                  <div class="alloy-sample">
+                     <div class="material-alloy alloy-bar" />
+                     <ConnectorEdge pads={6} />
+                  </div>
+               )}
+               {material.className === "material-graphite" && (
+                  <div class="material-graphite grain graphite-plate">
+                     <Trace
+                        width={200}
+                        height={120}
+                        from={[0, 96]}
+                        to={[200, 30]}
+                        lanes={3}
+                        layer="under"
+                        vias="none"
+                     />
+                  </div>
+               )}
+               {material.className === "material-glass" && (
+                  <div class="glass-sample">
+                     <Trace
+                        width={200}
+                        height={120}
+                        from={[0, 92]}
+                        to={[200, 28]}
+                        lanes={3}
+                        active
+                        vias="both"
+                     />
+                     <span class="material-glass glass-pane" />
+                  </div>
+               )}
+            </div>
+            <figcaption>
+               <span class="specimen-name">{material.name}</span>
+               <code class="t-data">.{material.className}</code>
+               <span class="specimen-rule">{material.rule}</span>
+               <span class="specimen-use">{material.usedOn}</span>
+            </figcaption>
+         </figure>
+      ))}
+   </div>
+</ExhibitSection>
+
+<style>
+   .specimens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6) var(--grid-gap);
+   }
+
+   .specimen {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 5 / 4;
+      overflow: hidden;
+      border-radius: var(--radius-control);
+      background: var(--surface-inset);
+   }
+
+   .porcelain-plate {
+      width: 72%;
+      height: 58%;
+   }
+
+   .alloy-sample {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-3);
+      width: 72%;
+   }
+
+   .alloy-bar {
+      width: 100%;
+      height: 2.75rem;
+   }
+
+   .graphite-plate,
+   .glass-sample {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-items: center;
+      padding: var(--space-4);
+   }
+
+   .glass-sample {
+      background: var(--surface-raised);
+   }
+
+   .glass-pane {
+      position: absolute;
+      top: 30%;
+      bottom: 24%;
+      left: 36%;
+      width: 30%;
+   }
+
+   .specimen figcaption {
+      display: grid;
+      gap: var(--space-1);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .specimen-name {
+      font-weight: 600;
+   }
+
+   .specimen-rule {
+      color: var(--text-soft);
+   }
+
+   .specimen-use {
+      color: var(--text-muted);
+   }
+
+   @media (min-width: 1024px) {
+      .specimens {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .stage {
+         aspect-ratio: 4 / 5;
+      }
+   }
+</style>

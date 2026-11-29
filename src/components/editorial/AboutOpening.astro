@@ -2,39 +2,60 @@
 import { Image } from "astro:assets";
 import portrait from "@/assets/images/portrait.webp";
 import Kicker from "@/components/primitives/Kicker.astro";
-import { opening } from "@/data/about";
+import { appendix, narratives, opening } from "@/data/about";
+
+const chapters = [
+   ...narratives.map((narrative) => ({
+      href: `#${narrative.id}`,
+      index: narrative.index,
+      label: narrative.label,
+      title: narrative.title,
+   })),
+   { href: `#${appendix.id}`, index: appendix.index, label: "Appendix", title: appendix.label },
+];
 ---
 
-<header class="opening">
-   <figure class="opening-portrait">
-      <Image
-         src={portrait}
-         alt={opening.portraitAlt}
-         widths={[360, 540, 760, 900]}
-         sizes="(min-width: 1024px) 40vw, (min-width: 720px) 42vw, 80vw"
-         loading="eager"
-         fetchpriority="high"
-      />
-   </figure>
-   <div class="opening-text">
-      <Kicker>{opening.kicker}</Kicker>
-      <h1 class="opening-headline">{opening.headline}</h1>
+<header class="opening" data-env="human">
+   <div class="wrap opening-grid">
+      <div class="opening-words">
+         <Kicker>{opening.kicker}</Kicker>
+         <h1 class="opening-headline">{opening.headline}</h1>
+      </div>
+
+      <figure class="opening-portrait">
+         <div class="portrait-window">
+            <Image
+               src={portrait}
+               alt={opening.portraitAlt}
+               widths={[420, 640, 900]}
+               sizes="(min-width: 1024px) 38vw, 70vw"
+               loading="eager"
+               fetchpriority="high"
+               class="portrait-image"
+            />
+         </div>
+         <dl class="opening-facts">
+            {opening.facts.map((fact) => (
+               <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+               </div>
+            ))}
+         </dl>
+      </figure>
+
       <p class="opening-standfirst">{opening.standfirst}</p>
-      <dl class="opening-facts">
-         {opening.facts.map((fact) => (
-            <div>
-               <dt>{fact.label}</dt>
-               <dd>{fact.value}</dd>
-            </div>
-         ))}
-      </dl>
+
       <nav class="opening-chapters" aria-label={opening.chaptersLabel}>
          <ol role="list">
-            {opening.chapters.map((chapter) => (
+            {chapters.map((chapter) => (
                <li>
                   <a href={chapter.href}>
-                     <span class="chapter-index">{chapter.index}</span>
-                     <span>{chapter.label}</span>
+                     <span class="chapter-meta">
+                        <span class="chapter-index">{chapter.index}</span>
+                        {chapter.label}
+                     </span>
+                     <span class="chapter-title">{chapter.title}</span>
                   </a>
                </li>
             ))}
@@ -45,76 +66,87 @@ import { opening } from "@/data/about";
 
 <style>
    .opening {
-      --plate-cut: var(--chamfer-l);
+      background: var(--surface);
+      color: var(--text);
+   }
+
+   .opening-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      border-bottom: var(--hairline) solid var(--rule-strong);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+         "words words"
+         "portrait portrait"
+         "standfirst standfirst"
+         "chapters chapters";
+      gap: var(--space-6) var(--grid-gap);
+      padding-block: var(--space-6) var(--space-7);
    }
 
-   .opening-portrait {
-      position: relative;
-      display: flex;
-      justify-content: flex-end;
-      margin: 0;
-      padding-top: var(--space-6);
-      background: var(--surface-inset);
-      clip-path: polygon(
-         0 0,
-         calc(100% - var(--plate-cut)) 0,
-         100% var(--plate-cut),
-         100% 100%,
-         0 100%
-      );
-   }
-
-   .opening-portrait::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0;
-      height: 18%;
-      background: linear-gradient(to top, var(--edge-shadow), transparent);
-      pointer-events: none;
-   }
-
-   .opening-portrait :global(img) {
-      width: min(78%, 380px);
-      margin-inline-end: var(--gutter);
-   }
-
-   .opening-text {
+   .opening-words {
+      grid-area: words;
       display: grid;
-      align-content: center;
-      gap: var(--space-5);
-      padding: var(--space-7) var(--gutter) var(--space-7);
+      gap: var(--space-4);
    }
 
    .opening-headline {
-      max-width: 15ch;
+      max-width: 13ch;
       font-family: var(--font-serif);
       font-style: italic;
       font-weight: 400;
-      font-size: clamp(2.5rem, 1.55rem + 3.7vw, 5.25rem);
-      line-height: 1;
-      letter-spacing: -0.015em;
+      font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);
+      line-height: 0.98;
+      letter-spacing: -0.012em;
+      text-wrap: balance;
    }
 
-   .opening-standfirst {
-      max-width: 40ch;
-      font-family: var(--font-serif);
-      font-size: var(--type-intro);
-      line-height: var(--lh-intro);
-      color: var(--text-soft);
+   .opening-portrait {
+      grid-area: portrait;
+      display: grid;
+      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+      gap: var(--grid-gap);
+      align-items: end;
+      margin: 0;
+   }
+
+   .portrait-window {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: var(--radius-soft);
+      background:
+         radial-gradient(
+            120% 80% at 30% 18%,
+            color-mix(in srgb, var(--surface-raised) 80%, transparent),
+            transparent 62%
+         ),
+         var(--surface-inset);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         0 1px 0 var(--edge-highlight),
+         2px 10px 24px -14px var(--shadow-ambient);
+   }
+
+   .portrait-window :global(.portrait-image) {
+      position: absolute;
+      top: 4%;
+      left: -25%;
+      width: 150%;
+      max-width: none;
+      height: auto;
    }
 
    .opening-facts {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-4) var(--grid-gap);
-      margin-top: var(--space-2);
-      padding-top: var(--space-4);
-      border-top: var(--hairline) solid var(--rule);
+      gap: var(--space-4);
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
+   }
+
+   .opening-facts div {
+      display: grid;
+      gap: var(--space-1);
+      padding-top: var(--space-3);
+      border-top: var(--hairline) solid var(--rule-strong);
    }
 
    .opening-facts dt {
@@ -123,106 +155,98 @@ import { opening } from "@/data/about";
 
    .opening-facts dd {
       margin: 0;
-      color: var(--text);
+   }
+
+   .opening-standfirst {
+      grid-area: standfirst;
+      max-width: 34ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text-soft);
+   }
+
+   .opening-chapters {
+      grid-area: chapters;
    }
 
    .opening-chapters ol {
       display: grid;
-      border-top: var(--hairline) solid var(--rule);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
    }
 
    .opening-chapters a {
-      display: flex;
-      gap: var(--space-3);
-      align-items: baseline;
+      display: grid;
+      gap: var(--space-1);
       min-height: 44px;
-      padding-block: var(--space-3);
-      border-bottom: var(--hairline) solid var(--rule);
+      padding-block: var(--space-3) var(--space-4);
+      border-top: var(--hairline) solid var(--rule-strong);
       color: var(--text);
-      font-size: var(--type-secondary);
       text-decoration: none;
       transition: color var(--dur-link) var(--ease-out);
    }
 
-   .opening-chapters a:hover {
-      color: var(--accent);
+   .chapter-meta {
+      display: flex;
+      gap: var(--space-2);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
    }
 
    .chapter-index {
       font-family: var(--font-mono);
       font-size: var(--type-data);
-      color: var(--text-muted);
+      line-height: inherit;
    }
 
-   @media (min-width: 720px) and (max-width: 1279px) {
-      .opening-chapters ol {
-         grid-template-columns: repeat(2, minmax(0, 1fr));
-         column-gap: var(--grid-gap);
+   .chapter-title {
+      font-family: var(--font-serif);
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+   }
+
+   .opening-chapters a:hover .chapter-title {
+      color: var(--accent);
+   }
+
+   @media (min-width: 720px) {
+      .opening-grid {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+         grid-template-areas:
+            "words words words words words words words portrait portrait portrait portrait portrait"
+            "standfirst standfirst standfirst standfirst standfirst standfirst standfirst portrait portrait portrait portrait portrait"
+            "chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters";
+         grid-template-rows: auto 1fr auto;
+         padding-block: var(--space-7) var(--space-7);
       }
-   }
 
-   @media (min-width: 720px) and (max-width: 1023px) {
-      .opening-facts {
-         grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-   }
-
-   @media (min-width: 1024px) {
-      .opening {
-         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-         column-gap: calc(var(--grid-gap) * 2);
-         padding-inline-end: max(var(--gutter), (100% - var(--wrap-max)) / 2);
+      .opening-words {
+         align-self: end;
       }
 
       .opening-portrait {
-         align-self: stretch;
-         align-items: flex-end;
-         padding-top: var(--space-7);
+         grid-template-columns: minmax(0, 1fr);
+         align-self: start;
       }
 
-      .opening-portrait :global(img) {
-         width: min(100%, 620px);
-         margin-inline-end: 0;
-      }
-
-      .opening-text {
-         padding-inline: 0;
-         padding-block: var(--space-7);
-      }
-   }
-
-   @media (min-width: 1024px) and (max-width: 1279px) {
-      .opening-text {
-         gap: var(--space-4);
-         padding-block: var(--space-6);
-      }
-
-      .opening-headline {
-         font-size: clamp(2.5rem, 1rem + 3.4vw, 3.75rem);
+      .opening-facts {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         column-gap: var(--grid-gap);
       }
 
       .opening-chapters ol {
-         grid-template-columns: repeat(3, minmax(0, 1fr));
+         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
    }
 
    @media (min-width: 1280px) {
-      .opening-facts {
-         grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .opening-chapters ol {
-         grid-template-columns: repeat(5, minmax(0, 1fr));
-         column-gap: var(--grid-gap);
-         border-top: 0;
-      }
-
-      .opening-chapters a {
-         flex-direction: column;
-         gap: var(--space-1);
-         padding-block: var(--space-3) 0;
-         border-bottom: 0;
-         border-top: var(--hairline) solid var(--rule-strong);
+      .opening-grid {
+         grid-template-areas:
+            ". words words words words words words . portrait portrait portrait portrait"
+            ". standfirst standfirst standfirst standfirst standfirst standfirst . portrait portrait portrait portrait"
+            "chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters chapters";
+         row-gap: var(--space-7);
       }
    }
 </style>

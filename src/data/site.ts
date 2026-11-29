@@ -83,14 +83,23 @@ export const routes: RouteInfo[] = [
       path: "/system",
       title: "Identity system · Mahfuj Mustafa",
       description:
-         "The colors, type, logo and components behind mahfujmustafa.dev, with measured contrast.",
-      ogImageAlt: "Card titled Identity system, with the ten palette swatches and their names.",
+         "The mark, pigments, type, materials and signature interactions behind mahfujmustafa.dev.",
+      ogImageAlt: "Card titled Identity system, with the ten pigment swatches and their names.",
+   },
+   {
+      path: "/system/reference",
+      navLabel: "Specification",
+      title: "Design specification · Mahfuj Mustafa",
+      description:
+         "The full design specification for mahfujmustafa.dev: tokens, measured contrast, materials, motion and every component state.",
+      ogImageAlt: "Card titled Design specification, with the ten pigment values listed as tokens.",
    },
    {
       path: "/404",
       title: "Page not found · Mahfuj Mustafa",
       description: "This page does not exist on mahfujmustafa.dev.",
-      ogImageAlt: "Card reading Page not found, with the five sections of the site listed.",
+      ogImageAlt:
+         "Card reading 404 Page not found, This trace ends here, with links to Home, Work, Research and About.",
    },
 ];
 

@@ -32,9 +32,7 @@ export const family = {
    period: "Ongoing",
    hoursPerWeek: 15,
    summary:
-      "I handle English-language paperwork for a Bengali-speaking household (taxes, work filings, medical appointments, lease and bills) and care for a younger brother and grandmother.",
-   paperwork: ["Taxes", "Work filings", "Medical", "Lease", "Bills"],
-   caredFor: ["Younger brother", "Grandmother"],
+      "I handle English-language paperwork and appointments for a Bengali-speaking household and help care for family at home.",
 };
 
 export const service: ServiceEntry[] = [
@@ -75,8 +73,8 @@ export const service: ServiceEntry[] = [
       summary: family.summary,
       isTeamWork: false,
       points: [
-         "English-language paperwork: taxes, work filings, medical appointments, lease and bills",
-         "Care for a younger brother and grandmother",
+         "English-language paperwork and appointments for the household",
+         "Help care for family at home",
       ],
    },
 ];
