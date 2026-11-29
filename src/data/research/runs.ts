@@ -92,6 +92,9 @@ export const seeds: number[] = runs.map((run) => run.seed);
 export const latticeProbe = data.latticeProbe;
 export const RETURN_RMSE_MAX = 0.05;
 export const RETURN_DETAIL_MIN = 0.8;
+export const EARLY_DETAIL_MIN = 0.6;
+export const EARLY_DETAIL_THROUGH_FRAME = 11;
+export const BUMP_MIN = 5;
 
 export function getRun(seed: number): Run {
    const match = runs.find((run) => run.seed === seed);

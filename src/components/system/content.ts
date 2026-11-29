@@ -4,7 +4,7 @@ export const systemPage = {
    statement: "An engineered identity with a human core.",
    intro: "This page is the working reference for mahfujmustafa.dev. Every colour, size, material and movement on the site comes from what is documented here, and every component on this page is the live component, not a picture of it.",
    description:
-      "The Lunar / Human identity system behind mahfujmustafa.dev: palette and measured contrast, environments, type, the MM mark, materials, graphics, composition and motion.",
+      "The Lunar / Human identity system behind mahfujmustafa.dev: palette and measured contrast, environments, type, the glass M mark, materials, graphics, composition and motion.",
    revision: "Revision 2, November 2026",
 };
 
@@ -12,7 +12,7 @@ export const sectionIndex = [
    { id: "palette", label: "Palette and contrast" },
    { id: "environments", label: "Environments" },
    { id: "type", label: "Typography" },
-   { id: "mark", label: "Mark and wordmark" },
+   { id: "mark", label: "Mark" },
    { id: "materials", label: "Materials" },
    { id: "geometry", label: "Chamfer and seams" },
    { id: "graphics", label: "Graphics vocabulary" },
@@ -194,31 +194,59 @@ export const typeRules = [
    "The name has its own treatment: tracking -0.047em, leading 0.88, the stem of the M set flush to the grid edge and the period in the accent of the environment.",
 ];
 
+export const markSection = {
+   kicker: "Mark",
+   title: "The glass M",
+   lede: "The site's icon is the original M: one circuit trace drawn as the letter, ending in a via at each foot, rendered as soft amethyst glass. It is finished artwork. It is placed and scaled, never redrawn, recoloured or filtered.",
+   groundsTitle: "Grounds",
+   sizesTitle: "Sizes in use",
+   faviconTitle: "Favicon set",
+   lockupTitle: "With the name",
+   clearSpaceCaption:
+      "Clear space is half the mark's height on every side. The name is the one element allowed closer, at a third of the height.",
+   artworkCaption: "Source artwork",
+   pixelUnit: "px",
+};
+
+export const markGrounds = [
+   { name: "Porcelain", env: "editorial", fits: true },
+   { name: "Lavender Alloy", env: "engineering", fits: true },
+   { name: "Blush", env: "human", fits: true },
+   { name: "Obsidian Violet", env: "research", fits: false },
+] as const;
+
+export const markGroundNote =
+   "The glass is drawn for light grounds. On Obsidian its pale rim reads as a glow, so dark sections carry the name without the mark.";
+
+export const markSizeLabels = {
+   header: "Header",
+   condensed: "Condensed header",
+   footer: "Footer",
+   minimum: "Smallest use",
+};
+
 export const markRules = [
    {
-      label: "Construction",
-      value: "One continuous route drawing M M on four even diagonals, both legs ending in vias. Bevel joins repeat the chamfer.",
+      label: "Meaning",
+      value: "An M drawn as a single routed trace with a via at each end, the same trace and via vocabulary the site uses for real connections between parts.",
    },
    {
-      label: "Clear space",
-      value: "A quarter of the mark's width on every side. Nothing enters it, including the name.",
+      label: "Proportion",
+      value: "The artwork is wider than it is tall. It is always sized by height with the width following, and never squeezed into a square box.",
    },
    {
-      label: "Minimum size",
-      value: "22px with vias. Below 22px the vias are dropped and the stroke thickens. Below 20px use the favicon drawing.",
+      label: "Resolution",
+      value: "Served as WebP at 1x, 2x and 3x the placed width so the glass edge stays clean on high density screens.",
    },
    {
-      label: "Favicon",
-      value: "A separate drawing on a 16 and 32 pixel grid: a chamfered graphite tile, heavier strokes, no vias at 16.",
+      label: "Alignment",
+      value: "Beside the name the mark is centred on the name's lowercase letters rather than its line box, so the trace and the letters share a midline.",
    },
    {
-      label: "Colour",
-      value: "Primary uses the environment accent. Mono uses ink. Reversed is Ion on dark grounds. No gradients except the dimensional variant.",
+      label: "Below the smallest size",
+      value: "The favicon takes over. Every favicon file is cut from the same artwork, not a separate drawing.",
    },
 ];
-
-export const markChoice =
-   "Three constructions were drawn and rendered at 16, 32, 64 and 256px: the route drawn from the proposal, a strict 45 degree double M with a shared centre leg, and a chamfered lowercase m from the old mark. The route kept the M M reading at 32px while the other two read as a crown and as a single letter. Its acute miters spiked, so the final drawing uses steeper even diagonals with bevel joins.";
 
 export const materialSpecs = [
    {

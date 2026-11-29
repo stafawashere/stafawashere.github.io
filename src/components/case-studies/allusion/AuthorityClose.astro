@@ -1,8 +1,7 @@
 ---
 import Seam from "@/components/materials/Seam.astro";
-import Button from "@/components/primitives/Button.astro";
 import { allusion, caseStudy } from "@/data/security";
-import { allusionLabels } from "../labels";
+import { allusionLabels } from "@/data/caseStudies/labels";
 
 const { lessons, limitations, principle } = caseStudy.closing;
 ---
@@ -49,9 +48,6 @@ const { lessons, limitations, principle } = caseStudy.closing;
    <aside class="framing inset chamfer" data-chamfer="s">
       <p class="framing-text">{caseStudy.framing}</p>
       <p class="framing-disclosure">{allusion.disclosure}.</p>
-      <Button variant="line" href={allusion.writeupUrl} external>
-         {allusionLabels.writeup}
-      </Button>
    </aside>
 </section>
 
@@ -100,7 +96,7 @@ const { lessons, limitations, principle } = caseStudy.closing;
    }
 
    .authority-kicker {
-      font-size: var(--type-secondary);
+      font-size: var(--type-kicker);
       font-weight: 500;
       color: var(--text-muted);
    }

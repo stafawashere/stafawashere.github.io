@@ -5,27 +5,92 @@ interface FrameSource {
 
 interface ViewerSeed {
    seed: number;
-   frames: Record<string, number | string>[];
+   frames: FrameRow[];
    images: FrameSource[];
 }
 
 interface ViewerPayload {
    count: number;
-   peak: number;
    final: number;
+   rmseDigits: number;
    seeds: ViewerSeed[];
-   metrics: { key: string; digits: number }[];
-   controls: { key: string; digits: number }[];
 }
+
+interface CompactPayload {
+   count: number;
+   final: number;
+   rmseDigits: number;
+   widths: [number, number];
+   seeds: { seed: number; images: [string, string][] }[];
+}
+
+type FrameRow = Record<string, number | null>;
 
 type CompareMode = "single" | "wipe" | "peers";
 
 const PLAY_STEP_MS = 280;
 const URL_WRITE_DELAY_MS = 200;
-const NEIGHBOUR_SPAN = 2;
+const NEIGHBOUR_SPAN = 3;
 
 const minusSign = "−";
 const loaded = new Set<string>();
+const pendingLoads = new WeakMap<HTMLImageElement, HTMLImageElement>();
+let preloadSizes = "";
+
+function cellValue(text: string): number | null {
+   const trimmed = text.trim().replace(minusSign, "-");
+   const value = Number(trimmed);
+   const isNumber = trimmed !== "" && Number.isFinite(value);
+
+   return isNumber ? value : null;
+}
+
+function readTable(wrapper: HTMLElement): FrameRow[] {
+   const keys = [...wrapper.querySelectorAll<HTMLElement>("thead th")].map(
+      (cell) => cell.dataset.key ?? "",
+   );
+
+   return [...wrapper.querySelectorAll("tbody tr")].map((row) =>
+      Object.fromEntries(
+         [...row.children].map((cell, index) => [keys[index], cellValue(cell.textContent ?? "")]),
+      ),
+   );
+}
+
+function readFrameTables(): Map<number, FrameRow[]> {
+   const wrappers = [...document.querySelectorAll<HTMLElement>("[data-frame-table]")];
+   const shared = wrappers.find((wrapper) => wrapper.dataset.seed === undefined);
+   const sharedRows = shared ? readTable(shared) : [];
+   const tables = new Map<number, FrameRow[]>();
+
+   wrappers
+      .filter((wrapper) => wrapper !== shared)
+      .forEach((wrapper) => {
+         const rows = readTable(wrapper).map((row, index) => ({ ...sharedRows[index], ...row }));
+         tables.set(Number(wrapper.dataset.seed), rows);
+      });
+
+   return tables;
+}
+
+function expandPayload(compact: CompactPayload): ViewerPayload {
+   const [smallWidth, fullWidth] = compact.widths;
+   const tables = readFrameTables();
+
+   return {
+      count: compact.count,
+      final: compact.final,
+      rmseDigits: compact.rmseDigits,
+      seeds: compact.seeds.map((entry) => ({
+         seed: entry.seed,
+         frames: tables.get(entry.seed) ?? [],
+         images: entry.images.map(([full, small]) => ({
+            src: full,
+            srcset: `${small} ${smallWidth}w, ${full} ${fullWidth}w`,
+         })),
+      })),
+   };
+}
 
 function format(value: unknown, digits: number, missing: string): string {
    const isRecorded = typeof value === "number" && Number.isFinite(value);
@@ -47,22 +112,35 @@ function preload(source: FrameSource | undefined) {
    loaded.add(source.src);
    const image = new Image();
    image.decoding = "async";
+   image.sizes = preloadSizes;
    image.srcset = source.srcset;
-   image.sizes = "560px";
    image.src = source.src;
+}
+
+function dropPendingLoad(target: HTMLImageElement) {
+   const pending = pendingLoads.get(target);
+
+   if (pending) {
+      pendingLoads.delete(target);
+      pending.removeAttribute("srcset");
+      pending.removeAttribute("src");
+   }
 }
 
 async function swapImage(target: HTMLImageElement, source: FrameSource, token: () => boolean) {
    const isCurrent = target.dataset.current === source.src;
+   dropPendingLoad(target);
 
    if (isCurrent) {
       return;
    }
 
    const next = new Image();
+   next.decoding = "async";
    next.sizes = target.sizes;
    next.srcset = source.srcset;
    next.src = source.src;
+   pendingLoads.set(target, next);
 
    try {
       await next.decode();
@@ -70,10 +148,13 @@ async function swapImage(target: HTMLImageElement, source: FrameSource, token: (
       // Decode can reject for images that still load; fall through and swap anyway.
    }
 
-   if (!token()) {
+   const isSuperseded = pendingLoads.get(target) !== next || !token();
+
+   if (isSuperseded) {
       return;
    }
 
+   pendingLoads.delete(target);
    target.srcset = source.srcset;
    target.src = source.src;
    target.dataset.current = source.src;
@@ -87,7 +168,7 @@ function initViewer(root: HTMLElement) {
       return;
    }
 
-   const payload = JSON.parse(payloadNode.textContent) as ViewerPayload;
+   const payload = expandPayload(JSON.parse(payloadNode.textContent) as CompactPayload);
    const lastIndex = payload.count - 1;
    const missing = root.dataset.missing ?? "";
    const frameWord = root.dataset.frameWord ?? "";
@@ -155,6 +236,11 @@ function initViewer(root: HTMLElement) {
       for (let offset = -NEIGHBOUR_SPAN; offset <= NEIGHBOUR_SPAN; offset += 1) {
          preload(seed?.images[frame + offset]);
       }
+   }
+
+   function preloadSeed() {
+      preloadAround(state.frame);
+      seedData()?.images.forEach(preload);
    }
 
    function updatePlots() {
@@ -275,7 +361,7 @@ function initViewer(root: HTMLElement) {
             const image = item.querySelector<HTMLImageElement>("[data-compare-peer]");
             const detail = item.querySelector<HTMLElement>("[data-compare-peer-detail]");
             const peerSource = peerSeed?.images[state.frame];
-            const rmseDigits = payload.metrics.find((metric) => metric.key === "rmse")?.digits ?? 4;
+            const rmseDigits = payload.rmseDigits;
             item.toggleAttribute("data-active", item.dataset.peer === String(state.seed));
 
             if (image && peerSource) {
@@ -370,7 +456,7 @@ function initViewer(root: HTMLElement) {
    });
 
    scrubInput?.addEventListener("focus", () => preloadAround(state.frame));
-   scrubInput?.addEventListener("pointerdown", () => preloadAround(state.frame));
+   scrubInput?.addEventListener("pointerdown", preloadSeed);
 
    jumpButtons.forEach((button) => {
       button.addEventListener("click", () => {
@@ -411,6 +497,7 @@ function initViewer(root: HTMLElement) {
             return;
          }
 
+         preloadSeed();
          stopPlaying();
          area.setPointerCapture(event.pointerId);
          area.dataset.scrubbing = "";
@@ -461,6 +548,7 @@ function initViewer(root: HTMLElement) {
 
    if (primary) {
       primary.dataset.current = primary.getAttribute("src") ?? "";
+      preloadSizes = primary.sizes;
    }
 
    const compareInput = root.querySelector<HTMLInputElement>('input[name="compare"]:checked');

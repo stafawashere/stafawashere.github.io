@@ -1,6 +1,6 @@
 ---
 import type { EvidenceItem, Finding } from "@/data/types";
-import { allusionLabels } from "../labels";
+import { allusionLabels } from "@/data/caseStudies/labels";
 
 interface Props {
    findings: Finding[];
@@ -152,14 +152,15 @@ const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
    }
 
    .emblem-evidence {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: var(--space-4) var(--grid-gap);
       margin: 0;
    }
 
    .emblem-evidence div {
       display: flex;
+      flex: 1 1 7.5rem;
       flex-direction: column-reverse;
       justify-content: start;
       gap: var(--space-2);
@@ -180,6 +181,7 @@ const rowY = (position: number) => top + position * rowHeight + rowHeight / 2;
       line-height: 1;
       letter-spacing: var(--track-project);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
       color: var(--text);
    }
 

@@ -51,6 +51,7 @@
    --type-secondary: clamp(0.875rem, 0.857rem + 0.089vw, 1rem);
    --type-data: clamp(0.75rem, 0.732rem + 0.089vw, 0.875rem);
    --type-annotation: clamp(0.6875rem, 0.67rem + 0.089vw, 0.75rem);
+   --type-kicker: 0.875rem;
 
    --lh-signature: 0.88;
    --lh-headline: 0.98;
@@ -108,22 +109,6 @@
    --light-highlight: rgb(255 255 255 / 0.7);
    --light-shadow: rgb(33 28 42 / 0.14);
    --light-shadow-soft: rgb(33 28 42 / 0.08);
-
-   --substrate: var(--alloy);
-   --graphite-deep: var(--obsidian);
-   --graphite-raised: var(--graphite-lift);
-   --ink: var(--ink-soft);
-   --violet-link: var(--amethyst);
-   --violet-signal: #7862bd;
-   --violet-glow: var(--ion-deep);
-   --violet-mist: var(--ion);
-   --trace-dim: #8e83ad;
-   --trace-dark: #5a4f72;
-   --trace-ash: #6b6084;
-   --on-dark: var(--porcelain);
-   --on-dark-soft: var(--paper-soft);
-   --on-dark-muted: var(--paper-muted);
-   --dur-fast: var(--dur-link);
 }
 
 :root,

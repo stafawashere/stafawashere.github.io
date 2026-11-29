@@ -22,6 +22,7 @@ export interface PlotThreshold {
    value: number;
    label: string;
    at?: number | undefined;
+   through?: number | undefined;
 }
 
 export interface PlotMarker {
@@ -96,6 +97,8 @@ const topOf = (value: number) => `${((1 - fraction(value, domain)) * 100).toFixe
 const leftOf = (index: number) => `${((index / lastIndex) * 100).toFixed(3)}%`;
 const edgeOf = (index: number) => (index === lastIndex ? "end" : index === 0 ? "start" : undefined);
 const dotValue = (entry: PlotSeries) => entry.values[cursorIndex] ?? null;
+const thresholdEnd = (threshold: PlotThreshold) =>
+   threshold.through === undefined ? VIEW_WIDTH : xFor(threshold.through, count);
 ---
 
 <div
@@ -164,7 +167,7 @@ const dotValue = (entry: PlotSeries) => entry.values[cursorIndex] ?? null;
             <line
                class="plot-threshold"
                x1="0"
-               x2={VIEW_WIDTH}
+               x2={thresholdEnd(threshold)}
                y1={VIEW_HEIGHT * (1 - fraction(threshold.value, domain))}
                y2={VIEW_HEIGHT * (1 - fraction(threshold.value, domain))}
             />
@@ -192,7 +195,11 @@ const dotValue = (entry: PlotSeries) => entry.values[cursorIndex] ?? null;
       ))}
 
       {thresholds.map((threshold) => (
-         <span class="plot-threshold-label" style={`top: ${topOf(threshold.value)}`}>
+         <span
+            class="plot-threshold-label"
+            data-segment={threshold.through === undefined ? undefined : ""}
+            style={`top: ${topOf(threshold.value)}`}
+         >
             {threshold.label}
          </span>
       ))}
@@ -401,6 +408,11 @@ const dotValue = (entry: PlotSeries) => entry.values[cursorIndex] ?? null;
       line-height: 1.2;
       color: var(--text);
       white-space: nowrap;
+   }
+
+   .plot-threshold-label[data-segment] {
+      right: auto;
+      left: var(--space-2);
    }
 
    .plot-threshold-judged {

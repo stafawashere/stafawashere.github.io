@@ -12,7 +12,6 @@ export const resumeCopy = {
    print: "Print",
    evidenceLabel: "Evidence",
    contactsLabel: "Contact",
-   crumbs: [{ label: "Index", href: "/" }, { label: "Resume" }],
 };
 
 export function displayUrl(href: string): string {

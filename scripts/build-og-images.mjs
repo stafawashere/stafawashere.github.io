@@ -64,9 +64,13 @@ function escapeHtml(text) {
 }
 
 function shortTitle(path) {
-   const title = site.routeInfo(path).title;
+   return seo.pageName(site.routeInfo(path).title);
+}
 
-   return title.split(" · ")[0];
+function projectCount() {
+   const flagships = projects.filter((project) => project.tier === "flagship").length;
+
+   return `${projects.length} projects, ${flagships} flagship`;
 }
 
 const fontFiles = [
@@ -236,6 +240,7 @@ const templates = {
 <div class="card">
    ${brand()}
    <div class="text">
+      <p class="kicker">${escapeHtml(projectCount())}</p>
       <p class="title big">${escapeHtml(shortTitle("/work"))}</p>
       <p class="lede">${escapeHtml(site.routeInfo("/work").description)}</p>
    </div>

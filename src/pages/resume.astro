@@ -3,23 +3,25 @@ import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
 import Button from "@/components/primitives/Button.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import ResumeDocument from "@/components/resume/ResumeDocument.astro";
-import { resumeCopy } from "@/components/resume/resume-content";
+import { resumeCopy } from "@/data/resumePage";
 import { routeInfo } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { trailFor } from "@/lib/breadcrumbs";
 import { resumeStructuredData } from "@/lib/structured-data";
 
 const route = routeInfo("/resume");
+const crumbs = trailFor("/resume");
 ---
 
 <BaseLayout
    title={route.title}
    description={route.description}
    ogType="profile"
-   structuredData={resumeStructuredData(resumeCopy.crumbs)}
+   structuredData={resumeStructuredData(crumbs)}
 >
    <div class="resume-page wrap">
       <aside class="resume-tools">
-         <Breadcrumbs items={resumeCopy.crumbs} />
+         <Breadcrumbs items={crumbs} />
          <Kicker>{resumeCopy.kicker}</Kicker>
          <p class="resume-lede">{resumeCopy.lede}</p>
          <div class="resume-actions">
@@ -52,7 +54,7 @@ const route = routeInfo("/resume");
    .resume-page {
       display: grid;
       gap: var(--space-6) var(--grid-gap);
-      padding-block: var(--space-6) var(--space-8);
+      padding-block: var(--space-4) var(--space-8);
    }
 
    .resume-tools {

@@ -1,6 +1,24 @@
 import { projectBySlug } from "../projects";
 import type { RmseSample, Screenshot } from "../types";
-import { FINAL_FRAME, PEAK_FRAME, frameImage, getFrame } from "./runs";
+import {
+   BUMP_MIN,
+   EARLY_DETAIL_MIN,
+   EARLY_DETAIL_THROUGH_FRAME,
+   FINAL_FRAME,
+   PEAK_FRAME,
+   RETURN_DETAIL_MIN,
+   RETURN_RMSE_MAX,
+   frameImage,
+   frameLabel,
+   getFrame,
+   latticeProbe,
+} from "./runs";
+
+const latticeIn = latticeProbe.injectedField.mirror.toFixed(3);
+const latticeMean = latticeProbe.rendered.mirrorMean.toFixed(3);
+const latticeSd = latticeProbe.rendered.mirrorSampleSd.toFixed(3);
+const latticeSeeds = latticeProbe.rendered.seeds;
+const latticeSeedWords: Record<number, string> = { 8: "eight" };
 
 const project = projectBySlug("psychedelic-vision-study");
 const repositoryName = "psychedelic-vision-study";
@@ -134,7 +152,7 @@ export const methodology = [
    {
       id: "scores",
       title: "How it was scored",
-      text: "M-1 measures repetition as a spectral bump and checks mirror and rotation symmetry. M-2 measures whether fine edges still line up with frame 00. M-3 measures motion while the dose is held. M-4 is return: pixel error of at most 0.05 and fine-detail match of at least 0.8 against frame 00 of the same seed.",
+      text: `M-1 measures repetition as a spectral bump and checks mirror and rotation symmetry. M-2 measures whether fine edges still line up with frame 00. M-3 measures motion while the dose is held. M-4 is return: pixel error of at most ${RETURN_RMSE_MAX} and fine-detail match of at least ${RETURN_DETAIL_MIN} against frame 00 of the same seed.`,
    },
    {
       id: "thresholds",
@@ -386,7 +404,7 @@ export const rules: Rule[] = [
    },
    {
       index: "04",
-      text: "I set the thresholds in advance. For return, the final frame had to score at most 0.05 in pixel error and at least 0.8 in fine-detail match against its own first render.",
+      text: `I set the thresholds in advance. For return, the final frame had to score at most ${RETURN_RMSE_MAX} in pixel error and at least ${RETURN_DETAIL_MIN} in fine-detail match against its own first render.`,
    },
 ];
 
@@ -400,13 +418,13 @@ export const scoreboard: ExperimentCheck[] = [
       check: "Early detail",
       verdict: "miss",
       result: "Seed 0 dropped to 0.509 by frame 06.",
-      criterion: "Fine-detail match above 0.6 through frame 11",
+      criterion: `Fine-detail match above ${EARLY_DETAIL_MIN} through frame ${frameLabel(EARLY_DETAIL_THROUGH_FRAME)}`,
    },
    {
       check: "Repetition",
       verdict: "miss",
       result: "Mean peak spectral bump was 1.80. The photo scored 0.44.",
-      criterion: "Spectral bump above 5",
+      criterion: `Spectral bump above ${BUMP_MIN}`,
    },
    {
       check: "Symmetry",
@@ -424,7 +442,7 @@ export const scoreboard: ExperimentCheck[] = [
       check: "Return",
       verdict: "pass",
       result: "All three seeds passed. Mean RMSE was 0.0277 and mean detail match was 0.846.",
-      criterion: "RMSE of 0.05 or less and detail match of 0.8 or more",
+      criterion: `RMSE of ${RETURN_RMSE_MAX} or less and detail match of ${RETURN_DETAIL_MIN} or more`,
    },
    {
       check: "Implementation",
@@ -439,15 +457,15 @@ export const findingSection = {
    title: "What happened when I added structure or motion?",
    paragraphs: [
       "The peak spacing ranged from 20.5 to 46.5 pixels across seeds, and even a flat gray input produced repeating texture. A separate log-polar warp failed to increase the expected measures of radial order on either the flat field or the forest road.",
-      "I injected a hexagonal lattice directly into the first U-Net block. It had a mirror score of 1.000 at injection and averaged 0.120 (sample SD 0.231) in the rendered images over eight seeds. Where the layout was lost remains open.",
+      `I injected a hexagonal lattice directly into the first U-Net block. It had a mirror score of ${latticeIn} at injection and averaged ${latticeMean} (sample SD ${latticeSd}) in the rendered images over ${latticeSeedWords[latticeSeeds] ?? latticeSeeds} seeds. Where the layout was lost remains open.`,
       "Drifting the starting noise increased movement during a separate peak hold. Only two of three seeds sustained it. The tested full arc with drift missed both return thresholds, ending at 0.1498 pixel error and 0.028 fine-detail match.",
    ],
    stats: [
       { label: "Peak spectral bump", value: "1.80", comparison: "vs 0.44 for the photo" },
       {
          label: "Mirror score after lattice injection",
-         value: "0.120",
-         comparison: "vs 1.000 at injection",
+         value: latticeMean,
+         comparison: `vs ${latticeIn} at injection`,
       },
    ] satisfies Stat[],
 };

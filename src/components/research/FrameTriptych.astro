@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import type { FigureFrame } from "@/data/research/study";
 import { getFrame } from "@/data/research/runs";
 import FigureAnnotation from "./FigureAnnotation.astro";
-import { formatValue, metricLabel, viewerCopy } from "./copy";
+import { formatValue, metricLabel, viewerCopy } from "@/data/research/copy";
 
 interface Props {
    frames: FigureFrame[];
@@ -34,6 +34,7 @@ const markOf = (index: number) => String.fromCharCode(97 + index);
                   widths={[320, 512]}
                   sizes="(min-width: 1024px) 22vw, (min-width: 720px) 30vw, 100vw"
                   loading="lazy"
+                  fetchpriority="low"
                />
             </div>
             <FigureAnnotation

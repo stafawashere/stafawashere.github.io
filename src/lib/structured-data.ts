@@ -4,17 +4,18 @@ import { contacts, hero, profile } from "../data/profile";
 import { projectBySlug, projects } from "../data/projects";
 import { citation } from "../data/research/study";
 import { routeInfo, siteName, siteUrl } from "../data/site";
-import { absoluteUrl, ogImageFor } from "./seo";
+import { trailFor, type Crumb } from "./breadcrumbs";
+import { absoluteUrl, ogImageFor, pageName } from "./seo";
+import { sourceIsLinkable } from "./source-links";
 
 type Node = Record<string, unknown>;
 
-export interface Crumb {
-   label: string;
-   href?: string | undefined;
-}
+export type { Crumb };
 
 const personId = `${siteUrl}/#person`;
 const websiteId = `${siteUrl}/#website`;
+const studyPath = "/research/psychedelic-model";
+const studyArticleId = `${absoluteUrl(studyPath)}#article`;
 
 const personRef = { "@id": personId };
 
@@ -35,7 +36,7 @@ function webPage(type: string, path: string, extra: Node = {}): Node {
       "@type": type,
       "@id": `${absoluteUrl(path)}#page`,
       url: absoluteUrl(path),
-      name: route.title,
+      name: pageName(route.title),
       description: route.description,
       isPartOf: { "@id": websiteId },
       inLanguage: "en",
@@ -94,18 +95,21 @@ export function websiteNode(): Node {
    };
 }
 
-export function breadcrumbNode(items: Crumb[]): Node {
+export function breadcrumbNode(items: Crumb[], path: string): Node {
    return {
       "@type": "BreadcrumbList",
+      "@id": `${absoluteUrl(path)}#breadcrumb`,
       itemListElement: items.map((item, index) => {
+         const isLast = index === items.length - 1;
+         const href = item.href ?? (isLast ? path : undefined);
          const element: Node = {
             "@type": "ListItem",
             position: index + 1,
             name: item.label,
          };
 
-         if (item.href) {
-            element["item"] = absoluteUrl(item.href);
+         if (href) {
+            element["item"] = absoluteUrl(href);
          }
 
          return element;
@@ -113,38 +117,47 @@ export function breadcrumbNode(items: Crumb[]): Node {
    };
 }
 
+function pageWithTrail(type: string, path: string, crumbs: Crumb[], extra: Node = {}): Node[] {
+   const trail = breadcrumbNode(crumbs, path);
+   const page = webPage(type, path, { breadcrumb: { "@id": trail["@id"] }, ...extra });
+
+   return [page, trail];
+}
+
 export function homeStructuredData(): Node {
    return graph(websiteNode(), personNode(), webPage("WebPage", "/", { about: personRef }));
 }
 
-export function aboutStructuredData(): Node {
+export function aboutStructuredData(crumbs: Crumb[] = trailFor("/about")): Node {
    return graph(
       websiteNode(),
       personNode(),
-      webPage("ProfilePage", "/about", {
-         mainEntity: personRef,
-         breadcrumb: breadcrumbNode([{ label: "Index", href: "/" }, { label: "About" }]),
-      }),
+      ...pageWithTrail("ProfilePage", "/about", crumbs, { mainEntity: personRef }),
    );
 }
 
-export function resumeStructuredData(crumbs: Crumb[]): Node {
+export function resumeStructuredData(crumbs: Crumb[] = trailFor("/resume")): Node {
    return graph(
       websiteNode(),
       personNode(),
-      webPage("ProfilePage", "/resume", {
-         mainEntity: personRef,
-         breadcrumb: breadcrumbNode(crumbs),
-      }),
+      ...pageWithTrail("ProfilePage", "/resume", crumbs, { mainEntity: personRef }),
    );
 }
 
-export function workStructuredData(): Node {
+export function systemStructuredData(crumbs: Crumb[] = trailFor("/system")): Node {
    return graph(
       websiteNode(),
-      webPage("CollectionPage", "/work", {
+      personNode(),
+      ...pageWithTrail("WebPage", "/system", crumbs, { author: personRef, about: personRef }),
+   );
+}
+
+export function workStructuredData(crumbs: Crumb[] = trailFor("/work")): Node {
+   return graph(
+      websiteNode(),
+      personNode(),
+      ...pageWithTrail("CollectionPage", "/work", crumbs, {
          author: personRef,
-         breadcrumb: breadcrumbNode([{ label: "Index", href: "/" }, { label: "Work" }]),
          mainEntity: {
             "@type": "ItemList",
             numberOfItems: projects.length,
@@ -159,15 +172,17 @@ export function workStructuredData(): Node {
    );
 }
 
-function articleNode(): Node {
-   const paper = {
+function articleNode(isOnStudyPage: boolean): Node {
+   const paper: Node = {
       "@type": "ScholarlyArticle",
-      "@id": `${absoluteUrl("/research/psychedelic-model")}#article`,
+      "@id": studyArticleId,
       headline: citation.title,
       name: citation.title,
       author: personRef,
       datePublished: citation.datePublished,
       version: citation.version,
+      inLanguage: "en",
+      keywords: citation.keywords,
       publisher: { "@type": "Organization", name: citation.publisher },
       identifier: {
          "@type": "PropertyValue",
@@ -177,7 +192,7 @@ function articleNode(): Node {
       },
       sameAs: [citation.doiUrl, citation.recordUrl],
       license: citation.paperLicense.url,
-      url: absoluteUrl("/research/psychedelic-model"),
+      url: absoluteUrl(studyPath),
       isBasedOn: {
          "@type": "SoftwareSourceCode",
          name: citation.software.title,
@@ -186,46 +201,50 @@ function articleNode(): Node {
          programmingLanguage: "Python",
       },
    };
-   const image = pageImage("/research/psychedelic-model");
+   if (isOnStudyPage) {
+      paper["mainEntityOfPage"] = { "@id": `${absoluteUrl(studyPath)}#page` };
+   }
 
-   return image ? { ...paper, image } : paper;
+   const image = pageImage(studyPath);
+
+   if (image) {
+      paper["image"] = image;
+   }
+
+   return paper;
 }
 
-export function researchStructuredData(): Node {
+export function researchStructuredData(crumbs: Crumb[] = trailFor("/research")): Node {
    return graph(
       websiteNode(),
-      webPage("CollectionPage", "/research", {
+      personNode(),
+      ...pageWithTrail("CollectionPage", "/research", crumbs, {
          author: personRef,
-         hasPart: { "@id": `${absoluteUrl("/research/psychedelic-model")}#article` },
-         breadcrumb: breadcrumbNode([{ label: "Index", href: "/" }, { label: "Research" }]),
+         hasPart: { "@id": studyArticleId },
       }),
-      articleNode(),
+      articleNode(false),
    );
 }
 
-export function studyStructuredData(): Node {
-   const route = routeInfo("/research/psychedelic-model");
-
+export function studyStructuredData(crumbs: Crumb[] = trailFor(studyPath)): Node {
    return graph(
       websiteNode(),
-      webPage("WebPage", "/research/psychedelic-model", {
-         mainEntity: { "@id": `${absoluteUrl("/research/psychedelic-model")}#article` },
-         breadcrumb: breadcrumbNode([
-            { label: "Index", href: "/" },
-            { label: "Research", href: "/research" },
-            { label: route.title.split(" · ")[0] ?? route.title },
-         ]),
-      }),
-      articleNode(),
+      personNode(),
+      ...pageWithTrail("WebPage", studyPath, crumbs, { mainEntity: { "@id": studyArticleId } }),
+      articleNode(true),
    );
 }
 
-export function caseStudyStructuredData(slug: string): Node {
+export function caseStudyStructuredData(slug: string, crumbs?: Crumb[]): Node {
    const project = projectBySlug(slug);
    const path = project.caseStudy ?? project.url;
    const route = routeInfo(path);
-   const source = project.links.find((link) => link.kind === "source");
+   const trail = crumbs ?? trailFor(path, project.name);
+   const source = sourceIsLinkable(project.slug)
+      ? project.links.find((link) => link.kind === "source")
+      : undefined;
    const image = pageImage(path);
+   const articleId = `${absoluteUrl(path)}#article`;
    const code: Node = {
       "@type": "SoftwareSourceCode",
       name: project.name,
@@ -240,11 +259,13 @@ export function caseStudyStructuredData(slug: string): Node {
 
    const article: Node = {
       "@type": "TechArticle",
-      "@id": `${absoluteUrl(path)}#article`,
-      headline: route.title.split(" · ")[0] ?? route.title,
+      "@id": articleId,
+      headline: pageName(route.title),
       description: route.description,
       author: personRef,
+      inLanguage: "en",
       url: absoluteUrl(path),
+      mainEntityOfPage: { "@id": `${absoluteUrl(path)}#page` },
       about: code,
       keywords: project.discipline,
    };
@@ -255,14 +276,8 @@ export function caseStudyStructuredData(slug: string): Node {
 
    return graph(
       websiteNode(),
-      webPage("WebPage", path, {
-         mainEntity: { "@id": `${absoluteUrl(path)}#article` },
-         breadcrumb: breadcrumbNode([
-            { label: "Index", href: "/" },
-            { label: "Work", href: "/work" },
-            { label: project.name },
-         ]),
-      }),
+      personNode(),
+      ...pageWithTrail("WebPage", path, trail, { mainEntity: { "@id": articleId } }),
       article,
    );
 }

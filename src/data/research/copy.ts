@@ -136,6 +136,9 @@ export const viewerCopy = {
    derivedNote: "Derived from the archived configs and frames with the study's own code",
    threshold: "Return threshold",
    judgedAt: "judged at the final frame",
+   earlyThreshold: "Early detail threshold",
+   bumpThreshold: "Repetition threshold",
+   throughFrame: "through frame",
    notRecorded: "not recorded",
    noScript:
       "The instrument needs JavaScript to change seed and frame. The baseline, peak and return frames, the plotted curves and every value are on this page without it.",
@@ -211,6 +214,8 @@ export const studyCopy = {
    downloadCsv: "Download CSV",
    tableSeed: "Seed",
    tableSummary: "Every frame of seed",
+   scheduleTableSummary: "Scheduled controls at every frame, shared by every seed",
+   measuresTableSummary: "Measured values at every frame of seed",
    notesTitle: "How each value is computed",
    citationTitle: "Cite this study",
    referencesTitle: "References",

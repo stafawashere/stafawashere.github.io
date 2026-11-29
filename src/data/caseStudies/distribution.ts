@@ -30,6 +30,8 @@ export const distributionCaseStudy = {
    kicker: "Case study · Product engineering",
    title: "Stock that can't drift from its history.",
    lede: "A web app for a distributor and the resellers who sell its stock. The distributor runs the catalog, inventory and sales. Each reseller logs into a portal that only ever shows their own stock and sales.",
+   problem:
+      "A distributor supplies several resellers. The count of what each reseller holds has to agree with the record of how the stock got there, and no reseller should be able to see another reseller's numbers.",
    liveUrl: "https://dms.mahfujmustafa.dev",
    liveNote: "Everything on the live deploy is behind a login.",
    screenshotNote: "The screenshot shows the admin dashboard filled with seeded sample data.",

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { trailFor } from "@/lib/breadcrumbs";
+import { studyStructuredData } from "@/lib/structured-data";
 import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
 import Button from "@/components/primitives/Button.astro";
 import Disclosure from "@/components/primitives/Disclosure.astro";
@@ -24,7 +26,7 @@ import {
    metricLabels,
    studyCopy,
    viewerCopy,
-} from "@/components/research/copy";
+} from "@/data/research/copy";
 import { seriesFor, thresholdsFor, xTicks } from "@/components/research/viewer-data";
 import {
    FINAL_FRAME,
@@ -37,6 +39,7 @@ import {
    latticeProbe,
    runSource,
    runs,
+   type RunFrame,
 } from "@/data/research/runs";
 import {
    citation,
@@ -63,13 +66,7 @@ import { routeInfo } from "@/data/site";
 
 const path = "/research/psychedelic-model";
 const route = routeInfo(path);
-const researchRoute = routeInfo("/research");
-const homeRoute = routeInfo("/");
-const crumbs = [
-   { label: homeRoute.navLabel ?? "", href: homeRoute.path },
-   { label: researchRoute.navLabel ?? "", href: researchRoute.path },
-   { label: study.title },
-];
+const crumbs = trailFor(path, study.title);
 
 const triptychSeed = runs[0]?.seed ?? 0;
 const figures = { triptych: 1, schedule: 2, curves: 3, lattice: 4 };
@@ -105,8 +102,9 @@ const returnRows = runs.map((run) => {
    };
 });
 
-const tableColumns: FrameColumn[] = [
-   { key: "frame", label: viewerCopy.frame, digits: 0 },
+const frameColumn: FrameColumn = { key: "frame", label: viewerCopy.frame, digits: 0 };
+const scheduleColumns: FrameColumn[] = [
+   frameColumn,
    { key: "minute", label: viewerCopy.minuteUnit, digits: 2, derived: fieldNotes.minute?.derived },
    ...controlLabels.map((control) => ({
       key: control.key,
@@ -114,6 +112,9 @@ const tableColumns: FrameColumn[] = [
       digits: control.digits,
       derived: fieldNotes[control.key]?.derived,
    })),
+];
+const measureColumns: FrameColumn[] = [
+   frameColumn,
    ...metricLabels.map((metric) => ({
       key: metric.key,
       label: metric.label,
@@ -121,6 +122,21 @@ const tableColumns: FrameColumn[] = [
       derived: fieldNotes[metric.key]?.derived,
    })),
 ];
+const firstFrames = runs[0]?.frames ?? [];
+const scheduleIsShared = runs.every((run) =>
+   run.frames.every((row, index) =>
+      scheduleColumns.every((column) => {
+         const key = column.key as keyof RunFrame;
+
+         return row[key] === firstFrames[index]?.[key];
+      }),
+   ),
+);
+const seedColumns = scheduleIsShared
+   ? measureColumns
+   : [...scheduleColumns, ...measureColumns.slice(1)];
+const seedTableSummary = scheduleIsShared ? studyCopy.measuresTableSummary : studyCopy.tableSummary;
+const highlightFrames = figureFrames.map((entry) => entry.frame);
 
 const curveMarkers = [
    { index: PEAK_FRAME, label: viewerCopy.peakMarker },
@@ -145,21 +161,7 @@ const citationMeta = [
    { label: studyCopy.license, value: citation.paperLicense.name, href: citation.paperLicense.url },
 ];
 
-const structuredData = {
-   "@context": "https://schema.org",
-   "@type": "ScholarlyArticle",
-   headline: citation.title,
-   datePublished: citation.datePublished,
-   author: citation.authors.map((author) => ({
-      "@type": "Person",
-      name: `${author.given} ${author.family}`,
-      sameAs: author.orcid ? `https://orcid.org/${author.orcid}` : undefined,
-   })),
-   publisher: { "@type": "Organization", name: citation.publisher },
-   identifier: citation.doiUrl,
-   license: citation.paperLicense.url,
-   keywords: citation.keywords.join(", "),
-};
+const structuredData = studyStructuredData(crumbs);
 ---
 
 <BaseLayout
@@ -520,13 +522,26 @@ const structuredData = {
                            ))}
                         </dl>
                      </Disclosure>
-                     {runs.map((run) => (
-                        <Disclosure summary={`${studyCopy.tableSummary} ${run.seed}`}>
+                     {scheduleIsShared && (
+                        <Disclosure summary={studyCopy.scheduleTableSummary}>
                            <FrameTable
-                              caption={`${studyCopy.tableSummary} ${run.seed}`}
-                              columns={tableColumns}
+                              caption={studyCopy.scheduleTableSummary}
+                              columns={scheduleColumns}
+                              rows={firstFrames}
+                              highlight={highlightFrames}
+                              derivedMark="*"
+                           />
+                           <p class="study-small">* {studyCopy.derivedMark}</p>
+                        </Disclosure>
+                     )}
+                     {runs.map((run) => (
+                        <Disclosure summary={`${seedTableSummary} ${run.seed}`}>
+                           <FrameTable
+                              caption={`${seedTableSummary} ${run.seed}`}
+                              columns={seedColumns}
                               rows={run.frames}
-                              highlight={figureFrames.map((entry) => entry.frame)}
+                              seed={run.seed}
+                              highlight={highlightFrames}
                               derivedMark="*"
                            />
                            <p class="study-small">* {studyCopy.derivedMark}</p>
@@ -572,7 +587,7 @@ const structuredData = {
 
 <style>
    .study-title {
-      padding-block: var(--space-6) var(--space-8);
+      padding-block: var(--space-4) var(--space-8);
       background: var(--surface);
    }
 
@@ -725,10 +740,6 @@ const structuredData = {
 
    .study-section :global(.figure-body) {
       min-width: 0;
-   }
-
-   .study-section :global(.figure-source) {
-      overflow-wrap: anywhere;
    }
 
    .study-section > :global(.study-wide) {

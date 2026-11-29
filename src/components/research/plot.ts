@@ -71,8 +71,8 @@ export function linePath(values: (number | null)[], domain: Domain): string {
          return;
       }
 
-      const x = xFor(index, values.length).toFixed(1);
-      const y = yFor(value, domain).toFixed(1);
+      const x = xFor(index, values.length).toFixed(0);
+      const y = yFor(value, domain).toFixed(0);
       path += `${isDrawing ? "L" : "M"}${x} ${y} `;
       isDrawing = true;
    });
@@ -82,7 +82,7 @@ export function linePath(values: (number | null)[], domain: Domain): string {
 
 export function areaPath(values: number[], domain: Domain): string {
    const line = linePath(values, domain);
-   const lastX = xFor(values.length - 1, values.length).toFixed(1);
+   const lastX = xFor(values.length - 1, values.length).toFixed(0);
 
    return `${line} L${lastX} ${VIEW_HEIGHT} L0 ${VIEW_HEIGHT} Z`;
 }

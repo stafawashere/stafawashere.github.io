@@ -2,6 +2,7 @@
 import Mark from "@/components/identity/Mark.astro";
 import Button from "@/components/primitives/Button.astro";
 import Icon from "@/components/primitives/Icon.astro";
+import { markHeights, markLockupGap } from "@/data/brand";
 import { contacts, profile } from "@/data/profile";
 import { currentItem, primaryNav, resumeNav } from "./nav";
 
@@ -13,14 +14,19 @@ const { path = Astro.url.pathname } = Astro.props;
 const activeItem = currentItem([...primaryNav, resumeNav], path);
 const panelItems = [...primaryNav, resumeNav];
 const email = contacts.find((contact) => contact.glyph === "mail");
+const markStyle = [
+   `--mark-height: ${markHeights.header}px`,
+   `--mark-height-condensed: ${markHeights.condensed}px`,
+   `--mark-gap: ${Math.round(markHeights.header * markLockupGap)}px`,
+].join("; ");
 ---
 
 <div class="rail-anchor" data-rail-anchor>
    <span class="rail-sentinel" data-rail-sentinel aria-hidden="true"></span>
    <header class="rail" data-rail>
       <div class="wrap rail-inner">
-         <a class="rail-id" href="/" aria-label={`${profile.name}, index`}>
-            <Mark size={30} class="rail-mark" />
+         <a class="rail-id" href="/" aria-label={`${profile.name}, index`} style={markStyle}>
+            <Mark size={markHeights.header} class="rail-mark" />
             <span class="rail-name">{profile.name}</span>
          </a>
 
@@ -291,7 +297,7 @@ const email = contacts.find((contact) => contact.glyph === "mail");
    .rail-id {
       display: inline-flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: var(--mark-gap);
       min-height: 44px;
       justify-self: start;
       color: var(--text);
@@ -299,14 +305,13 @@ const email = contacts.find((contact) => contact.glyph === "mail");
    }
 
    .rail-id :global(.rail-mark) {
-      transition:
-         width var(--dur-layout) var(--ease-out),
-         height var(--dur-layout) var(--ease-out);
+      width: auto;
+      height: var(--mark-height);
+      transition: height var(--dur-layout) var(--ease-out);
    }
 
    .rail[data-condensed] .rail-id :global(.rail-mark) {
-      width: 26px;
-      height: 26px;
+      height: var(--mark-height-condensed);
    }
 
    .rail-name {

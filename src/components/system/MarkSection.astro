@@ -1,83 +1,97 @@
 ---
-import dimensional from "@/assets/brand/mark-dimensional.svg";
-import favicon16 from "@/assets/brand/mark-favicon-16.svg";
-import favicon32 from "@/assets/brand/mark-favicon-32.svg";
+import mark from "@/assets/brand/mark.png";
 import Mark from "@/components/identity/Mark.astro";
 import Wordmark from "@/components/identity/Wordmark.astro";
+import { faviconSet, markClearSpace, markHeights } from "@/data/brand";
 import SystemSection from "./SystemSection.astro";
-import { markChoice, markRules } from "./content";
+import { markGroundNote, markGrounds, markRules, markSection, markSizeLabels } from "./content";
 
-const smallSizes = [16, 20, 24, 32, 48];
+const sizeSteps = (Object.keys(markSizeLabels) as (keyof typeof markSizeLabels)[]).map((key) => ({
+   label: markSizeLabels[key],
+   height: markHeights[key],
+}));
+const clearSpace = Math.round(markHeights.specimen * markClearSpace);
+const artworkSize = `${mark.width} by ${mark.height} ${markSection.pixelUnit}`;
+const largestPreview = 96;
+const previewSize = (size: number) => Math.min(size, largestPreview);
 ---
 
 <SystemSection
    id="mark"
-   kicker="Mark and wordmark"
-   title="One route, two vias"
-   lede="The blurred glass M could not be read at header size. The new mark is drawn as a single trace so it holds from 16px favicons to the dimensional version."
+   kicker={markSection.kicker}
+   title={markSection.title}
+   lede={markSection.lede}
 >
-   <div class="family">
-      <figure class="tile" data-env="editorial">
-         <Mark size={112} />
-         <figcaption>Primary</figcaption>
-      </figure>
-      <figure class="tile tile-ceramic">
-         <Mark size={112} variant="mono" />
-         <figcaption>Monochrome</figcaption>
-      </figure>
-      <figure class="tile material-graphite">
-         <Mark size={112} variant="reversed" />
-         <figcaption>Reversed</figcaption>
-      </figure>
-      <figure class="tile tile-dimensional" data-env="research">
-         <img src={dimensional.src} width="112" height="112" alt="" />
-         <figcaption>Dimensional, large use only</figcaption>
-      </figure>
+   <div class="grounds">
+      <p class="mark-title">{markSection.groundsTitle}</p>
+      <div class="ground-row">
+         {markGrounds.map((ground) => (
+            <figure class="ground" data-env={ground.env} data-unfit={ground.fits ? undefined : ""}>
+               <Mark size={markHeights.specimen} loading="lazy" />
+               <figcaption>{ground.name}</figcaption>
+            </figure>
+         ))}
+      </div>
+      <p class="mark-note">{markGroundNote}</p>
    </div>
 
    <div class="details">
       <figure class="clearspace">
-         <div class="clearspace-box">
-            <Mark size={128} />
+         <div class="clearspace-box" style={`--clear: ${clearSpace}px`}>
+            <Mark size={markHeights.specimen} loading="lazy" />
          </div>
-         <figcaption>Clear space is a quarter of the mark's width on every side.</figcaption>
+         <figcaption>
+            {markSection.clearSpaceCaption}
+            <span class="t-data">
+               {markSection.artworkCaption}: {artworkSize}
+            </span>
+         </figcaption>
       </figure>
 
       <div class="scale">
-         <p class="scale-title">Scale</p>
+         <p class="mark-title">{markSection.sizesTitle}</p>
          <div class="scale-row">
-            {smallSizes.map((size) => (
+            {sizeSteps.map((step) => (
                <span class="scale-step">
-                  <Mark size={size} />
-                  <span class="t-data">{size}</span>
+                  <Mark size={step.height} loading="lazy" />
+                  <span class="scale-label">{step.label}</span>
+                  <span class="t-data">
+                     {step.height}
+                     {markSection.pixelUnit}
+                  </span>
                </span>
             ))}
          </div>
-         <p class="scale-title">Favicon drawings</p>
-         <div class="scale-row">
-            <span class="scale-step">
-               <img src={favicon16.src} width="16" height="16" alt="" />
-               <span class="t-data">16</span>
-            </span>
-            <span class="scale-step">
-               <img src={favicon32.src} width="32" height="32" alt="" />
-               <span class="t-data">32</span>
-            </span>
-            <span class="scale-step">
-               <img class="pixel" src={favicon16.src} width="96" height="96" alt="" />
-               <span class="t-data">16 grid</span>
-            </span>
-            <span class="scale-step">
-               <img src={favicon32.src} width="96" height="96" alt="" />
-               <span class="t-data">32 grid</span>
-            </span>
-         </div>
-         <p class="scale-title">Wordmark</p>
-         <div class="wordmarks">
+
+         <p class="mark-title">{markSection.lockupTitle}</p>
+         <div class="lockups">
             <Wordmark size="l" />
             <Wordmark size="m" />
-            <Wordmark size="s" variant="mono" />
+            <Wordmark size="s" />
          </div>
+
+         <p class="mark-title">{markSection.faviconTitle}</p>
+         <ul class="favicons" role="list">
+            {faviconSet.map((file) => {
+               const largest = Math.max(...file.sizes);
+
+               return (
+                  <li class="favicon">
+                     <img
+                        src={file.href}
+                        width={previewSize(largest)}
+                        height={previewSize(largest)}
+                        alt=""
+                        loading="lazy"
+                     />
+                     <span class="t-data">{file.href.slice(1)}</span>
+                     <span class="favicon-use">
+                        {file.sizes.join(", ")} {markSection.pixelUnit}. {file.use}
+                     </span>
+                  </li>
+               );
+            })}
+         </ul>
       </div>
    </div>
 
@@ -89,42 +103,53 @@ const smallSizes = [16, 20, 24, 32, 48];
          </div>
       ))}
    </dl>
-   <p class="choice">{markChoice}</p>
 </SystemSection>
 
 <style>
-   .family {
+   .mark-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   .mark-note {
+      max-width: 62ch;
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .grounds {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .ground-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--grid-gap);
    }
 
-   .tile {
+   .ground {
       display: grid;
       place-items: center;
       gap: var(--space-5);
-      padding: var(--space-7) var(--space-4) var(--space-5);
       margin: 0;
+      padding: var(--space-7) var(--space-4) var(--space-5);
+      background: var(--surface);
       box-shadow: inset 0 0 0 var(--hairline) var(--rule);
    }
 
-   .tile :global(svg),
-   .tile img {
-      width: clamp(64px, 12vw, 112px);
+   .ground :global(.mark) {
+      width: min(100%, 180px);
       height: auto;
    }
 
-   .tile figcaption {
+   .ground figcaption {
       font-size: var(--type-secondary);
       color: var(--text-muted);
    }
 
-   .tile-ceramic {
-      background: var(--ceramic);
-   }
-
-   .tile-dimensional figcaption {
-      color: var(--text-muted);
+   .ground[data-unfit] figcaption {
+      text-decoration: line-through;
    }
 
    .details {
@@ -141,7 +166,8 @@ const smallSizes = [16, 20, 24, 32, 48];
    }
 
    .clearspace-box {
-      padding: 32px;
+      max-width: 100%;
+      padding: var(--clear);
       background:
          linear-gradient(var(--surface), var(--surface)) content-box,
          repeating-linear-gradient(
@@ -153,7 +179,15 @@ const smallSizes = [16, 20, 24, 32, 48];
       outline-offset: -1px;
    }
 
+   .clearspace-box :global(.mark) {
+      max-width: 100%;
+      height: auto;
+   }
+
    .clearspace figcaption {
+      display: grid;
+      gap: var(--space-2);
+      max-width: 44ch;
       font-size: var(--type-secondary);
       color: var(--text-muted);
    }
@@ -162,11 +196,6 @@ const smallSizes = [16, 20, 24, 32, 48];
       display: grid;
       align-content: start;
       gap: var(--space-4);
-   }
-
-   .scale-title {
-      font-size: var(--type-secondary);
-      font-weight: 600;
    }
 
    .scale-row {
@@ -180,19 +209,55 @@ const smallSizes = [16, 20, 24, 32, 48];
 
    .scale-step {
       display: grid;
-      justify-items: center;
+      justify-items: start;
       gap: var(--space-2);
       color: var(--text-muted);
    }
 
-   .pixel {
-      image-rendering: pixelated;
+   .scale-label {
+      font-size: var(--type-secondary);
+      color: var(--text);
    }
 
-   .wordmarks {
+   .lockups {
       display: grid;
       justify-items: start;
       gap: var(--space-5);
+      padding-bottom: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+      max-width: 100%;
+      overflow-x: clip;
+   }
+
+   .favicons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+      gap: var(--space-5) var(--grid-gap);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .favicon {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2);
+   }
+
+   .favicon img {
+      align-self: end;
+      height: auto;
+      max-width: 100%;
+   }
+
+   .favicon .t-data {
+      color: var(--text);
+      overflow-wrap: anywhere;
+   }
+
+   .favicon-use {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
    }
 
    .rules {
@@ -217,13 +282,8 @@ const smallSizes = [16, 20, 24, 32, 48];
       color: var(--text-soft);
    }
 
-   .choice {
-      max-width: 68ch;
-      color: var(--text-soft);
-   }
-
    @media (min-width: 720px) {
-      .family {
+      .ground-row {
          grid-template-columns: repeat(4, minmax(0, 1fr));
       }
 

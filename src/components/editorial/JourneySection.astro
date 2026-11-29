@@ -1,7 +1,7 @@
 ---
 import { experience } from "@/data/experience";
 import Chapter from "./Chapter.astro";
-import { journey } from "./about-content";
+import { journey } from "@/data/about";
 
 const entries = [...experience].sort((first, second) => first.start.localeCompare(second.start));
 ---

@@ -180,6 +180,7 @@ export interface ServiceEntry {
    id: string;
    title: string;
    role: string;
+   titleOnly?: boolean;
    period: string;
    hoursPerWeek?: number;
    summary: string;

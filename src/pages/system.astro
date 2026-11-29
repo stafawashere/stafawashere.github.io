@@ -14,11 +14,19 @@ import SignalSection from "@/components/system/SignalSection.astro";
 import TypeSection from "@/components/system/TypeSection.astro";
 import { sectionIndex, systemPage } from "@/components/system/content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { trailFor } from "@/lib/breadcrumbs";
+import { systemStructuredData } from "@/lib/structured-data";
+
+const crumbs = trailFor("/system");
 ---
 
-<BaseLayout title={systemPage.title} description={systemPage.description}>
+<BaseLayout
+   title={systemPage.title}
+   description={systemPage.description}
+   structuredData={systemStructuredData(crumbs)}
+>
    <header class="wrap system-head">
-      <Breadcrumbs items={[{ label: "Index", href: "/" }, { label: systemPage.title }]} />
+      <Breadcrumbs items={crumbs} />
       <div class="comp-split system-split" data-ratio="58-42">
          <div class="system-title">
             <h1 class="t-headline">{systemPage.heading}</h1>
@@ -61,7 +69,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
    .system-head {
       display: grid;
       gap: var(--space-7);
-      padding-top: var(--space-5);
+      padding-top: var(--space-4);
       padding-bottom: var(--space-6);
    }
 

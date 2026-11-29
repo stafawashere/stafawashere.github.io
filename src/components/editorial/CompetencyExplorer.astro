@@ -3,8 +3,9 @@ import Disclosure from "@/components/primitives/Disclosure.astro";
 import { competencies } from "@/data/competencies";
 import { skills } from "@/data/education";
 import { projectBySlug } from "@/data/projects";
+import { sourceIsLinkable } from "@/lib/source-links";
 import Chapter from "./Chapter.astro";
-import { skillsCopy } from "./about-content";
+import { skillsCopy } from "@/data/about";
 
 const grouped = skillsCopy.groups.map((group) => ({
    ...group,
@@ -79,16 +80,27 @@ function projectLink(slug: string) {
                                        {project.name}
                                     </a>
                                     <p class="proof-shows">{proof.shows}</p>
-                                    <a
-                                       class="proof-file"
-                                       href={proof.href}
-                                       target="_blank"
-                                       rel="noopener noreferrer"
-                                    >
-                                       <span class="visually-hidden">{skillsCopy.fileLabel}: </span>
-                                       {proof.file}
-                                       <span class="visually-hidden"> (opens in a new tab)</span>
-                                    </a>
+                                    {sourceIsLinkable(proof.project) ? (
+                                       <a
+                                          class="proof-file"
+                                          href={proof.href}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                       >
+                                          <span class="visually-hidden">
+                                             {skillsCopy.fileLabel}:{" "}
+                                          </span>
+                                          {proof.file}
+                                          <span class="visually-hidden"> (opens in a new tab)</span>
+                                       </a>
+                                    ) : (
+                                       <span class="proof-file">
+                                          <span class="visually-hidden">
+                                             {skillsCopy.fileLabel}:{" "}
+                                          </span>
+                                          {proof.file}
+                                       </span>
+                                    )}
                                  </li>
                               );
                            })}
@@ -126,9 +138,13 @@ function projectLink(slug: string) {
                         ) : null}
                         <td>{projectBySlug(proof.project).name}</td>
                         <td>
-                           <a href={proof.href} class="mono-link">
-                              {proof.file}
-                           </a>
+                           {sourceIsLinkable(proof.project) ? (
+                              <a href={proof.href} class="mono-link">
+                                 {proof.file}
+                              </a>
+                           ) : (
+                              <span class="mono-link">{proof.file}</span>
+                           )}
                         </td>
                         <td>{proof.shows}</td>
                      </tr>
@@ -167,7 +183,7 @@ function projectLink(slug: string) {
 
    .explorer-group {
       padding: var(--space-5) 0 var(--space-2);
-      font-size: 0.875rem;
+      font-size: var(--type-kicker);
       font-weight: 500;
       color: var(--text-muted);
    }
@@ -231,7 +247,7 @@ function projectLink(slug: string) {
    }
 
    .panel-kicker {
-      font-size: 0.875rem;
+      font-size: var(--type-kicker);
       font-weight: 500;
       color: var(--text-muted);
    }

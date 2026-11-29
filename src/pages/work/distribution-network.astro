@@ -5,25 +5,32 @@ import PortalsRoles from "@/components/case-studies/distribution/PortalsRoles.as
 import StockPair from "@/components/case-studies/distribution/StockPair.astro";
 import TransactionExhibit from "@/components/case-studies/distribution/TransactionExhibit.astro";
 import CaseOpening from "@/components/case-studies/CaseOpening.astro";
-import { distributionLabels, kitLabels } from "@/components/case-studies/labels";
-import { caseMeta } from "@/components/case-studies/meta";
+import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
+import { caseMeta, crumbs } from "@/components/case-studies/meta";
 import NextCase from "@/components/case-studies/NextCase.astro";
 import SectionRail from "@/components/case-studies/SectionRail.astro";
 import Seam from "@/components/materials/Seam.astro";
 import Button from "@/components/primitives/Button.astro";
 import { distributionCaseStudy } from "@/data/caseStudies/distribution";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { caseStudyStructuredData } from "@/lib/structured-data";
 
 const meta = caseMeta("distribution-network");
 const sourceLink = meta.project.links.find((link) => link.kind === "source");
 const liveLink = meta.project.links.find((link) => link.kind === "live");
 const brief = [
+   { label: kitLabels.problem, text: distributionCaseStudy.problem },
    { label: kitLabels.role, text: meta.project.role },
    { label: distributionLabels.built, items: meta.project.stack },
 ];
 ---
 
-<BaseLayout title={meta.title} description={meta.description} ogType="article">
+<BaseLayout
+   title={meta.title}
+   description={meta.description}
+   ogType="article"
+   structuredData={caseStudyStructuredData(meta.project.slug, crumbs(meta.project))}
+>
    <CaseOpening
       project={meta.project}
       kicker={distributionCaseStudy.kicker}
