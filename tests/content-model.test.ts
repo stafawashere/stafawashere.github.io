@@ -5,7 +5,7 @@ import { experience, lanes } from "@/data/experience";
 import { evidenceLedger, headlineOptions } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { resumeSections } from "@/data/resume";
-import { findings } from "@/data/security";
+import { allusion, caseStudy, findings } from "@/data/security";
 import { routes } from "@/data/site";
 import { exhibitionLayout } from "@/data/work";
 
@@ -141,6 +141,24 @@ describe("profile and security copy", () => {
          expect(finding.after.decides, finding.id).toBe("server");
          expect(finding.disclosure.length, finding.id).toBeGreaterThan(0);
          expect(finding.status, finding.id).toContain("patched");
+      }
+   });
+
+   it("states the Allusion patch claim in one wording and never mentions a public repository", () => {
+      const allusionProject = projects.find((project) => project.slug === "allusion");
+      const claimLines = [
+         allusion.disclosure,
+         caseStudy.lede,
+         ...caseStudy.opening.outcomes,
+         ...findings.map((finding) => finding.disclosure),
+         ...(allusionProject?.evidence.map((item) => item.label) ?? []),
+      ].filter((line) => /patched/i.test(line));
+
+      expect(claimLines.length).toBeGreaterThan(0);
+
+      for (const line of claimLines) {
+         expect(line).toMatch(/reported and patched before publication/i);
+         expect(line).not.toMatch(/\bpublic\b|repository/i);
       }
    });
 });

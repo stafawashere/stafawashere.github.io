@@ -1,7 +1,7 @@
 import type { Finding } from "./types";
 
 const disclosure =
-   "Reported to the Rivals developers together with a proposed server-side fix. Patched before the research repository was made public.";
+   "Reported and patched before publication. The report to the Rivals developers included a proposed server-side fix.";
 
 export const allusion = {
    period: "Jul 2025–Mar 2026",
@@ -10,22 +10,21 @@ export const allusion = {
    context: "Client-side research on Rivals, a competitive Roblox shooter.",
    linkSource: false,
    disclosure:
-      "All six reported to the Rivals developers and patched before the research went public",
+      "All six findings reported and patched before publication, each sent to the Rivals developers with a server-side fix",
 };
 
 export const caseStudy = {
    kicker: "Case study · Security research",
-   title: "Where trust breaks.",
-   lede: "Six places where a competitive Roblox shooter let the player's machine decide what the server should have checked. Each one reported with a fix, and all six patched before I published.",
+   title: "Where trust breaks",
+   lede: "Six places where a competitive Roblox shooter let the player's machine decide what the server should have checked. Each one came with a proposed fix, and all six were reported and patched before publication.",
    opening: {
       problem:
          "Rivals is a competitive shooter on Roblox. I wanted to know how much the game trusted the player's own machine. The answer was too much: the server accepted the client's account of hits, aim, facing and timing, and every client was sent information it should not have had.",
-      role: "I did this alone over most of a school year, about 10 hours a week from July 2025 to March 2026.",
+      role: "I did this alone, about 10 hours a week from July 2025 to March 2026.",
       scope: "Client-side only. I looked at the anti-cheat, the combat code and the rendering as they ran on my own machine. I never had the server code, so every fix is a proposal based on what the server accepted.",
       outcomes: [
-         "Six findings, each written up with a server-side fix",
-         "All six reported to the Rivals developers",
-         "All six patched before the repository went public",
+         "Six findings, each written up with a server-side fix for the Rivals developers",
+         "All six reported and patched before publication",
       ],
    },
    closing: {
