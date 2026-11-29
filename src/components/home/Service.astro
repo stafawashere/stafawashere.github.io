@@ -1,11 +1,12 @@
 ---
 import HoursChart from "./HoursChart.astro";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
-import { HOURS_SCALE_MAX, family, linkNyc, muna } from "@/data/experience";
+import { family, linkNyc, muna } from "@/data/experience";
 
 const kioskDots = Array.from({ length: linkNyc.kiosks / linkNyc.kiosksPerDot });
 const menteeDots = Array.from({ length: muna.mentees });
 const monthWeeks = [1, 2, 3, 4];
+const paperworkSheets = family.paperwork.map((_, index) => index);
 
 const priorityLadder = [
    { tier: "P0", width: 100 },
@@ -24,13 +25,37 @@ const defenseRings = [0, 1, 2, 3, 4].map((depth) => {
    };
 });
 
-function hourCells(hours: number) {
-   return Array.from({ length: HOURS_SCALE_MAX }, (_, index) => index < hours);
-}
+const caredForList = family.caredFor.join(" and ").toLowerCase();
+
+const paperworkList = family.paperwork
+   .map((item, index) => (index === 0 ? item : item.toLowerCase()))
+   .join(", ");
 
 const commitments = [
-   { entry: muna, cells: hourCells(muna.hoursPerWeek) },
-   { entry: family, cells: hourCells(family.hoursPerWeek) },
+   {
+      entry: muna,
+      facts: [
+         { glyph: "mentees", figure: String(muna.mentees), label: "Younger members I mentor" },
+         { glyph: "month", figure: "Weekly", label: "Gatherings, plus a monthly event" },
+         {
+            glyph: "masjid",
+            figure: muna.openingAttendance,
+            label: "At the opening of the masjid we renovated",
+         },
+      ],
+   },
+   {
+      entry: family,
+      facts: [
+         { glyph: "bridge", figure: "Bengali", label: "Spoken at home. I handle the English side" },
+         { glyph: "papers", figure: String(family.paperwork.length), label: paperworkList },
+         {
+            glyph: "people",
+            figure: String(family.caredFor.length),
+            label: `I care for my ${caredForList}`,
+         },
+      ],
+   },
 ];
 ---
 
@@ -38,14 +63,15 @@ const commitments = [
    <div class="grain grain-layer" aria-hidden="true"></div>
    <div class="wrap inner">
       <SectionHeading index="05" label="Leadership and service" title="Outside the editor." />
-      <div class="g12 grid">
-         <article class="s7 linknyc">
-            <div class="grain grain-layer" aria-hidden="true"></div>
-            <div class="ss meta">
-               <span>{linkNyc.program}</span>
-               <span>{linkNyc.period}</span>
-            </div>
 
+      <article class="linknyc">
+         <div class="grain grain-layer" aria-hidden="true"></div>
+         <div class="ss meta">
+            <span>{linkNyc.program}</span>
+            <span>{linkNyc.period}</span>
+         </div>
+
+         <div class="lead">
             <div class="headline">
                <h3 class="title">{linkNyc.title}</h3>
                <p class="brief">{linkNyc.brief}</p>
@@ -66,7 +92,9 @@ const commitments = [
                   <span class="kiosk" /> = {linkNyc.kiosksPerDot} kiosks
                </span>
             </div>
+         </div>
 
+         <div class="work">
             <div class="timeline">
                <div class="span" aria-hidden="true">
                   <span class="ss span-label">{linkNyc.weeks} weeks</span>
@@ -138,96 +166,87 @@ const commitments = [
                   ))}
                </ul>
             </div>
-         </article>
-
-         <div class="s5 commitments">
-            {commitments.map(({ entry, cells }) => (
-               <article class="entry">
-                  <div class="ss entry-meta">
-                     <span class="period">{entry.period}</span>
-                     <span class="load">
-                        <span class="cells" aria-hidden="true">
-                           {cells.map((isFilled) => (
-                              <span class:list={["cell", { filled: isFilled }]} />
-                           ))}
-                        </span>
-                        ~{entry.hoursPerWeek} hrs/week
-                     </span>
-                  </div>
-                  <h3 class="entry-title">
-                     {entry.title}
-                     <span class="ss role">{entry.role}</span>
-                  </h3>
-                  <p class="visually-hidden">{entry.summary}</p>
-
-                  {entry === muna && (
-                     <div class="facts" aria-hidden="true">
-                        <div class="fact">
-                           <span class="mentees">
-                              {menteeDots.map(() => (
-                                 <span class="person-dot" />
-                              ))}
-                           </span>
-                           <span class="fact-figure">{muna.mentees}</span>
-                           <span class="fact-label">Younger members I mentor</span>
-                        </div>
-                        <div class="fact">
-                           <span class="month">
-                              {monthWeeks.map((week) => (
-                                 <span class:list={["week", { monthly: week === 4 }]} />
-                              ))}
-                           </span>
-                           <span class="fact-figure">Weekly</span>
-                           <span class="fact-label">Gatherings, plus a monthly event</span>
-                        </div>
-                        <div class="fact">
-                           <svg viewBox="0 0 48 28" class="masjid">
-                              <path d="M14 18 a10 10 0 0 1 20 0 z" class="dome" />
-                              <rect x="10" y="18" width="28" height="10" class="hall" />
-                              <rect x="40" y="6" width="4" height="22" class="minaret" />
-                           </svg>
-                           <span class="fact-figure">{muna.openingAttendance}</span>
-                           <span class="fact-label">At the opening of the masjid we renovated</span>
-                        </div>
-                     </div>
-                  )}
-
-                  {entry === family && (
-                     <div class="household" aria-hidden="true">
-                        <div class="bridge">
-                           <span class="ss tongue">Bengali</span>
-                           <svg viewBox="0 0 48 12" class="arrow">
-                              <line x1="2" y1="6" x2="44" y2="6" />
-                              <polyline points="38,1 45,6 38,11" />
-                           </svg>
-                           <span class="ss tongue target">English</span>
-                        </div>
-                        <ul class="paperwork">
-                           {family.paperwork.map((item) => (
-                              <li class="ss paper">{item}</li>
-                           ))}
-                        </ul>
-                        <div class="care">
-                           <span class="ss care-label">Care for</span>
-                           {family.caredFor.map((person, index) => (
-                              <span class="dependent">
-                                 <svg
-                                    viewBox="0 0 20 32"
-                                    class:list={["figure-glyph", { small: index === 0 }]}
-                                 >
-                                    <circle cx="10" cy="6" r="5" />
-                                    <path d="M1 32 v-10 a9 9 0 0 1 18 0 v10 z" />
-                                 </svg>
-                                 <span class="dependent-label">{person}</span>
-                              </span>
-                           ))}
-                        </div>
-                     </div>
-                  )}
-               </article>
-            ))}
          </div>
+      </article>
+
+      <div class="pair">
+         {commitments.map(({ entry, facts }) => (
+            <article class="commitment">
+               <header class="commitment-head">
+                  <div class="ss commitment-meta">
+                     <span class="period">{entry.period}</span>
+                     <span>~{entry.hoursPerWeek} hrs/week</span>
+                  </div>
+                  <h3 class="commitment-title">{entry.title}</h3>
+                  <span class="ss role">{entry.role}</span>
+               </header>
+               <p class="visually-hidden">{entry.summary}</p>
+
+               <ul class="facts" aria-hidden="true">
+                  {facts.map((fact) => (
+                     <li class="fact">
+                        <span class="fact-glyph">
+                           {fact.glyph === "mentees" && (
+                              <span class="mentees">
+                                 {menteeDots.map(() => (
+                                    <span class="person-dot" />
+                                 ))}
+                              </span>
+                           )}
+                           {fact.glyph === "month" && (
+                              <span class="month">
+                                 {monthWeeks.map((week) => (
+                                    <span class:list={["week", { monthly: week === 4 }]} />
+                                 ))}
+                              </span>
+                           )}
+                           {fact.glyph === "masjid" && (
+                              <svg viewBox="0 0 48 28" class="masjid">
+                                 <path d="M14 18 a10 10 0 0 1 20 0 z" class="dome" />
+                                 <rect x="10" y="18" width="28" height="10" class="hall" />
+                                 <rect x="40" y="6" width="4" height="22" class="minaret" />
+                              </svg>
+                           )}
+                           {fact.glyph === "bridge" && (
+                              <span class="bridge">
+                                 <span class="ss tongue">BN</span>
+                                 <svg viewBox="0 0 24 12" class="arrow">
+                                    <line x1="1" y1="6" x2="21" y2="6" />
+                                    <polyline points="16,1 22,6 16,11" />
+                                 </svg>
+                                 <span class="ss tongue target">EN</span>
+                              </span>
+                           )}
+                           {fact.glyph === "papers" && (
+                              <span class="papers">
+                                 {paperworkSheets.map((sheet) => (
+                                    <span class="sheet" style={`--sheet: ${sheet}`} />
+                                 ))}
+                              </span>
+                           )}
+                           {fact.glyph === "people" && (
+                              <span class="people">
+                                 {family.caredFor.map((_, index) => (
+                                    <svg
+                                       viewBox="0 0 20 32"
+                                       class:list={["person", { small: index === 0 }]}
+                                    >
+                                       <circle cx="10" cy="6" r="5" />
+                                       <path d="M1 32 v-10 a9 9 0 0 1 18 0 v10 z" />
+                                    </svg>
+                                 ))}
+                              </span>
+                           )}
+                        </span>
+                        <span class="fact-figure">{fact.figure}</span>
+                        <span class="fact-label">{fact.label}</span>
+                     </li>
+                  ))}
+               </ul>
+            </article>
+         ))}
       </div>
+
       <HoursChart />
    </div>
 </section>
@@ -253,16 +272,13 @@ const commitments = [
       padding-bottom: 96px;
    }
 
-   .grid {
-      row-gap: 40px;
-   }
-
    .linknyc {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-      padding: 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 64px;
+      row-gap: 32px;
+      padding: 40px;
       background: var(--graphite);
       color: var(--on-dark);
       clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
@@ -273,6 +289,7 @@ const commitments = [
    }
 
    .meta {
+      grid-column: 1 / -1;
       display: flex;
       justify-content: space-between;
       gap: 12px;
@@ -281,11 +298,21 @@ const commitments = [
       color: var(--on-dark-muted);
    }
 
+   .lead,
+   .work {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+   }
+
+   .work {
+      justify-content: space-between;
+   }
+
    .headline {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: -8px;
    }
 
    .title {
@@ -301,17 +328,15 @@ const commitments = [
    }
 
    .scope {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      column-gap: 28px;
-      row-gap: 8px;
-      align-items: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
    }
 
    .stat {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: flex-end;
+      gap: 16px;
    }
 
    .figure {
@@ -324,6 +349,7 @@ const commitments = [
 
    .caption {
       max-width: 18ch;
+      padding-bottom: 4px;
       font-size: 10px;
       line-height: 1.5;
       color: var(--on-dark-muted);
@@ -332,7 +358,7 @@ const commitments = [
    .kiosk-field {
       display: grid;
       grid-template-columns: repeat(34, minmax(0, 1fr));
-      gap: 5px;
+      gap: 4px;
    }
 
    .kiosk {
@@ -344,8 +370,7 @@ const commitments = [
    }
 
    .key {
-      grid-column: 2;
-      justify-self: end;
+      align-self: flex-end;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -555,26 +580,35 @@ const commitments = [
       box-shadow: inset 0 0 0 1px var(--trace-dim);
    }
 
-   .commitments {
-      display: flex;
-      flex-direction: column;
-      border-top: 1.5px solid var(--graphite);
+   .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--grid-gap);
+      margin-top: var(--grid-gap);
    }
 
-   .entry {
+   .commitment {
+      container-type: inline-size;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding: 24px 0 28px;
-      border-bottom: 1px solid var(--rule);
+      gap: 28px;
+      padding: 32px;
+      background: var(--ceramic);
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
    }
 
-   .entry-meta {
+   .commitment-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+   }
+
+   .commitment-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+      margin-bottom: 6px;
       font-size: 11px;
       color: var(--ink);
    }
@@ -583,66 +617,48 @@ const commitments = [
       color: var(--violet-link);
    }
 
-   .load {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-   }
-
-   .cells {
-      display: inline-flex;
-      gap: 2px;
-   }
-
-   .cell {
-      width: 6px;
-      height: 10px;
-      box-shadow: inset 0 0 0 1px var(--rule);
-   }
-
-   .cell.filled {
-      background: var(--violet-signal);
-      box-shadow: none;
-   }
-
-   .entry-title {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 24px;
+   .commitment-title {
+      font-size: 26px;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
    }
 
    .role {
       font-size: 10px;
-      font-weight: 400;
-      letter-spacing: 0.07em;
       color: var(--ink-muted);
    }
 
    .facts {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
    }
 
    .fact {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-top: 12px;
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      grid-template-areas:
+         "glyph figure"
+         "glyph label";
+      column-gap: 16px;
+      row-gap: 2px;
+      align-items: center;
+      padding: 14px 0;
       border-top: 1px solid var(--rule);
    }
 
-   .fact > :first-child {
+   .fact-glyph {
+      grid-area: glyph;
+      display: flex;
+      align-items: flex-end;
       height: 30px;
-      margin-bottom: 6px;
    }
 
    .fact-figure {
-      font-size: 26px;
+      grid-area: figure;
+      align-self: end;
+      font-size: 22px;
       font-weight: 600;
       line-height: 1;
       letter-spacing: -0.03em;
@@ -650,21 +666,55 @@ const commitments = [
    }
 
    .fact-label {
+      grid-area: label;
+      align-self: start;
       font-size: 13px;
-      line-height: 1.35;
+      line-height: 1.4;
       color: var(--ink);
+   }
+
+   @container (min-width: 460px) {
+      .facts {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+         column-gap: 20px;
+      }
+
+      .fact {
+         display: flex;
+         flex-direction: column;
+         align-items: stretch;
+         gap: 6px;
+         padding: 16px 0 0;
+      }
+
+      .fact-glyph {
+         margin-bottom: 8px;
+      }
+
+      .fact .mentees {
+         grid-template-columns: repeat(10, 6px);
+      }
+
+      .fact-figure,
+      .fact-label {
+         align-self: auto;
+      }
+
+      .fact-figure {
+         font-size: 28px;
+      }
    }
 
    .mentees {
       display: grid;
-      grid-template-columns: repeat(10, 7px);
-      gap: 4px;
+      grid-template-columns: repeat(7, 6px);
+      gap: 3px;
       align-content: end;
    }
 
    .person-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--violet-signal);
    }
@@ -676,8 +726,8 @@ const commitments = [
    }
 
    .week {
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       background: var(--graphite);
    }
 
@@ -687,7 +737,8 @@ const commitments = [
    }
 
    .masjid {
-      width: 52px;
+      width: 50px;
+      height: 30px;
    }
 
    .dome,
@@ -699,24 +750,19 @@ const commitments = [
       fill: var(--graphite);
    }
 
-   .household {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 4px;
-   }
-
    .bridge {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 4px;
+      height: 100%;
    }
 
    .tongue {
-      padding: 5px 10px;
-      font-size: 11px;
+      padding: 3px 4px;
+      font-size: 9px;
+      line-height: 1.2;
       color: var(--graphite);
-      box-shadow: inset 0 0 0 1px var(--trace-dim);
+      box-shadow: inset 0 0 0 1px var(--rule);
    }
 
    .tongue.target {
@@ -726,65 +772,60 @@ const commitments = [
    }
 
    .arrow {
-      width: 48px;
-      height: 12px;
+      width: 16px;
+      height: 10px;
       fill: none;
       stroke: var(--violet-signal);
       stroke-width: 1.5;
    }
 
-   .paperwork {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-   }
-
-   .paper {
-      padding: 4px 8px;
-      font-size: 10px;
-      background: var(--ceramic);
-      color: var(--ink);
-      box-shadow: inset 0 0 0 1px var(--rule);
-   }
-
-   .care {
-      display: flex;
-      align-items: flex-end;
-      gap: 18px;
-      padding-top: 12px;
-      border-top: 1px solid var(--rule);
-   }
-
-   .care-label {
-      align-self: center;
-      font-size: 10px;
-      color: var(--ink-muted);
-   }
-
-   .dependent {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 8px;
-   }
-
-   .figure-glyph {
-      width: 18px;
+   .papers {
+      position: relative;
+      width: 46px;
       height: 30px;
+   }
+
+   .sheet {
+      position: absolute;
+      bottom: 0;
+      left: calc(var(--sheet) * 6px);
+      width: 20px;
+      height: 26px;
+      background: var(--ceramic);
+      box-shadow: inset 0 0 0 1.5px var(--graphite);
+   }
+
+   .sheet:last-child {
+      background: var(--violet-signal);
+      box-shadow: none;
+   }
+
+   .people {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+   }
+
+   .person {
+      width: 18px;
+      height: 29px;
       fill: var(--violet-signal);
    }
 
-   .figure-glyph.small {
+   .person.small {
       width: 13px;
       height: 21px;
+      fill: var(--graphite);
    }
 
-   .dependent-label {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--graphite);
+   @media (max-width: 1024px) {
+      .linknyc {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .pair {
+         grid-template-columns: minmax(0, 1fr);
+      }
    }
 
    @media (max-width: 700px) {
@@ -792,37 +833,17 @@ const commitments = [
          padding: 28px 22px;
       }
 
-      .scope {
-         grid-template-columns: 1fr;
+      .commitment {
+         padding: 26px 22px;
       }
 
       .kiosk-field {
          gap: 3px;
       }
 
-      .key {
-         grid-column: 1;
-      }
-
       .stages {
          grid-template-columns: repeat(2, minmax(0, 1fr));
          row-gap: 28px;
-      }
-
-      .facts {
-         gap: 12px;
-      }
-
-      .mentees {
-         grid-template-columns: repeat(5, 7px);
-      }
-
-      .fact-figure {
-         font-size: 22px;
-      }
-
-      .fact-label {
-         font-size: 12px;
       }
    }
 </style>
