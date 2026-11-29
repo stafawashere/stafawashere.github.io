@@ -568,6 +568,39 @@ export const limitsSection = {
    ],
 };
 
+export type StatementKind = "observation" | "hypothesis" | "interpretation";
+
+export interface PaperStatement {
+   kind: StatementKind;
+   text: string;
+   source: string;
+}
+
+// Quoted from the manuscript at the commit runs.json was built from.
+export const hypothesis: PaperStatement = {
+   kind: "hypothesis",
+   text: "My prediction was that changing the weight of the photo, the caption and the model's own activity could produce a period of organized geometry, followed by a return to the starting scene.",
+   source: "Abstract",
+};
+
+export const interpretations: PaperStatement[] = [
+   {
+      kind: "interpretation",
+      text: "The result is a reversible transition into repeating texture on this photo.",
+      source: "Abstract",
+   },
+   {
+      kind: "interpretation",
+      text: "I call this a saturation texture. Calling it a Klüver form constant would require spatial organization I couldn't measure here.",
+      source: "Results",
+   },
+   {
+      kind: "interpretation",
+      text: "I know the transfer failed at the output. I haven't located the exact layer where it failed.",
+      source: "Discussion",
+   },
+];
+
 export const sideNotes: SideNote[] = [
    {
       label: "Return reference",

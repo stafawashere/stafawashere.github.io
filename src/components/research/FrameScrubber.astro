@@ -15,6 +15,8 @@ interface Props {
    jumpsLabel?: string | undefined;
    playLabel?: string | undefined;
    pauseLabel?: string | undefined;
+   previousLabel?: string | undefined;
+   nextLabel?: string | undefined;
    formatIndex?: ((index: number) => string) | undefined;
    showEnds?: boolean | undefined;
    class?: string | undefined;
@@ -29,6 +31,8 @@ const {
    jumpsLabel = label,
    playLabel,
    pauseLabel,
+   previousLabel,
+   nextLabel,
    formatIndex = (index: number) => String(index),
    showEnds = true,
    class: className,
@@ -36,37 +40,64 @@ const {
 
 const lastIndex = count - 1;
 const hasPlay = Boolean(playLabel && pauseLabel);
+const hasSteps = Boolean(previousLabel && nextLabel);
 const indexes = Array.from({ length: count }, (_, index) => index);
 const jumpIndexes = new Set(jumps.map((jump) => jump.index));
+const leftOf = (index: number) => `${((index / lastIndex) * 100).toFixed(3)}%`;
 ---
 
 <div class:list={["scrubber", className]} data-scrubber style={`--count: ${count}`}>
-   <div class="scrubber-track">
-      <div class="scrubber-ticks" aria-hidden="true">
-         {indexes.map((index) => (
-            <span
-               class="scrubber-tick"
-               data-major={jumpIndexes.has(index) ? "" : undefined}
-               style={`left: ${((index / lastIndex) * 100).toFixed(3)}%`}
-            />
-         ))}
-      </div>
-      <input
-         class="scrubber-input"
-         type="range"
-         min="0"
-         max={lastIndex}
-         step="1"
-         value={value}
-         aria-label={label}
-         aria-valuetext={valueText}
-         data-scrubber-input
-      />
-      {showEnds && (
-         <div class="scrubber-ends mono" aria-hidden="true">
-            <span>{formatIndex(0)}</span>
-            <span>{formatIndex(lastIndex)}</span>
+   <div class="scrubber-row">
+      {hasSteps && (
+         <button
+            type="button"
+            class="scrubber-step"
+            data-scrubber-step="-1"
+            aria-label={previousLabel}
+            disabled={value <= 0}
+         >
+            <Icon name="arrow-right" size={18} class="scrubber-step-back" />
+         </button>
+      )}
+      <div class="scrubber-track">
+         <div class="scrubber-ticks" aria-hidden="true">
+            {indexes.map((index) => (
+               <span
+                  class="scrubber-tick"
+                  data-major={jumpIndexes.has(index) ? "" : undefined}
+                  style={`left: ${leftOf(index)}`}
+               />
+            ))}
+            <span class="scrubber-fill" data-scrubber-fill style={`width: ${leftOf(value)}`} />
          </div>
+         <input
+            class="scrubber-input"
+            type="range"
+            min="0"
+            max={lastIndex}
+            step="1"
+            value={value}
+            aria-label={label}
+            aria-valuetext={valueText}
+            data-scrubber-input
+         />
+         {showEnds && (
+            <div class="scrubber-ends mono" aria-hidden="true">
+               <span>{formatIndex(0)}</span>
+               <span>{formatIndex(lastIndex)}</span>
+            </div>
+         )}
+      </div>
+      {hasSteps && (
+         <button
+            type="button"
+            class="scrubber-step"
+            data-scrubber-step="1"
+            aria-label={nextLabel}
+            disabled={value >= lastIndex}
+         >
+            <Icon name="arrow-right" size={18} />
+         </button>
       )}
    </div>
 
@@ -105,12 +136,24 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
 <style>
    .scrubber {
       display: grid;
-      gap: var(--space-4);
+      gap: var(--space-3);
       min-width: 0;
+   }
+
+   .scrubber-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-3);
+   }
+
+   .scrubber-row:not(:has(.scrubber-step)) {
+      grid-template-columns: minmax(0, 1fr);
    }
 
    .scrubber-track {
       position: relative;
+      min-width: 0;
    }
 
    .scrubber-track:has(.scrubber-ends) {
@@ -127,6 +170,24 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
       bottom: 1.5rem;
    }
 
+   .scrubber-ticks::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+      height: 1px;
+      background: var(--rule-strong);
+   }
+
+   .scrubber-fill {
+      position: absolute;
+      top: calc(50% - 1px);
+      left: 0;
+      height: 3px;
+      background: var(--signal);
+   }
+
    .scrubber-tick {
       position: absolute;
       top: 50%;
@@ -137,55 +198,64 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
    }
 
    .scrubber-tick[data-major] {
-      height: 18px;
+      height: 22px;
       background: var(--text-soft);
    }
 
    .scrubber-input {
-      --thumb: 14px;
+      --thumb: 18px;
 
       position: relative;
       display: block;
       width: calc(100% + var(--thumb));
-      height: 44px;
+      height: 48px;
       margin: 0 calc(var(--thumb) / -2);
       background: transparent;
       cursor: ew-resize;
       appearance: none;
+      touch-action: pan-y;
    }
 
    .scrubber-input::-webkit-slider-runnable-track {
       height: 1px;
-      background: var(--rule-strong);
+      background: transparent;
    }
 
    .scrubber-input::-moz-range-track {
       height: 1px;
-      background: var(--rule-strong);
+      background: transparent;
    }
 
    .scrubber-input::-webkit-slider-thumb {
       width: var(--thumb);
-      height: 30px;
-      margin-top: -15px;
+      height: 36px;
+      margin-top: -18px;
       border: 0;
-      border-radius: 0;
+      border-radius: 2px;
       background: var(--text);
       box-shadow:
-         inset 0 0 0 4px var(--surface),
-         inset 0 0 0 5px var(--text);
+         inset 0 0 0 5px var(--surface),
+         inset 0 0 0 6px var(--text);
       appearance: none;
    }
 
    .scrubber-input::-moz-range-thumb {
       width: var(--thumb);
-      height: 30px;
+      height: 36px;
       border: 0;
-      border-radius: 0;
+      border-radius: 2px;
       background: var(--text);
       box-shadow:
-         inset 0 0 0 4px var(--surface),
-         inset 0 0 0 5px var(--text);
+         inset 0 0 0 5px var(--surface),
+         inset 0 0 0 6px var(--text);
+   }
+
+   .scrubber-input:active::-webkit-slider-thumb {
+      background: var(--signal);
+   }
+
+   .scrubber-input:active::-moz-range-thumb {
+      background: var(--signal);
    }
 
    .scrubber-input:focus-visible {
@@ -213,6 +283,46 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
       color: var(--text-muted);
    }
 
+   .scrubber-step {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: var(--surface-raised);
+      box-shadow: var(--depth-raised);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color var(--dur-immediate) var(--ease-out);
+   }
+
+   .scrubber-step:hover {
+      background: color-mix(in srgb, var(--surface-raised) 80%, var(--signal));
+   }
+
+   .scrubber-step:active {
+      box-shadow: var(--depth-engraved);
+      transform: translateY(1px);
+   }
+
+   .scrubber-step:disabled {
+      background: transparent;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+   }
+
+   .scrubber-step:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .scrubber-step :global(.scrubber-step-back) {
+      transform: scaleX(-1);
+   }
+
    .scrubber-actions {
       display: flex;
       flex-wrap: wrap;
@@ -227,8 +337,11 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
    .scrubber-jumps {
       display: flex;
       flex-wrap: wrap;
-      gap: 0;
-      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      gap: 2px;
+      padding: 3px;
+      border-radius: calc(var(--radius-control) + 3px);
+      background: var(--surface-inset);
+      box-shadow: var(--depth-engraved);
    }
 
    .scrubber-jump,
@@ -239,6 +352,7 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
       min-height: 44px;
       padding: 0 0.875rem;
       border: 0;
+      border-radius: var(--radius-control);
       background: transparent;
       color: var(--text-soft);
       font: inherit;
@@ -247,11 +361,16 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
       cursor: pointer;
       transition:
          background-color var(--dur-state) var(--ease-out),
-         color var(--dur-state) var(--ease-out);
+         color var(--dur-immediate) var(--ease-out);
+   }
+
+   .scrubber-jump {
+      min-height: 38px;
    }
 
    .scrubber-play {
-      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      background: var(--surface-raised);
+      box-shadow: var(--depth-raised);
       color: var(--text);
    }
 
@@ -260,9 +379,23 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
       color: var(--text);
    }
 
+   .scrubber-play:active {
+      box-shadow: var(--depth-engraved);
+      transform: translateY(1px);
+   }
+
+   .scrubber-jump:focus-visible,
+   .scrubber-play:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
    .scrubber-jump[aria-pressed="true"] {
-      background: var(--text);
-      color: var(--surface);
+      background: var(--surface-raised);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         0 0 0 var(--hairline) var(--rule);
+      color: var(--text);
    }
 
    @media (forced-colors: active) {
@@ -287,9 +420,22 @@ const jumpIndexes = new Set(jumps.map((jump) => jump.index));
       display: inline-block;
    }
 
+   @media (max-width: 479px) {
+      .scrubber-jumps {
+         flex: 1 1 auto;
+      }
+
+      .scrubber-jump {
+         flex: 1 1 auto;
+         justify-content: center;
+         padding-inline: 0.5rem;
+      }
+   }
+
    @media (prefers-reduced-motion: reduce) {
       .scrubber-jump,
-      .scrubber-play {
+      .scrubber-play,
+      .scrubber-step {
          transition: none;
       }
    }
