@@ -1,0 +1,111 @@
+---
+import arcade from "@/assets/images/covers/sujood-arcade.webp";
+import icon from "@/assets/images/covers/sujood-icon.webp";
+import type { CoverSize } from "@/data/covers";
+import { projectBySlug } from "@/data/projects";
+import CoverImage from "../CoverImage.astro";
+import { frames, type Box } from "../frames";
+
+interface Props {
+   size: CoverSize;
+   priority: boolean;
+}
+
+const { size, priority } = Astro.props;
+const frame = frames[size];
+const name = projectBySlug("sujood").name;
+
+const layouts = {
+   hero: {
+      arcade: { x: -40, y: 470, width: 1680, height: 0 },
+      icon: { x: 120, y: 120, width: 150, height: 150 },
+      nameX: 314,
+      nameY: 238,
+      nameSize: 132,
+   },
+   feature: {
+      arcade: { x: -150, y: 520, width: 1500, height: 0 },
+      icon: { x: 84, y: 110, width: 132, height: 132 },
+      nameX: 252,
+      nameY: 212,
+      nameSize: 116,
+   },
+   compact: {
+      arcade: { x: -150, y: 536, width: 1100, height: 0 },
+      icon: { x: 210, y: 90, width: 380, height: 380 },
+      nameX: 0,
+      nameY: 0,
+      nameSize: 0,
+   },
+};
+
+const layout = layouts[size];
+const arcadeBox: Box = {
+   ...layout.arcade,
+   height: (layout.arcade.width * arcade.height) / arcade.width,
+};
+const iconBox: Box = layout.icon;
+const showName = layout.nameSize > 0;
+const frameInset = size === "compact" ? 22 : 28;
+---
+
+<div class="cover-art sujood">
+   <CoverImage src={arcade} frame={frame} box={arcadeBox} priority={priority} fit="fill" />
+   <CoverImage
+      src={icon}
+      frame={frame}
+      box={iconBox}
+      priority={priority}
+      fit="fill"
+      class="sujood-icon"
+   />
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      <rect
+         x={frameInset}
+         y={frameInset}
+         width={frame.width - frameInset * 2}
+         height={frame.height - frameInset * 2}
+         class="rule"
+      ></rect>
+      <rect
+         x={frameInset + 9}
+         y={frameInset + 9}
+         width={frame.width - (frameInset + 9) * 2}
+         height={frame.height - (frameInset + 9) * 2}
+         class="rule"
+      ></rect>
+      {showName && (
+         <text x={layout.nameX} y={layout.nameY} font-size={layout.nameSize} class="name">
+            {name}
+         </text>
+      )}
+   </svg>
+</div>
+
+<style>
+   .sujood {
+      background: #0f1512;
+   }
+
+   .sujood :global(.sujood-icon) {
+      border-radius: 22%;
+   }
+
+   .sujood .rule {
+      fill: none;
+      stroke: #cba966;
+      stroke-width: 1.5;
+      opacity: 0.8;
+   }
+
+   .sujood .name {
+      font-family: var(--font-serif);
+      fill: #ece6d6;
+   }
+</style>

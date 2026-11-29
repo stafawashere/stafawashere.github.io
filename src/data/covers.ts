@@ -1,0 +1,290 @@
+import { inventoryTransaction } from "./caseStudies/distribution";
+import { diskyCaseStudy, lifecycle } from "./caseStudies/disky";
+import { workCopy } from "./home";
+import { shhhnycModel, webappReWorkflow } from "./projectDetails";
+import { projectBySlug } from "./projects";
+import { FINAL_FRAME, PEAK_FRAME, frameLabel, getFrame } from "./research/runs";
+import { caseStudy as allusionCaseStudy, findings } from "./security";
+
+export type CoverSize = "hero" | "feature" | "compact";
+
+export interface CoverEntry {
+   slug: string;
+   alt: string;
+   caption: string;
+   provenance: string[];
+   cropNotes?: string;
+   illustrative?: string;
+}
+
+const peak = getFrame(0, PEAK_FRAME);
+
+export const studyCover = {
+   seed: 0,
+   peakFrame: PEAK_FRAME,
+   finalFrame: FINAL_FRAME,
+   peakLabel: `Frame ${frameLabel(PEAK_FRAME)}`,
+   peakValue: `RMSE ${peak.rmse.toFixed(4)}`,
+};
+
+export const allusionCover = {
+   client: workCopy.allusionDiagram.client,
+   server: workCopy.allusionDiagram.server,
+   boundary: workCopy.allusionDiagram.boundary,
+   principle: allusionCaseStudy.closing.principle.name,
+   findings: findings.map((finding) => ({
+      id: finding.id,
+      claim: finding.claim,
+      flow: finding.flow,
+   })),
+};
+
+const diskySequenceIds = [
+   "identify",
+   "hello",
+   "heartbeat",
+   "heartbeat-ack",
+   "ready",
+   "dispatch",
+   "heartbeat",
+   "heartbeat-ack",
+   "reconnect",
+];
+
+const shortNames: Record<string, string> = {
+   identify: "IDENTIFY",
+   hello: "HELLO",
+   heartbeat: "HEARTBEAT",
+   "heartbeat-ack": "ACK",
+   ready: "READY",
+   dispatch: "DISPATCH",
+   reconnect: "RECONNECT",
+};
+
+export const diskyCover = {
+   client: projectBySlug("disky").name,
+   gateway: diskyCaseStudy.gateway,
+   sequence: diskySequenceIds.map((id) => {
+      const step = lifecycle.find((entry) => entry.id === id);
+
+      if (!step || step.opcode === null) {
+         throw new Error(`Disky lifecycle step ${id} has no opcode`);
+      }
+
+      return {
+         id,
+         opcode: step.opcode,
+         name: shortNames[id] ?? step.name,
+         fromClient: step.direction === "client-to-gateway",
+      };
+   }),
+};
+
+const transactionWrites = inventoryTransaction.steps.filter(
+   (step) => step.insideTransaction && step.label.startsWith("Write"),
+);
+const transactionUpdates = inventoryTransaction.steps.filter(
+   (step) => step.insideTransaction && step.label.startsWith("Update"),
+);
+
+export const distributionCover = {
+   transactionLabel: workCopy.distributionDiagram.transactionLabel,
+   writes: [...transactionWrites, ...transactionUpdates].map((step) => step.label),
+   // Row 3 of the Recent Stock Movements table: Pokemon Pikachu Plush, KidsWorld Express, OUT, -3.
+   highlightedRow: 2,
+   movementRows: 10,
+};
+
+export interface NoiseBand {
+   label: string;
+   from: number;
+   to: number;
+   solid: string;
+}
+
+export const shhhnycCover = {
+   center: { lat: 40.7282, lng: -73.9973 },
+   centerLabel: "40.7282 N, 73.9973 W",
+   radiusMeters: shhhnycModel.baseline.radiusMeters,
+   radiusLabel: `${shhhnycModel.baseline.radiusMeters} m`,
+   formula: shhhnycModel.baseline.formula,
+   bands: [
+      { label: "Very Loud", from: 0, to: 20, solid: "#ef4444" },
+      { label: "Loud", from: 20, to: 40, solid: "#f97316" },
+      { label: "Moderate", from: 40, to: 60, solid: "#eab308" },
+      { label: "Quiet", from: 60, to: 80, solid: "#22c55e" },
+      { label: "Very Quiet", from: 80, to: 100, solid: "#10b981" },
+   ] satisfies NoiseBand[],
+   streetSpacingMeters: 80,
+   avenueSpacingMeters: 250,
+   gridAngleDegrees: 29,
+   gridNote: "Street grid illustrative, radius to scale",
+};
+
+export const webappReCover = {
+   stages: webappReWorkflow.stages,
+   site: webappReWorkflow.site,
+   writes: webappReWorkflow.writes,
+   gate: webappReWorkflow.gate,
+};
+
+export const spicetifyCover = {
+   mergedExtensions: 12,
+};
+
+export type InspectEventKind = "prompt" | "thinking" | "tools" | "answer";
+
+export const inspectCover = {
+   // Bars traced from the activity strip in inspectworkflow docs/screenshot.png, in capture pixels.
+   baseline: 343,
+   bars: [
+      [572, 322, "prompt"],
+      [586, 338, "thinking"],
+      [600, 338, "tools"],
+      [628, 338, "tools"],
+      [656, 314, "thinking"],
+      [670, 336, "tools"],
+      [698, 334, "thinking"],
+      [712, 332, "tools"],
+      [740, 332, "thinking"],
+      [754, 336, "tools"],
+      [782, 338, "tools"],
+      [810, 338, "answer"],
+      [824, 336, "tools"],
+      [852, 332, "thinking"],
+      [866, 334, "answer"],
+      [880, 338, "tools"],
+      [908, 336, "thinking"],
+      [922, 324, "tools"],
+      [950, 332, "thinking"],
+      [964, 332, "tools"],
+      [992, 332, "answer"],
+      [1006, 340, "tools"],
+      [1034, 288, "answer"],
+   ] satisfies [number, number, InspectEventKind][],
+   barWidth: 12,
+   colors: {
+      prompt: "#b19663",
+      thinking: "#8e6dbf",
+      tools: "#468e98",
+      answer: "#649766",
+   } satisfies Record<InspectEventKind, string>,
+};
+
+export const portfolioCover = {
+   name: projectBySlug("portfolio").name,
+   specimens: [
+      { family: "serif", label: "Instrument Serif" },
+      { family: "sans", label: "Inter Tight" },
+      { family: "mono", label: "Geist Mono" },
+   ],
+   specimenText: "Aa",
+};
+
+export const coverNotes = {
+   illustrativeLabel: "Illustrative",
+};
+
+export const covers: CoverEntry[] = [
+   {
+      slug: "psychedelic-vision-study",
+      alt: `Seed 0 of the forest road run as one band: each column is a slice of one of the 40 recorded frames, in order. The band dissolves into dark repeating patches around the dose peak and turns back into forest by frame ${frameLabel(FINAL_FRAME)}. Frame ${frameLabel(PEAK_FRAME)}, the peak, is shown whole above its slice.`,
+      caption: "Seed 0, all 40 recorded frames, one slice each. The peak frame is shown whole.",
+      provenance: [
+         "src/assets/research/seed-0/00.webp to 39.webp, the archived renders",
+         "RMSE per frame from src/data/research/runs.json",
+      ],
+      cropNotes:
+         "Slice n is a 48 px wide vertical strip of frame n, taken at the same relative position across the frame, so the band reads as the scene over time.",
+   },
+   {
+      slug: "allusion",
+      alt: "A dark player's machine and a light game server split by a trust boundary. Six claims the client used to make, such as “My shot hit.”, cross the boundary and end at a check on the server. One finding runs the other way, from the server to every client.",
+      caption: "Six findings, each a claim the client made and the server believed.",
+      provenance: ["Claims and flow direction from src/data/security.ts"],
+   },
+   {
+      slug: "distribution-network",
+      alt: "The Distribution Network admin dashboard with seeded sample data. The Recent Stock Movements table is pulled forward and one OUT row is marked, with the two writes that land in the same transaction: the movement record and the stock count.",
+      caption: "Seeded sample data. One stock movement and the two writes in its transaction.",
+      provenance: ["dms docs/screenshots/dashboard.png, seeded sample data"],
+      cropNotes: "Totals strip and the Recent Stock Movements table cut from the 2560 px capture.",
+   },
+   {
+      slug: "shhhnyc",
+      alt: "A dark map around the app's default center in Manhattan with the 300 metre ring the complaint baseline counts 311 complaints in, beside the five noise bands the quiet score maps to, from Very Loud below 20 to Very Quiet at 80 and up. The street grid is illustrative.",
+      caption: "The 300 m complaint radius and the five noise bands from the app's theme.",
+      provenance: [
+         "Default map center and dark map style from web/components/Map/MapView.tsx",
+         "Noise bands, thresholds and colours from web/lib/theme.ts",
+         "Radius and baseline formula from src/data/projectDetails.ts",
+      ],
+      illustrative:
+         "Street grid drawn for illustration at Manhattan's usual block spacing. The ring is to the same scale.",
+   },
+   {
+      slug: "webapp-re",
+      alt: "The webapp-re slash drawn large as the line between the plugin and the signed-in site. Seven stages are listed down the left; the five that reach the site cross the slash as paced, evenly spaced reads, and data-changing calls stop at a gate that waits for approval.",
+      caption: "Five of the seven stages reach the site. Data-changing calls wait at the gate.",
+      provenance: [
+         "Stages and contact from src/data/projectDetails.ts",
+         "Slash mark and colours from webapp-re img/banner-light.png",
+      ],
+   },
+   {
+      slug: "disky",
+      alt: "The real order of Disky's Gateway session as opcodes between the client and wss://gateway.discord.gg: IDENTIFY 2 sent first, then HELLO 10, HEARTBEAT 1 and ACK 11, READY and DISPATCH 0, a second heartbeat, and RECONNECT 7, which loops back to a fresh IDENTIFY.",
+      caption: "Disky's Gateway session in the order the code runs it.",
+      provenance: ["Lifecycle and opcodes from src/data/caseStudies/disky.ts"],
+   },
+   {
+      slug: "trashy-apocalypse",
+      alt: "The Trashy Apocalypse level map, a pixel-art wasteland with stone walls and green sludge, with the player in an orange jumpsuit holding a spray bottle and zombies closing in.",
+      caption: "The game's own map and sprites, arranged for this cover.",
+      provenance: [
+         "trashy-apocalypse assets/background.png",
+         "assets/local_player/player.png, assets/enemy_zombie/zombie.png, assets/windex_item/windex.png",
+      ],
+      illustrative: "Arranged from the game's own map and sprites, not a gameplay capture.",
+   },
+   {
+      slug: "spicetify",
+      alt: "Spotify desktop with the extensions applied: the window takes its colours from the album art, here a sunset cover. Twelve lines on the left merge into one, for the twelve scripts merged into one shared core.",
+      caption: "The album-coloured theme, and twelve scripts merged into one core.",
+      provenance: ["spicetify-release docs/screenshot.png"],
+      cropNotes: "Centre column of the 3836 px capture: cover, title and controls.",
+   },
+   {
+      slug: "inspect-workflow",
+      alt: "Inspect Workflow on a dark ground: the run list with three live runs, the filter pills and one run's activity drawn large, a bar per prompt, thought, tool call and answer.",
+      caption: "One run's activity, traced from the capture, beside the live run list.",
+      provenance: [
+         "inspectworkflow docs/screenshot.png, run list and filter pills",
+         "Activity bars traced from the same capture",
+      ],
+      cropNotes:
+         "The transcript pane of the capture holds local paths and is never used. Grey result bars are left out of the trace.",
+   },
+   {
+      slug: "sujood",
+      alt: "Sujood's eight positions of salah as figures under gold arches on dark green, from the site's own banner, with the Sujood app icon.",
+      caption: "The eight positions, from the site's own banner and icon.",
+      provenance: ["sujood.online img/banner-dark.png and img/icon-512.png"],
+   },
+   {
+      slug: "portfolio",
+      alt: "This site's MM glass mark beside its three typefaces, Instrument Serif, Inter Tight and Geist Mono, and swatches of the colour roles of the section it sits in.",
+      caption: "The mark, the three typefaces and the colour roles of this section.",
+      provenance: ["src/assets/brand/mark.png", "Swatches read the live semantic tokens"],
+   },
+];
+
+export function coverBySlug(slug: string): CoverEntry {
+   const match = covers.find((cover) => cover.slug === slug);
+
+   if (!match) {
+      throw new Error(`No cover for project ${slug}`);
+   }
+
+   return match;
+}

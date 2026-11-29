@@ -1,0 +1,99 @@
+---
+import theme from "@/assets/images/covers/spicetify-theme.webp";
+import { spicetifyCover, type CoverSize } from "@/data/covers";
+import CoverImage from "../CoverImage.astro";
+import { frames, type Box } from "../frames";
+
+interface Props {
+   size: CoverSize;
+   priority: boolean;
+}
+
+const { size, priority } = Astro.props;
+const frame = frames[size];
+
+const layouts = {
+   hero: {
+      image: { x: -22, y: 0, width: 1644, height: 900 },
+      merge: { startX: 820, top: 56, bottom: 214, joinX: 1240, endX: 1500, numeralSize: 40 },
+   },
+   feature: {
+      image: { x: -40, y: 0, width: 1644, height: 900 },
+      merge: { startX: 760, top: 46, bottom: 166, joinX: 1000, endX: 1150, numeralSize: 34 },
+   },
+   compact: {
+      image: { x: -323, y: 56, width: 1500, height: 821 },
+      merge: { startX: 90, top: 690, bottom: 690, joinX: 0, endX: 0, numeralSize: 0 },
+   },
+};
+
+const layout = layouts[size];
+const imageBox: Box = layout.image;
+const { merge } = layout;
+const showMerge = merge.joinX > 0;
+const count = spicetifyCover.mergedExtensions;
+const joinY = (merge.top + merge.bottom) / 2;
+const strands = Array.from({ length: count }, (_, index) => {
+   const y = merge.top + (index / (count - 1)) * (merge.bottom - merge.top);
+   const bend = merge.startX + (merge.joinX - merge.startX) * 0.55;
+
+   return `M${merge.startX} ${y.toFixed(1)} C${bend} ${y.toFixed(1)} ${bend} ${joinY} ${merge.joinX} ${joinY}`;
+});
+---
+
+<div class="cover-art spicetify">
+   <CoverImage src={theme} frame={frame} box={imageBox} priority={priority} fit="fill" />
+   {showMerge && (
+      <svg
+         class="cover-layer"
+         viewBox={`0 0 ${frame.width} ${frame.height}`}
+         width={frame.width}
+         height={frame.height}
+         aria-hidden="true"
+      >
+         {strands.map((strand) => (
+            <path d={strand} class="strand" />
+         ))}
+         <line x1={merge.joinX} y1={joinY} x2={merge.endX} y2={joinY} class="core" />
+         <circle cx={merge.joinX} cy={joinY} r="9" class="join" />
+         <circle cx={merge.endX} cy={joinY} r="12" class="end" />
+         <text
+            x={merge.startX - 22}
+            y={joinY + merge.numeralSize * 0.36}
+            font-size={merge.numeralSize}
+            text-anchor="end"
+            class="mono numeral"
+         >
+            {count}
+         </text>
+      </svg>
+   )}
+</div>
+
+<style>
+   .spicetify {
+      background: #3b2418;
+   }
+
+   .spicetify .strand {
+      fill: none;
+      stroke: #f2b264;
+      stroke-width: 2;
+      opacity: 0.9;
+   }
+
+   .spicetify .core {
+      stroke: #f2b264;
+      stroke-width: 6;
+      stroke-linecap: round;
+   }
+
+   .spicetify .join,
+   .spicetify .end {
+      fill: #f2b264;
+   }
+
+   .spicetify .numeral {
+      fill: #fbe7cf;
+   }
+</style>
