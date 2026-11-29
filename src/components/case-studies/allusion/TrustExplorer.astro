@@ -163,6 +163,8 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
          position: number,
          options: { focus?: boolean; reveal?: boolean; remember?: boolean } = {},
       ) {
+         panels.forEach((panel) => panel.removeAttribute("data-initial"));
+
          tabs.forEach((tab, tabPosition) => {
             const isSelected = tabPosition === position;
 
@@ -225,6 +227,7 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
       const initial = Math.max(hashTarget, 0);
 
       select(initial, { remember: false });
+      panels[initial]?.setAttribute("data-initial", "");
 
       if (hashTarget >= 0) {
          document.getElementById("findings")?.scrollIntoView({ block: "start" });
@@ -503,11 +506,11 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
    }
 
    @media (prefers-reduced-motion: no-preference) {
-      [data-enhanced] .panel:not([hidden]) > * {
+      [data-enhanced] .panel:not([hidden], [data-initial]) > * {
          animation: panel-in var(--dur-state) var(--ease-out) both;
       }
 
-      [data-enhanced] .panel:not([hidden]) .panel-diagrams {
+      [data-enhanced] .panel:not([hidden], [data-initial]) .panel-diagrams {
          animation-delay: 60ms;
       }
    }
