@@ -1,0 +1,221 @@
+---
+export type OutcomeVerdict = "pass" | "miss";
+
+export interface OutcomeRow {
+   header: string;
+   cells: string[];
+   verdict: OutcomeVerdict;
+}
+
+interface Props {
+   caption: string;
+   columns: string[];
+   rows: OutcomeRow[];
+   headerLabel: string;
+   verdictLabel: string;
+   passLabel?: string | undefined;
+   missLabel?: string | undefined;
+   tally?: boolean | undefined;
+   tallyLabel?: string | undefined;
+   class?: string | undefined;
+}
+
+const {
+   caption,
+   columns,
+   rows,
+   headerLabel,
+   verdictLabel,
+   passLabel = "Pass",
+   missLabel = "Miss",
+   tally = false,
+   tallyLabel = "",
+   class: className,
+} = Astro.props;
+
+const passed = rows.filter((row) => row.verdict === "pass").length;
+---
+
+<div class:list={["outcomes", className]}>
+   {tally && (
+      <p class="outcomes-tally">
+         <span class="outcomes-cells" aria-hidden="true">
+            {rows.map((row) => (
+               <span class="outcomes-cell" data-verdict={row.verdict} />
+            ))}
+         </span>
+         <span class="outcomes-count">
+            <span class="mono">
+               {passed}/{rows.length}
+            </span>{" "}
+            {tallyLabel}
+         </span>
+      </p>
+   )}
+   <div class="outcomes-scroll">
+      <table class="outcomes-table">
+         <caption class="visually-hidden">{caption}</caption>
+         <thead>
+            <tr>
+               <th scope="col">{verdictLabel}</th>
+               <th scope="col">{headerLabel}</th>
+               {columns.map((column) => (
+                  <th scope="col">{column}</th>
+               ))}
+            </tr>
+         </thead>
+         <tbody>
+            {rows.map((row) => (
+               <tr data-verdict={row.verdict}>
+                  <td class="outcomes-verdict">
+                     <span class="outcomes-glyph" aria-hidden="true" />
+                     <span>{row.verdict === "pass" ? passLabel : missLabel}</span>
+                  </td>
+                  <th scope="row" class="outcomes-header">
+                     {row.header}
+                  </th>
+                  {row.cells.map((cell) => (
+                     <td>{cell}</td>
+                  ))}
+               </tr>
+            ))}
+         </tbody>
+      </table>
+   </div>
+</div>
+
+<style>
+   .outcomes {
+      display: grid;
+      gap: var(--space-5);
+      min-width: 0;
+   }
+
+   .outcomes-tally {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4);
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .outcomes-cells {
+      display: inline-flex;
+      gap: 6px;
+   }
+
+   .outcomes-cell {
+      width: 22px;
+      height: 22px;
+      box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+   }
+
+   .outcomes-cell[data-verdict="pass"] {
+      background: var(--signal);
+      box-shadow: none;
+   }
+
+   .outcomes-count .mono {
+      color: var(--text);
+   }
+
+   .outcomes-scroll {
+      overflow-x: auto;
+   }
+
+   .outcomes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .outcomes-table th,
+   .outcomes-table td {
+      padding: var(--space-3) var(--space-4) var(--space-3) 0;
+      border-bottom: var(--hairline) solid var(--rule);
+      text-align: start;
+      vertical-align: top;
+   }
+
+   .outcomes-table thead th {
+      padding-block: 0 var(--space-2);
+      border-bottom-color: var(--rule-strong);
+      font-size: var(--type-annotation);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .outcomes-header {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .outcomes-table td {
+      color: var(--text-soft);
+   }
+
+   .outcomes-verdict {
+      white-space: nowrap;
+      width: 1%;
+   }
+
+   .outcomes-verdict span:last-child {
+      font-weight: 500;
+   }
+
+   .outcomes-glyph {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 0.5em;
+      box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+   }
+
+   tr[data-verdict="pass"] .outcomes-glyph {
+      background: var(--signal);
+      box-shadow: none;
+   }
+
+   tr[data-verdict="pass"] .outcomes-verdict span:last-child {
+      color: var(--accent);
+   }
+
+   @media (max-width: 719px) {
+      .outcomes-table thead {
+         display: none;
+      }
+
+      .outcomes-table,
+      .outcomes-table tbody,
+      .outcomes-table tr,
+      .outcomes-table td,
+      .outcomes-table th {
+         display: block;
+      }
+
+      .outcomes-table tr {
+         display: grid;
+         grid-template-columns: auto minmax(0, 1fr);
+         column-gap: var(--space-4);
+         padding-block: var(--space-4);
+         border-bottom: var(--hairline) solid var(--rule);
+      }
+
+      .outcomes-table th,
+      .outcomes-table td {
+         padding: 0;
+         border: 0;
+      }
+
+      .outcomes-table tr > :nth-child(n + 3) {
+         grid-column: 2;
+         margin-top: var(--space-2);
+      }
+
+      .outcomes-verdict {
+         width: auto;
+      }
+   }
+</style>

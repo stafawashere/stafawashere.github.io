@@ -1,0 +1,286 @@
+---
+import { Image } from "astro:assets";
+import { latticeImage, latticeProbe } from "@/data/research/runs";
+import { formatValue, metricLabel, viewerCopy } from "./copy";
+import { domainOf, fraction } from "./plot";
+
+interface Props {
+   axisLabel: string;
+   inLabel: string;
+   meanLabel: string;
+   controlsLabel: string;
+   injectedLabel: string;
+}
+
+const { axisLabel, inLabel, meanLabel, controlsLabel, injectedLabel } = Astro.props;
+
+const mirror = metricLabel("mirror");
+const injected = latticeProbe.images.filter((entry) => entry.kind === "injected");
+const scrambled = latticeProbe.images.filter((entry) => entry.kind === "phase-scrambled");
+const injectedIn = latticeProbe.injectedField.mirror;
+const renderedMean = latticeProbe.rendered.mirrorMean;
+const domain = domainOf(
+   latticeProbe.images.map((entry) => entry.mirror),
+   [injectedIn],
+);
+const ticks = [domain.min, 0, renderedMean, injectedIn];
+const leftOf = (value: number) => `${(fraction(value, domain) * 100).toFixed(2)}%`;
+const format = (value: number) => formatValue(value, mirror.digits);
+---
+
+<div class="lattice">
+   <div class="lattice-strip" role="img" aria-label={axisLabel}>
+      <div class="lattice-row">
+         <span class="lattice-row-label">{injectedLabel}</span>
+         <div class="lattice-track">
+            {injected.map((entry) => (
+               <span
+                  class="lattice-dot"
+                  style={`left: ${leftOf(entry.mirror)}`}
+                  title={`${viewerCopy.seed} ${entry.seed}: ${format(entry.mirror)}`}
+               />
+            ))}
+            <span class="lattice-mean" style={`left: ${leftOf(renderedMean)}`}>
+               <span class="lattice-flag">
+                  {meanLabel} <span class="mono">{format(renderedMean)}</span>
+               </span>
+            </span>
+            <span class="lattice-in" style={`left: ${leftOf(injectedIn)}`}>
+               <span class="lattice-flag lattice-flag-end">
+                  {inLabel} <span class="mono">{format(injectedIn)}</span>
+               </span>
+            </span>
+         </div>
+      </div>
+      <div class="lattice-row">
+         <span class="lattice-row-label">{controlsLabel}</span>
+         <div class="lattice-track">
+            {scrambled.map((entry) => (
+               <span
+                  class="lattice-dot lattice-dot-control"
+                  style={`left: ${leftOf(entry.mirror)}`}
+                  title={`${viewerCopy.seed} ${entry.seed}: ${format(entry.mirror)}`}
+               />
+            ))}
+         </div>
+      </div>
+      <div class="lattice-axis mono" aria-hidden="true">
+         {[...new Set(ticks)].map((tick) => (
+            <span style={`left: ${leftOf(tick)}`}>{format(tick)}</span>
+         ))}
+      </div>
+      <p class="lattice-axis-label">{axisLabel}</p>
+   </div>
+
+   <ol class="lattice-tiles" role="list">
+      {injected.map((entry) => (
+         <li class="lattice-tile">
+            <div class="lattice-image">
+               <Image
+                  src={latticeImage(entry.name)}
+                  alt={`${entry.meaning} ${viewerCopy.seed} ${entry.seed}.`}
+                  widths={[160, 320]}
+                  sizes="(min-width: 1024px) 160px, 25vw"
+                  loading="lazy"
+               />
+            </div>
+            <p class="lattice-caption">
+               <span>
+                  {viewerCopy.seed} {entry.seed}
+               </span>
+               <span class="mono">{format(entry.mirror)}</span>
+            </p>
+         </li>
+      ))}
+   </ol>
+
+   <div class="visually-hidden">
+      <table>
+         <caption>{axisLabel}</caption>
+         <thead>
+            <tr>
+               <th scope="col">{viewerCopy.seed}</th>
+               <th scope="col">{mirror.label}</th>
+            </tr>
+         </thead>
+         <tbody>
+            {latticeProbe.images.map((entry) => (
+               <tr>
+                  <th scope="row">
+                     {entry.kind === "injected" ? "" : `${controlsLabel}, `}
+                     {viewerCopy.seed} {entry.seed}
+                  </th>
+                  <td>{format(entry.mirror)}</td>
+               </tr>
+            ))}
+         </tbody>
+      </table>
+   </div>
+</div>
+
+<style>
+   .lattice {
+      display: grid;
+      gap: var(--space-6);
+      padding: var(--space-5);
+      background: var(--surface-raised);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .lattice-strip {
+      display: grid;
+      gap: var(--space-2);
+      padding-top: var(--space-6);
+   }
+
+   .lattice-row {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-4);
+   }
+
+   .lattice-row-label {
+      font-size: var(--type-annotation);
+      line-height: 1.2;
+      color: var(--text-muted);
+   }
+
+   .lattice-track {
+      position: relative;
+      height: 36px;
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .lattice-dot {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--signal);
+      opacity: 0.85;
+   }
+
+   .lattice-dot-control {
+      background: transparent;
+      box-shadow: inset 0 0 0 1.5px var(--text-muted);
+   }
+
+   .lattice-mean,
+   .lattice-in {
+      position: absolute;
+      top: -6px;
+      bottom: -1px;
+      width: 0;
+      border-left: 1.5px solid var(--text);
+   }
+
+   .lattice-in {
+      border-left-style: dashed;
+   }
+
+   .lattice-flag {
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      padding: 0 0 2px 6px;
+      font-size: var(--type-annotation);
+      line-height: 1.2;
+      color: var(--text);
+      white-space: nowrap;
+   }
+
+   .lattice-flag-end {
+      right: 0;
+      left: auto;
+      padding: 0 6px 2px 0;
+   }
+
+   .lattice-axis {
+      position: relative;
+      height: 1.25rem;
+      margin-left: calc(7.5rem + var(--space-4));
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .lattice-axis span {
+      position: absolute;
+      transform: translateX(-50%);
+   }
+
+   .lattice-axis span:last-child {
+      transform: translateX(-100%);
+   }
+
+   .lattice-axis-label {
+      margin-left: calc(7.5rem + var(--space-4));
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .lattice-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .lattice-tile {
+      display: grid;
+      gap: var(--space-2);
+      min-width: 0;
+   }
+
+   .lattice-image {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .lattice-image :global(img) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+   }
+
+   .lattice-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: var(--type-annotation);
+      color: var(--text-soft);
+   }
+
+   .lattice-caption .mono {
+      color: var(--text);
+   }
+
+   @media (max-width: 479px) {
+      .lattice {
+         padding: var(--space-4);
+      }
+
+      .lattice-row {
+         grid-template-columns: minmax(0, 1fr);
+         gap: var(--space-1);
+      }
+
+      .lattice-axis,
+      .lattice-axis-label {
+         margin-left: 0;
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .lattice-tiles {
+         grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+   }
+</style>

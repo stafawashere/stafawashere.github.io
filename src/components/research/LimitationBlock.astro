@@ -1,0 +1,82 @@
+---
+interface Props {
+   statement: string;
+   items: string[];
+   label?: string | undefined;
+   class?: string | undefined;
+}
+
+const { statement, items, label, class: className } = Astro.props;
+---
+
+<div class:list={["limits", className]}>
+   {label && <p class="limits-label">{label}</p>}
+   <p class="limits-statement">{statement}</p>
+   <ul class="limits-list" role="list">
+      {items.map((item) => (
+         <li>{item}</li>
+      ))}
+   </ul>
+</div>
+
+<style>
+   .limits {
+      display: grid;
+      gap: var(--space-5);
+      padding: var(--space-6) var(--space-5);
+      background: var(--surface-inset);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--chamfer-m)) 0,
+         100% var(--chamfer-m),
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .limits-label {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text-muted);
+   }
+
+   .limits-statement {
+      max-width: 30ch;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .limits-list {
+      display: grid;
+      gap: var(--space-3);
+      max-width: var(--measure);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--text-soft);
+   }
+
+   .limits-list li {
+      position: relative;
+      padding-left: var(--space-5);
+   }
+
+   .limits-list li::before {
+      content: "";
+      position: absolute;
+      top: 0.72em;
+      left: 0;
+      width: 10px;
+      height: 1px;
+      background: var(--rule-strong);
+   }
+
+   @media (min-width: 720px) {
+      .limits {
+         padding: var(--space-7);
+      }
+   }
+</style>
