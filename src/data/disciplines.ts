@@ -2,7 +2,7 @@ import type { Discipline } from "./types";
 
 export const systemsCore = {
    name: "Systems",
-   approach: "Understand it, then build",
+   mapLabel: "Where each project sits",
    summary:
       "Most of my projects start the same way: I find out what a system does before I change it or build on it.",
 };
@@ -37,7 +37,7 @@ export const disciplines: Discipline[] = [
       name: "Product engineering",
       field: "Usability and performance",
       approach:
-         "I measure before I call something faster, like an idle loop in my Spotify extensions that cost about 8% of a core.",
+         "I measure before I call something faster, like a version check in Spicetify's own wrapper that cost about 8% of a core while Spotify sat idle. My autoheal script patches it on every run.",
       projects: ["distribution-network", "sujood", "spicetify", "trashy-apocalypse", "portfolio"],
    },
 ];

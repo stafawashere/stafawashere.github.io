@@ -68,7 +68,6 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
    .hero {
       --hair-room: 4.25rem;
       --plate-chamfer: var(--chamfer-l);
-      --plate-bleed: calc(var(--gutter) * -1);
       --plate-ground: var(--alloy);
       --plate-edge: var(--rule-alloy);
       --plate-detail: var(--rule-alloy-strong);
@@ -98,7 +97,6 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
       grid-area: figure;
       align-self: end;
       height: 80%;
-      margin-right: var(--plate-bleed);
       filter: drop-shadow(1px 1px 0 color-mix(in srgb, var(--graphite) 10%, transparent))
          drop-shadow(3px 5px 10px color-mix(in srgb, var(--graphite) 9%, transparent));
    }
@@ -192,9 +190,9 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
       grid-area: figure;
       position: relative;
       z-index: 1;
-      justify-self: end;
+      justify-self: center;
       width: 78%;
-      margin: var(--space-5) var(--plate-bleed) 0 0;
+      margin: var(--space-5) 0 0;
       clip-path: inset(-50% 1px 1px -50%);
    }
 
@@ -253,7 +251,6 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
    @media (min-width: 720px) {
       .hero {
          --hair-room: 5.25rem;
-         --plate-bleed: 0px;
          padding-top: var(--space-5);
       }
 
@@ -314,6 +311,7 @@ const portraitAlt = `Portrait of ${profile.name}: curly dark hair, black rectang
 
       .stage-figure {
          align-self: end;
+         justify-self: end;
          width: 100%;
          margin: 0;
       }

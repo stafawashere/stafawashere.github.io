@@ -216,9 +216,9 @@ em.serif,
 }
 
 .identifier {
-   white-space: nowrap;
-   overflow-wrap: normal;
-   word-break: keep-all;
+   display: inline-block;
+   max-width: 100%;
+   overflow-wrap: anywhere;
 }
 
 .measure {

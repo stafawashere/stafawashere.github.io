@@ -171,4 +171,20 @@ const selected = value ?? options[0]?.value;
       outline: 2px solid var(--focus);
       outline-offset: 2px;
    }
+
+   @media (forced-colors: active) {
+      .view-toggle {
+         border: 1px solid CanvasText;
+      }
+
+      .view-toggle-option:has(.view-toggle-input:checked) {
+         forced-color-adjust: none;
+         background: Highlight;
+      }
+
+      .view-toggle-input:checked + .view-toggle-face {
+         background: Highlight;
+         color: HighlightText;
+      }
+   }
 </style>

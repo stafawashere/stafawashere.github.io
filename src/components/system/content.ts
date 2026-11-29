@@ -3,55 +3,53 @@ export const systemPage = {
    heading: "Lunar / Human",
    statement: "The colors, type, logo and components this site is built from.",
    intro: "This page is the working reference for mahfujmustafa.dev. Every color, size, material and movement on the site comes from what is documented here, and the components shown are the same ones the site uses.",
-   description:
-      "The Lunar / Human identity system behind mahfujmustafa.dev: palette and measured contrast, environments, type, the glass M mark, materials, graphics, composition and motion.",
    revision: "Revision 2, November 2026",
 };
 
 export const sectionHeads = {
    palette: {
       kicker: "Palette",
-      title: "Ten pigments, each with one job.",
+      title: "Ten pigments, each with one job",
       lede: "Pigments are raw values. Components never read them directly. They read the semantic tokens that each environment binds.",
    },
    environments: {
       kicker: "Environments",
-      title: "Five grounds, each measured for contrast.",
+      title: "Five grounds, each measured for contrast",
       lede: "Set data-env on a section and every semantic token rebinds. Each pair below was computed from tokens.css; text pairs clear 4.5:1 and graphic pairs clear 3:1 on all three surfaces.",
    },
    type: {
       kicker: "Typography",
-      title: "Nine text roles on three typefaces.",
+      title: "Nine text roles on three typefaces",
       lede: "Sizes are fluid between 320 and 1440px and stop at the proposal's desktop range. The measured column reads the rendered size at the width you are viewing.",
    },
    materials: {
       kicker: "Materials",
-      title: "Five surfaces with fixed rules.",
+      title: "Five surfaces with fixed rules",
       lede: "Five materials with fixed rules for texture, edges and shadow. Texture is generated, light and never under body copy.",
    },
    geometry: {
       kicker: "Chamfer and seams",
-      title: "One cut corner in three sizes.",
+      title: "One cut corner in three sizes",
       lede: "A 45 degree cut, top right by default. A seam is the same cut at section scale: the next material rises with a chamfered step on a grid column, lit along its top edge.",
    },
    graphics: {
       kicker: "Graphics vocabulary",
-      title: "Circuit lines only where they show a connection.",
+      title: "Circuit lines only where they show a connection",
       lede: "Every graphic is original SVG. A trace means this connects to that; a via means it ends or changes layer. Nothing is drawn for texture.",
    },
    composition: {
       kicker: "Composition",
-      title: "Six layouts used in place of cards.",
+      title: "Six layouts used in place of cards",
       lede: "Each section declares one pattern. A grid of equal cards is not one of them.",
    },
    motion: {
       kicker: "Motion",
-      title: "Short motion that answers an action.",
+      title: "Short motion that answers an action",
       lede: "Six durations and one easing family, shared by every component. Press Run to see each duration side by side.",
    },
    components: {
       kicker: "Components",
-      title: "Every component in every state.",
+      title: "Every component in every state",
       lede: "Hover, focus and pressed states are pinned here with data-state so they can be compared without a pointer. Switch the ground to see the same set on Obsidian.",
    },
 };

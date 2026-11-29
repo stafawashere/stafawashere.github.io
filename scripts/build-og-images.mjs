@@ -72,9 +72,7 @@ function shortTitle(path) {
 }
 
 function projectCount() {
-   const flagships = projects.filter((project) => project.tier === "flagship").length;
-
-   return `${projects.length} projects, ${flagships} flagship`;
+   return `${projects.length} projects`;
 }
 
 const fontFiles = [
@@ -265,7 +263,7 @@ const templates = {
       body: `
 <div class="split">
    <div class="side"><h3>Client</h3>${security.findings.map((finding) => `<p>${escapeHtml(finding.title)}</p>`).join("")}</div>
-   <div class="side boundary"><h3>Server</h3>${security.findings.map((finding) => `<p>${escapeHtml(finding.id)} decided by the ${escapeHtml(finding.after.decides)}</p>`).join("")}</div>
+   <div class="side boundary"><h3>Server fix</h3>${security.findings.map((finding) => `<p>${escapeHtml(finding.id)} ${escapeHtml(finding.status.join(" and "))}</p>`).join("")}</div>
 </div>
 <div class="card">
    ${brand()}

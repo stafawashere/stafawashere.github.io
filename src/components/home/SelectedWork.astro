@@ -231,6 +231,10 @@ const stepsInside = transactionSteps.slice(firstInside);
       gap: var(--space-5);
    }
 
+   .tile-more:not([open]) {
+      gap: 0;
+   }
+
    .tile-more-body {
       display: grid;
       gap: var(--space-6);
@@ -657,6 +661,11 @@ const stepsInside = transactionSteps.slice(firstInside);
          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
          column-gap: var(--space-6);
          align-items: stretch;
+      }
+
+      .tile-wide {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         column-gap: calc(var(--grid-gap) * 3);
       }
    }
 </style>
