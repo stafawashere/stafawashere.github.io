@@ -73,7 +73,7 @@ function projectLink(slug: string) {
                               return (
                                  <li class="proof">
                                     <a
-                                       class="proof-project"
+                                       class="proof-project tap-target"
                                        href={project.href}
                                        target={isInternal ? undefined : "_blank"}
                                        rel={isInternal ? undefined : "noopener noreferrer"}
@@ -205,12 +205,9 @@ function projectLink(slug: string) {
       border-top: var(--hairline) solid var(--rule);
       color: var(--text);
       cursor: pointer;
-      transition:
-         background-color var(--dur-state) var(--ease-out),
-         color var(--dur-state) var(--ease-out);
    }
 
-   .explorer-choice:hover {
+   .explorer-input:not(:checked) + .explorer-choice:hover {
       background: var(--surface-inset);
    }
 
@@ -232,6 +229,14 @@ function projectLink(slug: string) {
    .explorer-input:focus-visible + .explorer-choice {
       outline: 2px solid var(--focus);
       outline-offset: 2px;
+   }
+
+   @media (forced-colors: active) {
+      .explorer-input:checked + .explorer-choice {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
    }
 
    .explorer-panel {

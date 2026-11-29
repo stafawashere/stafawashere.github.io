@@ -66,11 +66,11 @@ export const experience: ExperienceEntry[] = [
       end: "2026-03",
       hoursPerWeek: 10,
       summary:
-         "Client-side research on Rivals, a competitive Roblox shooter. Six findings, each reported to the developers with a server-side fix, all patched before I published.",
+         "Client-side research on Rivals, a competitive Roblox shooter. Six findings, each with a server-side fix, all reported and patched before publication.",
       contributions: [
          "Examined the anti-cheat, combat and rendering code from the client side",
          "Wrote a server-side fix for each of six findings",
-         "Reported every finding to the Rivals developers before publishing",
+         "All six reported and patched before publication",
       ],
       teamScope: "Solo",
       isTeamWork: false,
