@@ -796,4 +796,26 @@ const slug = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
          padding-left: calc(var(--space-7) * 1.6);
       }
    }
+
+   @media (forced-colors: active) {
+      .index-row[aria-selected="true"] {
+         forced-color-adjust: none;
+         background: Highlight;
+         color: HighlightText;
+      }
+
+      .index-row[aria-selected="true"] :is(.index-client, .index-server) {
+         background: transparent;
+         box-shadow: none;
+      }
+
+      .index-row[aria-selected="true"] :is(.index-id, .index-claim, .index-title, .index-server) {
+         color: HighlightText;
+      }
+
+      .index-row[aria-selected="true"] .index-via {
+         background: HighlightText;
+         box-shadow: none;
+      }
+   }
 </style>

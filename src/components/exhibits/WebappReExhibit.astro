@@ -222,6 +222,13 @@ const workflow = webappReWorkflow;
       color: var(--text-muted);
    }
 
+   @container art (max-width: 29.99rem) {
+      .stage-offline {
+         grid-column: 2 / -1;
+         text-align: start;
+      }
+   }
+
    @container art (min-width: 37.5rem) {
       .legend {
          grid-template-columns: 1fr 1fr;
