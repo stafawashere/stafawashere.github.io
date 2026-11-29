@@ -71,9 +71,8 @@ const metaParts = [project.discipline, project.period];
 </article>
 
 <style>
+   /* No container-type here: it adds layout containment, and a contained grid drops subgrid. */
    .exhibit {
-      container-type: inline-size;
-      container-name: exhibit;
       display: grid;
       grid-row: span 3;
       grid-template-rows: subgrid;
