@@ -124,6 +124,12 @@ const portfolio = projectById("PRJ-12");
                   tiers, sales approval and a revenue dashboard. Every stock change is written in
                   the same transaction as the count, so the history can’t drift.
                </p>
+               <ol class="ss txn" aria-label="One stock change, one transaction">
+                  <li>Begin</li>
+                  <li>Update count</li>
+                  <li>Insert movement</li>
+                  <li>Commit</li>
+               </ol>
                <ProjectSource project={distribution} />
             </div>
          </div>
@@ -159,6 +165,11 @@ const portfolio = projectById("PRJ-12");
                   <dd>Python Arcade</dd>
                </div>
             </dl>
+            <ul class="ss game-chips" aria-label="Features">
+               <li>Layered audio</li>
+               <li>Saved high scores</li>
+               <li>Top-down shooter</li>
+            </ul>
             <ProjectSource project={trashy} />
          </div>
       </article>
@@ -180,7 +191,13 @@ const portfolio = projectById("PRJ-12");
                   </p>
                </div>
                <figure class="inspect-preview">
-                  <figcaption class="ss stream-caption">Transcript streamed over SSE</figcaption>
+                  <figcaption class="ss stream-caption">
+                     Transcript streamed over SSE
+                     <span class="stream-tags">
+                        <span>Subagents</span>
+                        <span>Workflow runs</span>
+                     </span>
+                  </figcaption>
                   <Image
                      src={inspectShot}
                      alt="Inspect Workflow showing a Claude Code transcript as a readable conversation with a sidebar of agent runs."
@@ -213,7 +230,10 @@ const portfolio = projectById("PRJ-12");
                      client.
                   </p>
                   <div class="stack tight spicetify-performance">
-                     <span class="ss project-meta">CPU share of one core</span>
+                     <div class="cpu-head">
+                        <span class="ss project-meta">CPU share of one core</span>
+                        <span class="cpu-drop">&minus;74%</span>
+                     </div>
                      <div
                         class="cpu"
                         role="img"
@@ -292,6 +312,11 @@ const portfolio = projectById("PRJ-12");
                   The eight positions of salah in order, each with the Arabic, a transliteration,
                   and the recitation to play.
                </p>
+               <ul class="ss sujood-facts" aria-label="On each position">
+                  <li>Arabic</li>
+                  <li>Transliteration</li>
+                  <li class="listen">Listen</li>
+               </ul>
                <ol class="sujood-band" aria-label="The positions of salah, in order">
                   <svg
                      class="sujood-trail"
@@ -409,6 +434,20 @@ const portfolio = projectById("PRJ-12");
                </div>
                <p class="ink small">An Astro portfolio with its own palette, type, and textures.</p>
                <div class="site-palette" aria-hidden="true"></div>
+               <dl class="site-type">
+                  <div>
+                     <dt class="ss small-muted">Sans</dt>
+                     <dd class="sans">Inter Tight</dd>
+                  </div>
+                  <div>
+                     <dt class="ss small-muted">Mono</dt>
+                     <dd class="mono">Geist Mono</dd>
+                  </div>
+                  <div>
+                     <dt class="ss small-muted">Serif</dt>
+                     <dd class="serif">Instrument Serif</dd>
+                  </div>
+               </dl>
                <div class="site-links">
                   <a href="/system" class="tap strong detail-link">
                      Identity system
@@ -1207,6 +1246,158 @@ const portfolio = projectById("PRJ-12");
       );
    }
 
+   .txn {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 9px;
+   }
+
+   .txn li {
+      padding: 5px 8px;
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      background: var(--ceramic);
+   }
+
+   .txn li + li {
+      border-left: 0;
+   }
+
+   .txn li:first-child,
+   .txn li:last-child {
+      color: var(--violet-link);
+      background: color-mix(in srgb, var(--violet-mist) 35%, var(--ceramic));
+   }
+
+   .game-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 10px;
+   }
+
+   .game-chips li {
+      padding: 5px 9px;
+      color: #e2e7d8;
+      background: #303b33;
+      box-shadow:
+         inset 0 -2px #1f2722,
+         inset 0 2px #45533f;
+   }
+
+   .stream-caption {
+      flex-wrap: wrap;
+   }
+
+   .stream-caption::before {
+      animation: heartbeat 2s ease-in-out infinite;
+   }
+
+   .stream-tags {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+   }
+
+   .stream-tags span {
+      padding: 2px 6px;
+      font-size: 9px;
+      color: var(--violet-mist);
+      border: 1px solid var(--trace-dark);
+   }
+
+   .cpu-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+   }
+
+   .cpu-drop {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #f3b77e;
+   }
+
+   .sujood-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: -4px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 10px;
+   }
+
+   .sujood-facts li {
+      padding: 4px 10px;
+      color: var(--sujood-gold);
+      border: 1px solid var(--sujood-rule);
+      border-radius: 999px;
+   }
+
+   .sujood-facts .listen {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--sujood-panel);
+      background: #1f6b5a;
+      border-color: #1f6b5a;
+   }
+
+   .sujood-facts .listen::before {
+      content: "";
+      width: 7px;
+      height: 8px;
+      background: currentColor;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+   }
+
+   .site-type {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 4px;
+   }
+
+   .site-type dd {
+      margin: 2px 0 0;
+      font-size: 15px;
+      color: var(--graphite);
+   }
+
+   .site-type .mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+   }
+
+   .site-type .serif {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      line-height: 1;
+   }
+
+   .window .shot,
+   .game-map .shot,
+   .inspect-preview .shot,
+   .spicetify-shot {
+      transition: filter var(--dur-signal) var(--ease-signal);
+   }
+
+   .signal-card:hover .window .shot,
+   .trashy:hover .game-map .shot,
+   .inspect-project:hover .shot,
+   .spicetify-project:hover .spicetify-shot {
+      filter: brightness(1.08) saturate(1.08);
+   }
+
    .gateway {
       display: grid;
       gap: 1px;
@@ -1421,6 +1612,7 @@ const portfolio = projectById("PRJ-12");
 
    @media (prefers-reduced-motion: reduce) {
       .gateway .beat::before,
+      .stream-caption::before,
       .is-running .taskbench-dot {
          animation: none;
       }
