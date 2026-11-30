@@ -153,23 +153,27 @@ const templates = {
    home: () => ({
       env: "editorial",
       css: `
-.portrait{position:absolute;right:0;bottom:0;width:470px;height:560px;display:flex;align-items:flex-end;justify-content:center}
-.portrait img{position:relative;width:440px}
-.text{width:640px;display:flex;flex-direction:column;gap:22px}
-.name{font-size:104px}
+.panel{position:absolute;top:0;right:0;bottom:0;width:500px;overflow:hidden;background:radial-gradient(circle at 52% 40%,var(--ion-lift) 0,var(--lavender-mineral) 46%,var(--alloy-deep) 100%);clip-path:polygon(64px 0,100% 0,100% 100%,0 100%,0 64px)}
+.panel::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--alloy-lift) 1px,transparent 1px),linear-gradient(90deg,var(--alloy-lift) 1px,transparent 1px);background-size:40px 40px;opacity:0.55}
+.panel img{position:absolute;left:50%;bottom:0;width:590px;transform:translateX(-50%)}
+.card{right:500px;padding-right:40px;justify-content:space-between}
+.brand{font-size:26px}
+.brand img{height:34px}
+.name{font-size:132px;line-height:0.92;letter-spacing:-0.045em}
 .name b{color:var(--name-period);font-weight:600}
-.headline{font-size:40px;line-height:1.1}
-.meta{display:flex;gap:28px;font-size:20px;color:var(--text-muted)}`,
+.headline{margin-top:26px;font-size:48px;line-height:1.02;color:var(--text)}
+.role{display:flex;align-items:center;gap:18px;font-size:28px;font-weight:500;color:var(--text-soft)}
+.trace{position:relative;flex:none;width:44px;height:3px;background:var(--signal)}
+.trace::before{content:"";position:absolute;left:-3px;top:50%;width:13px;height:13px;border-radius:50%;background:var(--signal);transform:translateY(-50%)}`,
       body: `
-<div class="portrait plate"><img src="${portrait}" alt="" /></div>
+<div class="panel"><img src="${portrait}" alt="" /></div>
 <div class="card">
    ${brand()}
-   <div class="text">
-      <p class="kicker">${escapeHtml(hero.kicker)}</p>
+   <div>
       <p class="title name">${escapeHtml(profile.firstName)}<br/>${escapeHtml(profile.lastName)}<b>.</b></p>
-      <p class="serif headline">${escapeHtml(hero.headline)}</p>
-      <div class="meta"><span>${escapeHtml(hero.place)}</span><span>${escapeHtml(hero.classYear)}</span></div>
+      <p class="serif headline">${hero.headlineLines.map(escapeHtml).join("<br/>")}</p>
    </div>
+   <p class="role"><span class="trace"></span>${escapeHtml(hero.kicker)}</p>
 </div>`,
    }),
 
