@@ -48,14 +48,9 @@ import PortraitAssembly from "./PortraitAssembly.astro";
 </section>
 
 <style>
-   /*
-      The figure stands on the ledger's top rule, so the section ends exactly at the portrait's
-      base. The source photo is cut flat at the bottom and at the right shoulder. The bottom cut
-      sits below the ground line and the right cut sits on the window edge, so neither shows.
-   */
    .identity {
-      --bleed: var(--gutter);
       padding-top: var(--space-5);
+      padding-bottom: var(--space-6);
       overflow-x: clip;
    }
 
@@ -164,15 +159,10 @@ import PortraitAssembly from "./PortraitAssembly.astro";
       margin: var(--space-5) 0 var(--space-5);
    }
 
-   /*
-      The photo is cut flat at the right shoulder. On phones and tablets the figure runs to the
-      window edge so the cut sits on it; from 1024 the field ends on the content edge and the cut
-      sits on the field edge, so the figure never grows past its column on wide screens.
-   */
    .identity-figure {
       position: relative;
       grid-area: figure;
-      margin: var(--space-4) calc(var(--bleed) * -1) 0 0;
+      margin: var(--space-4) 0 0;
    }
 
    @media (max-width: 379px) {
@@ -259,25 +249,15 @@ import PortraitAssembly from "./PortraitAssembly.astro";
       }
    }
 
-   /*
-      From 1024 the words take only the width they need and the figure takes the rest. The cutout
-      keeps its own width at the right and the field reaches back toward the name, so the name
-      and the field share one edge instead of leaving an empty middle.
-   */
+   /* From 1024 the words take only the width they need and the figure takes the rest. */
    @media (min-width: 1024px) {
-      .identity {
-         --bleed: 0px;
-      }
-
       .identity-grid {
          grid-template-columns: max-content minmax(0, 1fr);
          column-gap: var(--space-8);
       }
 
       .identity-figure {
-         --figure-width: clamp(28rem, 44vw, 40rem);
-         --field-reach: 14rem;
-         --field-corner: var(--radius-soft);
+         --figure-width: clamp(24rem, 36vw, 32rem);
       }
    }
 </style>
