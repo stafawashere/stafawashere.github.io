@@ -3,12 +3,12 @@ import map from "@/assets/images/covers/trashy-map.webp";
 import player from "@/assets/images/covers/trashy-player.webp";
 import windex from "@/assets/images/covers/trashy-windex.webp";
 import zombie from "@/assets/images/covers/trashy-zombie.webp";
-import { coverNotes, type CoverSize } from "@/data/covers";
+import { coverNotes, type ArtSize } from "@/data/covers";
 import CoverImage from "../CoverImage.astro";
-import { frames, type Box } from "../frames";
+import { frames, legibleFrom, type Box } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
@@ -30,6 +30,12 @@ const layouts = {
       zombies: [sprite(760, 230, 176), sprite(900, 500, 190)],
       showNote: true,
    },
+   narrow: {
+      player: sprite(300, 360, 230),
+      windex: sprite(505, 470, 92),
+      zombies: [sprite(760, 200, 220)],
+      showNote: true,
+   },
    compact: {
       player: sprite(110, 380, 250),
       windex: sprite(330, 500, 96),
@@ -40,7 +46,8 @@ const layouts = {
 
 const layout = layouts[size];
 const mapBox: Box = { x: 0, y: 0, width: frame.width, height: frame.height };
-const noteSize = size === "compact" ? 34 : 20;
+const noteSizes: Record<ArtSize, number> = { hero: 28, feature: 24, narrow: 48, compact: 38 };
+const noteSize = noteSizes[size];
 const plateWidth = noteSize * 8;
 const plateHeight = noteSize * 1.8;
 const plateInset = noteSize * 1.8;
@@ -77,6 +84,7 @@ const plateInset = noteSize * 1.8;
    {layout.showNote && (
       <svg
          class="cover-layer"
+         data-legible-from={legibleFrom(noteSize, frame)}
          viewBox={`0 0 ${frame.width} ${frame.height}`}
          width={frame.width}
          height={frame.height}

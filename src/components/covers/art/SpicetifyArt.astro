@@ -1,56 +1,78 @@
 ---
 import controls from "@/assets/images/covers/spicetify-controls.webp";
 import player from "@/assets/images/covers/spicetify-player.webp";
-import { spicetifyCover, type CoverSize } from "@/data/covers";
+import { spicetifyCover, type ArtSize } from "@/data/covers";
 import CoverImage from "../CoverImage.astro";
-import { frames, type Box } from "../frames";
+import { bandBox, frames, legibleFrom } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
 const { size, priority } = Astro.props;
 const frame = frames[size];
 
+// Source columns of the two crops that hold controls only. The action row's List and Sort
+// labels and the player's two timestamps sit outside them.
+const controlsBand: [number, number] = [0, 800];
+const playerBand: [number, number] = [95, 1005];
+
 const layouts = {
    hero: {
       merge: { startX: 330, top: 128, bottom: 488, joinX: 940, endX: 1480 },
       numeral: { x: 290, y: 352, size: 150 },
-      label: { size: 22 },
-      controls: { x: 96, y: 598, width: 1408 },
-      player: { x: 0, y: 800, width: 1600 },
+      label: { size: 28 },
+      controls: { x: 96, y: 598, scale: 0.7 },
+      player: { scale: 1 },
    },
    feature: {
       merge: { startX: 300, top: 120, bottom: 456, joinX: 760, endX: 1110 },
       numeral: { x: 262, y: 330, size: 132 },
-      label: { size: 21 },
-      controls: { x: 48, y: 590, width: 1104 },
-      player: { x: 0, y: 818, width: 1200 },
+      label: { size: 24 },
+      controls: { x: 48, y: 590, scale: 0.6 },
+      player: { scale: 0.9 },
+   },
+   narrow: {
+      merge: { startX: 300, top: 120, bottom: 456, joinX: 760, endX: 1110 },
+      numeral: { x: 262, y: 330, size: 132 },
+      label: { size: 0 },
+      controls: { x: 48, y: 572, scale: 0.72 },
+      player: { scale: 1 },
    },
    compact: {
       merge: { startX: 250, top: 150, bottom: 470, joinX: 520, endX: 740 },
       numeral: { x: 214, y: 360, size: 150 },
       label: { size: 0 },
-      controls: { x: 40, y: 560, width: 1480 },
-      player: { x: -120, y: 702, width: 1540 },
+      controls: { x: 40, y: 560, scale: 0.74 },
+      player: { scale: 0.56 },
    },
 };
 
 const layout = layouts[size];
 const { merge, numeral } = layout;
-const withHeight = (box: Omit<Box, "height">, aspect: number): Box => ({
-   ...box,
-   height: box.width / aspect,
-});
-const controlsBox = withHeight(layout.controls, controls.width / controls.height);
-const playerBox = withHeight(layout.player, player.width / player.height);
+const controlsCrop = bandBox(
+   controls,
+   controlsBand,
+   layout.controls.x,
+   layout.controls.y,
+   layout.controls.scale,
+);
+const playerWidth = (playerBand[1] - playerBand[0]) * layout.player.scale;
+const playerHeight = player.height * layout.player.scale;
+const playerTop = frame.height - playerHeight;
+const playerCrop = bandBox(
+   player,
+   playerBand,
+   (frame.width - playerWidth) / 2,
+   playerTop,
+   layout.player.scale,
+);
 const count = spicetifyCover.mergedExtensions;
 const joinY = (merge.top + merge.bottom) / 2;
 const strands = Array.from({ length: count }, (_, index) => {
    const y = merge.top + (index / (count - 1)) * (merge.bottom - merge.top);
    const bend = merge.startX + (merge.joinX - merge.startX) * 0.6;
-
    return {
       y,
       path: `M${merge.startX} ${y.toFixed(1)} C${bend} ${y.toFixed(1)} ${bend} ${joinY} ${merge.joinX} ${joinY}`,
@@ -76,7 +98,14 @@ const showLabel = layout.label.size > 0;
       <line x1={merge.joinX} y1={joinY} x2={merge.endX} y2={joinY} class="core" />
       <circle cx={merge.joinX} cy={joinY} r="10" class="join" />
       <circle cx={merge.endX} cy={joinY} r="16" class="end" />
-      <text x={numeral.x} y={numeral.y} font-size={numeral.size} text-anchor="end" class="numeral">
+      <text
+         x={numeral.x}
+         y={numeral.y}
+         font-size={numeral.size}
+         text-anchor="end"
+         class="numeral"
+         data-legible-from={legibleFrom(numeral.size, frame)}
+      >
          {count}
       </text>
       {showLabel && (
@@ -85,25 +114,33 @@ const showLabel = layout.label.size > 0;
             y={joinY - layout.label.size * 1.1}
             font-size={layout.label.size}
             class="mono merged-label"
+            data-legible-from={legibleFrom(layout.label.size, frame)}
          >
             {spicetifyCover.mergedLabel}
          </text>
       )}
+      <rect
+         x="0"
+         y={playerTop}
+         width={frame.width}
+         height={playerHeight}
+         class="player-ground"
+      ></rect>
    </svg>
    <CoverImage
       src={controls}
       frame={frame}
-      box={controlsBox}
+      box={controlsCrop.box}
+      position={controlsCrop.position}
       priority={priority}
-      fit="fill"
       class="spicetify-controls"
    />
    <CoverImage
       src={player}
       frame={frame}
-      box={playerBox}
+      box={playerCrop.box}
+      position={playerCrop.position}
       priority={priority}
-      fit="fill"
       class="spicetify-player"
    />
 </div>
@@ -121,11 +158,15 @@ const showLabel = layout.label.size > 0;
    }
 
    .spicetify :global(.spicetify-controls) {
-      mask-image: linear-gradient(90deg, transparent, #000 4%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 4%, #000 88%, transparent);
    }
 
    .spicetify :global(.spicetify-player) {
       box-shadow: 0 -1px 0 rgb(255 255 255 / 0.06);
+   }
+
+   .spicetify .player-ground {
+      fill: #191713;
    }
 
    .spicetify .strand {

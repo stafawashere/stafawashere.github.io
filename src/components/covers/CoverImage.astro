@@ -11,6 +11,7 @@ interface Props {
    fit?: "cover" | "contain" | "fill" | undefined;
    position?: string | undefined;
    pixelated?: boolean | undefined;
+   legibleFrom?: number | undefined;
    class?: string | undefined;
 }
 
@@ -22,6 +23,7 @@ const {
    fit = "cover",
    position = "50% 50%",
    pixelated = false,
+   legibleFrom,
    class: className,
 } = Astro.props;
 
@@ -52,6 +54,7 @@ const fetchPriority = priority ? "high" : undefined;
       loading={loading}
       decoding="async"
       style={style}
+      data-legible-from={legibleFrom}
    />
 ) : (
    <Image
@@ -64,6 +67,7 @@ const fetchPriority = priority ? "high" : undefined;
       fetchpriority={fetchPriority}
       decoding="async"
       style={style}
+      data-legible-from={legibleFrom}
    />
 )}
 

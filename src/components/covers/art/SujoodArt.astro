@@ -1,13 +1,13 @@
 ---
 import arcade from "@/assets/images/covers/sujood-arcade.webp";
 import icon from "@/assets/images/covers/sujood-icon.webp";
-import type { CoverSize } from "@/data/covers";
+import type { ArtSize } from "@/data/covers";
 import { projectBySlug } from "@/data/projects";
 import CoverImage from "../CoverImage.astro";
-import { frames, type Box } from "../frames";
+import { frames, legibleFrom, type Box } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
@@ -24,6 +24,13 @@ const layouts = {
       nameSize: 132,
    },
    feature: {
+      arcade: { x: -380, y: 404, width: 1960, height: 0 },
+      icon: { x: 84, y: 150, width: 132, height: 132 },
+      nameX: 252,
+      nameY: 252,
+      nameSize: 116,
+   },
+   narrow: {
       arcade: { x: -380, y: 404, width: 1960, height: 0 },
       icon: { x: 84, y: 150, width: 132, height: 132 },
       nameX: 252,
@@ -81,7 +88,13 @@ const frameInset = size === "compact" ? 22 : 28;
          class="rule"
       ></rect>
       {showName && (
-         <text x={layout.nameX} y={layout.nameY} font-size={layout.nameSize} class="name">
+         <text
+            x={layout.nameX}
+            y={layout.nameY}
+            font-size={layout.nameSize}
+            class="name"
+            data-legible-from={legibleFrom(layout.nameSize, frame)}
+         >
             {name}
          </text>
       )}

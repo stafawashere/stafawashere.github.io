@@ -1,14 +1,15 @@
 ---
-import { webappReCover, type CoverSize } from "@/data/covers";
-import { frames } from "../frames";
+import { webappReCover, type ArtSize } from "@/data/covers";
+import { frames, legibleFrom } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
 const { size } = Astro.props;
 const frame = frames[size];
+const from = (fontSize: number) => legibleFrom(fontSize, frame);
 
 const layouts = {
    hero: {
@@ -18,15 +19,18 @@ const layouts = {
       indexX: 88,
       nameX: 146,
       nameSize: 36,
-      indexSize: 20,
+      indexSize: 28,
       lineStart: 470,
       shortStop: 690,
       lineEnd: 1520,
       siteX: 1086,
       siteY: 150,
+      siteAnchor: "start",
       siteSize: 54,
       gateY: 804,
-      gateSize: 22,
+      gateSize: 28,
+      writesLineStart: 470,
+      gateTextBelow: false,
       showText: true,
    },
    feature: {
@@ -36,15 +40,39 @@ const layouts = {
       indexX: 52,
       nameX: 100,
       nameSize: 31,
-      indexSize: 18,
+      indexSize: 24,
       lineStart: 384,
       shortStop: 560,
       lineEnd: 1150,
       siteX: 846,
       siteY: 146,
+      siteAnchor: "start",
       siteSize: 44,
       gateY: 800,
-      gateSize: 20,
+      gateSize: 24,
+      writesLineStart: 384,
+      gateTextBelow: false,
+      showText: true,
+   },
+   narrow: {
+      slash: { x1: 880, y1: 124, x2: 760, y2: 860, width: 30 },
+      firstRow: 176,
+      rowGap: 72,
+      indexX: 48,
+      nameX: 48,
+      nameSize: 48,
+      indexSize: 0,
+      lineStart: 500,
+      shortStop: 660,
+      lineEnd: 1150,
+      siteX: 1152,
+      siteY: 84,
+      siteAnchor: "end",
+      siteSize: 50,
+      gateY: 696,
+      gateSize: 48,
+      writesLineStart: 628,
+      gateTextBelow: true,
       showText: true,
    },
    compact: {
@@ -54,15 +82,18 @@ const layouts = {
       indexX: 70,
       nameX: 0,
       nameSize: 0,
-      indexSize: 34,
+      indexSize: 40,
       lineStart: 140,
       shortStop: 300,
       lineEnd: 750,
       siteX: 0,
       siteY: 0,
+      siteAnchor: "start",
       siteSize: 0,
       gateY: 0,
       gateSize: 0,
+      writesLineStart: 0,
+      gateTextBelow: false,
       showText: false,
    },
 };
@@ -82,7 +113,15 @@ const rows = webappReCover.stages.map((stage, index) => {
 
 const gateX = slashXAt(layout.gateY) + slash.width / 2 + 30;
 const gateLines = webappReCover.gate.split(", ");
+const gateText = gateLines.map((line, index) => ({
+   line,
+   x: layout.gateTextBelow ? layout.indexX : gateX + 30,
+   y: layout.gateTextBelow
+      ? layout.gateY + layout.gateSize * 1.9 + index * layout.gateSize * 1.25
+      : layout.gateY - 6 + index * layout.gateSize * 1.35,
+}));
 const dotRadius = size === "compact" ? 10 : 7;
+const showIndex = layout.indexSize > 0;
 ---
 
 <div class="cover-art webapp-re">
@@ -96,20 +135,24 @@ const dotRadius = size === "compact" ? 10 : 7;
       <rect width={frame.width} height={frame.height} class="paper"></rect>
       {rows.map((row) => (
          <g data-contact={row.contact}>
-            <text
-               x={layout.indexX}
-               y={row.y + layout.indexSize * 0.36}
-               font-size={layout.indexSize}
-               class="mono index"
-            >
-               {row.index}
-            </text>
+            {showIndex && (
+               <text
+                  x={layout.indexX}
+                  y={row.y + layout.indexSize * 0.36}
+                  font-size={layout.indexSize}
+                  class="mono index"
+                  data-legible-from={from(layout.indexSize)}
+               >
+                  {row.index}
+               </text>
+            )}
             {layout.showText && (
                <text
                   x={layout.nameX}
                   y={row.y + layout.nameSize * 0.34}
                   font-size={layout.nameSize}
                   class="mono name"
+                  data-legible-from={from(layout.nameSize)}
                >
                   {row.name}
                </text>
@@ -147,28 +190,37 @@ const dotRadius = size === "compact" ? 10 : 7;
                y={layout.gateY + layout.gateSize * 0.36}
                font-size={layout.gateSize}
                class="mono writes-label"
+               data-legible-from={from(layout.gateSize)}
             >
                {webappReCover.writes}
             </text>
             <line
-               x1={layout.lineStart}
+               x1={layout.writesLineStart}
                y1={layout.gateY}
                x2={gateX - 12}
                y2={layout.gateY}
                class="local"
             />
             <rect x={gateX - 6} y={layout.gateY - 30} width="12" height="60" class="gate" />
-            {gateLines.map((line, index) => (
+            {gateText.map((entry) => (
                <text
-                  x={gateX + 30}
-                  y={layout.gateY - 6 + index * layout.gateSize * 1.35}
+                  x={entry.x}
+                  y={entry.y}
                   font-size={layout.gateSize}
                   class="gate-text"
+                  data-legible-from={from(layout.gateSize)}
                >
-                  {line}
+                  {entry.line}
                </text>
             ))}
-            <text x={layout.siteX} y={layout.siteY} font-size={layout.siteSize} class="site">
+            <text
+               x={layout.siteX}
+               y={layout.siteY}
+               font-size={layout.siteSize}
+               text-anchor={layout.siteAnchor}
+               class="site"
+               data-legible-from={from(layout.siteSize)}
+            >
                {webappReCover.site}
             </text>
          </g>
