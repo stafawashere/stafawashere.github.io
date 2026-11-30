@@ -1,9 +1,24 @@
 ---
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Button from "@/components/primitives/Button.astro";
 import Icon from "@/components/primitives/Icon.astro";
-import { type LifecycleStep, lifecycle } from "@/data/caseStudies/disky";
-import { diskyLabels } from "@/data/caseStudies/labels";
+import { type LifecycleStep, diskyCaseStudy, lifecycle } from "@/data/caseStudies/disky";
+import { diskyLabels, kitLabels } from "@/data/caseStudies/labels";
+import type { Project } from "@/data/types";
+import { crumbs } from "../meta";
 import SourceLink from "../SourceLink.astro";
 
+interface Props {
+   project: Project;
+}
+
+const { project } = Astro.props;
+const sourceLink = project.links.find((link) => link.kind === "source");
+const aboutFacts = [
+   { label: diskyLabels.why, text: diskyCaseStudy.why },
+   { label: kitLabels.role, text: project.role },
+   { label: diskyLabels.built, text: project.stack.join(", ") },
+];
 const total = lifecycle.length;
 const heartbeatIndex = lifecycle.findIndex((step) => step.id === "heartbeat");
 const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
@@ -29,182 +44,214 @@ const hasEvent = (step: LifecycleStep) =>
    id="sequence"
    class="protocol"
    data-env="research"
-   aria-labelledby="sequence-title"
+   aria-labelledby="case-title"
    data-protocol
-   style="view-transition-name: cover-disky"
 >
-   <div class="wrap protocol-inner">
-      <header class="protocol-head">
-         <h2 class="t-section" id="sequence-title">
+   <div class="wrap protocol-grid">
+      <Breadcrumbs items={crumbs(project)} class="protocol-crumbs" />
+
+      <div class="protocol-title">
+         <p class="protocol-kicker">{diskyCaseStudy.kicker}</p>
+         <h1 class="protocol-h1" id="case-title">
+            {diskyCaseStudy.title}
+         </h1>
+         <p class="protocol-terms">
+            <span class="terms-label">{diskyLabels.termsTitle}</span>
+            {diskyCaseStudy.terms}
+         </p>
+         {sourceLink && (
+            <Button variant="line" href={sourceLink.href} external class="protocol-source">
+               {sourceLink.label}
+            </Button>
+         )}
+      </div>
+
+      <div class="protocol-about">
+         <p class="protocol-lede">{diskyCaseStudy.lede}</p>
+         <dl class="about-facts">
+            {aboutFacts.map((fact) => (
+               <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.text}</dd>
+               </div>
+            ))}
+            <div>
+               <dt>{diskyLabels.endpoint}</dt>
+               <dd>
+                  <code>{diskyCaseStudy.gateway}</code>
+               </dd>
+            </div>
+         </dl>
+      </div>
+
+      <figure
+         class="diagram"
+         aria-labelledby="sequence-title"
+         style={`--rows: ${total}; --loop-start: ${heartbeatIndex}; --loop-rows: ${loopRows}; view-transition-name: cover-disky;`}
+      >
+         <h2 class="diagram-title" id="sequence-title">
             {diskyLabels.sequenceTitle}
          </h2>
-         <p class="protocol-lede">{diskyLabels.sequenceLede}</p>
-      </header>
+         <div class="diagram-heads" aria-hidden="true">
+            <span class="lane-head" data-lane="client">
+               {diskyLabels.client}
+            </span>
+            <span class="lane-head" data-lane="gateway">
+               {diskyLabels.gateway}
+            </span>
+         </div>
 
-      <div class="protocol-grid">
-         <figure
-            class="diagram"
-            style={`--rows: ${total}; --loop-start: ${heartbeatIndex}; --loop-rows: ${loopRows};`}
-         >
-            <div class="diagram-heads" aria-hidden="true">
-               <span class="lane-head" data-lane="client">
-                  {diskyLabels.client}
-               </span>
-               <span class="lane-head" data-lane="gateway">
-                  {diskyLabels.gateway}
-               </span>
-            </div>
+         <div class="diagram-body">
+            <span class="lifeline" data-lane="client" aria-hidden="true"></span>
+            <span class="lifeline" data-lane="gateway" aria-hidden="true"></span>
+            <span class="loop" aria-hidden="true">
+               <span class="loop-label">{diskyLabels.heartbeatLoop}</span>
+            </span>
 
-            <div class="diagram-body">
-               <span class="lifeline" data-lane="client" aria-hidden="true"></span>
-               <span class="lifeline" data-lane="gateway" aria-hidden="true"></span>
-               <span class="loop" aria-hidden="true">
-                  <span class="loop-label">{diskyLabels.heartbeatLoop}</span>
-               </span>
-
-               <ol class="rows" aria-label={diskyLabels.stepsLabel}>
-                  {lifecycle.map((step, position) => (
-                     <li class="row-item">
-                        <a
-                           class="row"
-                           href={`#step-${step.id}`}
-                           data-step={position}
-                           data-direction={step.direction}
-                        >
-                           <span class="row-number">{numbered(position)}</span>
-                           <span class="row-wire" aria-hidden="true">
-                              <span class="row-line"></span>
-                           </span>
-                           <span class="row-label">
-                              {step.opcode !== null && <span class="row-op">{step.opcode}</span>}
-                              <span class="row-name">{step.name}</span>
-                           </span>
-                           <span class="visually-hidden">
-                              , {diskyLabels.directions[step.direction]}
-                           </span>
-                        </a>
-                     </li>
-                  ))}
-               </ol>
-
-               <p class="return">
-                  <span class="return-wire" aria-hidden="true"></span>
-                  <span class="return-label">{diskyLabels.lifecycleReturn}</span>
-               </p>
-            </div>
-
-            <figcaption class="legend">
-               <span class="legend-item" data-kind="socket">
-                  {diskyLabels.legendSocket}
-               </span>
-               <span class="legend-item" data-kind="http">
-                  {diskyLabels.legendHttp}
-               </span>
-               <span class="legend-item" data-kind="local">
-                  {diskyLabels.legendLocal}
-               </span>
-            </figcaption>
-         </figure>
-
-         <div class="inspector" data-inspector>
-            <ol class="progress" aria-hidden="true" hidden data-progress>
+            <ol class="rows" aria-label={diskyLabels.stepsLabel}>
                {lifecycle.map((step, position) => (
-                  <li
-                     class="progress-step"
-                     data-progress-step={position}
-                     data-direction={step.direction}
-                  ></li>
-               ))}
-            </ol>
-
-            <ol class="details" role="list">
-               {lifecycle.map((step, position) => (
-                  <li class="detail" id={`step-${step.id}`} data-detail={position}>
-                     <p class="detail-count">
-                        <span>
-                           {diskyLabels.stepOf} {position + 1} {diskyLabels.of} {total}
+                  <li class="row-item">
+                     <a
+                        class="row"
+                        id={`row-${step.id}`}
+                        href={`#step-${step.id}`}
+                        data-step={position}
+                        data-direction={step.direction}
+                     >
+                        <span class="row-number">{numbered(position)}</span>
+                        <span class="row-wire" aria-hidden="true">
+                           <span class="row-line"></span>
                         </span>
-                        <span class="detail-direction" data-direction={step.direction}>
-                           {diskyLabels.directions[step.direction]}
+                        <span class="row-label">
+                           {step.opcode !== null && <span class="row-op">{step.opcode}</span>}
+                           <span class="row-name">{step.name}</span>
                         </span>
-                     </p>
-                     <h3 class="detail-name">
-                        {step.opcode !== null && <span class="detail-op">OP {step.opcode}</span>}
-                        <span>{step.name}</span>
-                     </h3>
-
-                     <div class="payload">
-                        <p class="payload-label">{diskyLabels.payload}</p>
-                        <p class="payload-text">
-                           <code>{step.payload}</code>
-                        </p>
-                     </div>
-
-                     <dl class="detail-facts">
-                        <div>
-                           <dt>{diskyLabels.action}</dt>
-                           <dd>{step.clientAction}</dd>
-                        </div>
-                        <div>
-                           <dt>{diskyLabels.note}</dt>
-                           <dd>{step.detail}</dd>
-                        </div>
-                     </dl>
-
-                     {hasEvent(step) && (
-                        <div class="event">
-                           <p class="event-title">{diskyLabels.eventTitle}</p>
-                           <dl class="event-fields">
-                              {eventFieldsFor(step).map(({ field, source }) => (
-                                 <div>
-                                    <dt>
-                                       <code>{field}</code>
-                                    </dt>
-                                    <dd>
-                                       {diskyLabels.eventFrom} <code>{source}</code>
-                                       {field === "opcode" && (
-                                          <span class="event-value">{step.opcode}</span>
-                                       )}
-                                    </dd>
-                                 </div>
-                              ))}
-                           </dl>
-                           <p class="event-true">
-                              {step.opcode === 0 && step.id !== "ready" && (
-                                 <span class="event-example">{diskyLabels.eventExample}</span>
-                              )}
-                              <code>event.{step.eventProperty}</code>
-                              <span>{diskyLabels.eventTrue}</span>
-                           </p>
-                           {step.opcode === 7 && (
-                              <p class="event-note">{diskyLabels.eventInvalidSession}</p>
-                           )}
-                        </div>
-                     )}
-
-                     <SourceLink
-                        file={step.source.file}
-                        lines={step.source.lines}
-                        href={step.source.href}
-                     />
+                        <span class="visually-hidden">
+                           , {diskyLabels.directions[step.direction]}
+                        </span>
+                     </a>
                   </li>
                ))}
             </ol>
 
-            <div class="stepper" hidden data-stepper>
-               <button class="step-button" type="button" data-move="-1">
-                  <Icon name="arrow-right" size={18} class="step-back" />
-                  <span>{diskyLabels.previous}</span>
-               </button>
-               <p class="step-count" aria-hidden="true">
-                  <span data-step-count>1</span> / {total}
-               </p>
-               <button class="step-button" type="button" data-move="1">
-                  <span>{diskyLabels.next}</span>
-                  <Icon name="arrow-right" size={18} />
-               </button>
-            </div>
+            <p class="return">
+               <span class="return-wire" aria-hidden="true"></span>
+               <span class="return-label">{diskyLabels.lifecycleReturn}</span>
+            </p>
          </div>
+
+         <figcaption class="legend">
+            <span class="legend-item" data-kind="socket">
+               {diskyLabels.legendSocket}
+            </span>
+            <span class="legend-item" data-kind="http">
+               {diskyLabels.legendHttp}
+            </span>
+            <span class="legend-item" data-kind="local">
+               {diskyLabels.legendLocal}
+            </span>
+         </figcaption>
+      </figure>
+
+      <div class="inspector" data-inspector>
+         <ol class="progress" aria-hidden="true" hidden data-progress>
+            {lifecycle.map((step, position) => (
+               <li
+                  class="progress-step"
+                  data-progress-step={position}
+                  data-direction={step.direction}
+               ></li>
+            ))}
+         </ol>
+
+         <div class="details">
+            {lifecycle.map((step, position) => (
+               <div class="detail" id={`step-${step.id}`} data-detail={position}>
+                  <p class="detail-count">
+                     <span>
+                        {diskyLabels.stepOf} {position + 1} {diskyLabels.of} {total}
+                     </span>
+                     <span class="detail-direction" data-direction={step.direction}>
+                        {diskyLabels.directions[step.direction]}
+                     </span>
+                  </p>
+                  <h2 class="detail-name">
+                     {step.opcode !== null && <span class="detail-op">OP {step.opcode}</span>}
+                     <span>{step.name}</span>
+                  </h2>
+
+                  <div class="payload">
+                     <p class="payload-label">{diskyLabels.payload}</p>
+                     <p class="payload-text">
+                        <code>{step.payload}</code>
+                     </p>
+                  </div>
+
+                  <dl class="detail-facts">
+                     <div>
+                        <dt>{diskyLabels.action}</dt>
+                        <dd>{step.clientAction}</dd>
+                     </div>
+                     <div>
+                        <dt>{diskyLabels.note}</dt>
+                        <dd>{step.detail}</dd>
+                     </div>
+                  </dl>
+
+                  {hasEvent(step) && (
+                     <div class="event">
+                        <p class="event-title">{diskyLabels.eventTitle}</p>
+                        <dl class="event-fields">
+                           {eventFieldsFor(step).map(({ field, source }) => (
+                              <div>
+                                 <dt>
+                                    <code>{field}</code>
+                                 </dt>
+                                 <dd>
+                                    {diskyLabels.eventFrom} <code>{source}</code>
+                                    {field === "opcode" && (
+                                       <span class="event-value">{step.opcode}</span>
+                                    )}
+                                 </dd>
+                              </div>
+                           ))}
+                        </dl>
+                        <p class="event-true">
+                           {step.opcode === 0 && step.id !== "ready" && (
+                              <span class="event-example">{diskyLabels.eventExample}</span>
+                           )}
+                           <code>event.{step.eventProperty}</code>
+                           <span>{diskyLabels.eventTrue}</span>
+                        </p>
+                        {step.opcode === 7 && (
+                           <p class="event-note">{diskyLabels.eventInvalidSession}</p>
+                        )}
+                     </div>
+                  )}
+
+                  <SourceLink
+                     file={step.source.file}
+                     lines={step.source.lines}
+                     href={step.source.href}
+                  />
+               </div>
+            ))}
+         </div>
+
+         <div class="stepper" hidden data-stepper>
+            <button class="step-button" type="button" data-move="-1">
+               <Icon name="arrow-right" size={18} class="step-back" />
+               <span>{diskyLabels.previous}</span>
+            </button>
+            <p class="step-count" aria-hidden="true">
+               <span data-step-count>1</span> / {total}
+            </p>
+            <button class="step-button" type="button" data-move="1">
+               <span>{diskyLabels.next}</span>
+               <Icon name="arrow-right" size={18} />
+            </button>
+         </div>
+         <p class="visually-hidden" aria-live="polite" data-step-status></p>
       </div>
    </div>
 </section>
@@ -219,6 +266,8 @@ const hasEvent = (step: LifecycleStep) =>
       const counter = root.querySelector<HTMLElement>("[data-step-count]");
       const inspector = root.querySelector<HTMLElement>("[data-inspector]");
       const moveButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-move]"));
+      const rowList = root.querySelector<HTMLElement>(".rows");
+      const status = root.querySelector<HTMLElement>("[data-step-status]");
       const narrowQuery = window.matchMedia("(max-width: 1023px)");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       let current = 0;
@@ -233,19 +282,30 @@ const hasEvent = (step: LifecycleStep) =>
       root.dataset.enhanced = "";
       stepper?.removeAttribute("hidden");
       progress?.removeAttribute("hidden");
+      rowList?.setAttribute("role", "tablist");
+      rowList?.setAttribute("aria-orientation", "vertical");
 
-      function show(position: number, options: { focus?: boolean; reveal?: boolean } = {}) {
+      rows.forEach((row, index) => {
+         const detail = details[index];
+
+         row.parentElement?.setAttribute("role", "presentation");
+         row.setAttribute("role", "tab");
+         row.setAttribute("aria-controls", detail?.id ?? "");
+         detail?.setAttribute("role", "tabpanel");
+         detail?.setAttribute("aria-labelledby", row.id);
+      });
+
+      function show(
+         position: number,
+         options: { focus?: boolean; reveal?: boolean; announce?: boolean } = {},
+      ) {
          const last = rows.length - 1;
          current = Math.min(Math.max(position, 0), last);
 
          rows.forEach((row, index) => {
             const isCurrent = index === current;
 
-            if (isCurrent) {
-               row.setAttribute("aria-current", "step");
-            } else {
-               row.removeAttribute("aria-current");
-            }
+            row.setAttribute("aria-selected", isCurrent ? "true" : "false");
 
             row.toggleAttribute("data-past", index < current);
             row.tabIndex = isCurrent ? 0 : -1;
@@ -260,12 +320,16 @@ const hasEvent = (step: LifecycleStep) =>
 
          const [backButton, forwardButton] = moveButtons;
 
-         if (backButton) {
-            backButton.disabled = current === 0;
-         }
+         backButton?.setAttribute("aria-disabled", String(current === 0));
+         forwardButton?.setAttribute("aria-disabled", String(current === last));
 
-         if (forwardButton) {
-            forwardButton.disabled = current === last;
+         const shouldAnnounce = options.announce === true && status !== null;
+
+         if (shouldAnnounce && status) {
+            const detail = details[current];
+            const count = detail?.querySelector(".detail-count span")?.textContent ?? "";
+            const name = detail?.querySelector(".detail-name")?.textContent ?? "";
+            status.textContent = `${count.trim()}, ${name.replace(/\s+/g, " ").trim()}`;
          }
 
          if (options.focus) {
@@ -310,7 +374,13 @@ const hasEvent = (step: LifecycleStep) =>
 
       moveButtons.forEach((button) => {
          button.addEventListener("click", () => {
-            show(current + Number(button.dataset.move ?? 0));
+            const isAtLimit = button.getAttribute("aria-disabled") === "true";
+
+            if (isAtLimit) {
+               return;
+            }
+
+            show(current + Number(button.dataset.move ?? 0), { announce: true });
          });
       });
 
@@ -325,33 +395,119 @@ const hasEvent = (step: LifecycleStep) =>
    .protocol {
       background: var(--surface);
       color: var(--text);
-      padding-block: var(--space-7) var(--space-8);
+      padding-block: 0 var(--space-8);
    }
 
-   .protocol-inner {
+   .protocol-grid {
       display: grid;
-      gap: var(--space-6);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+         "crumbs"
+         "title"
+         "diagram"
+         "inspector"
+         "about";
+      row-gap: var(--space-6);
+      align-items: start;
+      padding-top: var(--space-4);
    }
 
-   .protocol-head {
+   .protocol-grid > :global(.protocol-crumbs) {
+      grid-area: crumbs;
+   }
+
+   .protocol-title {
+      grid-area: title;
       display: grid;
-      gap: var(--space-3);
+      justify-items: start;
+      gap: var(--space-4);
+   }
+
+   .protocol-kicker {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .protocol-h1 {
+      font-size: var(--type-headline);
+      font-weight: 600;
+      line-height: var(--lh-headline);
+      letter-spacing: var(--track-headline);
+      text-wrap: balance;
+   }
+
+   .protocol-terms {
+      display: grid;
+      gap: var(--space-1);
+      max-width: 46ch;
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--signal);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text);
+   }
+
+   .terms-label {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--signal);
+   }
+
+   .protocol-about {
+      grid-area: about;
+      display: grid;
+      gap: var(--space-5);
+      padding-top: var(--space-5);
+      border-top: var(--hairline) solid var(--rule);
    }
 
    .protocol-lede {
-      max-width: 46ch;
+      max-width: 52ch;
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
+      color: var(--text-soft);
+   }
+
+   .about-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: var(--space-4) var(--space-6);
+      margin: 0;
+   }
+
+   .about-facts div {
+      display: grid;
+      align-content: start;
+      gap: var(--space-1);
+   }
+
+   .about-facts dt {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .about-facts dd {
+      margin: 0;
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
       color: var(--text-soft);
    }
 
-   .protocol-grid {
-      display: grid;
-      gap: var(--space-6);
-      align-items: start;
+   .about-facts code {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      overflow-wrap: anywhere;
+   }
+
+   .diagram-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
    }
 
    .diagram {
+      grid-area: diagram;
       --row: 3.25rem;
       --number: 2.25rem;
       --side: 1.25rem;
@@ -561,35 +717,35 @@ const hasEvent = (step: LifecycleStep) =>
       padding-left: calc(var(--lifeline-gap) + 3.5rem);
    }
 
-   .row[aria-current="step"] {
+   .row[aria-selected="true"] {
       color: var(--text);
       background: color-mix(in srgb, var(--signal) 18%, transparent);
       box-shadow: inset 3px 0 0 var(--signal);
    }
 
-   .row[aria-current="step"] .row-number {
+   .row[aria-selected="true"] .row-number {
       color: var(--signal);
    }
 
-   .row[aria-current="step"] .row-line {
+   .row[aria-selected="true"] .row-line {
       opacity: 1;
       height: 2px;
       color: var(--signal);
    }
 
-   .row[aria-current="step"][data-direction="local"] .row-line {
+   .row[aria-selected="true"][data-direction="local"] .row-line {
       height: 14px;
    }
 
-   .row[aria-current="step"] .row-line::after {
+   .row[aria-selected="true"] .row-line::after {
       border-color: var(--signal);
    }
 
-   .row[aria-current="step"] .row-name {
+   .row[aria-selected="true"] .row-name {
       font-weight: 600;
    }
 
-   .protocol[data-enhanced] .row:not([aria-current]):not([data-past]) {
+   .protocol[data-enhanced] .row:not([aria-selected="true"]):not([data-past]) {
       color: var(--text-muted);
    }
 
@@ -667,6 +823,7 @@ const hasEvent = (step: LifecycleStep) =>
    }
 
    .inspector {
+      grid-area: inspector;
       display: grid;
       gap: var(--space-4);
       min-width: 0;
@@ -919,11 +1076,11 @@ const hasEvent = (step: LifecycleStep) =>
       justify-self: start;
    }
 
-   .step-button:hover:not(:disabled) {
+   .step-button:hover:not([aria-disabled="true"]) {
       box-shadow: inset 0 0 0 var(--hairline) var(--signal);
    }
 
-   .step-button:disabled {
+   .step-button[aria-disabled="true"] {
       opacity: 0.4;
       cursor: default;
    }
@@ -1019,24 +1176,25 @@ const hasEvent = (step: LifecycleStep) =>
    }
 
    @media (min-width: 1024px) {
-      .protocol {
-         padding-block: var(--space-8);
-      }
-
-      .protocol-head {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-         align-items: end;
-         column-gap: calc(var(--grid-gap) * 2);
-      }
-
       .protocol-grid {
          grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-         column-gap: calc(var(--grid-gap) * 2);
+         grid-template-areas:
+            "crumbs crumbs"
+            "diagram title"
+            "diagram inspector"
+            "about inspector";
+         column-gap: calc(var(--grid-gap) * 2.5);
+      }
+
+      .protocol-h1 {
+         font-size: clamp(2.5rem, 1rem + 2.6vw, 3.75rem);
+      }
+
+      .diagram {
+         --row: 4rem;
       }
 
       .inspector {
-         position: sticky;
-         top: var(--space-8);
          padding: var(--space-5);
       }
    }

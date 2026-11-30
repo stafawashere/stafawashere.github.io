@@ -143,6 +143,7 @@ const style = [
    }
 
    .exhibit-name {
+      overflow-wrap: anywhere;
       font-size: var(--type-project);
       line-height: var(--lh-project);
       letter-spacing: var(--track-project);
@@ -223,6 +224,7 @@ const style = [
    .exhibit-links a {
       display: inline-flex;
       align-items: center;
+      min-width: 44px;
       min-height: 44px;
    }
 
@@ -256,11 +258,15 @@ const style = [
          display: none;
       }
 
-      .exhibit[data-kind="compact"] .exhibit-primary {
-         display: inline;
+      .exhibit[data-kind="compact"] .exhibit-primary,
+      .exhibit[data-kind="colophon"] .exhibit-primary {
+         display: block;
+         min-height: 44px;
+         padding-block: 0.6rem;
       }
 
-      .exhibit[data-kind="compact"] .exhibit-primary :global(.icon) {
+      .exhibit[data-kind="compact"] .exhibit-primary :global(.icon),
+      .exhibit[data-kind="colophon"] .exhibit-primary :global(.icon) {
          display: inline-block;
          margin-left: 0.25em;
          vertical-align: -0.15em;

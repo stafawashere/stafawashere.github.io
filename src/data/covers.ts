@@ -23,7 +23,7 @@ export const studyCover = {
    peakFrame: PEAK_FRAME,
    finalFrame: FINAL_FRAME,
    peakLabel: `Frame ${frameLabel(PEAK_FRAME)}`,
-   peakValue: `RMSE ${peak.rmse.toFixed(4)}`,
+   peakValue: `Pixel error (RMSE) ${peak.rmse.toFixed(4)}`,
 };
 
 export const allusionCover = {
@@ -201,14 +201,15 @@ export const covers: CoverEntry[] = [
    },
    {
       slug: "distribution-network",
-      alt: "The Distribution Network distributor dashboard with seeded sample data: revenue, profit, low stock alerts, top products and resellers, recent sales and stock movements. One reseller, The Toy Junction, is marked in the Top Resellers table and linked to its detail dialog beside the dashboard, which lists that reseller's own stock and recent sales.",
-      caption: "The distributor dashboard and one reseller's stock and sales, seeded sample data.",
+      alt: "Crops from the Distribution Network distributor dashboard, seeded sample data: the Top Resellers table with The Toy Junction marked at $1,436.36 in revenue and, where the cover is wide enough, that reseller's detail view with its stock and the two Recent Stock Movements rows written for it.",
+      caption:
+         "One reseller traced from the distributor's dashboard to its own stock, seeded sample data.",
       provenance: [
          "dms docs/screenshots/dashboard.png, seeded sample data",
          "dms docs/screenshots/resellers.png, the reseller detail dialog, seeded sample data",
       ],
       cropNotes:
-         "The whole dashboard capture, and the detail dialog cut from the resellers capture without its dimmed backdrop. The repository has no capture of the reseller portal itself, so the reseller side is shown as the distributor sees it.",
+         "Top Resellers, Recent Stock Movements and the top of the reseller detail dialog, each at one scale. Empty space between table columns is cut and marked with a dashed line, and Top Resellers leaves out the sales count.The repository has no capture of the reseller portal itself, so the reseller side is shown as the distributor sees it.",
    },
    {
       slug: "shhhnyc",
@@ -228,7 +229,7 @@ export const covers: CoverEntry[] = [
       caption: "Five of the seven stages reach the site. Data-changing calls wait at the gate.",
       provenance: [
          "Stages and contact from src/data/projectDetails.ts",
-         "Slash mark and colours from webapp-re img/banner-light.png",
+         "Slash mark and colours from webapp-re img/banner-light.png. The blue, #185fa5, is the slash colour in that banner.",
       ],
    },
    {

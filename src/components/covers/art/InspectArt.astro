@@ -28,14 +28,16 @@ const layouts = {
       chart: { left: 360, right: 1164, baseline: 836, tallest: 560 },
    },
    compact: {
-      runs: { x: 0, y: 0, width: 0, height: 0 },
+      runs: { x: 40, y: 40, width: 420, height: 720 },
       pills: { x: 0, y: 0, width: 0 },
-      chart: { left: 56, right: 744, baseline: 724, tallest: 600 },
+      chart: { left: 510, right: 760, baseline: 724, tallest: 600 },
    },
 };
 
 const layout = layouts[size];
-const runsBox: Box = { ...layout.runs, height: (layout.runs.width * runs.height) / runs.width };
+const fullRunsHeight = (layout.runs.width * runs.height) / runs.width;
+const runsBox: Box = { ...layout.runs, height: layout.runs.height || fullRunsHeight };
+const isRunsCropped = runsBox.height < fullRunsHeight;
 const pillsBox: Box = {
    ...layout.pills,
    height: (layout.pills.width * activity.height * pillsShare) / activity.width,
@@ -70,7 +72,8 @@ const fadeId = `inspect-fade-${size}`;
          frame={frame}
          box={runsBox}
          priority={priority}
-         fit="fill"
+         fit={isRunsCropped ? "cover" : "fill"}
+         position="50% 0%"
          class="inspect-runs"
       />
    )}

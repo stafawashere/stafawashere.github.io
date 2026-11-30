@@ -1,8 +1,20 @@
 ---
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
 import Icon from "@/components/primitives/Icon.astro";
-import { allusionLabels } from "@/data/caseStudies/labels";
-import { findings } from "@/data/security";
-import type { Finding } from "@/data/types";
+import { allusionLabels, kitLabels } from "@/data/caseStudies/labels";
+import { caseStudy, findings } from "@/data/security";
+import type { Finding, Project } from "@/data/types";
+import { crumbs } from "../meta";
+
+interface Props {
+   project: Project;
+}
+
+const { project } = Astro.props;
+const { opening } = caseStudy;
+const titleBreak = caseStudy.title.lastIndexOf(" ");
+const titleClientPart = caseStudy.title.slice(0, titleBreak + 1);
+const titleServerPart = caseStudy.title.slice(titleBreak + 1);
 
 const panelId = (id: string) => `finding-${id.toLowerCase().replace(".", "-")}`;
 const record = allusionLabels.record;
@@ -31,72 +43,94 @@ const flowsFor = (finding: Finding) => [
 ];
 ---
 
-<section
-   id="findings"
-   class="trust"
-   aria-labelledby="findings-title"
-   data-trust-instrument
-   style="view-transition-name: cover-allusion"
->
-   <div class="wrap trust-head">
-      <h2 class="t-section" id="findings-title">
-         {allusionLabels.instrumentTitle}
-      </h2>
-      <p class="trust-hint">{allusionLabels.instrumentHint}</p>
-   </div>
+<section id="findings" class="trust" aria-labelledby="case-title" data-trust-instrument>
+   <span class="client-ground" data-env="research" aria-hidden="true"></span>
 
-   <div class="trust-stage">
-      <div class="wrap trust-grid">
-         <div class="side side-client" data-env="research">
-            <div class="side-head">
-               <p class="side-name">{allusionLabels.client}</p>
-               <p class="side-note">{allusionLabels.clientNote}</p>
-            </div>
-            <ol class="claims" aria-label={allusionLabels.indexLabel} data-claims>
-               {findings.map((finding) => (
-                  <li class="claim-item" role="presentation">
-                     <a
-                        class="claim"
-                        href={`#${panelId(finding.id)}`}
-                        id={`tab-${panelId(finding.id)}`}
-                        data-finding={panelId(finding.id)}
-                        data-flow={finding.flow}
-                     >
-                        <span class="claim-id">{finding.id}</span>
-                        <span class="claim-quote">“{finding.claim}”</span>
-                        <span class="claim-trace" aria-hidden="true">
-                           <span class="claim-line" />
-                           <span class="claim-head" />
-                        </span>
-                        <span class="visually-hidden">, {finding.title}</span>
-                     </a>
-                  </li>
-               ))}
-            </ol>
-            <div class="trust-note">
-               <p>{allusionLabels.conceptual}</p>
+   <div class="wrap trust-grid">
+      <span class="boundary-line" aria-hidden="true"></span>
+
+      <div class="trust-intro" data-env="research">
+         <Breadcrumbs items={crumbs(project)} />
+         <p class="trust-kicker">{caseStudy.kicker}</p>
+      </div>
+
+      <h1 class="trust-title" id="case-title" data-env="research">
+         <span class="title-client">{titleClientPart}</span>
+         <span class="title-server" data-env="editorial">
+            {titleServerPart}
+         </span>
+      </h1>
+
+      <div class="trust-question" data-env="research">
+         <p class="side-name">{allusionLabels.client}</p>
+         <p class="question-text">{opening.problem}</p>
+      </div>
+
+      <div class="trust-claims" data-env="research" style="view-transition-name: cover-allusion">
+         <h2 class="claims-title" id="findings-title">
+            {allusionLabels.instrumentTitle}
+         </h2>
+         <ol class="claims" aria-labelledby="findings-title" data-claims>
+            {findings.map((finding) => (
+               <li class="claim-item" role="presentation">
+                  <a
+                     class="claim"
+                     href={`#${panelId(finding.id)}`}
+                     id={`tab-${panelId(finding.id)}`}
+                     data-finding={panelId(finding.id)}
+                     data-flow={finding.flow}
+                  >
+                     <span class="claim-id">{finding.id}</span>
+                     <span class="claim-quote">“{finding.claim}”</span>
+                     <span class="claim-trace" aria-hidden="true">
+                        <span class="claim-line" />
+                        <span class="claim-head" />
+                     </span>
+                     <span class="visually-hidden">, {finding.title}</span>
+                  </a>
+               </li>
+            ))}
+         </ol>
+      </div>
+
+      <dl class="trust-notes" data-env="research">
+         <div>
+            <dt>{kitLabels.role}</dt>
+            <dd>{opening.role}</dd>
+         </div>
+         <div>
+            <dt>{kitLabels.scope}</dt>
+            <dd>{opening.scope}</dd>
+         </div>
+         <div class="trust-caveat">
+            <dt class="visually-hidden">{allusionLabels.limits}</dt>
+            <dd>
+               <span>{allusionLabels.conceptual}</span>
                <a class="link trust-limits" href="#limits">
                   {allusionLabels.limitsLink}
                </a>
-            </div>
+            </dd>
          </div>
+      </dl>
 
-         <div class="side side-server" data-env="editorial">
-            <p class="boundary-tag" aria-hidden="true">
-               {allusionLabels.boundary}
-            </p>
-            <div class="side-head">
-               <p class="side-name">{allusionLabels.server}</p>
-               <p class="side-note">{allusionLabels.serverNote}</p>
-            </div>
-            <div class="panels" data-panels>
-               {findings.map((finding) => (
-                  <article
-                     class="panel"
-                     id={panelId(finding.id)}
-                     aria-labelledby={`${panelId(finding.id)}-title`}
-                  >
-                     <span class="panel-connector" aria-hidden="true" />
+      <div class="trust-outcome">
+         <p class="boundary-tag" aria-hidden="true">
+            {allusionLabels.boundary}
+         </p>
+         <p class="side-name">{allusionLabels.server}</p>
+         <ul role="list" class="outcome-list">
+            {opening.outcomes.map((outcome) => (
+               <li>{outcome}</li>
+            ))}
+         </ul>
+      </div>
+
+      <div class="trust-panels">
+         <div class="panels" data-panels>
+            {findings.map((finding) => (
+               <div class="panel" id={panelId(finding.id)} data-panel>
+                  <span class="panel-connector" aria-hidden="true" />
+                  <article class="panel-body" aria-labelledby={`${panelId(finding.id)}-title`}>
                      <p class="panel-claim" data-env="research">
                         <span class="panel-claim-id">{finding.id}</span>
                         <span>“{finding.claim}”</span>
@@ -176,8 +210,8 @@ const flowsFor = (finding: Finding) => [
 
                      <p class="panel-principle">{finding.principle}</p>
                   </article>
-               ))}
-            </div>
+               </div>
+            ))}
          </div>
       </div>
    </div>
@@ -203,6 +237,7 @@ const flowsFor = (finding: Finding) => [
 
       const claimList = list;
       const panelHolder = panelsWrap;
+      const panelCell = panelHolder.parentElement ?? panelHolder;
       let current = 0;
 
       root.dataset.enhanced = "";
@@ -229,23 +264,17 @@ const flowsFor = (finding: Finding) => [
             return;
          }
 
-         const holderTop = panelHolder.getBoundingClientRect().top - panelHolder.offsetTop;
-         const tabBox = tab.getBoundingClientRect();
-         const tabCenter = tabBox.top + tabBox.height / 2 - holderTop;
          const restingConnector = 34;
-         const columnHeight = claimList.offsetTop + claimList.offsetHeight;
-         const latestOffset = Math.max(
-            0,
-            columnHeight - panel.offsetHeight - panelHolder.offsetTop,
-         );
-         const wantedOffset = tabCenter - restingConnector - panelHolder.offsetTop;
+         const cellTop = panelCell.getBoundingClientRect().top;
+         const tabBox = tab.getBoundingClientRect();
+         const tabCenter = tabBox.top + tabBox.height / 2 - cellTop;
+         const claimsBottom = claimList.getBoundingClientRect().bottom - cellTop;
+         const latestOffset = Math.max(0, claimsBottom - panel.offsetHeight);
+         const wantedOffset = tabCenter - restingConnector;
          const offset = Math.min(Math.max(wantedOffset, 0), latestOffset);
 
          panelHolder.style.setProperty("--panel-offset", `${offset}px`);
-         panel.style.setProperty(
-            "--connector-y",
-            `${tabCenter - panelHolder.offsetTop - offset}px`,
-         );
+         panel.style.setProperty("--connector-y", `${tabCenter - offset}px`);
       }
 
       function select(position: number, options: { focus?: boolean; remember?: boolean } = {}) {
@@ -315,72 +344,185 @@ const flowsFor = (finding: Finding) => [
 
 <style>
    .trust {
+      --trust-wrap: min(100% - 2 * var(--gutter), var(--wrap-max));
+      --client-pad: clamp(1.5rem, 3vw, 3rem);
+      --server-pad: clamp(1.5rem, 4vw, 3.5rem);
+      position: relative;
+      isolation: isolate;
       overflow-x: clip;
-      padding-bottom: var(--space-6);
    }
 
-   .trust-head {
+   .client-ground {
+      display: none;
+   }
+
+   .trust-grid {
+      position: relative;
       display: grid;
-      gap: var(--space-3);
-      padding-bottom: var(--space-6);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+         "intro"
+         "title"
+         "question"
+         "claims"
+         "notes"
+         "outcome"
+         "panels";
+      padding-bottom: var(--space-7);
    }
 
-   .trust-hint {
-      max-width: 48ch;
+   .trust-intro,
+   .trust-title,
+   .trust-question,
+   .trust-claims,
+   .trust-notes {
+      background: var(--surface);
+      box-shadow: 0 0 0 100vmax var(--surface);
+      clip-path: inset(-1px -100vmax);
+      color: var(--text);
+   }
+
+   .trust-intro {
+      grid-area: intro;
+      display: grid;
+      gap: var(--space-4);
+      padding-block: var(--space-4) var(--space-6);
+   }
+
+   .trust-kicker {
       font-size: var(--type-secondary);
       color: var(--text-soft);
    }
 
-   @media (min-width: 1024px) {
-      .trust-head {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-         align-items: end;
-         column-gap: calc(var(--grid-gap) * 2);
-      }
+   .trust-title {
+      grid-area: title;
+      display: block;
+      padding-bottom: var(--space-4);
+      font-size: var(--type-headline);
+      font-weight: 600;
+      line-height: var(--lh-headline);
+      letter-spacing: var(--track-headline);
+      text-wrap: balance;
    }
 
-   .trust-grid {
+   .title-server {
+      background: none;
+      color: inherit;
+   }
+
+   .trust-question {
+      grid-area: question;
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-   }
-
-   .side {
-      position: relative;
-      isolation: isolate;
-      background: var(--surface);
-      color: var(--text);
-   }
-
-   .side-client {
-      padding-block: var(--space-6);
-   }
-
-   .side-server {
-      padding-block: var(--space-6) var(--space-7);
-   }
-
-   .side::after {
-      content: "";
-      position: absolute;
-      inset: var(--bleed, 0 -100vmax);
-      z-index: -1;
-      background: var(--surface);
-   }
-
-   .side-head {
-      display: grid;
-      gap: var(--space-1);
-      margin-bottom: var(--space-5);
+      gap: var(--space-2);
+      padding-bottom: var(--space-6);
    }
 
    .side-name {
-      font-size: var(--type-body);
+      font-size: var(--type-data);
       font-weight: 600;
+      color: var(--text-muted);
    }
 
-   .side-note {
+   .question-text {
+      max-width: 40ch;
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
+      color: var(--text-soft);
+   }
+
+   .trust-claims {
+      grid-area: claims;
+      display: grid;
+      gap: var(--space-3);
+      padding-bottom: var(--space-5);
+   }
+
+   .claims-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      line-height: var(--lh-secondary);
+      color: var(--text);
+   }
+
+   .trust-notes {
+      grid-area: notes;
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+      padding-bottom: var(--space-6);
       font-size: var(--type-data);
+      line-height: 1.5;
+   }
+
+   .trust-notes div {
+      display: grid;
+      gap: 0.15rem;
+      max-width: 46ch;
+   }
+
+   .trust-notes dt {
+      font-weight: 600;
       color: var(--text-muted);
+   }
+
+   .trust-notes dd {
+      margin: 0;
+      color: var(--text-soft);
+   }
+
+   .trust-caveat dd {
+      display: grid;
+      justify-items: start;
+      color: var(--text-muted);
+   }
+
+   .trust-limits {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+   }
+
+   .trust-outcome {
+      grid-area: outcome;
+      position: relative;
+      display: grid;
+      gap: var(--space-2);
+      padding-block: var(--space-7) var(--space-5);
+   }
+
+   .trust-outcome::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100vmax;
+      right: -100vmax;
+      height: 3px;
+      background: var(--signal);
+   }
+
+   .outcome-list {
+      display: grid;
+      gap: var(--space-1);
+      max-width: 40em;
+      font-size: var(--type-body);
+      font-weight: 500;
+      line-height: var(--lh-secondary);
+      color: var(--text);
+   }
+
+   .outcome-list li {
+      position: relative;
+      padding-left: 1.1em;
+   }
+
+   .outcome-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 0.55em;
+      height: 2px;
+      background: var(--signal);
    }
 
    .boundary-tag {
@@ -399,6 +541,16 @@ const flowsFor = (finding: Finding) => [
       text-transform: uppercase;
       color: var(--accent);
       white-space: nowrap;
+   }
+
+   .trust-panels {
+      grid-area: panels;
+      min-width: 0;
+      padding-top: var(--space-4);
+   }
+
+   .boundary-line {
+      display: none;
    }
 
    .claims {
@@ -430,6 +582,11 @@ const flowsFor = (finding: Finding) => [
    .claim:hover {
       color: var(--text);
       box-shadow: inset 0 0 0 var(--hairline) var(--signal);
+   }
+
+   .claim:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
    }
 
    .claim[aria-selected="true"] {
@@ -470,8 +627,6 @@ const flowsFor = (finding: Finding) => [
 
    .panel {
       position: relative;
-      display: grid;
-      gap: var(--space-5);
       min-width: 0;
    }
 
@@ -482,6 +637,12 @@ const flowsFor = (finding: Finding) => [
    .panel:focus-visible {
       outline: 2px solid var(--focus);
       outline-offset: 8px;
+   }
+
+   .panel-body {
+      display: grid;
+      gap: var(--space-5);
+      min-width: 0;
    }
 
    .panel-connector {
@@ -531,7 +692,6 @@ const flowsFor = (finding: Finding) => [
       margin: 0;
       padding: 0;
       list-style: none;
-      counter-reset: record;
    }
 
    .record-step {
@@ -545,6 +705,8 @@ const flowsFor = (finding: Finding) => [
       display: grid;
       place-items: center;
       grid-row: span 2;
+      align-self: start;
+      margin-top: 0.1rem;
       width: 1.25rem;
       height: 1.25rem;
       border-radius: 50%;
@@ -728,23 +890,6 @@ const flowsFor = (finding: Finding) => [
       color: var(--text);
    }
 
-   .trust-note {
-      display: grid;
-      justify-items: start;
-      gap: var(--space-2);
-      margin-top: var(--space-6);
-      max-width: 34ch;
-      line-height: 1.5;
-      font-size: var(--type-data);
-      color: var(--text-muted);
-   }
-
-   .trust-limits {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-   }
-
    @media (min-width: 640px) {
       .flow-row {
          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -757,50 +902,133 @@ const flowsFor = (finding: Finding) => [
       }
    }
 
+   @media (max-width: 899px) {
+      .trust[data-enhanced] .panel-claim {
+         display: none;
+      }
+   }
+
    @media (min-width: 900px) {
-      .trust-grid {
-         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      }
-
-      .side-client {
-         padding-right: var(--space-5);
-         --bleed: 0 0 0 -100vmax;
-      }
-
-      .side-server {
-         padding-left: clamp(1.5rem, 4vw, 3.5rem);
-         --bleed: 0 -100vmax 0 0;
-      }
-
-      .side-server::before {
-         content: "";
+      .client-ground {
          position: absolute;
          inset: 0 auto 0 0;
+         z-index: -1;
+         display: block;
+         width: calc((100% - var(--trust-wrap)) / 2 + var(--trust-wrap) * 5 / 12);
+         background: var(--surface);
+      }
+
+      .trust-grid {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         grid-template-rows: auto auto auto auto 1fr;
+         grid-template-areas:
+            "intro ."
+            "title title"
+            "question outcome"
+            "claims panels"
+            "notes panels";
+      }
+
+      .trust-intro,
+      .trust-title,
+      .trust-question,
+      .trust-claims,
+      .trust-notes {
+         background: none;
+         box-shadow: none;
+         clip-path: none;
+      }
+
+      .boundary-line {
+         position: absolute;
+         top: 0;
+         bottom: 0;
+         left: calc(100% * 5 / 12);
+         z-index: 1;
+         display: block;
          width: 3px;
+         translate: -1.5px 0;
          background: var(--signal);
       }
 
-      .boundary-tag {
-         top: 0;
-         left: 0;
-         translate: -50% -50%;
+      .trust-intro {
+         padding-block: var(--space-4) var(--space-7);
       }
 
-      .side-head {
-         min-height: 4.5rem;
+      .trust-intro,
+      .trust-question,
+      .trust-claims,
+      .trust-notes {
+         padding-right: var(--client-pad);
+      }
+
+      .trust-title {
+         display: grid;
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         align-items: last baseline;
+         padding-bottom: var(--space-5);
+         font-size: clamp(2.75rem, 0.5rem + 5.2vw, 6rem);
+         background: none;
+      }
+
+      .title-client {
+         padding-right: var(--client-pad);
+         text-align: right;
+      }
+
+      .title-server {
+         padding-left: var(--server-pad);
+         color: var(--text);
+      }
+
+      .trust-question {
+         align-content: start;
+         justify-content: end;
+      }
+
+      .trust-outcome {
+         position: static;
+         align-content: start;
+         padding: 0 0 var(--space-6) var(--server-pad);
+      }
+
+      .outcome-list {
+         font-size: clamp(1.125rem, 0.8rem + 0.6vw, 1.375rem);
+      }
+
+      .trust-outcome::before {
+         display: none;
+      }
+
+      .boundary-tag {
+         top: var(--space-5);
+         left: calc(100% * 5 / 12);
+      }
+
+      .trust-outcome .side-name {
+         padding-top: 0;
+      }
+
+      .trust-panels {
+         padding: 0 0 0 var(--server-pad);
+      }
+
+      .trust-notes {
+         align-content: start;
+         padding-top: var(--space-5);
       }
 
       .claims {
          grid-template-columns: minmax(0, 1fr);
          gap: 0;
+         margin-right: calc(var(--client-pad) * -1);
       }
 
       .claim {
          grid-template-columns: 2.75rem minmax(0, auto) minmax(2rem, 1fr);
          align-items: center;
          column-gap: var(--space-3);
-         min-height: 76px;
-         margin-right: calc(var(--space-5) * -1);
+         min-height: 72px;
          padding: 0 0 0 var(--space-3);
          border-radius: var(--radius-control) 0 0 var(--radius-control);
          box-shadow: none;
@@ -817,10 +1045,8 @@ const flowsFor = (finding: Finding) => [
 
       .claim-quote {
          display: block;
-         font-family: var(--font-serif);
          font-size: clamp(1.25rem, 0.9rem + 0.8vw, 1.75rem);
          line-height: 1.15;
-         color: inherit;
       }
 
       .claim-trace {
@@ -891,8 +1117,8 @@ const flowsFor = (finding: Finding) => [
          position: absolute;
          display: block;
          top: var(--connector-y, 34px);
-         left: calc(clamp(1.5rem, 4vw, 3.5rem) * -1);
-         width: calc(clamp(1.5rem, 4vw, 3.5rem) - var(--space-3));
+         left: calc(var(--server-pad) * -1);
+         width: calc(var(--server-pad) - var(--space-3));
          height: 1.5px;
          background: var(--signal);
       }
@@ -915,18 +1141,9 @@ const flowsFor = (finding: Finding) => [
       }
    }
 
-   @media (max-width: 899px) {
-      .side-server::after {
-         border-top: 3px solid var(--signal);
-      }
-
-      .trust-note {
-         margin-top: var(--space-4);
-      }
-
-      .trust[data-enhanced] .side-server .side-head,
-      .trust[data-enhanced] .panel-claim {
-         display: none;
+   @media (min-width: 1680px) {
+      .trust {
+         --trust-wrap: min(100% - 2 * var(--gutter), var(--wrap-wide));
       }
    }
 </style>

@@ -238,16 +238,18 @@ const inside = inventoryTransaction.steps.filter((step) => step.insideTransactio
          column-gap: calc(var(--grid-gap) * 2);
       }
 
+      .steps-figure {
+         grid-row: 1 / span 2;
+      }
+
       .limit {
-         grid-column: 1;
+         grid-column: 2;
+         grid-row: 2;
       }
 
       :global(.outcome) {
          grid-column: 2;
-         grid-row: 1 / span 2;
-         align-self: start;
-         position: sticky;
-         top: 132px;
+         grid-row: 1;
       }
    }
 

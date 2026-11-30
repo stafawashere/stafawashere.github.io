@@ -89,10 +89,7 @@ export const projects: Project[] = [
       period: "Jul 2025–Mar 2026",
       start: "2025-07",
       stack: ["Lua (Roblox)"],
-      evidence: [
-         { label: "Findings reported", value: "6" },
-         { label: "Reported and patched before publication", value: "6 of 6" },
-      ],
+      evidence: [{ label: "Findings reported and patched before publication", value: "6 of 6" }],
       links: [{ label: "Case study", href: "/work/allusion", kind: "case-study" }],
       url: "/work/allusion",
       caseStudy: "/work/allusion",

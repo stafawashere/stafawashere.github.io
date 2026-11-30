@@ -25,8 +25,6 @@ export const allusionLabels = {
    lessons: "Lessons",
    limits: "Limits",
    instrumentTitle: "Six places the server took the client's word",
-   instrumentHint:
-      "Pick a claim. The server side shows what it assumed, what I proposed and what happened to the report.",
    conceptual:
       "A conceptual diagram of the reported findings. It is not a live system and it shows no exploit detail.",
    record: {
@@ -38,7 +36,7 @@ export const allusionLabels = {
    recordLabel: "What happened to this finding",
    recordNotes: {
       observed: "On my own client",
-      reported: "To the Rivals developers",
+      reported: "To the Rivals developers, date not public",
       proposed: "Server-side, in the report",
       patched: "By the developers",
    },
@@ -57,8 +55,6 @@ export const diskyLabels = {
    client: "Disky client",
    gateway: "Discord Gateway",
    sequenceTitle: "One connection, step by step",
-   sequenceLede:
-      "Step through what Disky sends and receives, in the order the code does it. Pick any step, or use the buttons.",
    previous: "Previous step",
    next: "Next step",
    stepOf: "Step",
@@ -101,15 +97,19 @@ export const diskyLabels = {
 };
 
 export const distributionLabels = {
-   compositionHint:
-      "Pick a numbered region to see what it shows. Each one is a real part of the screen.",
    distributorTag: "Distributor portal",
    resellerTag: "One reseller, as the distributor sees it",
    sampleTag: "Seeded sample data",
-   resellerAlt:
-      "The detail view for one reseller, The Toy Junction, opened from the distributor's Resellers page. It lists the 15 products in their stock and their 3 recent sales, seeded sample data.",
    resellerNote:
       "The repository has no capture of the reseller portal itself. This is the distributor's view of one reseller, the same one ranked in Top Resellers.",
+   topResellersAlt:
+      "The Top Resellers table from the distributor dashboard, reseller and revenue columns, seeded sample data: Urban Toys & Games $1,470.47, The Toy Junction $1,436.36, Giggle & Smile Boutique $806.14, Paradise Play Store $407.31 and KidsWorld Express $393.73. The Toy Junction row is marked.",
+   movementRowsAlt:
+      "The first five rows of Recent Stock Movements from the distributor dashboard, seeded sample data, with product, user, type and quantity. The two rows for The Toy Junction are marked: Pokemon Pikachu Plush IN 8 and Hover-1 Ultra Electric Scooter IN 16.",
+   resellerStockAlt:
+      "The top of the detail view for The Toy Junction, opened from the distributor's Resellers page, seeded sample data: its email, an Active badge and the first products of the 15 in its inventory with their stock, starting with LEGO Classic Creative Bricks at 21.",
+   cropNote:
+      "Crops at the dashboard's own size. Empty space between columns is cut, and Top Resellers shows revenue without the sales count.",
    expand: "View full size",
    expandTitle: "The distributor's dashboard at full size",
    close: "Close",
