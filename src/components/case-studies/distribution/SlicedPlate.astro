@@ -1,0 +1,169 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import type { SlicedPlate } from "@/data/caseStudies/distribution";
+
+interface Props {
+   image: ImageMetadata;
+   plate: SlicedPlate;
+   label: string;
+   priority?: boolean;
+   link?: boolean;
+}
+
+const { image, plate, label, priority = false, link = true } = Astro.props;
+const plateWidth = plate.slices.reduce((total, [start, end]) => total + end - start, 0);
+const elisionCount = plate.slices.length - 1;
+
+const plateStyle = [
+   `--plate-w: ${plateWidth}`,
+   `--plate-h: ${plate.visibleHeight}`,
+   `--plate-h-phone: ${plate.phoneHeight ?? plate.visibleHeight}`,
+   `--elisions: ${elisionCount}`,
+   `--link-at: ${plate.linkAt}`,
+   `--image-w: ${image.width}`,
+].join("; ");
+
+const markStyle = (mark: SlicedPlate["marks"][number]) => {
+   const hasBox = mark.left !== undefined && mark.width !== undefined;
+   const vertical = [`--mark-top: ${mark.top}`, `--mark-h: ${mark.height}`];
+   const horizontal = hasBox ? [`--mark-left: ${mark.left}`, `--mark-w: ${mark.width}`] : [];
+   return [...vertical, ...horizontal].join("; ");
+};
+---
+
+<div class="sliced" style={plateStyle}>
+   <div class="sliced-clip" role="img" aria-label={label} data-env="project">
+      {plate.slices.map(([start, end], index) => (
+         <>
+            {index > 0 && <span class="elision" />}
+            <div class="slice" style={`--x0: ${start}; --w: ${end - start}`}>
+               <Image
+                  src={image}
+                  alt=""
+                  widths={[Math.round(image.width / 2), image.width]}
+                  sizes={`${image.width}px`}
+                  class="slice-image"
+                  loading="eager"
+                  fetchpriority={priority && index === 0 ? "high" : undefined}
+               />
+            </div>
+         </>
+      ))}
+
+      {plate.marks.map((mark) => (
+         <span
+            class:list={["mark", { "mark-box": mark.left !== undefined }]}
+            style={markStyle(mark)}
+         />
+      ))}
+   </div>
+   {link && <span class="plate-link" aria-hidden="true" />}
+</div>
+
+<style>
+   .sliced {
+      --elide: 8px;
+      position: relative;
+      width: calc(var(--plate-w) * var(--u) + var(--elisions) * var(--elide));
+   }
+
+   .sliced-clip {
+      position: relative;
+      display: flex;
+      height: calc(var(--plate-h-phone) * var(--u));
+      overflow: hidden;
+      border-radius: 10px;
+      background: #0a0a0a;
+      box-shadow:
+         0 0 0 1px rgb(0 0 0 / 0.55),
+         0 2px 4px var(--shadow-contact),
+         0 26px 50px -26px rgb(33 28 41 / 0.55);
+   }
+
+   .slice {
+      position: relative;
+      flex: none;
+      width: calc(var(--w) * var(--u));
+      overflow: hidden;
+   }
+
+   .slice :global(.slice-image) {
+      display: block;
+      width: calc(var(--image-w) * var(--u));
+      max-width: none;
+      height: auto;
+      margin-left: calc(var(--x0) * var(--u) * -1);
+   }
+
+   .elision {
+      flex: none;
+      width: var(--elide);
+      background: repeating-linear-gradient(
+            to bottom,
+            var(--elision-ink) 0 4px,
+            transparent 4px 8px
+         )
+         center / 1px 100% no-repeat;
+   }
+
+   .mark {
+      position: absolute;
+      top: calc(var(--mark-top) * var(--u));
+      left: 0;
+      right: 0;
+      height: calc(var(--mark-h) * var(--u));
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--signal) 14%, transparent);
+      box-shadow: inset 0 0 0 2px var(--signal);
+      pointer-events: none;
+   }
+
+   .mark-box {
+      left: calc(var(--mark-left) * var(--u));
+      right: auto;
+      width: calc(var(--mark-w) * var(--u));
+   }
+
+   .plate-link {
+      display: none;
+   }
+
+   @container (min-width: 760px) {
+      .sliced-clip {
+         height: calc(var(--plate-h) * var(--u));
+      }
+
+      .plate-link {
+         position: absolute;
+         top: calc(var(--link-at) * var(--u));
+         left: 100%;
+         display: block;
+         width: var(--link-span);
+         height: 2px;
+         translate: 0 -50%;
+         background: var(--signal);
+         pointer-events: none;
+      }
+
+      .plate-link::before,
+      .plate-link::after {
+         content: "";
+         position: absolute;
+         top: 50%;
+         width: 9px;
+         height: 9px;
+         border-radius: 50%;
+         translate: 0 -50%;
+         background: var(--signal);
+      }
+
+      .plate-link::before {
+         left: -4px;
+      }
+
+      .plate-link::after {
+         right: -4px;
+      }
+   }
+</style>

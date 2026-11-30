@@ -2,24 +2,12 @@
 import DiskyDepth from "@/components/case-studies/disky/DiskyDepth.astro";
 import EventAnatomy from "@/components/case-studies/disky/EventAnatomy.astro";
 import ProtocolInstrument from "@/components/case-studies/disky/ProtocolInstrument.astro";
-import CaseHeader from "@/components/case-studies/CaseHeader.astro";
 import CaseNav from "@/components/case-studies/CaseNav.astro";
 import { caseMeta, crumbs } from "@/components/case-studies/meta";
-import Button from "@/components/primitives/Button.astro";
-import { diskyCaseStudy } from "@/data/caseStudies/disky";
-import { diskyLabels, kitLabels } from "@/data/caseStudies/labels";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { caseStudyStructuredData } from "@/lib/structured-data";
 
 const meta = caseMeta("disky");
-const sourceLink = meta.project.links.find((link) => link.kind === "source");
-const facts = [
-   { label: diskyLabels.why, text: diskyCaseStudy.why },
-   { label: diskyLabels.termsTitle, text: diskyCaseStudy.terms, tone: "note" as const },
-   { label: kitLabels.role, text: meta.project.role },
-   { label: diskyLabels.built, text: meta.project.stack.join(", ") },
-   { label: diskyLabels.endpoint, text: diskyCaseStudy.gateway, tone: "code" as const },
-];
 ---
 
 <BaseLayout
@@ -28,20 +16,7 @@ const facts = [
    ogType="article"
    structuredData={caseStudyStructuredData(meta.project.slug, crumbs(meta.project))}
 >
-   <CaseHeader
-      project={meta.project}
-      kicker={diskyCaseStudy.kicker}
-      title={diskyCaseStudy.title}
-      lede={diskyCaseStudy.lede}
-      facts={facts}
-   >
-      {sourceLink && (
-         <Button slot="actions" variant="line" href={sourceLink.href} external>
-            {sourceLink.label}
-         </Button>
-      )}
-   </CaseHeader>
-   <ProtocolInstrument />
+   <ProtocolInstrument project={meta.project} />
    <EventAnatomy />
    <DiskyDepth />
    <CaseNav current="disky" />

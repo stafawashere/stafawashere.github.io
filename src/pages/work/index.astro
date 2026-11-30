@@ -199,18 +199,71 @@ const filterRules = capabilities
       reflow.finished.finally(() => html.classList.remove("archive-reflow"));
    }
 
+   const scrollKey = () => `archive-scroll:${window.location.pathname}${window.location.search}`;
+
+   function storeScroll() {
+      try {
+         window.sessionStorage.setItem(scrollKey(), String(Math.round(window.scrollY)));
+      } catch {
+         return;
+      }
+   }
+
+   function storedScroll(): number | null {
+      try {
+         const value = window.sessionStorage.getItem(scrollKey());
+         return value === null ? null : Number(value);
+      } catch {
+         return null;
+      }
+   }
+
+   function cameFromCaseStudy() {
+      const referrer = document.referrer ? new URL(document.referrer) : null;
+      const isSameSite = referrer?.origin === window.location.origin;
+      const isCaseStudy = referrer?.pathname.startsWith("/work/") ?? false;
+
+      return isSameSite && isCaseStudy;
+   }
+
+   function isReload() {
+      const [navigation] = performance.getEntriesByType(
+         "navigation",
+      ) as PerformanceNavigationTiming[];
+
+      return navigation?.type === "reload";
+   }
+
    function rememberScroll() {
       const state = { ...(window.history.state ?? {}), archiveScroll: window.scrollY };
       window.history.replaceState(state, "");
+      storeScroll();
+   }
+
+   function savedScroll(): number | null {
+      const fromHistory = window.history.state?.archiveScroll;
+      const hasHistoryScroll = typeof fromHistory === "number";
+
+      if (hasHistoryScroll) {
+         return fromHistory;
+      }
+
+      const shouldUseStored = cameFromCaseStudy() || isReload();
+
+      return shouldUseStored ? storedScroll() : null;
    }
 
    function restoreScroll() {
-      const saved = window.history.state?.archiveScroll;
-      const hasSaved = typeof saved === "number";
+      const saved = savedScroll();
+      const hasSaved = saved !== null && Number.isFinite(saved);
 
-      if (hasSaved) {
-         window.scrollTo({ top: saved, behavior: "instant" });
+      if (!hasSaved) {
+         return;
       }
+
+      const scrollToSaved = () => window.scrollTo({ top: saved, behavior: "instant" });
+      scrollToSaved();
+      document.fonts.ready.then(scrollToSaved);
    }
 
    if (archive) {
@@ -219,6 +272,8 @@ const filterRules = capabilities
       applyState(root, readState());
       root.dataset.enhanced = "";
       restoreScroll();
+
+      window.addEventListener("pagehide", storeScroll);
 
       window.addEventListener("pageshow", (event) => {
          if (event.persisted) {

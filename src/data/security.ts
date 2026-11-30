@@ -14,7 +14,7 @@ export const allusion = {
 };
 
 export const caseStudy = {
-   kicker: "Case study · Security research",
+   kicker: "Case study · Security research on a Roblox game",
    title: "Where trust breaks",
    lede: "Six places where a competitive Roblox shooter let the player's machine decide what the server should have checked. Each one came with a proposed fix, and all six were reported and patched before publication.",
    opening: {
@@ -30,12 +30,13 @@ export const caseStudy = {
    closing: {
       lessons: [
          "Almost every finding came back to one mistake: the server let the client tell it what happened instead of checking.",
-         "Anti-cheat that lives on the player's machine slows people down but can't stop them. The fixes that worked moved a decision to the server.",
+         "Anti-cheat that lives on the player's machine slows people down but can't stop them. The fixes I proposed all move a decision to the server.",
          "None of the fixes needed anything special. They needed the server to keep its own copy of the facts.",
       ],
       limitations: [
          "I only saw the client. I could tell what the server accepted, not how it was written, so I can't say which fix the developers chose.",
          "Patches are what the developers shipped. My part was finding each problem and proposing a fix.",
+         "This page does not record when the findings were reported or patched, or the channel the report went through. The report and patch dates are not public.",
       ],
       principle: {
          name: "Server-side authority",
@@ -44,7 +45,7 @@ export const caseStudy = {
       },
    },
    framing:
-      "This page describes research and reported remediation. It leaves out code, memory locations and step-by-step reproduction on purpose.",
+      "This page does not reproduce or link the client code. It describes the findings at the level of trust decisions, without memory locations or step-by-step reproduction.",
 };
 
 export const findings: Finding[] = [

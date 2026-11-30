@@ -1,7 +1,7 @@
 ---
 import Kicker from "@/components/primitives/Kicker.astro";
 import { allusionLabels } from "@/data/caseStudies/labels";
-import { allusion, caseStudy } from "@/data/security";
+import { caseStudy } from "@/data/security";
 
 const { lessons, limitations, principle } = caseStudy.closing;
 ---
@@ -34,7 +34,6 @@ const { lessons, limitations, principle } = caseStudy.closing;
          </ul>
          <div class="framing">
             <p class="framing-text">{caseStudy.framing}</p>
-            <p class="framing-disclosure">{allusion.disclosure}.</p>
          </div>
       </div>
    </div>
@@ -139,11 +138,6 @@ const { lessons, limitations, principle } = caseStudy.closing;
       font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
       color: var(--text);
-   }
-
-   .framing-disclosure {
-      font-size: var(--type-data);
-      color: var(--text-muted);
    }
 
    @media (min-width: 1024px) {

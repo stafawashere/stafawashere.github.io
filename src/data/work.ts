@@ -73,7 +73,7 @@ export const exhibitionLayout: ExhibitPlacement[] = [
       wide: 12,
       coverSide: "start",
       coverColumns: 7,
-      evidenceCount: 2,
+      evidenceCount: 1,
    },
    {
       slug: "distribution-network",

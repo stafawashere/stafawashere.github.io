@@ -295,6 +295,58 @@ export const screenshotAnnotations: Annotation[] = [
    },
 ];
 
+// Column slices, marks and connector rows for the opening crops, in source pixels. The crops
+// come from dms docs/screenshots/dashboard.png and resellers.png at 2560px wide.
+export interface PlateMark {
+   top: number;
+   height: number;
+   left?: number;
+   width?: number;
+}
+
+export interface SlicedPlate {
+   slices: [number, number][];
+   visibleHeight: number;
+   phoneHeight?: number;
+   marks: PlateMark[];
+   linkAt: number;
+}
+
+export const compositionPlates: Record<
+   "topResellers" | "movementRows" | "resellerStock",
+   SlicedPlate
+> = {
+   topResellers: {
+      slices: [
+         [0, 240],
+         [1000, 1115],
+      ],
+      visibleHeight: 300,
+      marks: [{ top: 134, height: 40 }],
+      linkAt: 154,
+   },
+   movementRows: {
+      slices: [
+         [0, 290],
+         [505, 680],
+         [885, 1115],
+      ],
+      visibleHeight: 295,
+      marks: [{ top: 88, height: 80 }],
+      linkAt: 128,
+   },
+   resellerStock: {
+      slices: [
+         [0, 290],
+         [655, 744],
+      ],
+      visibleHeight: 540,
+      phoneHeight: 377,
+      marks: [{ top: 15, height: 32, left: 12, width: 162 }],
+      linkAt: 31,
+   },
+};
+
 // A made-up transfer that shows the transaction at each stage. None of these numbers come from the app.
 export const illustrativeTransfer = {
    label: "Illustrative numbers",

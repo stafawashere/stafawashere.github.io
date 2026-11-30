@@ -1,11 +1,8 @@
 ---
 import { Image, getImage } from "astro:assets";
-import resellerShot from "@/assets/images/covers/distribution-reseller.webp";
-import Crop from "@/components/exhibits/Crop.astro";
 import Icon from "@/components/primitives/Icon.astro";
 import { screenshotAnnotations } from "@/data/caseStudies/distribution";
 import { distributionLabels } from "@/data/caseStudies/labels";
-import { distributionCover } from "@/data/covers";
 import type { Annotation, ProjectImage } from "@/data/types";
 
 interface Props {
@@ -16,13 +13,7 @@ const { image } = Astro.props;
 const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
 const boxStyle = (box: { x: number; y: number; width: number; height: number }) =>
    `left: ${percent(box.x)}; top: ${percent(box.y)}; width: ${percent(box.width)}; height: ${percent(box.height)};`;
-const thumbRegion = (annotation: Annotation) => annotation.phoneRegion ?? annotation.region;
-const thumbStyle = (annotation: Annotation) =>
-   `--thumb-max: ${Math.round(thumbRegion(annotation).width * image.src.width)}px`;
 const badgeEdge = (annotation: Annotation) => (annotation.region.y < 0.03 ? "bottom" : "top");
-const row = distributionCover.resellerRow;
-const leaderTop = percent(row.y + row.height / 2);
-const leaderLeft = percent(row.x + row.width);
 const fullSize = await getImage({ src: image.src, width: image.src.width, format: "webp" });
 ---
 
@@ -32,79 +23,52 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
    data-env="project"
    aria-labelledby="interface-title"
    data-annotated
-   style="view-transition-name: cover-distribution-network"
 >
-   <div class="wrap product-head">
-      <h2 class="t-section" id="interface-title">
-         {distributionLabels.interfaceTitle}
-      </h2>
-      <p class="product-hint">{distributionLabels.compositionHint}</p>
-   </div>
-
-   <div class="wrap stage">
-      <figure class="screen">
-         <p class="tag" aria-hidden="true">
+   <div class="wrap product-grid">
+      <div class="product-head">
+         <h2 class="t-section" id="interface-title">
+            {distributionLabels.interfaceTitle}
+         </h2>
+         <p class="tag">
             <span class="tag-name">{distributionLabels.distributorTag}</span>
             <span class="tag-sample">{distributionLabels.sampleTag}</span>
          </p>
-         <div class="screen-body">
-            <div class="screen-frame">
-               <Image
-                  src={image.src}
-                  alt={image.alt}
-                  widths={[800, 1200, 1600]}
-                  sizes="(min-width: 1440px) 990px, (min-width: 1024px) 70vw, 100vw"
-                  class="screen-image"
-                  loading="eager"
-               />
-               <span class="row-mark" style={boxStyle(row)} aria-hidden="true"></span>
-               <div class="regions">
-                  {screenshotAnnotations.map((annotation, position) => (
-                     <a
-                        class="region"
-                        href={`#note-${annotation.id}`}
-                        id={`region-${annotation.id}`}
-                        data-region={annotation.id}
-                        data-badge={badgeEdge(annotation)}
-                        aria-label={`${position + 1}. ${annotation.label}`}
-                        style={`${boxStyle(annotation.region)} --badge-at: ${percent(annotation.badgeAt ?? 0.5)};`}
-                     >
-                        <span class="region-number" aria-hidden="true">
-                           {position + 1}
-                        </span>
-                     </a>
-                  ))}
-               </div>
-               <a class="expand-link" href={fullSize.src} data-expand>
-                  <Icon name="arrow-up-right" size={16} />
-                  <span>{distributionLabels.expand}</span>
-               </a>
+      </div>
+
+      <figure class="screen">
+         <div class="screen-frame">
+            <Image
+               src={image.src}
+               alt={image.alt}
+               widths={[800, 1200, 1600]}
+               sizes="(min-width: 1440px) 760px, (min-width: 1024px) 56vw, 100vw"
+               class="screen-image"
+               loading="lazy"
+            />
+            <div class="regions">
+               {screenshotAnnotations.map((annotation, position) => (
+                  <a
+                     class="region"
+                     href={`#note-${annotation.id}`}
+                     id={`region-${annotation.id}`}
+                     data-region={annotation.id}
+                     data-badge={badgeEdge(annotation)}
+                     aria-label={`${position + 1}. ${annotation.label}`}
+                     style={`${boxStyle(annotation.region)} --badge-at: ${percent(annotation.badgeAt ?? 0.5)};`}
+                  >
+                     <span class="region-number" aria-hidden="true">
+                        {position + 1}
+                     </span>
+                  </a>
+               ))}
             </div>
-            <span
-               class="leader"
-               style={`--leader-top: ${leaderTop}; --leader-left: ${leaderLeft};`}
-               aria-hidden="true"
-            ></span>
+            <a class="expand-link" href={fullSize.src} data-expand>
+               <Icon name="arrow-up-right" size={16} />
+               <span>{distributionLabels.expand}</span>
+            </a>
          </div>
       </figure>
 
-      <figure class="reseller">
-         <p class="tag" aria-hidden="true">
-            <span class="tag-name">{distributionLabels.resellerTag}</span>
-         </p>
-         <Image
-            src={resellerShot}
-            alt={distributionLabels.resellerAlt}
-            widths={[372, 744]}
-            sizes="(min-width: 1024px) 300px, 60vw"
-            class="reseller-image"
-            loading="eager"
-         />
-         <figcaption class="reseller-note">{distributionLabels.resellerNote}</figcaption>
-      </figure>
-   </div>
-
-   <div class="wrap notes-block">
       <ol class="notes" role="list" aria-label={distributionLabels.regions}>
          {screenshotAnnotations.map((annotation, position) => (
             <li>
@@ -117,14 +81,6 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
                   <span class="note-number">{position + 1}</span>
                   <span class="note-label">{annotation.label}</span>
                   <span class="note-text">{annotation.shows}</span>
-                  <span class="note-thumb" style={thumbStyle(annotation)}>
-                     <Crop
-                        src={image.src}
-                        alt=""
-                        region={thumbRegion(annotation)}
-                        displayWidth={360}
-                     />
-                  </span>
                </a>
             </li>
          ))}
@@ -259,31 +215,30 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
       padding-block: var(--space-7);
    }
 
+   .product-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+         "head"
+         "screen"
+         "notes";
+      gap: var(--space-5);
+   }
+
    .product-head {
+      grid-area: head;
       display: grid;
       gap: var(--space-3);
-      padding-bottom: var(--space-6);
    }
 
-   .product-hint {
-      max-width: 44ch;
-      font-size: var(--type-secondary);
-      color: var(--text-soft);
-   }
-
-   .stage {
-      position: relative;
-      display: grid;
-      gap: var(--space-6);
-   }
-
-   .screen,
-   .reseller {
-      display: grid;
-      align-content: start;
-      gap: var(--space-2);
+   .screen {
+      grid-area: screen;
       margin: 0;
       min-width: 0;
+   }
+
+   .notes {
+      grid-area: notes;
    }
 
    .tag {
@@ -324,13 +279,6 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
       height: auto;
    }
 
-   .row-mark {
-      position: absolute;
-      box-shadow: inset 0 0 0 2px var(--signal);
-      border-radius: 2px;
-      pointer-events: none;
-   }
-
    .regions {
       position: absolute;
       inset: 0;
@@ -343,6 +291,12 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
       transition:
          box-shadow var(--dur-state) var(--ease-out),
          background-color var(--dur-state) var(--ease-out);
+   }
+
+   .region::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, (100% - 44px) / 2) 0;
    }
 
    .region-number {
@@ -420,40 +374,6 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
       outline-offset: 2px;
    }
 
-   .screen-body {
-      position: relative;
-   }
-
-   .leader {
-      display: none;
-   }
-
-   .reseller {
-      justify-items: start;
-   }
-
-   .reseller :global(.reseller-image) {
-      display: block;
-      width: min(100%, 18rem);
-      height: auto;
-      border-radius: var(--radius-control);
-      box-shadow:
-         0 0 0 2px var(--signal),
-         0 2px 4px var(--shadow-contact),
-         0 24px 48px -26px var(--shadow-ambient);
-   }
-
-   .reseller-note {
-      max-width: 34ch;
-      font-size: var(--type-data);
-      line-height: 1.5;
-      color: var(--text-muted);
-   }
-
-   .notes-block {
-      padding-top: var(--space-4);
-   }
-
    .notes {
       display: grid;
       margin: 0;
@@ -506,10 +426,6 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
 
    .note:focus-visible {
       outline-offset: -2px;
-   }
-
-   .note-thumb {
-      display: none;
    }
 
    .expand {
@@ -593,29 +509,6 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
          clip-path: inset(50%);
          white-space: nowrap;
       }
-   }
-
-   @media (max-width: 719px) {
-      .reseller {
-         grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
-         align-items: end;
-         column-gap: var(--space-4);
-      }
-
-      .reseller .tag {
-         grid-column: 1 / -1;
-      }
-   }
-
-   @media (max-width: 719px) {
-      .note-thumb {
-         display: block;
-         grid-column: 2;
-         width: 100%;
-         max-width: var(--thumb-max);
-         margin-top: var(--space-3);
-         box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
-      }
 
       .region-number {
          min-width: 1.1rem;
@@ -623,9 +516,16 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
          padding-inline: 0.2rem;
          font-size: 0.6875rem;
       }
+   }
 
-      .stage {
-         gap: var(--space-5);
+   @media (max-width: 1023px) {
+      .region {
+         visibility: hidden;
+      }
+
+      .region-number {
+         visibility: visible;
+         pointer-events: none;
       }
    }
 
@@ -634,57 +534,29 @@ const fullSize = await getImage({ src: image.src, width: image.src.width, format
          grid-template-columns: repeat(2, minmax(0, 1fr));
          column-gap: var(--grid-gap);
       }
-
-      .reseller {
-         grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-         align-items: end;
-         column-gap: var(--space-5);
-      }
-
-      .reseller .tag {
-         grid-column: 1 / -1;
-      }
    }
 
    @media (min-width: 1024px) {
-      .product {
-         padding-block: var(--space-8);
+      .product-grid {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         grid-template-areas:
+            "head head"
+            "screen notes";
+         column-gap: calc(var(--grid-gap) * 2);
+         align-items: start;
       }
 
       .product-head {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         grid-template-columns: minmax(0, 1fr) auto;
          align-items: end;
-         column-gap: calc(var(--grid-gap) * 2);
-      }
-
-      .stage {
-         --stage-gap: clamp(2.5rem, 5vw, 5rem);
-         grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-         column-gap: var(--stage-gap);
-         align-items: center;
-      }
-
-      .reseller {
-         grid-template-columns: minmax(0, 1fr);
-      }
-
-      .reseller :global(.reseller-image) {
-         width: 100%;
-      }
-
-      .leader {
-         position: absolute;
-         display: block;
-         top: var(--leader-top);
-         left: var(--leader-left);
-         width: calc(100% - var(--leader-left) + var(--stage-gap));
-         height: 2px;
-         background: var(--signal);
-         pointer-events: none;
       }
 
       .notes {
-         grid-template-columns: repeat(3, minmax(0, 1fr));
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .note {
+         padding-block: var(--space-3);
       }
    }
 
