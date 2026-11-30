@@ -698,7 +698,8 @@ const flowsFor = (finding: Finding) => [
       display: grid;
       grid-template-columns: 1.5rem minmax(0, 1fr);
       column-gap: var(--space-2);
-      align-items: center;
+      align-content: start;
+      align-items: start;
    }
 
    .record-node {
@@ -706,7 +707,7 @@ const flowsFor = (finding: Finding) => [
       place-items: center;
       grid-row: span 2;
       align-self: start;
-      margin-top: 0.1rem;
+      margin-top: 0.125rem;
       width: 1.25rem;
       height: 1.25rem;
       border-radius: 50%;
@@ -733,6 +734,7 @@ const flowsFor = (finding: Finding) => [
 
    .record-name {
       font-size: var(--type-secondary);
+      line-height: 1.5rem;
       font-weight: 600;
       color: var(--text);
    }
@@ -905,6 +907,14 @@ const flowsFor = (finding: Finding) => [
    @media (max-width: 899px) {
       .trust[data-enhanced] .panel-claim {
          display: none;
+      }
+
+      .claim-item {
+         display: grid;
+      }
+
+      .claim {
+         align-content: start;
       }
    }
 

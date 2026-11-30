@@ -173,8 +173,8 @@ export const viewerCopy = {
    expandLabel: "Inspect this frame at full size",
    close: "Close",
    loading: "Loading frame",
-   failed: "Frame did not load,",
-   showing: "showing frame",
+   failed: "did not load.",
+   showing: "Showing frame",
    retry: "Try again",
    permalink: "Copy link to this frame",
    permalinkDone: "Link copied",
@@ -290,6 +290,5 @@ export const landingCopy = {
    seedsCaption:
       "Frame 13, the peak dose, from each of the three starting seeds, with its pixel error against that seed's own frame 00. Each frame opens in the instrument.",
    accessTitle: "Paper, code and data",
-   questionsLead: "Questions the paper leaves open, and where each one stands.",
    factsLabel: "Study facts",
 };

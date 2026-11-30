@@ -225,9 +225,7 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
                   formatIndex={(index: number) => `F${frameLabel(index)}`}
                />
             </div>
-         </div>
 
-         <div class="viewer-panel">
             <section class="viewer-group viewer-position" aria-labelledby={`${id}-position`}>
                <div class="viewer-group-head">
                   <h3 class="viewer-group-title" id={`${id}-position`}>
@@ -271,7 +269,9 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
                   )}
                </dl>
             </section>
+         </div>
 
+         <div class="viewer-panel">
             <section class="viewer-group viewer-measure" aria-labelledby={`${id}-measure`}>
                <div class="viewer-group-head">
                   <h3 class="viewer-group-title" id={`${id}-measure`}>
@@ -494,6 +494,10 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
       align-content: start;
       gap: var(--space-4);
       min-width: 0;
+   }
+
+   .viewer-stage-column > .viewer-position {
+      margin-top: var(--space-4);
    }
 
    [data-needs-js][hidden] {
