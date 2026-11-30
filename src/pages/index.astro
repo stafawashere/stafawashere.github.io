@@ -1,32 +1,29 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Seam from "@/components/materials/Seam.astro";
 import Chronology from "@/components/home/Chronology.astro";
 import ClosingContact from "@/components/home/ClosingContact.astro";
 import EvidenceLedger from "@/components/home/EvidenceLedger.astro";
 import Hero from "@/components/home/Hero.astro";
-import PersonBehind from "@/components/home/PersonBehind.astro";
+import OutsideOfCode from "@/components/home/OutsideOfCode.astro";
 import ResearchExhibit from "@/components/home/ResearchExhibit.astro";
 import SelectedWork from "@/components/home/SelectedWork.astro";
-import SystemsMap from "@/components/home/SystemsMap.astro";
 import { routeInfo } from "@/data/site";
 import { homeStructuredData } from "@/lib/structured-data";
 
 const page = routeInfo("/");
 ---
 
-<BaseLayout description={page.description} ogType="profile" structuredData={homeStructuredData()}>
+<BaseLayout
+   description={page.description}
+   ogType="profile"
+   structuredData={homeStructuredData()}
+   preloadFonts={["sans", "serif", "serif-italic", "mono"]}
+>
    <Hero />
    <EvidenceLedger />
-   <Seam from="editorial" to="engineering" at={7} step="m" />
-   <SystemsMap />
-   <Seam from="engineering" to="research" at={5} step="m" />
    <ResearchExhibit />
-   <Seam from="research" to="editorial" at={7} flip step="m" />
    <SelectedWork />
    <Chronology />
-   <Seam from="editorial" to="human" at={5} step="m" />
-   <PersonBehind />
-   <Seam from="human" to="editorial" at={7} flip step="m" />
+   <OutsideOfCode />
    <ClosingContact />
 </BaseLayout>

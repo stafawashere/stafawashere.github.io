@@ -1,0 +1,154 @@
+---
+import mark from "@/assets/brand/mark.png";
+import { portfolioCover, type ArtSize } from "@/data/covers";
+import CoverImage from "../CoverImage.astro";
+import { frames, legibleFrom, type Box } from "../frames";
+
+interface Props {
+   size: ArtSize;
+   priority: boolean;
+}
+
+const { size, priority } = Astro.props;
+const frame = frames[size];
+
+const swatchRoles = [
+   "surface",
+   "surface-raised",
+   "surface-inset",
+   "rule-strong",
+   "text",
+   "accent",
+   "signal",
+];
+
+const layouts = {
+   hero: {
+      mark: { x: 80, y: 150, width: 760 },
+      specimen: { x: 880, y: 400, gap: 260, size: 150, labelSize: 24 },
+      swatches: { x: 976, y: 640, gap: 82, radius: 30 },
+      nameSize: 28,
+   },
+   feature: {
+      mark: { x: 70, y: 90, width: 660 },
+      specimen: { x: 80, y: 740, gap: 300, size: 150, labelSize: 24 },
+      swatches: { x: 1070, y: 150, gap: 0, radius: 30 },
+      nameSize: 0,
+   },
+   narrow: {
+      mark: { x: 70, y: 90, width: 660 },
+      specimen: { x: 80, y: 760, gap: 300, size: 150, labelSize: 0 },
+      swatches: { x: 1070, y: 150, gap: 0, radius: 30 },
+      nameSize: 0,
+   },
+   compact: {
+      mark: { x: 70, y: 120, width: 660 },
+      specimen: { x: 0, y: 0, gap: 0, size: 0, labelSize: 0 },
+      swatches: { x: 166, y: 676, gap: 78, radius: 26 },
+      nameSize: 0,
+   },
+};
+
+const layout = layouts[size];
+const markBox: Box = { ...layout.mark, height: (layout.mark.width * mark.height) / mark.width };
+const showSpecimen = layout.specimen.size > 0;
+const showSpecimenLabel = layout.specimen.labelSize > 0;
+const isColumn = layout.swatches.gap === 0;
+const columnGap = 82;
+const swatches = swatchRoles.map((role, index) => ({
+   role,
+   cx: isColumn ? layout.swatches.x : layout.swatches.x + index * layout.swatches.gap,
+   cy: isColumn ? layout.swatches.y + index * columnGap : layout.swatches.y,
+}));
+---
+
+<div class="cover-art portfolio">
+   <CoverImage src={mark} frame={frame} box={markBox} priority={priority} fit="contain" />
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      {showSpecimen &&
+         portfolioCover.specimens.map((specimen, index) => (
+            <g data-family={specimen.family}>
+               <text
+                  x={layout.specimen.x + index * layout.specimen.gap}
+                  y={layout.specimen.y}
+                  font-size={layout.specimen.size}
+                  class:list={["specimen", specimen.family]}
+                  data-legible-from={legibleFrom(layout.specimen.size, frame)}
+               >
+                  {portfolioCover.specimenText}
+               </text>
+               {showSpecimenLabel && (
+                  <text
+                     x={layout.specimen.x + index * layout.specimen.gap + 4}
+                     y={layout.specimen.y + layout.specimen.labelSize * 2.6}
+                     font-size={layout.specimen.labelSize}
+                     class="mono specimen-label"
+                     data-legible-from={legibleFrom(layout.specimen.labelSize, frame)}
+                  >
+                     {specimen.label}
+                  </text>
+               )}
+            </g>
+         ))}
+      {swatches.map((swatch) => (
+         <circle
+            cx={swatch.cx}
+            cy={swatch.cy}
+            r={layout.swatches.radius}
+            style={`fill: var(--${swatch.role})`}
+            class="swatch"
+         />
+      ))}
+      {layout.nameSize > 0 && (
+         <text
+            x="84"
+            y={frame.height - 70}
+            font-size={layout.nameSize}
+            class="mono name"
+            data-legible-from={legibleFrom(layout.nameSize, frame)}
+         >
+            {portfolioCover.name}
+         </text>
+      )}
+   </svg>
+</div>
+
+<style>
+   .portfolio {
+      background: var(--surface-inset);
+   }
+
+   .portfolio .specimen {
+      fill: var(--text);
+   }
+
+   .portfolio .serif {
+      font-family: var(--font-serif);
+   }
+
+   .portfolio .sans {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+   }
+
+   .portfolio .mono {
+      font-family: var(--font-mono);
+   }
+
+   .portfolio .specimen-label,
+   .portfolio .name {
+      fill: var(--text-muted);
+   }
+
+   .portfolio .swatch {
+      stroke: var(--rule-strong);
+      stroke-width: 1.5;
+   }
+</style>

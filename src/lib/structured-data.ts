@@ -163,11 +163,11 @@ export function resumeStructuredData(crumbs: Crumb[] = trailFor("/resume")): Nod
    );
 }
 
-export function systemStructuredData(crumbs: Crumb[] = trailFor("/system")): Node {
+export function systemStructuredData(path = "/system", crumbs: Crumb[] = trailFor(path)): Node {
    return graph(
       websiteNode(),
       personNode(),
-      ...pageWithTrail("WebPage", "/system", crumbs, { author: personRef, about: personRef }),
+      ...pageWithTrail("WebPage", path, crumbs, { author: personRef, about: personRef }),
    );
 }
 

@@ -403,6 +403,31 @@ const templates = {
 </div>`,
    }),
 
+   "system-reference": () => ({
+      env: "editorial",
+      css: `
+.tokens{position:absolute;right:64px;top:56px;width:420px;display:flex;flex-direction:column}
+.token{display:flex;align-items:center;gap:14px;padding:7px 0;border-top:1px solid var(--rule);font-family:var(--font-mono);font-size:16px;color:var(--text)}
+.token .chip{flex:none;width:22px;height:22px;box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.token .hex{margin-left:auto;color:var(--text-muted)}
+.text{width:600px;display:flex;flex-direction:column;gap:22px}
+.big{font-size:84px}`,
+      body: `
+<div class="tokens">${systemContent.pigments
+         .map(
+            (pigment) =>
+               `<div class="token"><span class="chip" style="background:${pigment.hex}"></span><span>${escapeHtml(pigment.token)}</span><span class="hex">${escapeHtml(pigment.hex)}</span></div>`,
+         )
+         .join("")}</div>
+<div class="card">
+   ${brand()}
+   <div class="text">
+      <p class="title big">${escapeHtml(shortTitle("/system/reference"))}</p>
+      <p class="lede">${escapeHtml(systemContent.systemPage.statement)}</p>
+   </div>
+</div>`,
+   }),
+
    404: () => {
       const { notFound } = notFoundModule;
 

@@ -1,0 +1,131 @@
+---
+import map from "@/assets/images/covers/trashy-map.webp";
+import player from "@/assets/images/covers/trashy-player.webp";
+import windex from "@/assets/images/covers/trashy-windex.webp";
+import zombie from "@/assets/images/covers/trashy-zombie.webp";
+import { coverNotes, type ArtSize } from "@/data/covers";
+import CoverImage from "../CoverImage.astro";
+import { frames, legibleFrom, type Box } from "../frames";
+
+interface Props {
+   size: ArtSize;
+   priority: boolean;
+}
+
+const { size, priority } = Astro.props;
+const frame = frames[size];
+
+const sprite = (x: number, y: number, side: number): Box => ({ x, y, width: side, height: side });
+
+const layouts = {
+   hero: {
+      player: sprite(520, 380, 190),
+      windex: sprite(690, 470, 76),
+      zombies: [sprite(1010, 250, 180), sprite(1200, 470, 196), sprite(930, 600, 168)],
+      showNote: true,
+   },
+   feature: {
+      player: sprite(330, 380, 190),
+      windex: sprite(500, 470, 76),
+      zombies: [sprite(760, 230, 176), sprite(900, 500, 190)],
+      showNote: true,
+   },
+   narrow: {
+      player: sprite(300, 360, 230),
+      windex: sprite(505, 470, 92),
+      zombies: [sprite(760, 200, 220)],
+      showNote: true,
+   },
+   compact: {
+      player: sprite(110, 380, 250),
+      windex: sprite(330, 500, 96),
+      zombies: [sprite(480, 200, 270)],
+      showNote: true,
+   },
+};
+
+const layout = layouts[size];
+const mapBox: Box = { x: 0, y: 0, width: frame.width, height: frame.height };
+const noteSizes: Record<ArtSize, number> = { hero: 28, feature: 24, narrow: 48, compact: 38 };
+const noteSize = noteSizes[size];
+const plateWidth = noteSize * 8;
+const plateHeight = noteSize * 1.8;
+const plateInset = noteSize * 1.8;
+---
+
+<div class="cover-art trashy">
+   <CoverImage src={map} frame={frame} box={mapBox} priority={priority} pixelated />
+   <CoverImage
+      src={windex}
+      frame={frame}
+      box={layout.windex}
+      priority={priority}
+      pixelated
+      class="trashy-sprite"
+   />
+   <CoverImage
+      src={player}
+      frame={frame}
+      box={layout.player}
+      priority={priority}
+      pixelated
+      class="trashy-sprite"
+   />
+   {layout.zombies.map((zombieBox) => (
+      <CoverImage
+         src={zombie}
+         frame={frame}
+         box={zombieBox}
+         priority={priority}
+         pixelated
+         class="trashy-sprite"
+      />
+   ))}
+   {layout.showNote && (
+      <svg
+         class="cover-layer"
+         data-legible-from={legibleFrom(noteSize, frame)}
+         viewBox={`0 0 ${frame.width} ${frame.height}`}
+         width={frame.width}
+         height={frame.height}
+         aria-hidden="true"
+      >
+         <rect
+            x={frame.width - plateInset - plateWidth}
+            y={frame.height - plateInset - plateHeight}
+            width={plateWidth}
+            height={plateHeight}
+            rx="4"
+            class="note-plate"
+         />
+         <text
+            x={frame.width - plateInset - plateWidth / 2}
+            y={frame.height - plateInset - plateHeight / 2 + noteSize * 0.35}
+            font-size={noteSize}
+            text-anchor="middle"
+            class="mono note"
+         >
+            {coverNotes.illustrativeLabel}
+         </text>
+      </svg>
+   )}
+</div>
+
+<style>
+   .trashy {
+      background: #3c4840;
+   }
+
+   .trashy :global(.trashy-sprite) {
+      filter: drop-shadow(0 10px 0 rgb(0 0 0 / 0.3));
+   }
+
+   .trashy .note-plate {
+      fill: rgb(20 24 22 / 0.82);
+   }
+
+   .trashy .note {
+      fill: #e6eadf;
+      letter-spacing: 0.04em;
+   }
+</style>

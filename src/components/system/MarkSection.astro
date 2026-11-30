@@ -2,7 +2,7 @@
 import mark from "@/assets/brand/mark.png";
 import Mark from "@/components/identity/Mark.astro";
 import Wordmark from "@/components/identity/Wordmark.astro";
-import { faviconSet, markClearSpace, markHeights } from "@/data/brand";
+import { faviconSet, markClearSpace, markCuts, markHeights } from "@/data/brand";
 import SystemSection from "./SystemSection.astro";
 import { markGroundNote, markGrounds, markRules, markSection, markSizeLabels } from "./content";
 
@@ -14,6 +14,8 @@ const clearSpace = Math.round(markHeights.specimen * markClearSpace);
 const artworkSize = `${mark.width} by ${mark.height} ${markSection.pixelUnit}`;
 const largestPreview = 96;
 const previewSize = (size: number) => Math.min(size, largestPreview);
+const cutSpecimens = { micro: 24, standard: 64, display: 120 } as const;
+const groundSize = 72;
 ---
 
 <SystemSection
@@ -22,12 +24,34 @@ const previewSize = (size: number) => Math.min(size, largestPreview);
    title={markSection.title}
    lede={markSection.lede}
 >
+   <div class="cuts">
+      <p class="mark-title">{markSection.cutsTitle}</p>
+      <div class="cut-row">
+         {markCuts.map((cut) => (
+            <figure class="cut">
+               <div class="cut-stage">
+                  <Mark size={cutSpecimens[cut.cut]} cut={cut.cut} loading="lazy" />
+               </div>
+               <figcaption>
+                  <span class="cut-name">{cut.cut}</span>
+                  <span class="t-data">{cut.range}</span>
+                  <span class="cut-use">{cut.use}</span>
+               </figcaption>
+            </figure>
+         ))}
+      </div>
+   </div>
+
    <div class="grounds">
       <p class="mark-title">{markSection.groundsTitle}</p>
       <div class="ground-row">
          {markGrounds.map((ground) => (
-            <figure class="ground" data-env={ground.env} data-unfit={ground.fits ? undefined : ""}>
-               <Mark size={markHeights.specimen} loading="lazy" />
+            <figure class="ground" data-env={ground.env}>
+               <Mark
+                  size={ground.cut === "display" ? markHeights.specimen : groundSize}
+                  cut={ground.cut}
+                  loading="lazy"
+               />
                <figcaption>{ground.name}</figcaption>
             </figure>
          ))}
@@ -148,8 +172,52 @@ const previewSize = (size: number) => Math.min(size, largestPreview);
       color: var(--text-muted);
    }
 
-   .ground[data-unfit] figcaption {
-      text-decoration: line-through;
+   .cuts {
+      display: grid;
+      gap: var(--space-4);
+   }
+
+   .cut-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5) var(--grid-gap);
+   }
+
+   .cut {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .cut-stage {
+      display: grid;
+      place-items: center;
+      min-height: 10rem;
+      background: var(--surface-raised);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .cut figcaption {
+      display: grid;
+      gap: var(--space-1);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .cut-name {
+      font-weight: 600;
+      color: var(--text);
+      text-transform: capitalize;
+   }
+
+   .cut-use {
+      max-width: 36ch;
+   }
+
+   @media (min-width: 720px) {
+      .cut-row {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
    }
 
    .details {

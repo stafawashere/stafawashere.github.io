@@ -1,0 +1,406 @@
+---
+import movementRows from "@/assets/images/covers/distribution-movement-rows.webp";
+import resellerStock from "@/assets/images/covers/distribution-reseller-stock.webp";
+import topResellers from "@/assets/images/covers/distribution-top-resellers.webp";
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Button from "@/components/primitives/Button.astro";
+import {
+   compositionPlates,
+   distributionCaseStudy,
+   screenshotAnnotations,
+} from "@/data/caseStudies/distribution";
+import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
+import type { Project } from "@/data/types";
+import { crumbs } from "../meta";
+import SlicedPlate from "./SlicedPlate.astro";
+
+interface Props {
+   project: Project;
+}
+
+const { project } = Astro.props;
+const sourceLink = project.links.find((link) => link.kind === "source");
+const liveLink = project.links.find((link) => link.kind === "live");
+const noteFor = (id: string) => screenshotAnnotations.find((note) => note.id === id)?.shows ?? "";
+
+const resellerTitleDrop =
+   compositionPlates.topResellers.linkAt - compositionPlates.resellerStock.linkAt;
+
+const facts = [
+   { label: kitLabels.problem, text: distributionCaseStudy.problem },
+   { label: kitLabels.role, text: project.role },
+   { label: distributionLabels.built, text: project.stack.join(", ") },
+];
+---
+
+<section class="opening" aria-labelledby="case-title">
+   <div class="showcase" data-env="engineering">
+      <div class="wrap showcase-inner">
+         <Breadcrumbs items={crumbs(project)} />
+
+         <div class="composition" style="view-transition-name: cover-distribution-network">
+            <div class="stage" style={`--reseller-drop: ${resellerTitleDrop}`}>
+               <div class="stage-title">
+                  <p class="brief-kicker">{distributionCaseStudy.kicker}</p>
+                  <h1 class="brief-title" id="case-title">
+                     {distributionCaseStudy.title}
+                  </h1>
+               </div>
+
+               <p class="portal-tag tag-distributor">
+                  <span class="tag-name">{distributionLabels.distributorTag}</span>
+                  <span class="tag-sample">{distributionLabels.sampleTag}</span>
+               </p>
+
+               <figure class="plate plate-resellers">
+                  <SlicedPlate
+                     image={topResellers}
+                     plate={compositionPlates.topResellers}
+                     label={distributionLabels.topResellersAlt}
+                     priority
+                  />
+                  <figcaption class="plate-caption">{noteFor("leaders")}</figcaption>
+               </figure>
+
+               <figure class="plate plate-movements">
+                  <SlicedPlate
+                     image={movementRows}
+                     plate={compositionPlates.movementRows}
+                     label={distributionLabels.movementRowsAlt}
+                  />
+                  <figcaption class="plate-caption">{noteFor("movements")}</figcaption>
+               </figure>
+
+               <p class="portal-tag tag-reseller">
+                  <span class="tag-name">{distributionLabels.resellerTag}</span>
+               </p>
+
+               <figure class="plate plate-reseller">
+                  <SlicedPlate
+                     image={resellerStock}
+                     plate={compositionPlates.resellerStock}
+                     label={distributionLabels.resellerStockAlt}
+                     link={false}
+                  />
+                  <figcaption class="plate-caption">{distributionLabels.resellerNote}</figcaption>
+               </figure>
+
+               <p class="crop-note">{distributionLabels.cropNote}</p>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div class="wrap brief">
+      <p class="brief-lede">{distributionCaseStudy.lede}</p>
+
+      <div class="brief-live">
+         <p class="live-note">
+            <span class="live-label">{distributionLabels.live}</span>
+            {distributionCaseStudy.liveNote}
+         </p>
+         <div class="brief-actions">
+            {sourceLink && (
+               <Button href={sourceLink.href} external>
+                  {sourceLink.label}
+               </Button>
+            )}
+            {liveLink && (
+               <Button variant="line" href={liveLink.href} external>
+                  {liveLink.label}
+               </Button>
+            )}
+         </div>
+      </div>
+
+      <dl class="brief-facts">
+         {facts.map((fact) => (
+            <div>
+               <dt>{fact.label}</dt>
+               <dd>{fact.text}</dd>
+            </div>
+         ))}
+      </dl>
+   </div>
+</section>
+
+<style>
+   .showcase {
+      background: var(--surface);
+      color: var(--text);
+      padding-bottom: var(--space-7);
+   }
+
+   .showcase-inner {
+      display: grid;
+      gap: var(--space-5);
+      padding-top: var(--space-4);
+   }
+
+   .composition {
+      container-type: inline-size;
+   }
+
+   .stage {
+      --u: min(1px, calc((100cqw - 8px) / 379));
+      --elision-ink: rgb(255 255 255 / 0.42);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+         "title"
+         "dtag"
+         "a"
+         "rtag"
+         "c"
+         "note";
+      row-gap: var(--space-4);
+   }
+
+   .tag-distributor {
+      grid-area: dtag;
+   }
+
+   .tag-reseller {
+      grid-area: rtag;
+      margin-top: var(--space-4);
+   }
+
+   .plate-resellers {
+      grid-area: a;
+   }
+
+   .plate.plate-movements {
+      grid-area: b;
+      display: none;
+   }
+
+   .plate-reseller {
+      grid-area: c;
+   }
+
+   .crop-note {
+      grid-area: note;
+      max-width: 60ch;
+      font-size: var(--type-annotation);
+      line-height: 1.5;
+      color: var(--text-muted);
+   }
+
+   .portal-tag {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+      min-height: 1.75rem;
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+   }
+
+   .tag-name {
+      color: var(--text);
+   }
+
+   .tag-sample {
+      padding: 0.15rem 0.45rem;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 var(--hairline) var(--accent);
+      color: var(--accent);
+   }
+
+   .plate {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2);
+      margin: 0;
+      min-width: 0;
+   }
+
+   .plate-caption {
+      max-width: 44ch;
+      font-size: var(--type-data);
+      line-height: 1.5;
+      color: var(--text-soft);
+   }
+
+   @container (min-width: 680px) {
+      .stage {
+         --u: min(1px, calc((100cqw - 16px) / 824));
+         --link-span: calc(90 * var(--u));
+         grid-template-columns:
+            calc(355 * var(--u) + 8px) calc(90 * var(--u))
+            calc(379 * var(--u) + 8px);
+         grid-template-areas:
+            "title title title"
+            "dtag . rtag"
+            "a . c"
+            "note note note";
+         justify-content: start;
+      }
+
+      .tag-reseller {
+         margin-top: 0;
+      }
+
+      .plate-reseller {
+         margin-top: calc(var(--reseller-drop) * var(--u));
+      }
+   }
+
+   @container (min-width: 1100px) {
+      .stage {
+         --u: min(1px, calc((100cqw - 24px) / 1164));
+         grid-template-columns:
+            calc(695 * var(--u) + 16px) calc(90 * var(--u))
+            calc(379 * var(--u) + 8px);
+         grid-template-areas:
+            "dtag . rtag"
+            "a . c"
+            "b . c";
+         row-gap: var(--space-5);
+         align-items: start;
+      }
+
+      .stage .stage-title {
+         grid-column: 1;
+         grid-row: 1 / 3;
+         justify-self: start;
+         width: calc(340 * var(--u) - var(--space-6));
+         margin-bottom: 0;
+      }
+
+      .stage .crop-note {
+         grid-column: 1;
+         grid-row: 2;
+         align-self: end;
+         width: calc(340 * var(--u) - var(--space-6));
+         margin-bottom: var(--space-6);
+      }
+
+      .stage-title .brief-title {
+         font-size: clamp(2.25rem, 0.75rem + 2.2vw, 3.25rem);
+      }
+
+      .tag-distributor,
+      .plate-resellers {
+         justify-self: end;
+         width: calc(355 * var(--u) + 8px);
+      }
+
+      .plate.plate-movements {
+         display: grid;
+      }
+   }
+
+   .brief {
+      display: grid;
+      grid-template-areas:
+         "lede"
+         "live"
+         "facts";
+      gap: var(--space-5);
+      padding-block: var(--space-6) var(--space-8);
+   }
+
+   .stage-title {
+      grid-area: title;
+      display: grid;
+      align-content: start;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+   }
+
+   .brief-kicker {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .brief-title {
+      max-width: 15em;
+      font-size: var(--type-headline);
+      font-weight: 600;
+      line-height: var(--lh-headline);
+      letter-spacing: var(--track-headline);
+      text-wrap: balance;
+   }
+
+   .brief-lede {
+      grid-area: lede;
+      max-width: 44ch;
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
+      color: var(--text-soft);
+   }
+
+   .brief-live {
+      grid-area: live;
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+   }
+
+   .live-note {
+      display: grid;
+      gap: var(--space-1);
+      max-width: 40ch;
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--signal);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text);
+   }
+
+   .live-label {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--accent);
+   }
+
+   .brief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+   }
+
+   .brief-facts {
+      grid-area: facts;
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding-top: var(--space-4);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .brief-facts div {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .brief-facts dt {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .brief-facts dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 1024px) {
+      .brief {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+         grid-template-areas: "lede facts live";
+         column-gap: calc(var(--grid-gap) * 2);
+         row-gap: var(--space-5);
+      }
+
+      .brief-facts {
+         padding-top: 0;
+         border-top: 0;
+      }
+   }
+</style>

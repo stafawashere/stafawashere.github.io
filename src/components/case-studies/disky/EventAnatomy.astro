@@ -1,183 +1,98 @@
 ---
-import SectionHead from "@/components/primitives/SectionHead.astro";
 import { eventHandling } from "@/data/caseStudies/disky";
-import SourceLink from "../SourceLink.astro";
 import { diskyLabels } from "@/data/caseStudies/labels";
-
-const exampleProperty = "MESSAGE_CREATE";
+import SourceLink from "../SourceLink.astro";
 ---
 
-<section id="events" class="events" data-env="engineering" aria-labelledby="events-title">
-   <div class="wrap events-inner">
-      <SectionHead
-         id="events-title"
-         title={diskyLabels.eventsTitle}
-         lede={eventHandling.summary}
-         align="split"
-      />
+<section id="events" class="events wrap" aria-labelledby="events-title">
+   <div class="events-lead">
+      <h2 class="t-project" id="events-title">
+         {diskyLabels.eventsTitle}
+      </h2>
+      <p class="events-summary">{eventHandling.summary}</p>
+   </div>
 
-      <div class="comp-spread events-spread">
-         <div class="spread-main">
-            <figure class="event-object">
-               <div class="object-plate raised chamfer" data-chamfer="l">
-                  <p class="object-name">
-                     <code>Event</code>
-                  </p>
-                  <ul role="list" class="object-fields">
-                     {diskyLabels.eventFields.map((field) => (
-                        <li>
-                           <code>{field}</code>
-                        </li>
-                     ))}
-                  </ul>
-                  <div class="object-properties">
-                     <p class="object-count">
-                        <span class="count-value">{eventHandling.eventTypeCount}</span>
-                        <span class="count-label">{diskyLabels.eventCount}</span>
-                     </p>
-                     <p class="object-example">
-                        <code>event.{exampleProperty}</code>
-                     </p>
-                  </div>
-               </div>
-               <figcaption>
-                  <SourceLink file={eventHandling.source.file} href={eventHandling.source.href} />
-               </figcaption>
-            </figure>
-         </div>
-         <div class="spread-note" data-side="left">
-            <h3 class="note-title">{diskyLabels.callback}</h3>
-            <p>{eventHandling.callback}</p>
-         </div>
-         <div class="spread-note" data-side="right">
-            <h3 class="note-title">{diskyLabels.matching}</h3>
-            <p>{eventHandling.matching}</p>
-         </div>
+   <div class="events-side">
+      <p class="events-count">
+         <span class="count-value">{eventHandling.eventTypeCount}</span>
+         <span class="count-label">{diskyLabels.eventCount}</span>
+      </p>
+      <div class="events-note">
+         <h3 class="note-title">{diskyLabels.callback}</h3>
+         <p>{eventHandling.callback}</p>
       </div>
+      <SourceLink file={eventHandling.source.file} href={eventHandling.source.href} />
    </div>
 </section>
 
 <style>
    .events {
-      padding-block: var(--space-8) var(--space-9);
-   }
-
-   .events-inner {
       display: grid;
-      gap: var(--space-8);
+      gap: var(--space-6);
+      padding-block: var(--space-8);
    }
 
-   .event-object {
+   .events-lead {
       display: grid;
-      gap: var(--space-3);
-      margin: 0;
-   }
-
-   .object-plate {
-      display: grid;
-      padding: var(--space-6);
-   }
-
-   .object-name {
-      padding-bottom: var(--space-4);
-      font-size: var(--type-project);
-      color: var(--text);
-      border-bottom: var(--hairline) solid var(--rule-strong);
-   }
-
-   .object-name code {
-      font-size: 1em;
-   }
-
-   .object-fields {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border-bottom: var(--hairline) solid var(--rule-strong);
-   }
-
-   .object-fields li {
-      position: relative;
-      padding: var(--space-4) 0 var(--space-4) var(--space-5);
-      font-size: var(--type-body);
-      color: var(--text);
-      border-bottom: var(--hairline) solid var(--rule);
-   }
-
-   .object-fields li:nth-last-child(-n + 2) {
-      border-bottom: 0;
-   }
-
-   .object-fields li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      transform: translateY(-50%);
-      box-shadow: inset 0 0 0 1.5px var(--signal);
-   }
-
-   .object-properties {
-      display: grid;
+      align-content: start;
       gap: var(--space-4);
-      padding-top: var(--space-5);
    }
 
-   .object-count {
+   .events-summary {
+      max-width: 34em;
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text);
+   }
+
+   .events-side {
+      display: grid;
+      align-content: start;
+      justify-items: start;
+      gap: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .events-count {
       display: flex;
       align-items: baseline;
-      gap: var(--space-4);
+      gap: var(--space-3);
    }
 
    .count-value {
-      font-size: var(--type-headline);
-      font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: var(--type-section);
       line-height: 1;
-      letter-spacing: var(--track-headline);
       font-variant-numeric: tabular-nums;
-      color: var(--text);
+      color: var(--accent);
    }
 
    .count-label {
       max-width: 14em;
       font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .events-note {
+      display: grid;
+      gap: var(--space-1);
+      font-size: var(--type-secondary);
       line-height: var(--lh-secondary);
       color: var(--text-soft);
    }
 
-   .object-example code {
-      display: inline-block;
-      padding: 0.35em 0.7em;
-      font-size: var(--type-data);
-      color: var(--on-selection);
-      background: var(--selection);
-   }
-
    .note-title {
-      font-size: var(--type-secondary);
+      font-size: var(--type-data);
       font-weight: 600;
-      color: var(--text);
-   }
-
-   .events-spread > * {
-      min-width: 0;
-   }
-
-   .spread-note p {
-      max-width: 38ch;
-      overflow-wrap: anywhere;
+      color: var(--text-muted);
    }
 
    @media (min-width: 1024px) {
-      .events-spread {
-         align-items: center;
-      }
-
-      .events-spread .spread-note[data-side="left"] {
-         text-align: right;
-         justify-items: end;
+      .events {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         column-gap: calc(var(--grid-gap) * 2);
       }
    }
 </style>

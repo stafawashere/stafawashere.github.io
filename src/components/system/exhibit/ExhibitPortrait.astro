@@ -1,0 +1,226 @@
+---
+import { Image } from "astro:assets";
+import portrait from "@/assets/images/portrait.webp";
+import PortraitArch from "@/components/about/PortraitArch.astro";
+import PortraitAssembly from "@/components/home/PortraitAssembly.astro";
+import { opening } from "@/data/about";
+import ExhibitSection from "./ExhibitSection.astro";
+import { exhibitSections, portraitSecondCrop, portraitSteps } from "../content";
+
+const [cutoutStep, fieldStep, assemblyStep] = portraitSteps;
+const stepSizes = "(max-width: 719px) 44vw, (max-width: 1023px) 30vw, 300px";
+const assemblySizes = "(max-width: 1023px) 70vw, 400px";
+---
+
+<ExhibitSection id="portrait" {...exhibitSections.portrait}>
+   <div class="portrait-exhibit">
+      <ol class="steps" role="list">
+         <li class="step">
+            <div class="frame frame-cutout">
+               <Image
+                  src={portrait}
+                  alt={opening.portraitAlt}
+                  widths={[320, 480, 720]}
+                  sizes={stepSizes}
+                  loading="lazy"
+                  class="cutout"
+               />
+            </div>
+            <p class="step-caption">
+               <span class="t-data">{cutoutStep?.step}</span>
+               <span class="step-name">{cutoutStep?.name}</span>
+               <span>{cutoutStep?.caption}</span>
+            </p>
+         </li>
+
+         <li class="step">
+            <div class="frame frame-field" aria-hidden="true">
+               <PortraitAssembly fieldOnly class="frame-assembly" />
+            </div>
+            <p class="step-caption">
+               <span class="t-data">{fieldStep?.step}</span>
+               <span class="step-name">{fieldStep?.name}</span>
+               <span>{fieldStep?.caption}</span>
+            </p>
+         </li>
+
+         <li class="step step-assembly">
+            <div class="frame frame-home">
+               <PortraitAssembly
+                  widths={[320, 480, 720]}
+                  sizes={assemblySizes}
+                  class="frame-assembly"
+               />
+            </div>
+            <p class="step-caption">
+               <span class="t-data">{assemblyStep?.step}</span>
+               <span class="step-name">{assemblyStep?.name}</span>
+               <span>{assemblyStep?.caption}</span>
+            </p>
+         </li>
+      </ol>
+
+      <figure class="second-crop">
+         <div class="frame frame-about" data-env="human">
+            <PortraitArch widths={[320, 480]} sizes="(max-width: 1023px) 30vw, 160px" />
+         </div>
+         <figcaption class="step-caption">
+            <span class="step-name">{portraitSecondCrop.name}</span>
+            <span>{portraitSecondCrop.caption}</span>
+         </figcaption>
+      </figure>
+   </div>
+</ExhibitSection>
+
+<style>
+   .portrait-exhibit {
+      display: grid;
+      gap: var(--space-6) var(--grid-gap);
+   }
+
+   .steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6) var(--grid-gap);
+   }
+
+   .step,
+   .second-crop {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .step-assembly {
+      grid-column: 1 / -1;
+   }
+
+   .frame {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: var(--radius-control);
+      background: var(--ivory-ceramic);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .frame-cutout {
+      background:
+         radial-gradient(130% 110% at 12% 6%, var(--ivory-lift) 0%, transparent 58%),
+         var(--surface-inset);
+      box-shadow: none;
+   }
+
+   .frame-home {
+      aspect-ratio: 5 / 4;
+   }
+
+   .frame-cutout :global(.cutout) {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 92%;
+      height: auto;
+      transform: translateX(-50%);
+   }
+
+   .frame :global(.frame-assembly) {
+      position: absolute;
+      right: 8%;
+      bottom: 0;
+      width: 76%;
+   }
+
+   .frame-home :global(.frame-assembly) {
+      --figure-width: 78%;
+      --field-reach: 16%;
+      width: 72%;
+   }
+
+   .frame-about {
+      display: grid;
+      background: var(--surface);
+      place-items: center;
+      aspect-ratio: 4 / 5;
+   }
+
+   .frame-about :global(.portrait-arch) {
+      width: 56%;
+   }
+
+   .second-crop {
+      width: calc((100% - var(--grid-gap)) / 2);
+   }
+
+   .step-caption {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--space-1) var(--space-2);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .step-caption .t-data {
+      color: var(--text-muted);
+   }
+
+   .step-name {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .step-caption > :last-child {
+      grid-column: 1 / -1;
+   }
+
+   @media (min-width: 720px) {
+      .portrait-exhibit {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+         align-items: end;
+      }
+
+      .second-crop {
+         width: auto;
+      }
+   }
+
+   /* Frames share one base line and captions share one top, whatever the caption lengths. */
+   @media (min-width: 1024px) {
+      .portrait-exhibit {
+         grid-template-columns: minmax(0, 11fr) minmax(0, 3fr);
+         grid-template-rows: auto auto;
+         row-gap: var(--space-3);
+         align-items: end;
+      }
+
+      .steps {
+         grid-row: span 2;
+         grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 5fr);
+         grid-template-rows: subgrid;
+         row-gap: var(--space-3);
+         align-items: end;
+      }
+
+      .step,
+      .second-crop {
+         grid-row: span 2;
+         grid-template-rows: subgrid;
+      }
+
+      .frame {
+         align-self: end;
+      }
+
+      .step-caption {
+         align-self: start;
+      }
+
+      .step-assembly {
+         grid-column: auto;
+      }
+   }
+</style>

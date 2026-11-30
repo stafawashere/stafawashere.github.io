@@ -20,11 +20,13 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
       data-copy-label={label}
       data-copy-confirmation={confirmation}
       data-copy-failed={chromeCopy.copyFailed}
+      data-copy-failed-short={chromeCopy.copyFailedShort}
       data-copy-done={chromeCopy.copiedSuffix}
    >
       <span class="copy-icons" aria-hidden="true">
          <Icon name="copy" size={18} class="copy-idle" />
          <Icon name="check" size={18} class="copy-done" />
+         <Icon name="close" size={18} class="copy-failed" />
       </span>
       <span class="copy-label">{label}</span>
    </button>
@@ -33,6 +35,7 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
 
 <script>
    const resetDelay = 1800;
+   const resetTimers = new WeakMap<HTMLButtonElement, number>();
 
    function enableCopyButtons() {
       const canCopy = Boolean(navigator.clipboard);
@@ -44,43 +47,58 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
       });
    }
 
-   async function handleCopy(button: HTMLButtonElement) {
-      const value = button.dataset.copyValue ?? "";
+   function showResult(
+      button: HTMLButtonElement,
+      state: "copied" | "failed",
+      announcement: string,
+   ) {
       const wrapper = button.closest("[data-copy]");
       const status = wrapper?.querySelector<HTMLElement>("[data-copy-status]");
       const label = button.querySelector<HTMLElement>(".copy-label");
+      const isCopied = state === "copied";
+      const resultLabel = isCopied
+         ? button.dataset.copyConfirmation
+         : button.dataset.copyFailedShort;
+
+      button.dataset.state = state;
+
+      if (label) {
+         label.textContent = resultLabel ?? "";
+      }
+
+      if (status) {
+         status.textContent = announcement;
+      }
+
+      window.clearTimeout(resetTimers.get(button));
+      resetTimers.set(
+         button,
+         window.setTimeout(() => {
+            delete button.dataset.state;
+
+            if (label) {
+               label.textContent = button.dataset.copyLabel ?? "";
+            }
+
+            if (status) {
+               status.textContent = "";
+            }
+         }, resetDelay),
+      );
+   }
+
+   async function handleCopy(button: HTMLButtonElement) {
+      const value = button.dataset.copyValue ?? "";
 
       try {
          await navigator.clipboard.writeText(value);
       } catch {
-         if (status) {
-            status.textContent = button.dataset.copyFailed ?? "";
-         }
+         showResult(button, "failed", button.dataset.copyFailed ?? "");
 
          return;
       }
 
-      button.dataset.state = "copied";
-
-      if (label) {
-         label.textContent = button.dataset.copyConfirmation ?? "Copied";
-      }
-
-      if (status) {
-         status.textContent = `${value} ${button.dataset.copyDone ?? ""}`;
-      }
-
-      window.setTimeout(() => {
-         delete button.dataset.state;
-
-         if (label) {
-            label.textContent = button.dataset.copyLabel ?? "";
-         }
-
-         if (status) {
-            status.textContent = "";
-         }
-      }, resetDelay);
+      showResult(button, "copied", `${value} ${button.dataset.copyDone ?? ""}`);
    }
 
    document.addEventListener("click", (event) => {
@@ -101,63 +119,55 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
    }
 
    .copy-button {
-      --copy-chamfer: var(--chamfer-s);
-      position: relative;
-      isolation: isolate;
       display: inline-flex;
       align-items: center;
       gap: 0.5em;
       min-height: 44px;
       padding: 0 0.875rem;
       border: 0;
+      border-radius: var(--radius-control);
       background: transparent;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
       color: var(--text);
       font-size: 0.875rem;
       font-weight: 500;
       white-space: nowrap;
       transition:
          color var(--dur-link) var(--ease-out),
+         background-color var(--dur-link) var(--ease-out),
+         box-shadow var(--dur-link) var(--ease-out),
          transform var(--dur-press) var(--ease-out);
    }
 
-   .copy-button::before,
-   .copy-button::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      clip-path: polygon(
-         0 0,
-         calc(100% - var(--copy-chamfer)) 0,
-         100% var(--copy-chamfer),
-         100% 100%,
-         0 100%
-      );
-      transition: background-color var(--dur-link) var(--ease-out);
+   .copy-button:hover,
+   .copy-button[data-hover] {
+      background-color: var(--surface-raised);
+      box-shadow:
+         inset 0 0 0 var(--hairline) var(--text),
+         1px 2px 3px -2px var(--shadow-contact);
    }
 
-   .copy-button::before {
-      inset: 0;
-      background: var(--rule-strong);
-   }
-
-   .copy-button::after {
-      inset: 1px;
-      background: var(--surface);
-      clip-path: polygon(
-         0 0,
-         calc(100% - var(--copy-chamfer) + 0.42px) 0,
-         100% calc(var(--copy-chamfer) - 0.42px),
-         100% 100%,
-         0 100%
-      );
-   }
-
-   .copy-button:hover::before {
-      background: var(--text);
-   }
-
-   .copy-button:active {
+   .copy-button:active,
+   .copy-button[data-pressed] {
       transform: translateY(1px);
+      background-color: var(--surface-inset);
+      box-shadow:
+         inset 0 0 0 var(--hairline) var(--text),
+         inset 1px 1px 2px var(--edge-shadow);
+   }
+
+   .copy-button:focus-visible,
+   .copy-button[data-focus] {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+   }
+
+   .copy-button:disabled {
+      cursor: not-allowed;
+      color: var(--text-muted);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+      background: none;
+      transform: none;
    }
 
    .copy-icons {
@@ -166,31 +176,65 @@ const { value, label, confirmation = "Copied", class: className } = Astro.props;
 
    .copy-icons :global(.icon) {
       grid-area: 1 / 1;
-      transition: opacity var(--dur-press) var(--ease-out);
+      transition:
+         opacity var(--dur-immediate) var(--ease-out),
+         transform var(--dur-state) var(--ease-out);
    }
 
-   .copy :global(.copy-done) {
+   .copy :global(.copy-done),
+   .copy :global(.copy-failed) {
       opacity: 0;
+      transform: scale(0.7);
    }
 
    .copy-button[data-state="copied"] {
       color: var(--accent);
+      box-shadow: inset 0 0 0 1.5px var(--accent);
    }
 
-   .copy-button[data-state="copied"]::before {
-      background: var(--accent);
+   .copy-button[data-state="failed"] {
+      color: var(--text);
+      box-shadow: inset 0 0 0 1.5px var(--text);
+      background-image: repeating-linear-gradient(
+         -45deg,
+         transparent 0 5px,
+         color-mix(in srgb, var(--text) 7%, transparent) 5px 6px
+      );
    }
 
-   .copy-button[data-state="copied"] :global(.copy-idle) {
+   .copy-button[data-state] :global(.copy-idle) {
       opacity: 0;
+      transform: scale(0.7);
    }
 
-   .copy-button[data-state="copied"] :global(.copy-done) {
+   .copy-button[data-state="copied"] :global(.copy-done),
+   .copy-button[data-state="failed"] :global(.copy-failed) {
       opacity: 1;
+      transform: none;
    }
 
    .copy-label {
       min-width: 6.5ch;
       text-align: start;
+   }
+
+   @media (forced-colors: active) {
+      .copy-button {
+         border: 1px solid ButtonText;
+      }
+
+      .copy-button[data-state] {
+         border-width: 2px;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .copy-icons :global(.icon) {
+         transform: none !important;
+      }
+
+      .copy-button:active {
+         transform: none;
+      }
    }
 </style>

@@ -1,0 +1,499 @@
+---
+import { getImage } from "astro:assets";
+import slitScan from "@/assets/images/covers/study-slit-scan.webp";
+import { studyCover } from "@/data/covers";
+import { getRun } from "@/data/research/runs";
+import ExhibitSection from "./ExhibitSection.astro";
+import { exhibitMaterials, exhibitSections } from "../content";
+
+// Stacks one-pixel offsets toward the bottom right, so every object shows its thickness
+// on the side away from the top-left light.
+function edgeThickness(layerColors: string[]): string {
+   return layerColors.map((color, index) => `${index + 1}px ${index + 1}px 0 ${color}`).join(", ");
+}
+
+const porcelainEdge = edgeThickness([
+   "#e4dfea",
+   "#ddd7e4",
+   "#d6cfde",
+   "#d0c8d8",
+   "#cac2d3",
+   "#c4bccd",
+]);
+const alloyEdge = edgeThickness(["#8f83a2", "#7f7392", "#6f6482", "#625873"]);
+const laminateEdge = edgeThickness([
+   "#4a4059",
+   "#1c1724",
+   "#3d344b",
+   "#1c1724",
+   "#463c55",
+   "#1c1724",
+   "#3a3148",
+   "#1a1622",
+   "#5a4f6a",
+   "#1c1724",
+   "#40364f",
+   "#15111b",
+]);
+const glassEdge = edgeThickness([
+   "rgb(126 92 214 / 0.55)",
+   "rgb(104 71 188 / 0.5)",
+   "rgb(85 58 159 / 0.45)",
+]);
+
+const strip = await getImage({ src: slitScan, width: 1280, format: "webp" });
+const frameCount = getRun(studyCover.seed).frames.length;
+const peakCenter = (studyCover.peakFrame + 0.5) / frameCount;
+const stripRatio = slitScan.width / slitScan.height;
+const slicesUnderPane = 4.6;
+
+const stageStyle = [
+   `--porcelain-edge: ${porcelainEdge}`,
+   `--alloy-edge: ${alloyEdge}`,
+   `--laminate-edge: ${laminateEdge}`,
+   `--glass-edge: ${glassEdge}`,
+   `--strip-ratio: ${stripRatio.toFixed(4)}`,
+   `--peak-center: ${peakCenter.toFixed(4)}`,
+   `--pane-share: ${(slicesUnderPane / frameCount).toFixed(4)}`,
+].join("; ");
+
+const traces = [
+   "M -4 118 H 46 L 78 86 H 132 L 156 62 H 204",
+   "M -4 130 H 52 L 84 98 H 138 L 162 74 H 204",
+   "M -4 142 H 58 L 90 110 H 120",
+   "M 204 30 H 108 L 86 52",
+];
+const vias = [
+   { x: 120, y: 110 },
+   { x: 86, y: 52 },
+];
+---
+
+<ExhibitSection id="materials" {...exhibitSections.materials}>
+   <div class="studies" style={stageStyle}>
+      {exhibitMaterials.map((material) => (
+         <figure class="study">
+            <div class:list={["stage", `stage-${material.study}`]}>
+               {material.study === "porcelain" && (
+                  <div class="porcelain-tile">
+                     <span class="porcelain-well" />
+                  </div>
+               )}
+
+               {material.study === "alloy" && (
+                  <div class="alloy-plate">
+                     <div class="alloy-face">
+                        <span class="alloy-hole" data-corner="tl" />
+                        <span class="alloy-hole" data-corner="tr" />
+                        <span class="alloy-hole" data-corner="bl" />
+                        <span class="alloy-hole" data-corner="br" />
+                     </div>
+                  </div>
+               )}
+
+               {material.study === "graphite" && (
+                  <div class="laminate-slab">
+                     <svg class="laminate-traces" viewBox="0 0 200 160" aria-hidden="true">
+                        <g class="groove-light" transform="translate(0.9 0.9)">
+                           {traces.map((path) => (
+                              <path d={path} />
+                           ))}
+                           {vias.map((via) => (
+                              <circle cx={via.x} cy={via.y} r="5" />
+                           ))}
+                        </g>
+                        <g class="groove-shade" transform="translate(-0.7 -0.7)">
+                           {traces.map((path) => (
+                              <path d={path} />
+                           ))}
+                           {vias.map((via) => (
+                              <circle cx={via.x} cy={via.y} r="5" />
+                           ))}
+                        </g>
+                        <g class="groove-floor">
+                           {traces.map((path) => (
+                              <path d={path} />
+                           ))}
+                           {vias.map((via) => (
+                              <circle cx={via.x} cy={via.y} r="5" />
+                           ))}
+                        </g>
+                     </svg>
+                  </div>
+               )}
+
+               {material.study === "glass" && (
+                  <>
+                     <img
+                        class="glass-ground"
+                        src={strip.src}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                     />
+                     <div class="glass-pane">
+                        <img
+                           class="glass-refraction"
+                           src={strip.src}
+                           alt=""
+                           loading="lazy"
+                           decoding="async"
+                        />
+                     </div>
+                  </>
+               )}
+            </div>
+            <figcaption>
+               <span class="study-name">{material.name}</span>
+               <span class="study-rule">{material.rule}</span>
+               <span class="study-use">{material.usedOn}</span>
+            </figcaption>
+         </figure>
+      ))}
+   </div>
+</ExhibitSection>
+
+<style>
+   .studies {
+      --ink-shadow: 48 40 62;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6) var(--grid-gap);
+   }
+
+   .study {
+      display: grid;
+      align-content: start;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 5 / 4;
+      overflow: hidden;
+      container-type: size;
+      border-radius: var(--radius-control);
+      background:
+         radial-gradient(130% 110% at 12% 6%, var(--ivory-lift) 0%, transparent 58%),
+         var(--ivory-deep);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   /* Porcelain */
+
+   .stage-porcelain {
+      background: radial-gradient(130% 110% at 12% 6%, #f7f4f2 0%, transparent 60%), #e6e1dc;
+   }
+
+   .porcelain-tile {
+      position: relative;
+      width: 62%;
+      aspect-ratio: 1;
+      border-radius: 18%;
+      background:
+         radial-gradient(90% 80% at 28% 22%, #fdfcfe 0%, #f5f2f8 42%, #e9e4f0 100%),
+         var(--lunar-porcelain);
+      box-shadow:
+         inset 1px 1px 0 rgb(255 255 255 / 0.95),
+         inset -1px -1px 1px rgb(var(--ink-shadow) / 0.08),
+         var(--porcelain-edge),
+         8px 9px 5px -2px rgb(var(--ink-shadow) / 0.2),
+         16px 22px 30px -10px rgb(var(--ink-shadow) / 0.22);
+   }
+
+   .porcelain-tile::before {
+      content: "";
+      position: absolute;
+      top: 7%;
+      left: 9%;
+      width: 44%;
+      height: 16%;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0));
+      transform: rotate(-18deg);
+      pointer-events: none;
+   }
+
+   .porcelain-well {
+      position: absolute;
+      inset: 24%;
+      border-radius: 50%;
+      background: radial-gradient(80% 80% at 64% 70%, #fbfafc 0%, #eeeaf2 60%, #e4dfea 100%);
+      box-shadow:
+         inset 3px 4px 6px -1px rgb(var(--ink-shadow) / 0.2),
+         inset 1px 1px 0 rgb(var(--ink-shadow) / 0.12),
+         inset -1px -1px 0 rgb(255 255 255 / 0.95),
+         -1px -1px 0 rgb(var(--ink-shadow) / 0.06),
+         1px 1px 0 rgb(255 255 255 / 0.9);
+   }
+
+   /* Anodized alloy */
+
+   .stage-alloy {
+      background:
+         radial-gradient(130% 110% at 12% 6%, var(--porcelain-lift) 0%, transparent 60%), #e2dde8;
+   }
+
+   .alloy-plate {
+      position: relative;
+      width: 70%;
+      aspect-ratio: 5 / 4;
+      padding: 5px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #f3effa 0%, #cfc5dc 30%, #a99dbb 70%, #7f7392 100%);
+      box-shadow:
+         var(--alloy-edge),
+         7px 8px 4px -2px rgb(var(--ink-shadow) / 0.26),
+         16px 22px 28px -10px rgb(var(--ink-shadow) / 0.26);
+   }
+
+   .alloy-face {
+      position: relative;
+      height: 100%;
+      border-radius: 3px;
+      background-image:
+         linear-gradient(
+            112deg,
+            transparent 30%,
+            rgb(255 255 255 / 0.55) 41%,
+            rgb(255 255 255 / 0.1) 47%,
+            transparent 54%
+         ),
+         var(--texture-brushed),
+         linear-gradient(180deg, #c3b8d2 0%, #b5a9c6 40%, #a99cbc 70%, #b2a6c3 100%);
+      background-size:
+         100% 100%,
+         400px 120px,
+         100% 100%;
+      box-shadow:
+         inset 1px 1px 0 rgb(var(--ink-shadow) / 0.28),
+         inset -1px -1px 0 rgb(255 255 255 / 0.45);
+   }
+
+   .alloy-hole {
+      position: absolute;
+      width: 9%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 62% 66%, #6b6080 0%, #3e3550 55%, #2a2337 100%);
+      box-shadow:
+         inset 1px 1px 2px rgb(20 16 28 / 0.6),
+         1px 1px 0 rgb(255 255 255 / 0.6),
+         -1px -1px 0 rgb(var(--ink-shadow) / 0.3);
+   }
+
+   .alloy-hole[data-corner="tl"] {
+      top: 9%;
+      left: 7%;
+   }
+
+   .alloy-hole[data-corner="tr"] {
+      top: 9%;
+      right: 7%;
+   }
+
+   .alloy-hole[data-corner="bl"] {
+      bottom: 9%;
+      left: 7%;
+   }
+
+   .alloy-hole[data-corner="br"] {
+      bottom: 9%;
+      right: 7%;
+   }
+
+   /* Graphite laminate */
+
+   .stage-graphite {
+      background: radial-gradient(130% 110% at 12% 6%, #f6f3f0 0%, transparent 60%), #e5e0db;
+   }
+
+   .laminate-slab {
+      position: relative;
+      width: 74%;
+      aspect-ratio: 5 / 4;
+      border-radius: 2px;
+      background-color: var(--amethyst-graphite);
+      background-image:
+         radial-gradient(120% 90% at 18% 10%, rgb(255 255 255 / 0.09) 0%, transparent 55%),
+         var(--texture-grain-light), var(--texture-grain-light);
+      background-size:
+         100% 100%,
+         200px 200px,
+         140px 140px;
+      background-position:
+         0 0,
+         0 0,
+         70px 40px;
+      box-shadow:
+         inset 1px 1px 0 rgb(255 255 255 / 0.16),
+         var(--laminate-edge),
+         10px 11px 6px -2px rgb(33 28 41 / 0.32),
+         20px 26px 34px -10px rgb(33 28 41 / 0.3);
+   }
+
+   .laminate-traces {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+   }
+
+   .groove-light {
+      stroke: rgb(255 255 255 / 0.2);
+      stroke-width: 3.2;
+   }
+
+   .groove-shade {
+      stroke: rgb(8 6 12 / 0.7);
+      stroke-width: 3.2;
+   }
+
+   .groove-floor {
+      stroke: #231d2d;
+      stroke-width: 2.2;
+   }
+
+   /* Amethyst glass */
+
+   .stage-glass {
+      --band-height: 44cqh;
+      --band-top: 28cqh;
+      --band-width: calc(var(--band-height) * var(--strip-ratio));
+      --band-left: calc(50cqw - var(--band-width) * var(--peak-center));
+      --pane-width: calc(var(--band-width) * var(--pane-share));
+      --pane-left: calc(50cqw - var(--pane-width) / 2);
+      --pane-top: 12cqh;
+      background:
+         radial-gradient(120% 100% at 12% 6%, #2e2738 0%, transparent 60%), var(--deep-obsidian);
+   }
+
+   .glass-ground,
+   .glass-refraction {
+      position: absolute;
+      width: var(--band-width);
+      max-width: none;
+      height: var(--band-height);
+   }
+
+   .glass-ground {
+      top: var(--band-top);
+      left: var(--band-left);
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+   }
+
+   .glass-pane {
+      position: absolute;
+      top: var(--pane-top);
+      left: var(--pane-left);
+      width: var(--pane-width);
+      height: 76cqh;
+      overflow: hidden;
+      border-radius: 3px;
+      background: rgb(104 71 188 / 0.22);
+      box-shadow:
+         var(--glass-edge),
+         6px 8px 8px -2px rgb(12 8 24 / 0.55),
+         12px 18px 24px -8px rgb(12 8 24 / 0.5);
+   }
+
+   .glass-refraction {
+      top: calc(var(--band-top) - var(--pane-top) + 2px);
+      left: calc(var(--band-left) - var(--pane-left) + 3px);
+      transform: scale(1.05);
+      transform-origin: calc(var(--pane-left) - var(--band-left) + var(--pane-width) / 2) 50%;
+   }
+
+   .glass-pane::before,
+   .glass-pane::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+   }
+
+   .glass-pane::before {
+      background:
+         linear-gradient(
+            112deg,
+            transparent 22%,
+            rgb(255 255 255 / 0.42) 30%,
+            rgb(255 255 255 / 0.08) 38%,
+            transparent 46%
+         ),
+         linear-gradient(170deg, rgb(198 180 255 / 0.5) 0%, rgb(104 71 188 / 0.42) 100%);
+   }
+
+   .glass-pane::after {
+      box-shadow:
+         inset 1px 1px 0 rgb(255 255 255 / 0.9),
+         inset 2px 2px 0 rgb(221 209 255 / 0.45),
+         inset -1px -1px 0 rgb(30 16 70 / 0.7),
+         inset -3px -3px 0 rgb(104 71 188 / 0.35),
+         inset 0 0 0 5px rgb(198 180 255 / 0.16);
+   }
+
+   /* Captions */
+
+   .study figcaption {
+      display: grid;
+      gap: var(--space-1);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .study-name {
+      font-weight: 600;
+   }
+
+   .study-rule {
+      color: var(--text-soft);
+   }
+
+   .study-use {
+      color: var(--text-muted);
+   }
+
+   @media (min-width: 1024px) {
+      .studies {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .stage {
+         aspect-ratio: 4 / 5;
+      }
+
+      .stage-glass {
+         --band-height: 40cqh;
+         --band-top: 30cqh;
+      }
+   }
+
+   @media (prefers-contrast: more) {
+      .alloy-face {
+         background-image: none;
+         background-color: #b5a9c6;
+      }
+
+      .laminate-slab {
+         background-image: none;
+      }
+   }
+
+   @media (forced-colors: active) {
+      .porcelain-tile,
+      .alloy-plate,
+      .laminate-slab,
+      .glass-pane {
+         outline: 1px solid CanvasText;
+      }
+   }
+</style>

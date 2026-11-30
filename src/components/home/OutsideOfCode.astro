@@ -1,0 +1,89 @@
+---
+import Icon from "@/components/primitives/Icon.astro";
+import { outsideCopy } from "@/data/home";
+---
+
+<section class="outside" data-env="human" aria-labelledby="outside-title">
+   <div class="outside-panel">
+      <div class="wrap outside-grid">
+         <h2 class="outside-title" id="outside-title">
+            {outsideCopy.title}
+         </h2>
+         <div class="outside-body">
+            <p class="outside-lede">{outsideCopy.lede}</p>
+            <a class="link outside-link" href={outsideCopy.actionHref}>
+               {outsideCopy.action}
+               <Icon name="arrow-right" size={18} />
+            </a>
+         </div>
+      </div>
+   </div>
+</section>
+
+<style>
+   /* The same soft rose slab as the personal sections on About, set into the ivory page. */
+   .outside {
+      background: var(--ivory-ceramic);
+   }
+
+   .outside-panel {
+      margin-inline: clamp(0.5rem, 0.2rem + 1.5vw, 1.5rem);
+      border-radius: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+      background: var(--surface);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         0 1px 0 color-mix(in srgb, var(--rule-strong) 30%, transparent);
+   }
+
+   .outside-grid {
+      display: grid;
+      gap: var(--space-5);
+      padding-block: var(--space-8);
+   }
+
+   .outside-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(4rem, 2rem + 8vw, 9rem);
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      color: var(--text);
+   }
+
+   .outside-body {
+      display: grid;
+      gap: var(--space-4);
+      justify-items: start;
+   }
+
+   .outside-lede {
+      max-width: 38ch;
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+      color: var(--text-soft);
+   }
+
+   .outside-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      font-weight: 500;
+   }
+
+   @media (min-width: 1024px) {
+      .outside-grid {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+         column-gap: var(--grid-gap);
+      }
+
+      .outside-title {
+         grid-column: 1 / -1;
+      }
+
+      .outside-body {
+         grid-column: 6 / -1;
+      }
+   }
+</style>

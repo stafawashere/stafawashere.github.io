@@ -1,188 +1,143 @@
 ---
 import Icon from "@/components/primitives/Icon.astro";
-import Kicker from "@/components/primitives/Kicker.astro";
 import { evidenceLedger } from "@/data/profile";
 import { ledgerCopy } from "@/data/home";
 ---
 
 <section class="ledger" aria-labelledby="ledger-title">
    <div class="wrap">
-      <div class="ledger-head">
-         <Kicker as="h2" class="ledger-title">
-            <span id="ledger-title">{ledgerCopy.kicker}</span>
-         </Kicker>
-         <p class="ledger-note">{ledgerCopy.note}</p>
-      </div>
-      <ol class="ledger-rows" role="list">
-         {evidenceLedger.map((entry) => {
-            const labelWords = entry.contextLabel.split(" ");
-            const lastWord = labelWords.pop();
-
-            return (
+      <div class="ledger-ground">
+         <h2 class="visually-hidden" id="ledger-title">
+            {ledgerCopy.kicker}
+         </h2>
+         <ol class="ledger-rows" role="list">
+            {evidenceLedger.map((entry) => (
                <li class="ledger-entry">
-                  <p class="ledger-value">{entry.value}</p>
-                  <p class="ledger-label">{entry.label}</p>
-                  <p class="ledger-attribution">
-                     <span
-                        class:list={["ledger-marker", { "ledger-marker-team": entry.isTeamResult }]}
-                        aria-hidden="true"
-                     />
-                     <span>
-                        {entry.attribution}
-                        {entry.identifier && (
-                           <>
-                              {" "}
-                              {entry.identifier.prefix}{" "}
-                              <a class="link identifier" href={entry.identifier.href}>
-                                 {entry.identifier.value}
-                              </a>
-                           </>
-                        )}
+                  <a class="evidence-link" href={entry.href}>
+                     <span class="evidence-value">{entry.value}</span>
+                     <span class="evidence-label">
+                        {entry.shortLabel}
+                        <Icon name="arrow-right" size={16} class="evidence-arrow" />
                      </span>
-                  </p>
-                  <p class="ledger-more">
-                     <a class="ledger-link" href={entry.href}>
-                        {labelWords.join(" ")}{" "}
-                        <span class="ledger-link-end">
-                           {lastWord}
-                           <Icon name="arrow-right" size={16} />
+                  </a>
+                  <p class="ledger-attribution">
+                     {entry.attribution}
+                     {entry.identifier && (
+                        <span class="ledger-identifier">
+                           {" "}
+                           {entry.identifier.prefix}{" "}
+                           <a class="link identifier" href={entry.identifier.href}>
+                              {entry.identifier.value}
+                           </a>
                         </span>
-                     </a>
+                     )}
                   </p>
                </li>
-            );
-         })}
-      </ol>
+            ))}
+         </ol>
+      </div>
    </div>
 </section>
 
 <style>
    .ledger {
-      padding-block: 0 var(--space-6);
+      position: relative;
+      z-index: 1;
+      padding-bottom: var(--space-7);
    }
 
-   .ledger-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: var(--space-2) var(--space-5);
-      padding-bottom: var(--space-3);
-      border-bottom: 1px solid var(--rule-strong);
-   }
-
-   .ledger-note {
-      margin: 0;
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
+   .ledger-ground {
+      border-top: 1px solid var(--rule-strong);
    }
 
    .ledger-rows {
       display: grid;
-      column-gap: var(--grid-gap);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-4);
    }
 
    .ledger-entry {
       display: grid;
-      grid-template-rows: auto auto 1fr auto;
       align-content: start;
-      padding: var(--space-4) 0 var(--space-4);
-      border-bottom: 1px solid var(--rule);
+      padding: var(--space-4) 0 var(--space-3);
    }
 
-   .ledger-entry p {
-      margin: 0;
+   .ledger-entry:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
    }
 
-   .ledger-value {
-      font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+   .evidence-link {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-2);
+      min-height: 44px;
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .evidence-value {
+      font-size: clamp(1.875rem, 1.5rem + 1.6vw, 3rem);
       font-weight: 600;
       line-height: 1;
-      letter-spacing: -0.035em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
+      letter-spacing: -0.032em;
+      font-variant-numeric: tabular-nums lining-nums;
    }
 
-   .ledger-label {
-      margin-top: var(--space-3) !important;
+   .evidence-label {
       font-size: var(--type-secondary);
       font-weight: 600;
       line-height: 1.3;
-      color: var(--text);
+      text-wrap: balance;
+   }
+
+   .evidence-label :global(.evidence-arrow) {
+      margin-left: 0.25em;
+      vertical-align: -0.2em;
+      color: var(--accent);
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .evidence-link:hover .evidence-label,
+   .evidence-link:focus-visible .evidence-label {
+      color: var(--accent);
+   }
+
+   .evidence-link:hover :global(.evidence-arrow) {
+      transform: translateX(3px);
    }
 
    .ledger-attribution {
-      display: flex;
-      gap: var(--space-2);
-      margin-top: var(--space-2) !important;
+      margin: var(--space-1) 0 0;
       font-size: var(--type-data);
       line-height: var(--lh-data);
       color: var(--text-muted);
    }
 
-   .ledger-marker {
-      flex: none;
-      width: 7px;
-      height: 7px;
-      margin-top: 0.45em;
-      background: var(--text);
-   }
-
-   .ledger-marker-team {
-      background: none;
-      box-shadow: inset 0 0 0 1.5px var(--text-muted);
-   }
-
-   .ledger-more {
-      margin-top: var(--space-2) !important;
-      font-size: var(--type-data);
-      line-height: 1.4;
+   .ledger-identifier {
+      display: none;
    }
 
    .ledger-attribution .identifier {
-      padding-block: max(0px, (44px - 1lh) / 2);
-   }
-
-   .ledger-attribution .identifier {
-      margin-block: min(0px, (1lh - 44px) / 2);
-   }
-
-   .ledger-link {
-      display: inline;
-      padding-block: calc((44px - 1em) / 2);
-      font-weight: 500;
-   }
-
-   .ledger-link-end {
-      white-space: nowrap;
-   }
-
-   .ledger-link :global(.icon) {
-      margin-left: 0.3em;
-      vertical-align: -0.2em;
-      transition: transform var(--dur-link) var(--ease-out);
-   }
-
-   .ledger-link:hover :global(.icon) {
-      transform: translateX(3px);
-   }
-
-   @media (min-width: 480px) {
-      .ledger-rows {
-         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      display: inline-block;
+      padding-block: calc((44px - 1lh) / 2);
+      margin-block: calc((1lh - 44px) / 2);
+      font-family: var(--font-mono);
+      font-size: 0.95em;
    }
 
    @media (min-width: 1024px) {
       .ledger-rows {
-         grid-template-columns: repeat(4, minmax(0, 1fr));
+         grid-template-columns: 1fr 1fr 1fr 1.12fr;
          column-gap: 0;
       }
 
       .ledger-entry {
-         padding: var(--space-5) var(--space-5) var(--space-3);
-         border-bottom: 0;
+         padding: var(--space-5) var(--space-5) 0;
          border-left: 1px solid var(--rule);
+      }
+
+      .ledger-entry:nth-child(n + 3) {
+         border-top: 0;
       }
 
       .ledger-entry:first-child {
@@ -190,12 +145,15 @@ import { ledgerCopy } from "@/data/home";
          border-left: 0;
       }
 
-      .ledger-attribution {
-         font-size: var(--type-secondary);
+      .ledger-identifier {
+         display: inline;
       }
 
-      .ledger-more {
+      .ledger-attribution {
+         margin-top: var(--space-2);
          font-size: var(--type-secondary);
+         line-height: var(--lh-secondary);
+         max-width: 40ch;
       }
    }
 </style>

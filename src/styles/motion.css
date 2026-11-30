@@ -2,6 +2,11 @@
    navigation: auto;
 }
 
+::view-transition-group(*) {
+   animation-duration: var(--dur-spatial);
+   animation-timing-function: var(--ease-in-out);
+}
+
 ::view-transition-old(root) {
    animation: page-fade-out var(--dur-page) var(--ease-in-out) both;
 }

@@ -6,7 +6,7 @@ import type { IconName } from "./icons";
 
 interface Props extends Omit<HTMLAttributes<"a">, "href" | "download" | "type"> {
    href?: string | undefined;
-   variant?: "solid" | "line" | "quiet" | undefined;
+   variant?: "solid" | "ink" | "line" | "quiet" | undefined;
    size?: "m" | "l" | undefined;
    external?: boolean | undefined;
    download?: boolean | string | undefined;
@@ -73,13 +73,6 @@ const downloadValue = download === true ? "" : download || undefined;
 <style>
    .button {
       --button-chamfer: var(--chamfer-s);
-      --button-plate: polygon(
-         0 0,
-         calc(100% - var(--button-chamfer)) 0,
-         100% var(--button-chamfer),
-         100% 100%,
-         0 100%
-      );
       position: relative;
       isolation: isolate;
       display: inline-flex;
@@ -89,6 +82,7 @@ const downloadValue = download === true ? "" : download || undefined;
       min-height: 44px;
       padding: 0 1.125rem;
       border: 0;
+      border-radius: 0;
       background: none;
       color: var(--text);
       font-family: var(--font-sans);
@@ -102,7 +96,9 @@ const downloadValue = download === true ? "" : download || undefined;
       -webkit-tap-highlight-color: transparent;
       transition:
          transform var(--dur-press) var(--ease-out),
-         color var(--dur-link) var(--ease-out);
+         color var(--dur-link) var(--ease-out),
+         background-color var(--dur-link) var(--ease-out),
+         box-shadow var(--dur-link) var(--ease-out);
    }
 
    .button-l {
@@ -111,67 +107,91 @@ const downloadValue = download === true ? "" : download || undefined;
       font-size: 1rem;
    }
 
+   /* Solid and ink are the primary actions, and the only controls that carry the chamfer. */
+
+   .button-solid {
+      --plate: var(--action);
+      --plate-strong: var(--action-strong);
+      --plate-ink: var(--on-action);
+   }
+
+   .button-ink {
+      --plate: var(--text);
+      --plate-strong: color-mix(in srgb, var(--text) 76%, var(--accent));
+      --plate-ink: var(--surface);
+   }
+
+   .button-solid,
+   .button-ink {
+      color: var(--plate-ink);
+   }
+
    .button-solid::before,
-   .button-line::before,
-   .button-line::after {
+   .button-ink::before {
       content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
-      clip-path: var(--button-plate);
-      transition: background-color var(--dur-link) var(--ease-out);
-   }
-
-   .button-solid {
-      color: var(--surface);
-   }
-
-   .button-solid::before {
-      background: var(--text);
+      background: var(--plate);
       box-shadow:
-         inset 1px 1px 0 color-mix(in srgb, var(--surface) 22%, transparent),
-         inset 0 -1px 0 color-mix(in srgb, black 30%, transparent);
-   }
-
-   .button-solid:hover,
-   .button-solid[data-state="hover"] {
-      color: var(--surface);
-   }
-
-   .button-solid:hover::before,
-   .button-solid[data-state="hover"]::before {
-      background: color-mix(in srgb, var(--text) 84%, var(--accent));
-   }
-
-   .button-line::before {
-      background: var(--rule-strong);
-   }
-
-   .button-line::after {
-      inset: 1px;
-      background: var(--surface);
+         inset 1px 1px 0 rgb(255 255 255 / 0.22),
+         inset -1px -2px 0 rgb(0 0 0 / 0.14);
       clip-path: polygon(
          0 0,
-         calc(100% - var(--button-chamfer) + 0.42px) 0,
-         100% calc(var(--button-chamfer) - 0.42px),
+         calc(100% - var(--button-chamfer)) 0,
+         100% var(--button-chamfer),
          100% 100%,
          0 100%
       );
+      transition: background-color var(--dur-link) var(--ease-out);
+   }
+
+   .button-solid:hover,
+   .button-solid[data-state="hover"],
+   .button-ink:hover,
+   .button-ink[data-state="hover"] {
+      color: var(--plate-ink);
+   }
+
+   .button-solid:hover::before,
+   .button-solid[data-state="hover"]::before,
+   .button-ink:hover::before,
+   .button-ink[data-state="hover"]::before {
+      background: var(--plate-strong);
+   }
+
+   .button-solid:active::before,
+   .button-solid[data-state="pressed"]::before,
+   .button-ink:active::before,
+   .button-ink[data-state="pressed"]::before {
+      background: var(--plate-strong);
+      box-shadow:
+         inset 1px 2px 3px rgb(0 0 0 / 0.28),
+         inset -1px -1px 0 rgb(255 255 255 / 0.08);
+   }
+
+   /* Line is the secondary action: a quiet ruled plate, square cornered. */
+
+   .button-line {
+      border-radius: var(--radius-control);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
    }
 
    .button-line:hover,
    .button-line[data-state="hover"] {
       color: var(--text);
+      background-color: var(--surface-raised);
+      box-shadow:
+         inset 0 0 0 var(--hairline) var(--text),
+         1px 2px 3px -2px var(--shadow-contact);
    }
 
-   .button-line:hover::before,
-   .button-line[data-state="hover"]::before {
-      background: var(--text);
-   }
-
-   .button-line:hover::after,
-   .button-line[data-state="hover"]::after {
-      background: var(--surface-raised);
+   .button-line:active,
+   .button-line[data-state="pressed"] {
+      background-color: var(--surface-inset);
+      box-shadow:
+         inset 0 0 0 var(--hairline) var(--text),
+         inset 1px 1px 2px var(--edge-shadow);
    }
 
    .button-quiet {
@@ -226,9 +246,52 @@ const downloadValue = download === true ? "" : download || undefined;
       outline-offset: 3px;
    }
 
-   .button:disabled {
+   .button:disabled,
+   .button[aria-disabled="true"] {
       cursor: not-allowed;
-      opacity: 0.45;
       transform: none;
+      color: var(--text-muted);
+   }
+
+   .button-solid:disabled::before,
+   .button-solid[aria-disabled="true"]::before,
+   .button-ink:disabled::before,
+   .button-ink[aria-disabled="true"]::before {
+      background: var(--surface-inset);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .button-line:disabled,
+   .button-line[aria-disabled="true"] {
+      background: none;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .button:disabled :global(.button-icon) {
+      transform: none;
+   }
+
+   @media (forced-colors: active) {
+      .button-solid::before,
+      .button-ink::before {
+         background: ButtonText;
+      }
+
+      .button-solid,
+      .button-ink {
+         color: ButtonFace;
+         forced-color-adjust: none;
+      }
+
+      .button-line {
+         border: 1px solid ButtonText;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .button:active,
+      .button[data-state="pressed"] {
+         transform: none;
+      }
    }
 </style>

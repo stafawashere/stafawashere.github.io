@@ -1,4 +1,3 @@
-import movementsCrop from "@/assets/images/projects/distribution-network-movements.webp";
 import type { Annotation } from "../types";
 
 const repository = "https://github.com/stafawashere/dms";
@@ -251,18 +250,6 @@ export const decisions: Decision[] = [
 const movementsRegion = { x: 0.56, y: 0.617, width: 0.43, height: 0.367 };
 const movementsPhoneRegion = { x: 0.757, y: 0.652, width: 0.239, height: 0.21 };
 
-// distribution-network-movements.webp is movementsRegion cut out of the dashboard screenshot,
-// so the exhibit and the opening load that alone instead of the whole frame.
-export const movementsShot = {
-   src: movementsCrop,
-   phoneRegion: {
-      x: (movementsPhoneRegion.x - movementsRegion.x) / movementsRegion.width,
-      y: (movementsPhoneRegion.y - movementsRegion.y) / movementsRegion.height,
-      width: movementsPhoneRegion.width / movementsRegion.width,
-      height: movementsPhoneRegion.height / movementsRegion.height,
-   },
-};
-
 export const screenshotAnnotations: Annotation[] = [
    {
       id: "nav",
@@ -307,3 +294,87 @@ export const screenshotAnnotations: Annotation[] = [
       phoneRegion: movementsPhoneRegion,
    },
 ];
+
+// Column slices, marks and connector rows for the opening crops, in source pixels. The crops
+// come from dms docs/screenshots/dashboard.png and resellers.png at 2560px wide.
+export interface PlateMark {
+   top: number;
+   height: number;
+   left?: number;
+   width?: number;
+}
+
+export interface SlicedPlate {
+   slices: [number, number][];
+   visibleHeight: number;
+   phoneHeight?: number;
+   marks: PlateMark[];
+   linkAt: number;
+}
+
+export const compositionPlates: Record<
+   "topResellers" | "movementRows" | "resellerStock",
+   SlicedPlate
+> = {
+   topResellers: {
+      slices: [
+         [0, 240],
+         [1000, 1115],
+      ],
+      visibleHeight: 300,
+      marks: [{ top: 134, height: 40 }],
+      linkAt: 154,
+   },
+   movementRows: {
+      slices: [
+         [0, 290],
+         [505, 680],
+         [885, 1115],
+      ],
+      visibleHeight: 295,
+      marks: [{ top: 88, height: 80 }],
+      linkAt: 128,
+   },
+   resellerStock: {
+      slices: [
+         [0, 290],
+         [655, 744],
+      ],
+      visibleHeight: 540,
+      phoneHeight: 377,
+      marks: [{ top: 15, height: 32, left: 12, width: 162 }],
+      linkAt: 31,
+   },
+};
+
+// A made-up transfer that shows the transaction at each stage. None of these numbers come from the app.
+export const illustrativeTransfer = {
+   label: "Illustrative numbers",
+   note: "A made-up transfer, not data from the app: 6 units OUT of a reseller who holds 30.",
+   type: "OUT",
+   before: 30,
+   quantity: 6,
+   after: 24,
+   states: [
+      {
+         id: "initial",
+         label: "Initial",
+         text: "The reseller's count reads 30. No movement record exists for this transfer yet.",
+      },
+      {
+         id: "progress",
+         label: "In progress",
+         text: "Inside the open transaction the OUT movement of 6 is written and the count becomes 24. Neither write is visible until both commit.",
+      },
+      {
+         id: "committed",
+         label: "Committed",
+         text: "Prisma commits. The movement record and the count of 24 appear together.",
+      },
+      {
+         id: "rolled-back",
+         label: "If a write fails",
+         text: "Both writes are rolled back. The count stays at 30 and no movement record is kept, so the count and its history still agree.",
+      },
+   ],
+} as const;

@@ -1,7 +1,8 @@
 import { education, skills } from "./education";
-import { experience } from "./experience";
+import { doseNote, experience, studyPlainGloss } from "./experience";
 import { contacts, hero, profile } from "./profile";
 import { projectBySlug, projectsByTier } from "./projects";
+import { landingCopy } from "./research/copy";
 import { citation } from "./research/study";
 import { service } from "./service";
 import type { ExperienceEntry, Project } from "./types";
@@ -146,9 +147,10 @@ export const resumeSections: ResumeSection[] = [
                org: research.name,
                period: researchEntry.period,
                bullets: [
+                  `${studyPlainGloss} ${doseNote}`,
                   researchEntry.summary,
                   ...researchEntry.contributions,
-                  `Preprint: ${citation.formatted}`,
+                  `${landingCopy.preprintStatus}: ${citation.formatted}`,
                ],
             },
             hoursMeta(researchEntry.hoursPerWeek),
@@ -160,7 +162,7 @@ export const resumeSections: ResumeSection[] = [
                title: allusionEntry.title,
                org: allusionEntry.org,
                period: allusionEntry.period,
-               bullets: allusionEntry.contributions,
+               bullets: [firstSentence(allusionEntry.summary), ...allusionEntry.contributions],
             },
             hoursMeta(allusionEntry.hoursPerWeek),
             allusionEntry.href,

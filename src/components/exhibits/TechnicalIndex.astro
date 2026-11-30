@@ -3,69 +3,99 @@ import { projects } from "@/data/projects";
 import { archivePage } from "@/data/work";
 
 const columns = archivePage.indexColumns;
+
+const rows = projects.map((project) => {
+   const sourceLinks = project.links.filter((link) => link.kind === "source");
+   const otherLinks = project.links.filter((link) => {
+      const isSource = link.kind === "source";
+      const isPrimary = link.href === project.url;
+
+      return !isSource && !isPrimary;
+   });
+
+   return {
+      project,
+      sourceLinks,
+      otherLinks,
+      noSourceReason: archivePage.noPublicSourceReason[project.slug],
+   };
+});
 ---
 
 <div class="index-wrap">
-   <table class="index" role="table">
-      <caption class="visually-hidden">{archivePage.indexCaption}</caption>
-      <thead role="rowgroup">
-         <tr role="row">
-            <th scope="col" role="columnheader">
-               {columns.project}
-            </th>
-            <th scope="col" role="columnheader">
-               {columns.discipline}
-            </th>
-            <th scope="col" role="columnheader">
-               {columns.role}
-            </th>
-            <th scope="col" role="columnheader">
-               {columns.stack}
-            </th>
-            <th scope="col" role="columnheader">
-               {columns.period}
-            </th>
-            <th scope="col" role="columnheader">
-               {columns.links}
-            </th>
+   <table class="index">
+      <caption class="index-caption">{archivePage.indexCaption}</caption>
+      <thead>
+         <tr>
+            <th scope="col">{columns.project}</th>
+            <th scope="col">{columns.purpose}</th>
+            <th scope="col">{columns.role}</th>
+            <th scope="col">{columns.stack}</th>
+            <th scope="col">{columns.evidence}</th>
+            <th scope="col">{columns.source}</th>
          </tr>
       </thead>
-      <tbody role="rowgroup">
-         {projects.map((project) => (
-            <tr
-               role="row"
-               data-caps={project.capabilities.join(" ")}
-               style={`view-transition-name: row-${project.slug}`}
-            >
-               <th scope="row" role="rowheader" class="cell-project">
-                  <a class="link tap-target" href={project.url}>
+      <tbody>
+         {rows.map(({ project, sourceLinks, otherLinks, noSourceReason }) => (
+            <tr data-caps={project.capabilities.join(" ")}>
+               <th scope="row" class="cell-project">
+                  <a class="project-link" href={project.url} data-project-link>
                      {project.name}
                   </a>
-                  {project.team && <span class="cell-team">{project.team}</span>}
+                  <span class="cell-sub">
+                     {project.discipline}, {project.period}
+                  </span>
+                  {project.team && <span class="cell-sub">{project.team}</span>}
+                  {otherLinks.length > 0 && (
+                     <ul role="list" class="cell-links">
+                        {otherLinks.map((link) => (
+                           <li>
+                              <a class="link" href={link.href} data-project-link>
+                                 {link.label}
+                                 <span class="visually-hidden">, {project.name}</span>
+                              </a>
+                           </li>
+                        ))}
+                     </ul>
+                  )}
                </th>
-               <td role="cell" class="cell-discipline" data-label={columns.discipline}>
-                  {project.discipline}
+               <td class="cell-purpose" data-label={columns.purpose}>
+                  {project.summary}
                </td>
-               <td role="cell" class="cell-role" data-label={columns.role}>
+               <td class="cell-role" data-label={columns.role}>
                   {project.role}
                </td>
-               <td role="cell" class="cell-stack" data-label={columns.stack}>
+               <td class="cell-stack" data-label={columns.stack}>
                   {project.stack.join(", ")}
                </td>
-               <td role="cell" class="cell-period" data-label={columns.period}>
-                  {project.period}
-               </td>
-               <td role="cell" class="cell-links" data-label={columns.links}>
-                  <ul role="list">
-                     {project.links.map((link) => (
-                        <li>
-                           <a class="link" href={link.href}>
-                              {link.label}
-                              <span class="visually-hidden">, {project.name}</span>
-                           </a>
-                        </li>
+               <td class="cell-evidence" data-label={columns.evidence}>
+                  <dl>
+                     {project.evidence.map((item) => (
+                        <div>
+                           <dt>{item.label}</dt>
+                           <dd>{item.value}</dd>
+                        </div>
                      ))}
-                  </ul>
+                  </dl>
+               </td>
+               <td class="cell-source" data-label={columns.source}>
+                  {sourceLinks.length > 0 ? (
+                     <ul role="list" class="cell-links">
+                        {sourceLinks.map((link) => (
+                           <li>
+                              <a class="link" href={link.href}>
+                                 {link.label}
+                                 <span class="visually-hidden">, {project.name}</span>
+                              </a>
+                           </li>
+                        ))}
+                     </ul>
+                  ) : (
+                     <p class="no-source">
+                        <span>{archivePage.noPublicSource}</span>
+                        {noSourceReason && <span class="cell-sub">{noSourceReason}</span>}
+                     </p>
+                  )}
                </td>
             </tr>
          ))}
@@ -86,60 +116,93 @@ const columns = archivePage.indexColumns;
       line-height: var(--lh-secondary);
    }
 
+   .index-caption {
+      padding-bottom: var(--space-4);
+      font-size: var(--type-secondary);
+      text-align: left;
+      color: var(--text-muted);
+   }
+
    .index th,
    .index td {
       padding: var(--space-4) var(--space-4) var(--space-4) 0;
       text-align: left;
       vertical-align: top;
-      border-bottom: 1px solid var(--rule);
+      border-bottom: var(--hairline) solid var(--rule);
    }
 
    .index thead th {
       padding-block: var(--space-3);
       font-size: var(--type-data);
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-muted);
-      border-bottom: 1px solid var(--rule-strong);
+      border-bottom: var(--hairline) solid var(--rule-strong);
    }
 
    .cell-project {
-      width: 15%;
-      font-weight: 600;
+      width: 16%;
+      font-weight: 400;
    }
 
-   .cell-team {
+   .project-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-block: -0.6rem 0;
+      font-size: var(--type-body);
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .project-link:hover {
+      color: var(--accent);
+   }
+
+   .cell-sub {
       display: block;
       font-size: var(--type-data);
-      font-weight: 400;
       color: var(--text-muted);
    }
 
-   .cell-discipline {
-      width: 12%;
+   .cell-purpose {
+      width: 22%;
       color: var(--text);
    }
 
    .cell-role {
-      width: 30%;
+      width: 18%;
       color: var(--text-soft);
    }
 
    .cell-stack {
-      width: 18%;
+      width: 13%;
       font-family: var(--font-mono);
       font-size: var(--type-data);
       color: var(--text-soft);
    }
 
-   .cell-period {
-      width: 9%;
-      font-family: var(--font-mono);
+   .cell-evidence {
+      width: 21%;
+   }
+
+   .cell-evidence dl {
+      display: grid;
+      gap: var(--space-2);
+      margin: 0;
+   }
+
+   .cell-evidence dt {
       font-size: var(--type-data);
-      white-space: nowrap;
       color: var(--text-muted);
    }
 
-   .cell-links ul {
+   .cell-evidence dd {
+      margin: 0;
+      color: var(--text);
+   }
+
+   .cell-links {
       display: grid;
       margin: 0;
       padding: 0;
@@ -152,7 +215,13 @@ const columns = archivePage.indexColumns;
       min-height: 44px;
    }
 
-   @container index (max-width: 56rem) {
+   .no-source {
+      display: grid;
+      gap: var(--space-1);
+      color: var(--text-soft);
+   }
+
+   @container index (max-width: 60rem) {
       .index thead {
          position: absolute;
          width: 1px;
@@ -173,9 +242,9 @@ const columns = archivePage.indexColumns;
       .index tr {
          display: grid;
          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-         gap: var(--space-3) var(--space-5);
+         gap: var(--space-4) var(--space-5);
          padding-block: var(--space-5);
-         border-bottom: 1px solid var(--rule);
+         border-bottom: var(--hairline) solid var(--rule-strong);
       }
 
       .index th,
@@ -187,32 +256,29 @@ const columns = archivePage.indexColumns;
       .index td::before {
          content: attr(data-label);
          display: block;
+         margin-bottom: var(--space-1);
          font-family: var(--font-sans);
          font-size: var(--type-data);
+         font-weight: 600;
          color: var(--text-muted);
       }
 
       .cell-project,
-      .cell-role {
+      .cell-purpose,
+      .cell-role,
+      .cell-evidence {
          grid-column: 1 / -1;
       }
 
-      .cell-project {
-         font-size: var(--type-body);
-      }
-
-      .cell-links {
-         grid-column: 1 / -1;
-      }
-
-      .cell-links ul {
+      .cell-project .cell-links {
          display: flex;
          flex-wrap: wrap;
          gap: 0 var(--space-5);
       }
 
-      .cell-links a {
-         min-height: 44px;
+      .cell-evidence dl {
+         grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+         gap: var(--space-2) var(--space-5);
       }
    }
 

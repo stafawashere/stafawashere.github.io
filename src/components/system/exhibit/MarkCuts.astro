@@ -1,0 +1,142 @@
+---
+import Mark from "@/components/identity/Mark.astro";
+import { markCuts } from "@/data/brand";
+import { exhibitSections } from "../content";
+
+const cutSizes = { micro: 24, standard: 64, display: 200 } as const;
+const vectorCuts = markCuts.filter((cut) => cut.cut !== "display");
+---
+
+<div class="cuts">
+   {markCuts.map((cut) => (
+      <figure class:list={["cut", `cut-${cut.cut}`]}>
+         <div class="cut-stage">
+            <Mark size={cutSizes[cut.cut]} cut={cut.cut} loading="lazy" />
+         </div>
+         <figcaption>
+            <span class="cut-name">{cut.cut}</span>
+            <span class="t-data">{cut.range}</span>
+         </figcaption>
+      </figure>
+   ))}
+
+   <figure class="dark" data-env="research">
+      <div class="dark-marks">
+         {vectorCuts.map((cut) => (
+            <Mark size={cutSizes[cut.cut]} cut={cut.cut} loading="lazy" />
+         ))}
+      </div>
+      <figcaption>{exhibitSections.mark.darkCaption}</figcaption>
+   </figure>
+</div>
+
+<style>
+   .cuts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5) var(--grid-gap);
+   }
+
+   .cut {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .cut-stage {
+      display: grid;
+      place-items: center;
+      min-height: 8rem;
+      padding: var(--space-5);
+      border-radius: var(--radius-control);
+      background: var(--surface-raised);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+   }
+
+   .cut-display {
+      grid-column: 1 / -1;
+      grid-row: 1;
+   }
+
+   .cut-display .cut-stage {
+      min-height: 12rem;
+   }
+
+   .cut-display .cut-stage :global(.mark) {
+      width: min(100%, 200px);
+      height: auto;
+   }
+
+   .cut-stage :global(.mark),
+   .dark-marks :global(.mark) {
+      max-width: 100%;
+      height: auto;
+   }
+
+   .cut figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-1) var(--space-3);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .cut-name {
+      font-weight: 600;
+      color: var(--text);
+      text-transform: capitalize;
+   }
+
+   .dark {
+      grid-column: 1 / -1;
+      min-width: 0;
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding: var(--space-6) var(--space-5) var(--space-5);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: var(--type-secondary);
+   }
+
+   .dark-marks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-6);
+   }
+
+   @media (min-width: 720px) {
+      .cuts {
+         grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
+         align-items: end;
+      }
+
+      .cut-display {
+         grid-column: 1;
+      }
+
+      .cut-stage {
+         min-height: 16rem;
+      }
+
+      .cut-display .cut-stage {
+         min-height: 16rem;
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .cuts {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr);
+      }
+
+      .dark {
+         grid-column: 4;
+         grid-row: 1;
+         align-self: stretch;
+         align-content: space-between;
+      }
+   }
+</style>

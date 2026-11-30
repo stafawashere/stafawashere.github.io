@@ -1,0 +1,151 @@
+---
+import activity from "@/assets/images/covers/inspect-activity.webp";
+import runs from "@/assets/images/covers/inspect-runs.webp";
+import { inspectCover, type ArtSize } from "@/data/covers";
+import CoverImage from "../CoverImage.astro";
+import { frames, legibleFrom, type Box } from "../frames";
+
+interface Props {
+   size: ArtSize;
+   priority: boolean;
+}
+
+const { size, priority } = Astro.props;
+const frame = frames[size];
+
+// The filter pills sit in the top 80 of the 224 rows of inspect-activity.webp.
+const pillsShare = 80 / 224;
+
+const layouts = {
+   hero: {
+      runs: { x: 56, y: 56, width: 360, height: 0 },
+      pills: { x: 500, y: 92, width: 980 },
+      chart: { left: 500, right: 1540, baseline: 820, tallest: 520 },
+   },
+   feature: {
+      runs: { x: 36, y: 40, width: 280, height: 0 },
+      pills: { x: 360, y: 72, width: 800 },
+      chart: { left: 360, right: 1164, baseline: 836, tallest: 560 },
+   },
+   narrow: {
+      runs: { x: 0, y: 0, width: 0, height: 0 },
+      pills: { x: 0, y: 0, width: 0 },
+      chart: { left: 80, right: 1120, baseline: 800, tallest: 640 },
+   },
+   compact: {
+      runs: { x: 0, y: 0, width: 0, height: 0 },
+      pills: { x: 0, y: 0, width: 0 },
+      chart: { left: 70, right: 730, baseline: 700, tallest: 560 },
+   },
+};
+
+const layout = layouts[size];
+// The smallest type in the two crops, in source pixels: the run counts and the pill names.
+const runsTextSize = 22;
+const pillsTextSize = 24;
+
+const fullRunsHeight = (layout.runs.width * runs.height) / runs.width;
+const runsBox: Box = { ...layout.runs, height: layout.runs.height || fullRunsHeight };
+const isRunsCropped = runsBox.height < fullRunsHeight;
+const pillsBox: Box = {
+   ...layout.pills,
+   height: (layout.pills.width * activity.height * pillsShare) / activity.width,
+};
+const showRuns = runsBox.width > 0;
+const showPills = pillsBox.width > 0;
+const runsFrom = showRuns
+   ? legibleFrom((runsTextSize * runsBox.width) / runs.width, frame)
+   : undefined;
+const pillsFrom = showPills
+   ? legibleFrom((pillsTextSize * pillsBox.width) / activity.width, frame)
+   : undefined;
+
+const firstX = inspectCover.bars[0]?.[0] ?? 0;
+const lastX = (inspectCover.bars.at(-1)?.[0] ?? 0) + inspectCover.barWidth;
+const { chart } = layout;
+const horizontal = (chart.right - chart.left) / (lastX - firstX);
+const tallestBar = Math.max(...inspectCover.bars.map(([, top]) => inspectCover.baseline - top));
+const vertical = chart.tallest / tallestBar;
+const bars = inspectCover.bars.map(([x, top, kind]) => {
+   const height = (inspectCover.baseline - top) * vertical;
+
+   return {
+      x: chart.left + (x - firstX) * horizontal,
+      y: chart.baseline - height,
+      width: inspectCover.barWidth * horizontal,
+      height,
+      color: inspectCover.colors[kind],
+   };
+});
+const fadeId = `inspect-fade-${size}`;
+---
+
+<div class="cover-art inspect">
+   {showRuns && (
+      <CoverImage
+         src={runs}
+         frame={frame}
+         box={runsBox}
+         priority={priority}
+         fit={isRunsCropped ? "cover" : "fill"}
+         position="50% 0%"
+         class="inspect-runs"
+         legibleFrom={runsFrom}
+      />
+   )}
+   {showPills && (
+      <CoverImage
+         src={activity}
+         frame={frame}
+         box={pillsBox}
+         priority={priority}
+         position="50% 0%"
+         legibleFrom={pillsFrom}
+      />
+   )}
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      <defs>
+         <linearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#14171c" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#14171c" stop-opacity="1"></stop>
+         </linearGradient>
+      </defs>
+      {showRuns && (
+         <rect
+            x={runsBox.x - 4}
+            data-legible-from={runsFrom}
+            y={frame.height - 220}
+            width={runsBox.width + 8}
+            height="220"
+            fill={`url(#${fadeId})`}
+         />
+      )}
+      <line
+         x1={chart.left}
+         y1={chart.baseline + 1}
+         x2={chart.right}
+         y2={chart.baseline + 1}
+         class="axis"
+      ></line>
+      {bars.map((bar) => (
+         <rect x={bar.x} y={bar.y} width={bar.width} height={bar.height} rx="3" fill={bar.color} />
+      ))}
+   </svg>
+</div>
+
+<style>
+   .inspect {
+      background: #14171c;
+   }
+
+   .inspect .axis {
+      stroke: #2c3038;
+      stroke-width: 2;
+   }
+</style>

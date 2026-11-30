@@ -1,0 +1,420 @@
+---
+import ProjectCover from "@/components/covers/ProjectCover.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import type { Project } from "@/data/types";
+import { archivePage, type ExhibitPlacement } from "@/data/work";
+
+interface Props {
+   project: Project;
+   placement: ExhibitPlacement;
+   priority?: boolean | undefined;
+}
+
+const { project, placement, priority = false } = Astro.props;
+
+const primaryHref = project.url;
+const isInternal = primaryHref.startsWith("/");
+const secondaryLinks = project.links.filter((link) => link.href !== primaryHref);
+const headingId = `exhibit-${project.slug}`;
+const evidence = project.evidence.slice(0, placement.evidenceCount ?? 0);
+const isCompact = placement.kind === "compact" || placement.kind === "colophon";
+const coverSide = placement.coverSide ?? "start";
+const style = [
+   `--span-medium: ${placement.medium}`,
+   `--span-wide: ${placement.wide}`,
+   `--span-large: ${placement.large ?? placement.wide}`,
+   `--cover-columns: ${placement.coverColumns ?? 12}`,
+].join("; ");
+---
+
+<article
+   class="exhibit"
+   id={project.slug}
+   aria-labelledby={headingId}
+   data-kind={placement.kind}
+   data-cover-side={coverSide}
+   data-caps={project.capabilities.join(" ")}
+   data-tier={project.tier}
+   style={style}
+>
+   <a class="exhibit-cover" href={primaryHref} tabindex="-1" aria-hidden="true">
+      <ProjectCover slug={project.slug} size={placement.cover} priority={priority} />
+   </a>
+
+   <div class="exhibit-text">
+      <p class="exhibit-meta">
+         <span>{project.discipline}</span>
+         <span>{project.period}</span>
+      </p>
+      <h3 class="exhibit-name" id={headingId}>
+         <a href={primaryHref} class="exhibit-primary" data-project-link>
+            <span>{project.name}</span>
+            <Icon name={isInternal ? "arrow-right" : "arrow-up-right"} size={isCompact ? 18 : 22} />
+         </a>
+      </h3>
+      <p class="exhibit-summary">{project.summary}</p>
+      {project.team && (
+         <p class="exhibit-team">
+            {archivePage.teamLabel}: {project.team}
+         </p>
+      )}
+      {evidence.length > 0 && (
+         <dl class="exhibit-evidence">
+            {evidence.map((item) => (
+               <div>
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
+               </div>
+            ))}
+         </dl>
+      )}
+      {secondaryLinks.length > 0 && (
+         <ul class="exhibit-links" role="list">
+            {secondaryLinks.map((link) => (
+               <li>
+                  <a class="link" href={link.href} data-project-link>
+                     {link.label}
+                     <span class="visually-hidden">, {project.name}</span>
+                  </a>
+               </li>
+            ))}
+         </ul>
+      )}
+   </div>
+</article>
+
+<style>
+   .exhibit {
+      display: grid;
+      grid-column: span 12;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: var(--space-4);
+      min-width: 0;
+   }
+
+   .exhibit-cover {
+      display: block;
+      min-width: 0;
+      color: inherit;
+      text-decoration: none;
+      border-radius: var(--radius-control);
+      overflow: hidden;
+      box-shadow:
+         0 0 0 var(--hairline) var(--rule),
+         0 1px 2px var(--shadow-contact);
+      transition:
+         transform var(--dur-state) var(--ease-out),
+         box-shadow var(--dur-state) var(--ease-out);
+   }
+
+   .exhibit:has(.exhibit-primary:hover) .exhibit-cover,
+   .exhibit-cover:hover {
+      transform: translateY(-2px);
+      box-shadow:
+         0 0 0 var(--hairline) var(--rule-strong),
+         0 1px 2px var(--shadow-contact),
+         0 24px 48px -24px var(--shadow-ambient);
+   }
+
+   .exhibit-text {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2);
+      min-width: 0;
+      max-width: 60ch;
+   }
+
+   .exhibit-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .exhibit-meta span + span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 1px;
+      margin-right: var(--space-3);
+      vertical-align: middle;
+      background: var(--rule-strong);
+   }
+
+   .exhibit-name {
+      overflow-wrap: anywhere;
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+   }
+
+   .exhibit-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35em;
+      min-height: 44px;
+      color: inherit;
+      text-decoration: none;
+   }
+
+   .exhibit-primary :global(.icon) {
+      flex: none;
+      color: var(--accent);
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .exhibit-primary:hover {
+      color: var(--accent);
+   }
+
+   .exhibit-primary:hover :global(.icon) {
+      transform: translateX(3px);
+   }
+
+   .exhibit-summary {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .exhibit-team {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .exhibit-evidence {
+      display: grid;
+      margin: var(--space-2) 0 0;
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .exhibit-evidence div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-4);
+      align-items: baseline;
+      padding-block: var(--space-2);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .exhibit-evidence dt {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .exhibit-evidence dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+   }
+
+   .exhibit-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-5);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--type-secondary);
+   }
+
+   .exhibit-links a {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+   }
+
+   .exhibit[data-kind="compact"] .exhibit-name,
+   .exhibit[data-kind="colophon"] .exhibit-name {
+      font-size: var(--type-body);
+      font-weight: 600;
+      letter-spacing: 0;
+   }
+
+   .exhibit[data-kind="compact"] .exhibit-text {
+      gap: var(--space-1);
+   }
+
+   .exhibit[data-kind="compact"] {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+   }
+
+   .exhibit[data-kind="compact"] .exhibit-cover {
+      align-self: end;
+   }
+
+   .exhibit[data-kind="compact"] .exhibit-meta {
+      font-size: var(--type-data);
+   }
+
+   @media (max-width: 719px) {
+      .exhibit[data-kind="compact"] {
+         grid-column: span 6;
+         gap: var(--space-2);
+      }
+
+      .exhibit[data-kind="compact"] .exhibit-summary,
+      .exhibit[data-kind="compact"] .exhibit-team {
+         display: none;
+      }
+
+      .exhibit[data-kind="compact"] .exhibit-meta span + span {
+         display: none;
+      }
+
+      .exhibit[data-kind="compact"] .exhibit-primary,
+      .exhibit[data-kind="colophon"] .exhibit-primary {
+         display: block;
+         min-height: 44px;
+         padding-block: 0.6rem;
+      }
+
+      .exhibit[data-kind="compact"] .exhibit-primary :global(.icon),
+      .exhibit[data-kind="colophon"] .exhibit-primary :global(.icon) {
+         display: inline-block;
+         margin-left: 0.25em;
+         vertical-align: -0.15em;
+      }
+
+      .exhibit[data-kind="compact"] .exhibit-links {
+         font-size: var(--type-data);
+         gap: 0 var(--space-3);
+      }
+
+      .exhibit[data-kind="colophon"] {
+         grid-template-columns: 7.5rem minmax(0, 1fr);
+         column-gap: var(--space-4);
+         align-items: start;
+      }
+   }
+
+   @media (min-width: 720px) and (max-width: 1023px) {
+      .exhibit {
+         grid-column: span var(--span-medium);
+      }
+   }
+
+   @media (min-width: 720px) {
+      .exhibit[data-kind="colophon"] {
+         grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+         column-gap: var(--grid-gap);
+         align-items: center;
+         padding-top: var(--space-6);
+         border-top: var(--hairline) solid var(--rule-strong);
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .exhibit {
+         grid-column: span var(--span-wide);
+      }
+
+      .exhibit[data-kind="panorama"] {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         column-gap: var(--grid-gap);
+         row-gap: var(--space-5);
+      }
+
+      .exhibit[data-kind="panorama"] .exhibit-cover {
+         grid-column: 1 / -1;
+      }
+
+      .exhibit[data-kind="panorama"] .exhibit-text {
+         grid-column: 1 / -1;
+         grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+         grid-template-areas:
+            "meta summary evidence"
+            "name summary evidence"
+            "links summary evidence";
+         column-gap: var(--grid-gap);
+         max-width: none;
+      }
+
+      .exhibit[data-kind="panorama"] .exhibit-meta {
+         grid-area: meta;
+      }
+
+      .exhibit[data-kind="panorama"] .exhibit-name {
+         grid-area: name;
+      }
+
+      .exhibit[data-kind="panorama"] .exhibit-links {
+         grid-area: links;
+      }
+
+      .exhibit[data-kind="panorama"] .exhibit-evidence {
+         grid-area: evidence;
+         align-self: start;
+         margin-top: 0;
+      }
+
+      .exhibit[data-kind="panorama"] .exhibit-summary {
+         grid-area: summary;
+         font-size: var(--type-body);
+         line-height: var(--lh-body);
+      }
+
+      .exhibit[data-kind="split"] {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+         column-gap: var(--grid-gap);
+         align-items: end;
+      }
+
+      .exhibit[data-kind="split"] .exhibit-cover {
+         grid-column: 1 / span var(--cover-columns);
+         grid-row: 1;
+      }
+
+      .exhibit[data-kind="split"] .exhibit-text {
+         grid-column: calc(var(--cover-columns) + 2) / -1;
+         grid-row: 1;
+         padding-bottom: var(--space-2);
+      }
+
+      .exhibit[data-kind="split"][data-cover-side="end"] .exhibit-cover {
+         grid-column: calc(13 - var(--cover-columns)) / -1;
+      }
+
+      .exhibit[data-kind="split"][data-cover-side="end"] .exhibit-text {
+         grid-column: 1 / calc(12 - var(--cover-columns));
+      }
+
+      .exhibit[data-kind="split"] .exhibit-summary {
+         font-size: var(--type-body);
+         line-height: var(--lh-body);
+      }
+   }
+
+   @media (min-width: 1280px) {
+      .exhibit {
+         grid-column: span var(--span-large);
+      }
+
+      .exhibit[data-kind="colophon"] {
+         grid-row: span 2;
+         grid-template-columns: minmax(0, 1fr);
+         grid-template-rows: subgrid;
+         align-items: start;
+         padding-top: 0;
+         border-top: 0;
+      }
+
+      .exhibit[data-kind="colophon"] .exhibit-cover {
+         align-self: end;
+      }
+
+      .exhibit[data-kind="colophon"] .exhibit-text {
+         gap: var(--space-1);
+      }
+
+      .exhibit[data-kind="colophon"] .exhibit-meta {
+         font-size: var(--type-data);
+      }
+   }
+</style>

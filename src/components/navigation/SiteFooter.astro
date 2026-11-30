@@ -12,17 +12,19 @@ interface Props {
    path?: string | undefined;
 }
 
-const { seamFrom = "editorial", path = Astro.url.pathname } = Astro.props;
+const { seamFrom, path = Astro.url.pathname } = Astro.props;
 const activeItem = currentItem(footerNav, path);
 const year = new Date().getFullYear();
+const colophon = `© ${year} ${profile.name}. ${profile.location}.`;
 const isExternal = (href: string) => href.startsWith("http");
+const hasSeam = seamFrom !== undefined;
 ---
 
-<footer class="site-footer">
-   <Seam from={seamFrom} to="engineering" at={7} />
-   <div class="footer-ground" data-env="engineering">
+<footer class="site-footer" data-footer>
+   {hasSeam && <Seam from={seamFrom} to="engineering" at={7} step="m" />}
+   <div class="footer-ground material-graphite">
       <div class="wrap footer-grid">
-         <a class="footer-id" href="/" aria-label={`${profile.name}, index`}>
+         <a class="footer-id" href="/" aria-label={`${profile.name}, ${chromeCopy.homeLinkSuffix}`}>
             <Wordmark size="s" />
          </a>
 
@@ -57,20 +59,20 @@ const isExternal = (href: string) => href.startsWith("http");
             ))}
          </ul>
 
-         <p class="footer-colophon">
-            © {year} {profile.name}. {profile.location}.
-         </p>
+         <p class="footer-colophon">{colophon}</p>
       </div>
    </div>
 </footer>
 
 <style>
    .site-footer {
-      margin-top: var(--page-end);
+      margin-top: var(--space-6);
    }
 
    .footer-ground {
+      --mark-ink: var(--ion-violet);
       padding-block: var(--space-7) var(--space-6);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
    }
 
    .footer-grid {

@@ -91,6 +91,19 @@ a:hover,
    text-decoration-color: currentColor;
 }
 
+a:active,
+.link:active,
+.link[data-state="pressed"] {
+   color: var(--accent-strong);
+   text-decoration-thickness: 2px;
+   text-decoration-color: currentColor;
+}
+
+.link[data-state="focus"] {
+   outline: 2px solid var(--focus);
+   outline-offset: 3px;
+}
+
 ::selection {
    background: var(--selection);
    color: var(--on-selection);
@@ -123,9 +136,10 @@ a:hover,
    min-height: 44px;
 }
 
-@media (min-width: 720px) {
+/* With a mouse the hit area stays 44px but takes the 32px footprint of the old desktop line. */
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
    .tap-target {
-      min-height: 32px;
+      margin-block: -6px;
    }
 }
 
@@ -169,8 +183,8 @@ a:hover,
    top: -100px;
    z-index: 100;
    padding: var(--space-3) var(--space-4);
-   background: var(--graphite);
-   color: var(--porcelain);
+   background: var(--amethyst-graphite);
+   color: var(--ivory-ceramic);
    font-size: var(--type-secondary);
    font-weight: 500;
    text-decoration: none;
@@ -178,8 +192,8 @@ a:hover,
 
 .skip-link:focus-visible {
    top: var(--space-3);
-   color: var(--porcelain);
-   outline-color: var(--amethyst);
+   color: var(--ivory-ceramic);
+   outline-color: var(--ultraviolet);
 }
 
 [hidden] {

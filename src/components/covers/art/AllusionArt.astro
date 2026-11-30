@@ -1,0 +1,351 @@
+---
+import { allusionCover, type ArtSize } from "@/data/covers";
+import { frames, legibleFrom } from "../frames";
+
+interface Props {
+   size: ArtSize;
+   priority: boolean;
+}
+
+const { size } = Astro.props;
+const frame = frames[size];
+const from = (fontSize: number) => legibleFrom(fontSize, frame);
+
+const layouts = {
+   hero: {
+      boundary: 1040,
+      firstRow: 214,
+      rowGap: 104,
+      claimEnd: 720,
+      claimSize: 50,
+      idX: 72,
+      idSize: 28,
+      traceStart: 752,
+      node: 1150,
+      labelSize: 28,
+      labelY: 132,
+      seamY: 58,
+      principleSize: 60,
+      principleX: 1210,
+      principleY: 450,
+      splitPrinciple: true,
+      showText: true,
+   },
+   feature: {
+      boundary: 740,
+      firstRow: 220,
+      rowGap: 100,
+      claimEnd: 540,
+      claimSize: 42,
+      idX: 48,
+      idSize: 24,
+      traceStart: 566,
+      node: 900,
+      labelSize: 24,
+      labelY: 132,
+      seamY: 58,
+      principleSize: 38,
+      principleX: 792,
+      principleY: 836,
+      splitPrinciple: false,
+      showText: true,
+   },
+   narrow: {
+      boundary: 836,
+      firstRow: 340,
+      rowGap: 140,
+      claimEnd: 724,
+      claimSize: 52,
+      idX: 48,
+      idSize: 48,
+      traceStart: 752,
+      node: 1000,
+      labelSize: 48,
+      labelY: 210,
+      seamY: 72,
+      principleSize: 48,
+      principleX: 876,
+      principleY: 780,
+      splitPrinciple: true,
+      showText: true,
+   },
+   compact: {
+      boundary: 500,
+      firstRow: 170,
+      rowGap: 92,
+      claimEnd: 0,
+      claimSize: 0,
+      idX: 0,
+      idSize: 0,
+      traceStart: 80,
+      node: 690,
+      labelSize: 0,
+      labelY: 0,
+      seamY: 0,
+      principleSize: 0,
+      principleX: 0,
+      principleY: 0,
+      splitPrinciple: false,
+      showText: false,
+   },
+};
+
+const layout = layouts[size];
+const head = size === "compact" ? 22 : 16;
+const nodeSize = size === "compact" ? 34 : 22;
+const seamTextSize = layout.labelSize;
+const seamTag = {
+   textSize: seamTextSize,
+   width: allusionCover.boundary.length * seamTextSize * 0.72 + seamTextSize * 1.6,
+   height: seamTextSize * 1.8,
+   centerY: layout.seamY,
+};
+
+// The narrow cover keeps the first two claims that travel to the server and the one that runs
+// back to every client.
+const narrowFindings = [
+   ...allusionCover.findings.filter((finding) => finding.flow !== "toClient").slice(0, 2),
+   ...allusionCover.findings.filter((finding) => finding.flow === "toClient"),
+];
+const shownFindings = size === "narrow" ? narrowFindings : allusionCover.findings;
+
+const rows = shownFindings.map((finding, index) => {
+   const y = layout.firstRow + index * layout.rowGap;
+   const isToClient = finding.flow === "toClient";
+   const arrowTip = isToClient ? layout.traceStart : layout.boundary;
+   const arrowDirection = isToClient ? -1 : 1;
+   const arrowHead = `M${arrowTip} ${y} L${arrowTip - arrowDirection * head} ${y - head * 0.55} L${arrowTip - arrowDirection * head} ${y + head * 0.55} Z`;
+
+   return { ...finding, y, isToClient, arrowHead };
+});
+
+const principleLines = layout.splitPrinciple
+   ? allusionCover.principle.split(/ (.*)/s).filter(Boolean)
+   : [allusionCover.principle];
+---
+
+<div class="cover-art allusion" data-env="research">
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      <g data-env="editorial" class="server">
+         <rect
+            x={layout.boundary}
+            y="0"
+            width={frame.width - layout.boundary}
+            height={frame.height}
+            class="server-ground"
+         ></rect>
+         {layout.showText && (
+            <text
+               x={layout.boundary + 40}
+               y={layout.labelY}
+               font-size={layout.labelSize}
+               class="side-label"
+               data-legible-from={from(layout.labelSize)}
+            >
+               {allusionCover.server}
+            </text>
+         )}
+         {rows.map((row) => (
+            <g>
+               <line
+                  x1={layout.boundary}
+                  y1={row.y}
+                  x2={layout.node}
+                  y2={row.y}
+                  class="server-trace"
+               />
+               <rect
+                  x={layout.node - nodeSize / 2}
+                  y={row.y - nodeSize / 2}
+                  width={nodeSize}
+                  height={nodeSize}
+                  class="check"
+               />
+            </g>
+         ))}
+         {layout.showText && (
+            <text
+               x={layout.principleX}
+               y={layout.principleY}
+               font-size={layout.principleSize}
+               class="serif principle"
+               data-legible-from={from(layout.principleSize)}
+            >
+               {principleLines.map((line, index) => (
+                  <tspan x={layout.principleX} dy={index === 0 ? 0 : layout.principleSize * 1.1}>
+                     {line}
+                  </tspan>
+               ))}
+            </text>
+         )}
+      </g>
+
+      {layout.showText && (
+         <text
+            x={layout.idX}
+            y={layout.labelY}
+            font-size={layout.labelSize}
+            class="side-label"
+            data-legible-from={from(layout.labelSize)}
+         >
+            {allusionCover.client}
+         </text>
+      )}
+      {rows.map((row) => (
+         <g data-flow={row.flow}>
+            {layout.showText && (
+               <>
+                  <text
+                     x={layout.idX}
+                     y={row.y + layout.idSize * 0.34}
+                     font-size={layout.idSize}
+                     class="mono finding-id"
+                     data-legible-from={from(layout.idSize)}
+                  >
+                     {row.id}
+                  </text>
+                  <text
+                     x={layout.claimEnd}
+                     y={row.y + layout.claimSize * 0.32}
+                     font-size={layout.claimSize}
+                     text-anchor="end"
+                     class="serif claim"
+                     data-legible-from={from(layout.claimSize)}
+                  >
+                     {row.claim}
+                  </text>
+               </>
+            )}
+            <line
+               x1={layout.traceStart}
+               y1={row.y}
+               x2={layout.boundary}
+               y2={row.y}
+               class="client-trace"
+            />
+            <circle
+               cx={layout.traceStart}
+               cy={row.y}
+               r={size === "compact" ? 9 : 6}
+               class="origin"
+            />
+            <path d={row.arrowHead} class="arrow" />
+         </g>
+      ))}
+
+      <line
+         x1={layout.boundary}
+         y1="0"
+         x2={layout.boundary}
+         y2={frame.height}
+         class="seam-glow"
+      ></line>
+      <line x1={layout.boundary} y1="0" x2={layout.boundary} y2={frame.height} class="seam"></line>
+      {layout.showText && (
+         <g data-legible-from={from(seamTag.textSize)}>
+            <rect
+               x={layout.boundary - seamTag.width / 2}
+               y={seamTag.centerY - seamTag.height / 2}
+               width={seamTag.width}
+               height={seamTag.height}
+               rx={seamTag.height / 2}
+               class="seam-plate"
+            />
+            <text
+               x={layout.boundary}
+               y={seamTag.centerY + seamTag.textSize * 0.36}
+               font-size={seamTag.textSize}
+               text-anchor="middle"
+               class="mono seam-label"
+            >
+               {allusionCover.boundary}
+            </text>
+         </g>
+      )}
+   </svg>
+</div>
+
+<style>
+   .allusion .server-ground {
+      fill: var(--surface-inset);
+   }
+
+   .allusion .seam-plate {
+      fill: var(--surface);
+      stroke: var(--signal);
+      stroke-width: 2;
+   }
+
+   .allusion .side-label {
+      fill: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+   }
+
+   .allusion .claim {
+      fill: var(--text);
+   }
+
+   .allusion [data-flow="toClient"] .claim {
+      font-style: italic;
+   }
+
+   .allusion .finding-id {
+      fill: var(--text-muted);
+   }
+
+   .allusion .client-trace {
+      stroke: var(--signal);
+      stroke-width: 2.5;
+   }
+
+   .allusion .origin {
+      fill: var(--surface);
+      stroke: var(--signal);
+      stroke-width: 2.5;
+   }
+
+   .allusion .arrow {
+      fill: var(--signal);
+   }
+
+   .allusion .server-trace {
+      stroke: var(--text);
+      stroke-width: 2.5;
+   }
+
+   .allusion .check {
+      fill: var(--text);
+   }
+
+   .allusion .principle {
+      fill: var(--text);
+   }
+
+   .allusion .seam {
+      stroke: var(--signal);
+      stroke-width: 4;
+   }
+
+   .allusion .seam-glow {
+      stroke: var(--signal);
+      stroke-width: 28;
+      opacity: 0.16;
+   }
+
+   .allusion .seam-label {
+      fill: var(--signal);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+   }
+
+   .allusion [data-flow="toClient"] .client-trace {
+      stroke-dasharray: 10 8;
+   }
+</style>

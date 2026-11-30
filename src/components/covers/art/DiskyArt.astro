@@ -1,0 +1,308 @@
+---
+import { diskyCover, type ArtSize } from "@/data/covers";
+import { frames, legibleFrom } from "../frames";
+
+interface Props {
+   size: ArtSize;
+   priority: boolean;
+}
+
+const { size } = Astro.props;
+const frame = frames[size];
+const from = (fontSize: number) => legibleFrom(fontSize, frame);
+
+const layouts = {
+   hero: {
+      client: 560,
+      gateway: 1100,
+      top: 176,
+      step: 78,
+      slope: 22,
+      steps: diskyCover.sequence.length,
+      numeralSize: 60,
+      numeralGap: 36,
+      nameSize: 28,
+      headY: 82,
+      headSize: 28,
+      urlSize: 28,
+      opSize: 28,
+      loopX: 300,
+      showText: true,
+      showUrl: true,
+   },
+   feature: {
+      client: 400,
+      gateway: 830,
+      top: 186,
+      step: 76,
+      slope: 20,
+      steps: diskyCover.sequence.length,
+      numeralSize: 54,
+      numeralGap: 30,
+      nameSize: 24,
+      headY: 84,
+      headSize: 28,
+      urlSize: 24,
+      opSize: 24,
+      loopX: 170,
+      showText: true,
+      showUrl: true,
+   },
+   narrow: {
+      client: 340,
+      gateway: 900,
+      top: 214,
+      step: 74,
+      slope: 20,
+      steps: diskyCover.sequence.length,
+      numeralSize: 64,
+      numeralGap: 34,
+      nameSize: 48,
+      headY: 84,
+      headSize: 52,
+      urlSize: 0,
+      opSize: 48,
+      loopX: 110,
+      showText: true,
+      showUrl: false,
+   },
+   compact: {
+      client: 290,
+      gateway: 560,
+      top: 130,
+      step: 108,
+      slope: 26,
+      steps: 6,
+      numeralSize: 84,
+      numeralGap: 34,
+      nameSize: 0,
+      headY: 0,
+      headSize: 0,
+      urlSize: 0,
+      opSize: 48,
+      loopX: 0,
+      showText: false,
+      showUrl: false,
+   },
+};
+
+const layout = layouts[size];
+const head = size === "compact" ? 22 : 15;
+const messages = diskyCover.sequence.slice(0, layout.steps).map((message, index) => {
+   const y = layout.top + index * layout.step;
+   const fromX = message.fromClient ? layout.client : layout.gateway;
+   const toX = message.fromClient ? layout.gateway : layout.client;
+   const direction = Math.sign(toX - fromX);
+   const tipY = y + layout.slope;
+   const angle = Math.atan2(layout.slope, toX - fromX);
+   const baseX = toX - Math.cos(angle) * head;
+   const baseY = tipY - Math.sin(angle) * head;
+   const spreadX = Math.sin(angle) * head * 0.5;
+   const spreadY = Math.cos(angle) * head * 0.5;
+   const arrowHead = `M${toX} ${tipY} L${baseX - spreadX} ${baseY + spreadY} L${baseX + spreadX} ${baseY - spreadY} Z`;
+   const numeralX = message.fromClient
+      ? layout.client - layout.numeralGap
+      : layout.gateway + layout.numeralGap;
+   const midX = (fromX + toX) / 2;
+
+   return { ...message, y, fromX, toX, tipY, arrowHead, numeralX, midX, direction };
+});
+
+const lastMessage = messages.at(-1);
+const lifelineTop = layout.top - 40;
+const lifelineBottom = (lastMessage?.tipY ?? layout.top) + 44;
+const loopBottom = (lastMessage?.tipY ?? 0) + 24;
+const firstY = messages[0]?.y ?? 0;
+const loopPath = `M${layout.client - 8} ${loopBottom} H${layout.loopX} V${firstY} H${layout.client - 128}`;
+const loopHead = `M${layout.client - 112} ${firstY} L${layout.client - 128} ${firstY - 8} L${layout.client - 128} ${firstY + 8} Z`;
+const showLoop = layout.loopX > 0;
+const opY = lifelineTop - layout.opSize * 0.5;
+const opColumns = [
+   { x: layout.client - layout.numeralGap, anchor: "end", side: "client" },
+   { x: layout.gateway + layout.numeralGap, anchor: "start", side: "gateway" },
+];
+---
+
+<div class="cover-art disky" data-env="project">
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      <line
+         x1={layout.client}
+         y1={lifelineTop}
+         x2={layout.client}
+         y2={lifelineBottom}
+         class="lifeline"
+      />
+      <line
+         x1={layout.gateway}
+         y1={lifelineTop}
+         x2={layout.gateway}
+         y2={lifelineBottom}
+         class="lifeline"
+      />
+      {layout.showText && (
+         <text
+            x={layout.client}
+            y={layout.headY}
+            font-size={layout.headSize}
+            text-anchor="middle"
+            class="head"
+            data-legible-from={from(layout.headSize)}
+         >
+            {diskyCover.client}
+         </text>
+      )}
+      {layout.showUrl && (
+         <text
+            x={layout.gateway}
+            y={layout.headY}
+            font-size={layout.urlSize}
+            text-anchor="middle"
+            class="mono url"
+            data-legible-from={from(layout.urlSize)}
+         >
+            {diskyCover.gateway}
+         </text>
+      )}
+      {opColumns.map((column) => (
+         <text
+            x={column.x}
+            y={opY}
+            font-size={layout.opSize}
+            text-anchor={column.anchor}
+            class="mono op-label"
+            data-side={column.side}
+            data-legible-from={from(layout.opSize)}
+         >
+            {diskyCover.opcodeLabel}
+         </text>
+      ))}
+      {messages.map((message) => (
+         <g data-from={message.fromClient ? "client" : "gateway"}>
+            <line
+               x1={message.fromX}
+               y1={message.y}
+               x2={message.toX}
+               y2={message.tipY}
+               class="wire"
+            />
+            <path d={message.arrowHead} class="arrow" />
+            <circle
+               cx={message.fromX}
+               cy={message.y}
+               r={size === "compact" ? 7 : 5}
+               class="origin"
+            />
+            <text
+               x={message.numeralX}
+               y={message.y + layout.numeralSize * 0.36}
+               font-size={layout.numeralSize}
+               text-anchor={message.fromClient ? "end" : "start"}
+               class="mono numeral"
+               data-legible-from={from(layout.numeralSize)}
+            >
+               {message.opcode}
+            </text>
+            {layout.showText && (
+               <text
+                  x={message.midX}
+                  y={(message.y + message.tipY) / 2 - 14}
+                  font-size={layout.nameSize}
+                  text-anchor="middle"
+                  class="mono name"
+                  data-legible-from={from(layout.nameSize)}
+               >
+                  {message.name}
+               </text>
+            )}
+         </g>
+      ))}
+      {showLoop && (
+         <g class="loop">
+            <path d={loopPath} class="loop-path" />
+            <path d={loopHead} class="loop-head" />
+         </g>
+      )}
+   </svg>
+</div>
+
+<style>
+   .disky .lifeline {
+      stroke: var(--rule-strong);
+      stroke-width: 2;
+      stroke-dasharray: 2 8;
+      stroke-linecap: round;
+   }
+
+   .disky .head {
+      fill: var(--text);
+      font-weight: 600;
+   }
+
+   .disky .url {
+      fill: var(--text-muted);
+   }
+
+   .disky .wire {
+      stroke-width: 2.5;
+   }
+
+   .disky [data-from="client"] .wire,
+   .disky [data-from="client"] .origin {
+      stroke: var(--signal);
+   }
+
+   .disky [data-from="client"] .arrow,
+   .disky [data-from="client"] .numeral {
+      fill: var(--signal);
+   }
+
+   .disky [data-from="gateway"] .wire,
+   .disky [data-from="gateway"] .origin {
+      stroke: #5865f2;
+   }
+
+   .disky [data-from="gateway"] .arrow {
+      fill: #5865f2;
+   }
+
+   .disky [data-from="gateway"] .numeral {
+      fill: var(--text);
+   }
+
+   .disky .origin {
+      fill: var(--surface);
+      stroke-width: 2.5;
+   }
+
+   .disky .numeral {
+      font-weight: 500;
+      letter-spacing: -0.02em;
+   }
+
+   .disky .op-label {
+      fill: var(--text-muted);
+      letter-spacing: 0.08em;
+   }
+
+   .disky .name {
+      fill: var(--text-soft);
+      letter-spacing: 0.06em;
+   }
+
+   .disky .loop-path {
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      stroke-dasharray: 6 7;
+   }
+
+   .disky .loop-head {
+      fill: var(--text-muted);
+   }
+</style>

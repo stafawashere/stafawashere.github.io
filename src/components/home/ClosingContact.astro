@@ -2,7 +2,6 @@
 import ConnectorEdge from "@/components/materials/ConnectorEdge.astro";
 import Button from "@/components/primitives/Button.astro";
 import CopyButton from "@/components/primitives/CopyButton.astro";
-import Kicker from "@/components/primitives/Kicker.astro";
 import { contacts } from "@/data/profile";
 import { contactCopy } from "@/data/home";
 
@@ -16,195 +15,98 @@ const [mailbox, domain] = primary.value.split("@");
 ---
 
 <section id="contact" class="contact" aria-labelledby="contact-title">
-   <div class="wrap contact-grid" data-contact-grid>
-      <svg class="contact-wire" aria-hidden="true" focusable="false" data-contact-wire>
-         <path class="wire-path" d=""></path>
-         <circle class="wire-via" cx="0" cy="0" r="4.5"></circle>
-      </svg>
-
+   <div class="wrap contact-grid">
       <div class="invitation">
-         <Kicker>{contactCopy.kicker}</Kicker>
          <h2 class="invitation-title" id="contact-title">
-            <span data-contact-title>{contactCopy.title}</span>
+            <span>{contactCopy.title}</span>
+            <span class="contact-trace" aria-hidden="true"></span>
          </h2>
          <p class="invitation-lede">{contactCopy.lede}</p>
       </div>
 
-      <div class="housing">
-         <div class="housing-ground" aria-hidden="true">
-            <div class="housing-plate"></div>
-         </div>
-         <ConnectorEdge pads={3} side="left" class="housing-pads" />
-         <p class="housing-label">{primary.label}</p>
-         <a class="housing-email" href={primary.href} data-contact-email>
-            {mailbox}@<wbr />
-            {domain}
-         </a>
-         <div class="housing-actions">
-            <Button href={primary.href} icon="mail">
-               {contactCopy.writeLabel}
-            </Button>
-            <CopyButton
-               value={primary.value}
-               label={contactCopy.copyLabel}
-               confirmation={contactCopy.copiedLabel}
-            />
+      <div class="terminal">
+         <span class="terminal-socket material-alloy" aria-hidden="true">
+            <ConnectorEdge pads={3} side="left" active={[1]} class="socket-pads" />
+         </span>
+         <div class="terminal-face material-graphite grain lit">
+            <a class="terminal-email" href={primary.href}>
+               {mailbox}@<wbr />
+               {domain}
+            </a>
+            <div class="terminal-actions">
+               <Button href={primary.href} icon="mail">
+                  {contactCopy.writeLabel}
+               </Button>
+               <CopyButton
+                  value={primary.value}
+                  label={contactCopy.copyLabel}
+                  confirmation={contactCopy.copiedLabel}
+               />
+            </div>
          </div>
       </div>
    </div>
 </section>
 
-<script>
-   const grid = document.querySelector<HTMLElement>("[data-contact-grid]");
-   const wire = grid?.querySelector<SVGSVGElement>("[data-contact-wire]");
-   const path = wire?.querySelector<SVGPathElement>(".wire-path");
-   const via = wire?.querySelector<SVGCircleElement>(".wire-via");
-   const title = grid?.querySelector<HTMLElement>("[data-contact-title]");
-   const email = grid?.querySelector<HTMLElement>("[data-contact-email]");
-   const housing = grid?.querySelector<HTMLElement>(".housing");
-
-   function lastLineBox(element: HTMLElement) {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const boxes = Array.from(range.getClientRects());
-
-      return boxes[boxes.length - 1];
-   }
-
-   function routeWire() {
-      const hasParts = grid && wire && path && via && title && email && housing;
-
-      if (!hasParts) {
-         return;
-      }
-
-      const isShown = getComputedStyle(wire).display !== "none";
-
-      if (!isShown) {
-         return;
-      }
-
-      const gridBox = grid.getBoundingClientRect();
-      const titleLine = lastLineBox(title);
-      const emailLine = lastLineBox(email);
-
-      if (!titleLine || !emailLine) {
-         return;
-      }
-
-      const titleSize = parseFloat(getComputedStyle(title).fontSize);
-      const emailSize = parseFloat(getComputedStyle(email).fontSize);
-      const housingLeft = housing.getBoundingClientRect().left - gridBox.left;
-      const startX = titleLine.right - gridBox.left + titleSize * 0.18;
-      const startY = titleLine.bottom - gridBox.top - titleSize * 0.42;
-      const endX = housingLeft - 7;
-      const endY = emailLine.bottom - gridBox.top - emailSize * 0.48;
-      const rise = Math.abs(endY - startY);
-      const bendStart = Math.max(startX + 16, endX - 24 - rise);
-      const bendEnd = Math.min(endX - 8, bendStart + rise);
-      const pinOffset = endY - (housing.getBoundingClientRect().top - gridBox.top);
-
-      path.setAttribute("d", `M ${startX} ${startY} H ${bendStart} L ${bendEnd} ${endY} H ${endX}`);
-      via.setAttribute("cx", String(startX));
-      via.setAttribute("cy", String(startY));
-      housing.style.setProperty("--pin-y", `${pinOffset}px`);
-      grid.toggleAttribute("data-wired", true);
-   }
-
-   if (grid) {
-      const observer = new ResizeObserver(routeWire);
-      observer.observe(grid);
-      document.fonts?.ready.then(routeWire);
-   }
-</script>
-
 <style>
+   /*
+      The signal trace leaves the title, enters an alloy socket seated across the terminal's edge
+      and lands on its middle contact. On phones the socket sits on the top edge and the trace
+      drops into it from the lede.
+   */
    .contact {
-      padding-block: var(--space-6) 0;
-      margin-bottom: calc(var(--space-7) - var(--page-end));
+      --title-size: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+      --socket-long: 3.75rem;
+      --socket-short: 1.75rem;
+      --stack-gap: var(--space-8);
+      padding-block: var(--space-7) var(--space-8);
    }
 
    .contact-grid {
-      position: relative;
       display: grid;
-      gap: var(--space-7);
+      grid-template-areas:
+         "invitation"
+         "terminal";
+      row-gap: var(--stack-gap);
    }
 
-   .contact-wire {
-      display: none;
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      pointer-events: none;
-      fill: none;
-   }
-
-   .wire-path {
-      stroke: var(--titanium);
-      stroke-width: 2;
-      stroke-linejoin: round;
-   }
-
-   .wire-via {
-      fill: var(--surface);
-      stroke: var(--rule-strong);
-      stroke-width: 1.5;
+   .invitation {
+      grid-area: invitation;
    }
 
    .invitation-title {
-      margin: var(--space-3) 0 0;
       font-family: var(--font-serif);
       font-style: italic;
       font-weight: 400;
-      font-size: clamp(3.25rem, 2rem + 5.5vw, 8rem);
-      line-height: 0.92;
+      font-size: var(--title-size);
+      line-height: 0.95;
       letter-spacing: -0.015em;
    }
 
    .invitation-lede {
-      margin: var(--space-5) 0 0;
-      max-width: 34ch;
+      margin-top: var(--space-4);
+      max-width: 36ch;
       font-size: var(--type-body);
       line-height: var(--lh-body);
       color: var(--text-soft);
    }
 
-   .housing {
-      --surface: var(--graphite);
-      --surface-raised: var(--graphite-lift);
-      --text: var(--porcelain);
-      --text-soft: var(--paper-soft);
-      --text-muted: var(--paper-muted);
-      --rule: var(--rule-dark);
-      --rule-strong: var(--rule-dark-strong);
-      --accent: var(--ion);
-      --accent-strong: #dccfff;
-      --signal: var(--ion);
-      --focus: var(--ion);
-      --edge-highlight: rgb(255 255 255 / 0.08);
+   .contact-trace {
+      display: none;
+   }
+
+   .terminal {
+      grid-area: terminal;
       position: relative;
-      isolation: isolate;
-      container: housing / inline-size;
-      padding: var(--space-6) var(--space-5);
-      color: var(--text);
-      color-scheme: dark;
+      filter: drop-shadow(1px 1px 0 rgb(48 40 62 / 0.18))
+         drop-shadow(6px 10px 14px rgb(48 40 62 / 0.22));
    }
 
-   .housing-ground {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      filter: drop-shadow(1px 1px 0 rgb(33 28 42 / 0.2))
-         drop-shadow(4px 6px 8px rgb(33 28 42 / 0.16));
-   }
-
-   .housing-plate {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(150deg, var(--surface-raised), var(--surface) 45%);
-      box-shadow: inset 1px 1px 0 var(--edge-highlight);
+   .terminal-face {
+      position: relative;
+      display: grid;
+      gap: var(--space-4);
+      padding: var(--space-6) var(--space-5) var(--space-5);
       clip-path: polygon(
          0 0,
          calc(100% - var(--chamfer-l)) 0,
@@ -212,68 +114,152 @@ const [mailbox, domain] = primary.value.split("@");
          100% 100%,
          0 100%
       );
+      box-shadow:
+         inset 1px 1px 0 rgb(255 255 255 / 0.16),
+         inset -1px -1px 0 rgb(0 0 0 / 0.35);
    }
 
-   .housing :global(.housing-pads) {
-      display: none;
+   .terminal-socket {
+      position: absolute;
+      z-index: 1;
+      top: calc(var(--socket-short) / -2);
+      left: var(--space-5);
+      display: grid;
+      place-items: center;
+      width: var(--socket-long);
+      height: var(--socket-short);
+      border-radius: 3px;
    }
 
-   .housing-label {
-      margin: 0;
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
+   .terminal-socket::before {
+      content: "";
+      position: absolute;
+      bottom: 100%;
+      left: calc(50% - var(--trace-width) / 2);
+      width: var(--trace-width);
+      height: calc(var(--stack-gap) * 0.6 - var(--socket-short) / 2);
+      background: var(--signal);
    }
 
-   .housing-email {
-      display: inline-flex;
-      align-items: center;
-      max-width: 100%;
-      min-height: 44px;
-      margin-top: var(--space-1);
-      font-size: min(clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem), 100cqi / 14);
+   .terminal-socket::after {
+      content: "";
+      position: absolute;
+      bottom: calc(100% + var(--stack-gap) * 0.6 - var(--socket-short) / 2 - 4px);
+      left: calc(50% - 4.5px);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .terminal-socket :global(.socket-pads) {
+      --pad-long: 7px;
+      --pad-short: 12px;
+      --pad-gap: 6px;
+      flex-direction: row;
+   }
+
+   .terminal-socket :global(.connector-pad) {
+      background-color: var(--graphite-lift);
+      background-image: none;
+      box-shadow:
+         inset 1px 1px 0 rgb(0 0 0 / 0.45),
+         0 1px 0 rgb(255 255 255 / 0.55);
+   }
+
+   .terminal-socket :global(.connector-pad[data-active]) {
+      background-color: var(--ultraviolet);
+      box-shadow:
+         inset 1px 1px 0 rgb(0 0 0 / 0.25),
+         0 1px 0 rgb(255 255 255 / 0.55);
+   }
+
+   .terminal-email {
+      display: inline-block;
+      justify-self: start;
+      padding-block: max(0px, (44px - 1.2em) / 2);
+      font-size: clamp(1.25rem, 1rem + 1.4vw, 2rem);
       font-weight: 600;
-      letter-spacing: -0.02em;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
       color: var(--text);
-      text-decoration-color: color-mix(in srgb, var(--signal) 0%, transparent);
-      text-underline-offset: 0.2em;
+      text-decoration: none;
+      overflow-wrap: anywhere;
    }
 
-   .housing-email:hover,
-   .housing-email:focus-visible {
-      color: var(--text);
-      text-decoration-color: var(--signal);
+   .terminal-email:hover {
+      color: var(--accent);
    }
 
-   .housing-actions {
+   .terminal-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: var(--space-3);
-      margin-top: var(--space-5);
-   }
-
-   @media (min-width: 720px) {
-      .housing {
-         padding: var(--space-7) var(--space-6) var(--space-6) var(--space-7);
-      }
    }
 
    @media (min-width: 1024px) {
+      .contact {
+         padding-block: var(--space-8);
+      }
+
       .contact-grid {
-         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-         column-gap: calc(var(--grid-gap) * 5);
-         align-items: center;
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         grid-template-areas: "invitation terminal";
+         column-gap: 0;
+         align-items: start;
       }
 
-      .contact-wire {
-         display: block;
-      }
-
-      .contact-grid[data-wired] .housing :global(.housing-pads) {
+      .invitation-title {
          display: flex;
+         align-items: center;
+         gap: var(--space-5);
+      }
+
+      .contact-trace {
+         display: block;
+         position: relative;
+         flex: 1;
+         min-width: 3rem;
+         margin-top: 0.12em;
+         height: var(--trace-width);
+         background: var(--signal);
+      }
+
+      .contact-trace::before {
+         content: "";
          position: absolute;
-         left: -7px;
-         top: var(--pin-y);
-         translate: 0 -50%;
+         top: 50%;
+         left: 0;
+         width: 9px;
+         height: 9px;
+         border-radius: 50%;
+         background: var(--surface);
+         box-shadow: inset 0 0 0 1.5px var(--signal);
+         transform: translateY(-50%);
+      }
+
+      .terminal-socket {
+         top: calc(var(--title-size) * 0.535 - var(--socket-long) / 2);
+         left: calc(var(--socket-short) / -2);
+         width: var(--socket-short);
+         height: var(--socket-long);
+      }
+
+      .terminal-socket::before,
+      .terminal-socket::after {
+         display: none;
+      }
+
+      .terminal-socket :global(.socket-pads) {
+         --pad-long: 12px;
+         --pad-short: 7px;
+         flex-direction: column;
+      }
+
+      .terminal-face {
+         padding: var(--space-6) var(--space-6) var(--space-6) var(--space-7);
       }
    }
 </style>

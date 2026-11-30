@@ -1,0 +1,278 @@
+---
+import { coverBySlug, type ArtSize, type CoverSize } from "@/data/covers";
+import AllusionArt from "./art/AllusionArt.astro";
+import DiskyArt from "./art/DiskyArt.astro";
+import DistributionArt from "./art/DistributionArt.astro";
+import InspectArt from "./art/InspectArt.astro";
+import PortfolioArt from "./art/PortfolioArt.astro";
+import ShhhnycArt from "./art/ShhhnycArt.astro";
+import SpicetifyArt from "./art/SpicetifyArt.astro";
+import StudyArt from "./art/StudyArt.astro";
+import SujoodArt from "./art/SujoodArt.astro";
+import TrashyArt from "./art/TrashyArt.astro";
+import WebappReArt from "./art/WebappReArt.astro";
+import { frames, type HeroFrom } from "./frames";
+
+interface Props {
+   slug: string;
+   size: CoverSize;
+   priority?: boolean | undefined;
+   transition?: boolean | undefined;
+   class?: string | undefined;
+}
+
+const { slug, size, priority = false, transition = true, class: className } = Astro.props;
+
+const artBySlug = {
+   "psychedelic-vision-study": StudyArt,
+   allusion: AllusionArt,
+   "distribution-network": DistributionArt,
+   shhhnyc: ShhhnycArt,
+   "webapp-re": WebappReArt,
+   disky: DiskyArt,
+   "trashy-apocalypse": TrashyArt,
+   spicetify: SpicetifyArt,
+   "inspect-workflow": InspectArt,
+   sujood: SujoodArt,
+   portfolio: PortfolioArt,
+} as const;
+
+const cover = coverBySlug(slug);
+const Art = artBySlug[slug as keyof typeof artBySlug];
+
+if (!Art) {
+   throw new Error(`No cover artwork for project ${slug}`);
+}
+
+const heroFromBySlug: Partial<Record<string, HeroFrom>> = {
+   "distribution-network": 860,
+};
+const heroFrom = heroFromBySlug[slug] ?? 640;
+
+const compositionsBySize: Record<CoverSize, { size: ArtSize; role: string; priority: boolean }[]> =
+   {
+      hero: [
+         { size: "hero", role: "wide", priority },
+         { size: "feature", role: "mid", priority: false },
+         { size: "narrow", role: "narrow", priority: false },
+      ],
+      feature: [
+         { size: "feature", role: "mid", priority },
+         { size: "narrow", role: "narrow", priority: false },
+      ],
+      compact: [{ size: "compact", role: "only", priority }],
+   };
+const compositions = compositionsBySize[size];
+const label = size === "compact" ? (cover.compactAlt ?? cover.alt) : cover.alt;
+
+const stageStyle = (stageSize: ArtSize) =>
+   `aspect-ratio: ${frames[stageSize].width} / ${frames[stageSize].height}`;
+---
+
+<div
+   class:list={["project-cover", className]}
+   data-size={size}
+   data-slug={slug}
+   data-hero-from={heroFrom}
+   role="img"
+   aria-label={label}
+   style={transition ? `view-transition-name: cover-${slug}` : undefined}
+>
+   {compositions.map((composition) => (
+      <div class="cover-stage" data-role={composition.role} style={stageStyle(composition.size)}>
+         <Art size={composition.size} priority={composition.priority} />
+      </div>
+   ))}
+</div>
+
+<style>
+   .project-cover {
+      container-type: inline-size;
+      position: relative;
+      width: 100%;
+   }
+
+   .cover-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      isolation: isolate;
+   }
+
+   .cover-stage[data-role="wide"],
+   .cover-stage[data-role="mid"] {
+      display: none;
+   }
+
+   @container (width >= 560px) {
+      .cover-stage[data-role="mid"] {
+         display: block;
+      }
+
+      .cover-stage[data-role="narrow"] {
+         display: none;
+      }
+   }
+
+   @container (width >= 640px) {
+      .project-cover[data-hero-from="640"] .cover-stage[data-role="wide"] {
+         display: block;
+      }
+
+      .project-cover[data-hero-from="640"][data-size="hero"] .cover-stage[data-role="mid"] {
+         display: none;
+      }
+   }
+
+   @container (width >= 860px) {
+      .project-cover[data-hero-from="860"] .cover-stage[data-role="wide"] {
+         display: block;
+      }
+
+      .project-cover[data-hero-from="860"][data-size="hero"] .cover-stage[data-role="mid"] {
+         display: none;
+      }
+   }
+
+   .project-cover :global(.cover-art) {
+      position: absolute;
+      inset: 0;
+   }
+
+   .project-cover :global(.cover-layer) {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+   }
+
+   .project-cover :global(.cover-layer text) {
+      font-family: var(--font-sans);
+      font-kerning: normal;
+   }
+
+   .project-cover :global(.cover-layer .mono) {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+   }
+
+   .project-cover :global(.cover-layer .serif) {
+      font-family: var(--font-serif);
+   }
+
+   @container (width < 120px) {
+      .project-cover .cover-stage :global([data-legible-from="120"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 160px) {
+      .project-cover .cover-stage :global([data-legible-from="160"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 200px) {
+      .project-cover .cover-stage :global([data-legible-from="200"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 240px) {
+      .project-cover .cover-stage :global([data-legible-from="240"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 280px) {
+      .project-cover .cover-stage :global([data-legible-from="280"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 320px) {
+      .project-cover .cover-stage :global([data-legible-from="320"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 360px) {
+      .project-cover .cover-stage :global([data-legible-from="360"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 400px) {
+      .project-cover .cover-stage :global([data-legible-from="400"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 480px) {
+      .project-cover .cover-stage :global([data-legible-from="480"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 560px) {
+      .project-cover .cover-stage :global([data-legible-from="560"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 640px) {
+      .project-cover .cover-stage :global([data-legible-from="640"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 720px) {
+      .project-cover .cover-stage :global([data-legible-from="720"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 800px) {
+      .project-cover .cover-stage :global([data-legible-from="800"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 880px) {
+      .project-cover .cover-stage :global([data-legible-from="880"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 960px) {
+      .project-cover .cover-stage :global([data-legible-from="960"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 1040px) {
+      .project-cover .cover-stage :global([data-legible-from="1040"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 1120px) {
+      .project-cover .cover-stage :global([data-legible-from="1120"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 1200px) {
+      .project-cover .cover-stage :global([data-legible-from="1200"]) {
+         display: none;
+      }
+   }
+
+   @container (width < 1320px) {
+      .project-cover .cover-stage :global([data-legible-from="1320"]) {
+         display: none;
+      }
+   }
+</style>

@@ -1,0 +1,573 @@
+---
+import { Image, getImage } from "astro:assets";
+import Icon from "@/components/primitives/Icon.astro";
+import { screenshotAnnotations } from "@/data/caseStudies/distribution";
+import { distributionLabels } from "@/data/caseStudies/labels";
+import type { Annotation, ProjectImage } from "@/data/types";
+
+interface Props {
+   image: ProjectImage;
+}
+
+const { image } = Astro.props;
+const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
+const boxStyle = (box: { x: number; y: number; width: number; height: number }) =>
+   `left: ${percent(box.x)}; top: ${percent(box.y)}; width: ${percent(box.width)}; height: ${percent(box.height)};`;
+const badgeEdge = (annotation: Annotation) => (annotation.region.y < 0.03 ? "bottom" : "top");
+const fullSize = await getImage({ src: image.src, width: image.src.width, format: "webp" });
+---
+
+<section
+   id="interface"
+   class="product"
+   data-env="project"
+   aria-labelledby="interface-title"
+   data-annotated
+>
+   <div class="wrap product-grid">
+      <div class="product-head">
+         <h2 class="t-section" id="interface-title">
+            {distributionLabels.interfaceTitle}
+         </h2>
+         <p class="tag">
+            <span class="tag-name">{distributionLabels.distributorTag}</span>
+            <span class="tag-sample">{distributionLabels.sampleTag}</span>
+         </p>
+      </div>
+
+      <figure class="screen">
+         <div class="screen-frame">
+            <Image
+               src={image.src}
+               alt={image.alt}
+               widths={[800, 1200, 1600]}
+               sizes="(min-width: 1440px) 760px, (min-width: 1024px) 56vw, 100vw"
+               class="screen-image"
+               loading="lazy"
+            />
+            <div class="regions">
+               {screenshotAnnotations.map((annotation, position) => (
+                  <a
+                     class="region"
+                     href={`#note-${annotation.id}`}
+                     id={`region-${annotation.id}`}
+                     data-region={annotation.id}
+                     data-badge={badgeEdge(annotation)}
+                     aria-label={`${position + 1}. ${annotation.label}`}
+                     style={`${boxStyle(annotation.region)} --badge-at: ${percent(annotation.badgeAt ?? 0.5)};`}
+                  >
+                     <span class="region-number" aria-hidden="true">
+                        {position + 1}
+                     </span>
+                  </a>
+               ))}
+            </div>
+            <a class="expand-link" href={fullSize.src} data-expand>
+               <Icon name="arrow-up-right" size={16} />
+               <span>{distributionLabels.expand}</span>
+            </a>
+         </div>
+      </figure>
+
+      <ol class="notes" role="list" aria-label={distributionLabels.regions}>
+         {screenshotAnnotations.map((annotation, position) => (
+            <li>
+               <a
+                  class="note"
+                  href={`#region-${annotation.id}`}
+                  id={`note-${annotation.id}`}
+                  data-note={annotation.id}
+               >
+                  <span class="note-number">{position + 1}</span>
+                  <span class="note-label">{annotation.label}</span>
+                  <span class="note-text">{annotation.shows}</span>
+               </a>
+            </li>
+         ))}
+      </ol>
+   </div>
+
+   <dialog class="expand" aria-labelledby="expand-title" data-expand-dialog>
+      <div class="expand-bar">
+         <p class="expand-title" id="expand-title">
+            {distributionLabels.expandTitle}
+         </p>
+         <button class="expand-close" type="button" data-expand-close>
+            <span>{distributionLabels.close}</span>
+         </button>
+      </div>
+      <div class="expand-scroll" tabindex="0">
+         <img
+            class="expand-image"
+            src={fullSize.src}
+            width={image.src.width}
+            height={image.src.height}
+            alt={image.alt}
+            loading="lazy"
+            decoding="async"
+         />
+      </div>
+   </dialog>
+</section>
+
+<script>
+   function initAnnotated(root: HTMLElement) {
+      const frame = root.querySelector<HTMLElement>(".screen-frame");
+      const notes = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-note]"));
+      const regions = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-region]"));
+      let pinned: string | null = null;
+
+      if (frame === null || notes.length === 0) {
+         return;
+      }
+
+      root.dataset.enhanced = "";
+
+      function paint(id: string | null) {
+         frame?.toggleAttribute("data-focused", id !== null);
+
+         regions.forEach((region) => {
+            region.toggleAttribute("data-lit", region.dataset.region === id);
+         });
+
+         notes.forEach((note) => {
+            const isPinned = note.dataset.note === pinned;
+
+            note.toggleAttribute("data-lit", note.dataset.note === id);
+
+            if (isPinned) {
+               note.setAttribute("aria-current", "true");
+            } else {
+               note.removeAttribute("aria-current");
+            }
+         });
+      }
+
+      function choose(id: string) {
+         pinned = pinned === id ? null : id;
+         paint(pinned);
+      }
+
+      [...notes, ...regions].forEach((control) => {
+         const id = control.dataset.note ?? control.dataset.region ?? "";
+
+         control.addEventListener("click", (event) => {
+            event.preventDefault();
+            choose(id);
+         });
+
+         control.addEventListener("pointerenter", () => paint(id));
+         control.addEventListener("pointerleave", () => paint(pinned));
+         control.addEventListener("focus", () => paint(id));
+         control.addEventListener("blur", () => paint(pinned));
+      });
+
+      root.addEventListener("keydown", (event) => {
+         const shouldClear = event.key === "Escape" && pinned !== null;
+
+         if (shouldClear) {
+            pinned = null;
+            paint(null);
+         }
+      });
+   }
+
+   function initExpand(root: HTMLElement) {
+      const trigger = root.querySelector<HTMLAnchorElement>("[data-expand]");
+      const dialog = root.querySelector<HTMLDialogElement>("[data-expand-dialog]");
+      const closeButton = root.querySelector<HTMLButtonElement>("[data-expand-close]");
+      const canOpen = trigger !== null && dialog !== null && typeof dialog.showModal === "function";
+
+      if (!canOpen || !trigger || !dialog) {
+         return;
+      }
+
+      const expandDialog = dialog;
+
+      trigger.addEventListener("click", (event) => {
+         event.preventDefault();
+         expandDialog.showModal();
+      });
+
+      closeButton?.addEventListener("click", () => expandDialog.close());
+
+      expandDialog.addEventListener("click", (event) => {
+         const isBackdrop = event.target === expandDialog;
+
+         if (isBackdrop) {
+            expandDialog.close();
+         }
+      });
+
+      expandDialog.addEventListener("close", () => trigger.focus());
+   }
+
+   document.querySelectorAll<HTMLElement>("[data-annotated]").forEach((root) => {
+      initAnnotated(root);
+      initExpand(root);
+   });
+</script>
+
+<style>
+   .product {
+      background: var(--surface);
+      color: var(--text);
+      padding-block: var(--space-7);
+   }
+
+   .product-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+         "head"
+         "screen"
+         "notes";
+      gap: var(--space-5);
+   }
+
+   .product-head {
+      grid-area: head;
+      display: grid;
+      gap: var(--space-3);
+   }
+
+   .screen {
+      grid-area: screen;
+      margin: 0;
+      min-width: 0;
+   }
+
+   .notes {
+      grid-area: notes;
+   }
+
+   .tag {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2) var(--space-3);
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+   }
+
+   .tag-name {
+      color: var(--text);
+   }
+
+   .tag-sample {
+      padding: 0.1rem 0.45rem;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 var(--hairline) var(--signal);
+      color: var(--signal);
+   }
+
+   .screen-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-control);
+      box-shadow:
+         0 0 0 var(--hairline) var(--rule-strong),
+         0 2px 4px var(--shadow-contact),
+         0 28px 56px -30px var(--shadow-ambient);
+   }
+
+   .screen-frame :global(.screen-image) {
+      display: block;
+      width: 100%;
+      height: auto;
+   }
+
+   .regions {
+      position: absolute;
+      inset: 0;
+   }
+
+   .region {
+      position: absolute;
+      display: block;
+      box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--signal) 70%, transparent);
+      transition:
+         box-shadow var(--dur-state) var(--ease-out),
+         background-color var(--dur-state) var(--ease-out);
+   }
+
+   .region::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, (100% - 44px) / 2) 0;
+   }
+
+   .region-number {
+      position: absolute;
+      top: 0;
+      left: var(--badge-at);
+      translate: -50% -50%;
+      display: grid;
+      place-items: center;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      padding-inline: 0.35rem;
+      border-radius: 2px;
+      font-size: var(--type-data);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-selection);
+      background: var(--selection);
+   }
+
+   .region[data-badge="bottom"] .region-number {
+      top: 100%;
+   }
+
+   .region:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .screen-frame[data-focused] .region {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 30%, transparent);
+   }
+
+   .screen-frame[data-focused] .region-number {
+      opacity: 0.45;
+   }
+
+   .screen-frame[data-focused] .region[data-lit] {
+      z-index: 1;
+      background: color-mix(in srgb, var(--selection) 10%, transparent);
+      box-shadow:
+         inset 0 0 0 2px var(--signal),
+         0 0 0 100vmax color-mix(in srgb, #000 55%, transparent);
+   }
+
+   .screen-frame[data-focused] .region[data-lit] .region-number {
+      opacity: 1;
+   }
+
+   .expand-link {
+      position: absolute;
+      right: var(--space-2);
+      bottom: var(--space-2);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-control);
+      background: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+      box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .expand-link:hover {
+      color: var(--accent);
+   }
+
+   .expand-link:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .notes {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .note {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: var(--space-1) var(--space-3);
+      min-height: 44px;
+      padding: var(--space-4) var(--space-3) var(--space-4) 0;
+      border-bottom: var(--hairline) solid var(--rule);
+      color: var(--text-soft);
+      text-decoration: none;
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         color var(--dur-state) var(--ease-out);
+   }
+
+   .note-number {
+      grid-row: span 2;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+   }
+
+   .note-label {
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .note-text {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .note:hover,
+   .note[data-lit] {
+      color: var(--text);
+      background: color-mix(in srgb, var(--selection) 9%, transparent);
+   }
+
+   .note[aria-current="true"] {
+      padding-left: var(--space-3);
+      box-shadow: inset 3px 0 0 var(--signal);
+   }
+
+   .note:focus-visible {
+      outline-offset: -2px;
+   }
+
+   .expand {
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: var(--surface);
+      color: var(--text);
+   }
+
+   .expand[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+   }
+
+   .expand::backdrop {
+      background: color-mix(in srgb, #000 70%, transparent);
+   }
+
+   .expand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule-strong);
+   }
+
+   .expand-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   .expand-close {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      border: 0;
+      border-radius: var(--radius-control);
+      background: var(--text);
+      font: inherit;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--surface);
+      cursor: pointer;
+   }
+
+   .expand-close:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .expand-scroll {
+      overflow: auto;
+      overscroll-behavior: contain;
+   }
+
+   .expand-image {
+      display: block;
+      width: max(100%, 1200px);
+      max-width: none;
+      height: auto;
+   }
+
+   @media (max-width: 719px) {
+      .expand-link {
+         width: 44px;
+         padding: 0;
+         justify-content: center;
+      }
+
+      .expand-link span {
+         position: absolute;
+         width: 1px;
+         height: 1px;
+         overflow: hidden;
+         clip-path: inset(50%);
+         white-space: nowrap;
+      }
+
+      .region-number {
+         min-width: 1.1rem;
+         height: 1.1rem;
+         padding-inline: 0.2rem;
+         font-size: 0.6875rem;
+      }
+   }
+
+   @media (max-width: 1023px) {
+      .region {
+         visibility: hidden;
+      }
+
+      .region-number {
+         visibility: visible;
+         pointer-events: none;
+      }
+   }
+
+   @media (min-width: 720px) {
+      .notes {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         column-gap: var(--grid-gap);
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .product-grid {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         grid-template-areas:
+            "head head"
+            "screen notes";
+         column-gap: calc(var(--grid-gap) * 2);
+         align-items: start;
+      }
+
+      .product-head {
+         grid-template-columns: minmax(0, 1fr) auto;
+         align-items: end;
+      }
+
+      .notes {
+         grid-template-columns: minmax(0, 1fr);
+      }
+
+      .note {
+         padding-block: var(--space-3);
+      }
+   }
+
+   @media (forced-colors: active) {
+      .note[aria-current="true"] {
+         border-left: 3px solid Highlight;
+      }
+
+      .screen-frame[data-focused] .region[data-lit] {
+         outline: 3px solid Highlight;
+         outline-offset: -3px;
+      }
+   }
+</style>

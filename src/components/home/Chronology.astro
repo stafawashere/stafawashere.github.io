@@ -1,446 +1,212 @@
 ---
-import Kicker from "@/components/primitives/Kicker.astro";
+import Icon from "@/components/primitives/Icon.astro";
 import { experience } from "@/data/experience";
-import { projectBySlug } from "@/data/projects";
+import { profile } from "@/data/profile";
 import { chronologyCopy } from "@/data/home";
 
-const monthIndex = (value: string) => {
-   const [year = "0", month = "1"] = value.split("-");
+const roles = chronologyCopy.roles.map((id) => {
+   const entry = experience.find((candidate) => candidate.id === id);
 
-   return Number(year) * 12 + (Number(month) - 1);
-};
+   if (!entry) {
+      throw new Error(`Unknown experience entry ${id}`);
+   }
 
-const ordered = [...experience].sort(
-   (first, second) => monthIndex(first.start) - monthIndex(second.start),
-);
-const firstYear = Math.min(...ordered.map((entry) => Number(entry.start.slice(0, 4))));
-const lastYear = Math.max(
-   ...ordered.map((entry) => Number((entry.end ?? entry.start).slice(0, 4))),
-);
-const axisStart = firstYear * 12;
-const axisEnd = (lastYear + 1) * 12;
-const axisSpan = axisEnd - axisStart;
-const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index);
-const percentAt = (month: number) => `${((month - axisStart) / axisSpan) * 100}%`;
-const yearSlotWidth = `${100 / years.length}%`;
+   const isIndependent = chronologyCopy.independentRoles.includes(id);
+   const org = isIndependent ? `${entry.org}, ${chronologyCopy.independentLabel}` : entry.org;
 
-const rows = ordered.map((entry) => {
-   const isOngoing = entry.end === null;
-   const startMonth = monthIndex(entry.start);
-   const endMonth = isOngoing ? axisEnd : monthIndex(entry.end ?? entry.start) + 1;
-
-   return {
-      entry,
-      isOngoing,
-      left: percentAt(startMonth),
-      width: `${((endMonth - startMonth) / axisSpan) * 100}%`,
-      related: entry.related.map((slug) => projectBySlug(slug)),
-   };
+   return { ...entry, org, isOngoing: entry.end === null };
 });
 ---
 
 <section id="experience" class="chronology" aria-labelledby="chronology-title">
    <div class="wrap">
       <header class="chronology-head">
-         <div>
-            <Kicker>{chronologyCopy.kicker}</Kicker>
-            <h2 class="chronology-title" id="chronology-title">
-               {chronologyCopy.title(firstYear)}
-            </h2>
-         </div>
-         <p class="chronology-lede">{chronologyCopy.lede}</p>
+         <h2 class="chronology-title" id="chronology-title">
+            {chronologyCopy.title}
+         </h2>
       </header>
 
-      <div class="axis">
-         <p class="axis-legend">
-            <span class="scope-marker" aria-hidden="true" />
-            {chronologyCopy.legendSolo}
-            <span class="scope-marker scope-marker-team" aria-hidden="true" />
-            {chronologyCopy.legendTeam}
-         </p>
-         <div class="axis-track" aria-hidden="true">
-            {years.map((year, index) => (
-               <span
-                  class:list={["axis-year", { "axis-year-alternate": index % 2 === 1 }]}
-                  style={`left: ${percentAt(year * 12)}; width: ${yearSlotWidth};`}
-               >
-                  <span class="axis-year-label">{year}</span>
-               </span>
-            ))}
-         </div>
-      </div>
-
-      <ol class="roles" role="list">
-         {rows.map(({ entry, isOngoing, left, width, related }) => (
-            <li class="role">
-               <div class="role-id">
-                  <p class="role-period">{entry.period}</p>
-                  <h3 class="role-title">{entry.title}</h3>
-                  <p class="role-org">{entry.org}</p>
-               </div>
-
-               <div class="role-lane" aria-hidden="true">
-                  {years.map((year) => (
-                     <span class="lane-tick" style={`left: ${percentAt(year * 12)};`} />
-                  ))}
-                  <span
-                     class:list={[
-                        "lane-bar",
-                        { "lane-bar-team": entry.isTeamWork, "lane-bar-open": isOngoing },
-                     ]}
-                     style={`left: ${left}; width: ${width};`}
-                  />
-                  {isOngoing && (
-                     <span class="lane-now" style={`left: ${percentAt(axisEnd)};`}>
-                        {chronologyCopy.presentLabel}
-                     </span>
-                  )}
-               </div>
-
-               <div class="role-detail">
-                  <p class="role-contributions">{entry.contributions[0]}.</p>
-                  <div class="role-meta">
-                     <p class="role-scope">
-                        <span
-                           class:list={["scope-marker", { "scope-marker-team": entry.isTeamWork }]}
-                           aria-hidden="true"
-                        />
-                        {entry.teamScope}
-                     </p>
-                     {related.length > 0 && (
-                        <p class="role-related">
-                           {related.map((project) => (
-                              <a class="link" href={project.caseStudy ?? project.url}>
-                                 {project.name}
-                              </a>
-                           ))}
-                        </p>
-                     )}
-                  </div>
-               </div>
+      <ol class="progression" role="list">
+         {roles.map((role) => (
+            <li class:list={["step", { "step-ongoing": role.isOngoing }]}>
+               <span class="step-node" aria-hidden="true" />
+               <p class="step-period">
+                  {role.period}
+                  {role.isOngoing && <span class="step-now">{chronologyCopy.presentLabel}</span>}
+               </p>
+               <h3 class="step-title">{role.title}</h3>
+               <p class="step-org">{role.org}</p>
+               <p class="step-scope">{role.teamScope}</p>
             </li>
          ))}
       </ol>
-      <p class="chronology-more">
-         <a class="link" href={chronologyCopy.aboutHref}>
-            {chronologyCopy.aboutAction}
-         </a>
-      </p>
+
+      <div class="chronology-foot">
+         <p class="chronology-school">
+            {profile.school}. {profile.dualEnrollment}.
+         </p>
+         <div class="chronology-links">
+            <a class="link chronology-link" href={chronologyCopy.aboutHref}>
+               {chronologyCopy.aboutAction}
+               <Icon name="arrow-right" size={18} />
+            </a>
+            <a class="link chronology-link" href={chronologyCopy.resumeHref}>
+               {chronologyCopy.resumeAction}
+               <Icon name="arrow-right" size={18} />
+            </a>
+         </div>
+      </div>
    </div>
 </section>
 
 <style>
    .chronology {
-      container: chronology / inline-size;
-      padding-block: var(--space-6);
-   }
-
-   .chronology-more {
-      display: flex;
-      margin: var(--space-4) 0 0;
-      font-size: var(--type-secondary);
-   }
-
-   .chronology-more a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-   }
-
-   .axis-legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-2);
-      margin: 0 0 var(--space-3);
-      font-size: var(--type-data);
-      color: var(--text-muted);
-   }
-
-   .axis-legend .scope-marker {
-      margin-top: 0;
-   }
-
-   .axis-legend .scope-marker-team {
-      margin-left: var(--space-3);
-   }
-
-   .chronology-head {
-      display: grid;
-      gap: var(--space-4);
-      margin-bottom: var(--space-5);
+      padding-block: 0 var(--space-8);
    }
 
    .chronology-title {
-      margin: var(--space-3) 0 0;
-      font-size: var(--type-statement);
-      font-weight: 600;
-      line-height: var(--lh-statement);
-      letter-spacing: -0.025em;
-      text-wrap: balance;
+      margin-top: 0;
+      max-width: 22ch;
+      font-size: var(--type-section);
+      line-height: var(--lh-section);
+      letter-spacing: var(--track-section);
    }
 
-   .chronology-lede {
-      margin: 0;
-      max-width: 44ch;
-      font-size: var(--type-secondary);
-      line-height: var(--lh-secondary);
-      color: var(--text-muted);
-   }
-
-   .axis-track {
+   .progression {
+      --node: 9px;
       position: relative;
-      height: 1.5rem;
-      margin-right: 2.25rem;
+      display: grid;
+      gap: var(--space-4);
+      margin: var(--space-5) 0 0;
+      padding: 0 0 0 var(--space-5);
    }
 
-   .axis-year {
+   .progression::before {
+      content: "";
       position: absolute;
-      top: 0;
-      container: year-slot / inline-size;
-      font-family: var(--font-mono);
-      font-size: var(--type-annotation);
-      line-height: 1.5rem;
-      color: var(--text-muted);
+      left: calc(var(--node) / 2 - 0.75px);
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: var(--trace-width);
+      background: linear-gradient(var(--signal-idle), var(--signal));
    }
 
-   .axis-year-label {
-      display: block;
-      padding-left: 0.4ch;
-      white-space: nowrap;
-   }
-
-   @container year-slot (max-width: 6ch) {
-      .axis-year-alternate .axis-year-label {
-         visibility: hidden;
-      }
-   }
-
-   .roles {
+   .step {
+      position: relative;
       display: grid;
-      border-top: 1px solid var(--rule-strong);
+      gap: 0.125rem;
    }
 
-   .role {
-      display: grid;
-      gap: var(--space-3);
-      padding-block: var(--space-4);
-      border-bottom: 1px solid var(--rule);
+   .step-node {
+      position: absolute;
+      left: calc(var(--space-5) * -1);
+      top: 0.4rem;
+      width: var(--node);
+      height: var(--node);
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
    }
 
-   .role p {
-      margin: 0;
+   .step-ongoing .step-node {
+      background: var(--signal);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 18%, transparent);
    }
 
-   .role-period {
-      font-family: var(--font-mono);
-      font-size: var(--type-data);
+   .step-period {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--type-secondary);
+      line-height: 1.4;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
    }
 
-   .role-title {
-      margin: var(--space-1) 0 0;
-      font-size: var(--type-body);
+   .step-now {
+      padding: 0 0.4em;
+      font-size: var(--type-data);
       font-weight: 600;
+      color: var(--on-selection);
+      background: var(--selection);
+      border-radius: var(--radius-control);
+   }
+
+   .step-title {
+      margin-top: var(--space-1);
+      font-size: var(--type-body);
       line-height: 1.3;
    }
 
-   .role-org {
+   .step-org {
       font-size: var(--type-secondary);
+      line-height: 1.4;
       color: var(--text-soft);
    }
 
-   .role-lane {
-      position: relative;
-      height: 14px;
-   }
-
-   .lane-tick {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 1px;
-      background: var(--rule);
-   }
-
-   .role-lane::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 1px;
-      background: var(--rule);
-   }
-
-   .lane-bar {
-      position: absolute;
-      top: 2px;
-      bottom: 2px;
-      min-width: 16px;
-      background: var(--text);
-   }
-
-   .lane-bar-team {
-      background: var(--surface);
-      box-shadow: inset 0 0 0 1.5px var(--text);
-   }
-
-   .lane-bar-open {
-      mask: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
-   }
-
-   .lane-now {
-      position: absolute;
-      top: 50%;
-      translate: 0.25rem -50%;
-      font-family: var(--font-mono);
-      font-size: var(--type-annotation);
-      color: var(--text-muted);
-   }
-
-   .role-contributions {
-      max-width: 62ch;
-      font-size: var(--type-secondary);
-      line-height: var(--lh-secondary);
-      color: var(--text-soft);
-   }
-
-   .role-scope {
-      display: flex;
-      gap: var(--space-2);
-      margin-top: 0 !important;
+   .step-scope {
+      margin-top: var(--space-1);
       font-size: var(--type-data);
       line-height: var(--lh-data);
       color: var(--text-muted);
    }
 
-   .scope-marker {
-      flex: none;
-      width: 14px;
-      height: 7px;
-      margin-top: 0.45em;
-      background: var(--text);
+   .chronology-foot {
+      display: grid;
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--rule);
    }
 
-   .scope-marker-team {
-      background: none;
-      box-shadow: inset 0 0 0 1.5px var(--text);
+   .chronology-school {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
    }
 
-   .role-related {
+   .chronology-links {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-3);
-      font-size: var(--type-secondary);
+      column-gap: var(--space-6);
    }
 
-   .role-related a {
+   .chronology-link {
       display: inline-flex;
       align-items: center;
+      gap: var(--space-2);
       min-height: 44px;
+      font-weight: 500;
    }
 
-   .role-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0 var(--space-5);
-      margin-top: var(--space-2);
-   }
-
-   @container chronology (max-width: 44.99rem) {
-      .role {
-         row-gap: var(--space-2);
-      }
-
-      .role-id {
-         display: contents;
-      }
-
-      .role-period {
-         order: -2;
-      }
-
-      .role-lane {
-         order: -1;
-         margin-right: 2.25rem;
-      }
-
-      .role-title {
-         margin-top: var(--space-1);
-      }
-
-      .role-org {
-         margin-top: calc(var(--space-2) * -1) !important;
-      }
-   }
-
-   @container chronology (min-width: 45rem) {
-      .chronology-head {
-         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-         align-items: end;
-      }
-
-      .role,
-      .axis {
-         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-         column-gap: var(--grid-gap);
-      }
-
-      .axis {
-         display: grid;
-         align-items: end;
-      }
-
-      .axis-legend {
-         grid-column: 1;
-         margin: 0;
-      }
-
-      .axis-track {
-         grid-column: 2;
-      }
-
-      .role-lane {
-         grid-column: 2;
-         grid-row: 1;
-         align-self: start;
-         margin-top: 1.6rem;
-         margin-right: 2.25rem;
-      }
-
-      .role-detail {
-         grid-column: 2;
-      }
-   }
-
-   @container chronology (min-width: 64rem) {
-      .role,
-      .axis,
-      .chronology-head {
-         grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 6fr);
+   @media (min-width: 1024px) {
+      .progression {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
          column-gap: calc(var(--grid-gap) * 2);
+         padding: var(--space-5) 0 0;
       }
 
-      .chronology-head > div {
-         grid-column: 1 / 3;
+      .progression::before {
+         left: 0;
+         right: 0;
+         top: calc(var(--node) / 2 - 0.75px);
+         bottom: auto;
+         width: auto;
+         height: var(--trace-width);
+         background: linear-gradient(90deg, var(--signal-idle), var(--signal));
       }
 
-      .chronology-lede {
-         grid-column: 3;
+      .step-node {
+         left: 0;
+         top: calc(var(--space-5) * -1);
       }
 
-      .role-lane {
-         grid-column: 2;
-         margin-top: 1.6rem;
-         margin-right: 2.25rem;
+      .step-scope {
+         max-width: 30ch;
       }
 
-      .role-detail {
-         grid-column: 3;
-         grid-row: 1;
+      .chronology-foot {
+         grid-template-columns: 1fr auto;
+         align-items: center;
       }
    }
 </style>

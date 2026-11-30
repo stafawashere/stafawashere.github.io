@@ -1,0 +1,332 @@
+---
+import Disclosure from "@/components/primitives/Disclosure.astro";
+import { appendix, listedOnly } from "@/data/about";
+import { competencies } from "@/data/competencies";
+import { projectBySlug } from "@/data/projects";
+
+const headingId = `${appendix.id}-title`;
+const toolGroups = appendix.groups.map((group) => ({
+   ...group,
+   items: competencies.filter((competency) => competency.group === group.id),
+}));
+const isExternal = (href: string) => href.startsWith("http");
+---
+
+<section class="appendix" id={appendix.id} aria-labelledby={headingId}>
+   <div class="wrap appendix-grid">
+      <header class="appendix-head">
+         <p class="appendix-meta">
+            <span class="appendix-index">{appendix.index}</span>
+            Appendix
+         </p>
+         <h2 id={headingId} class="appendix-title">
+            {appendix.title}
+         </h2>
+         <p class="appendix-lede">{appendix.lede}</p>
+      </header>
+
+      <table class="capabilities">
+         <thead>
+            <tr>
+               <th scope="col">{appendix.capabilityHeader}</th>
+               <th scope="col">{appendix.evidenceHeader}</th>
+            </tr>
+         </thead>
+         <tbody>
+            {appendix.rows.map((row) => (
+               <tr>
+                  <th scope="row">
+                     <span class="capability-label">{row.label}</span>
+                     <span class="capability-description">{row.description}</span>
+                  </th>
+                  <td>
+                     <ul class="capability-projects" role="list">
+                        {row.projects.map((project) => (
+                           <li>
+                              <a
+                                 class:list={[
+                                    "link",
+                                    { "link-external": isExternal(project.href) },
+                                 ]}
+                                 href={project.href}
+                                 target={isExternal(project.href) ? "_blank" : undefined}
+                                 rel={isExternal(project.href) ? "noopener" : undefined}
+                              >
+                                 {project.name}
+                                 {isExternal(project.href) && (
+                                    <span class="visually-hidden"> {appendix.newTab}</span>
+                                 )}
+                              </a>
+                           </li>
+                        ))}
+                     </ul>
+                  </td>
+               </tr>
+            ))}
+         </tbody>
+      </table>
+
+      <div class="tools">
+         <Disclosure summary={appendix.toolsSummary}>
+            <p class="tools-note">{appendix.toolsNote}</p>
+            <div class="tool-groups">
+               {toolGroups.map((group) => (
+                  <div class="tool-group">
+                     <h3 class="tool-group-title">{group.label}</h3>
+                     <dl class="tool-list">
+                        {group.items.map((competency) => (
+                           <div class="tool">
+                              <dt>{competency.name}</dt>
+                              <dd>
+                                 <ul role="list">
+                                    {competency.proofs.map((proof) => (
+                                       <li>
+                                          <a
+                                             class="link"
+                                             href={proof.href}
+                                             target="_blank"
+                                             rel="noopener"
+                                          >
+                                             {projectBySlug(proof.project).name}
+                                             <span class="tool-file">{proof.file}</span>
+                                             <span class="visually-hidden">
+                                                {proof.shows} {appendix.newTab}
+                                             </span>
+                                          </a>
+                                       </li>
+                                    ))}
+                                 </ul>
+                              </dd>
+                           </div>
+                        ))}
+                     </dl>
+                  </div>
+               ))}
+               <div class="tool-group">
+                  <h3 class="tool-group-title">{appendix.listedOnlyTitle}</h3>
+                  <p class="tools-note">{appendix.listedOnlyNote}</p>
+                  <p class="listed-only">{listedOnly.join(", ")}</p>
+               </div>
+            </div>
+         </Disclosure>
+      </div>
+   </div>
+</section>
+
+<style>
+   .appendix {
+      background: var(--surface);
+   }
+
+   .appendix-grid {
+      display: grid;
+      gap: var(--space-6) var(--grid-gap);
+      padding-block: var(--space-8) var(--space-7);
+   }
+
+   .appendix-head {
+      display: grid;
+      gap: var(--space-3);
+      align-content: start;
+   }
+
+   .appendix-meta {
+      display: flex;
+      gap: var(--space-2);
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .appendix-index {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      line-height: inherit;
+   }
+
+   .appendix-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: var(--type-section);
+      line-height: var(--lh-section);
+   }
+
+   .appendix-lede {
+      max-width: 36ch;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .capabilities {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .capabilities thead th {
+      padding-bottom: var(--space-2);
+      border-bottom: var(--hairline) solid var(--rule-strong);
+      font-weight: 500;
+      text-align: left;
+      color: var(--text-muted);
+   }
+
+   .capabilities thead th:last-child {
+      display: none;
+   }
+
+   .capabilities tbody tr {
+      display: grid;
+      gap: var(--space-2);
+      padding-block: var(--space-4);
+      border-bottom: var(--hairline) solid var(--rule);
+   }
+
+   .capabilities tbody th {
+      display: grid;
+      gap: var(--space-1);
+      font-weight: 400;
+      text-align: left;
+   }
+
+   .capability-label {
+      font-family: var(--font-serif);
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      color: var(--text);
+   }
+
+   .capability-description {
+      color: var(--text-muted);
+   }
+
+   .capabilities td {
+      padding: 0;
+   }
+
+   .capability-projects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-4);
+   }
+
+   .capability-projects a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+   }
+
+   .tools-note {
+      font-size: var(--type-secondary);
+      color: var(--text-muted);
+   }
+
+   .tool-groups {
+      display: grid;
+      gap: var(--space-6);
+      padding-block: var(--space-2) var(--space-5);
+   }
+
+   .tool-group {
+      display: grid;
+      gap: var(--space-3);
+      align-content: start;
+   }
+
+   .tool-group-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   .tool-list {
+      display: grid;
+      gap: var(--space-3);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+   }
+
+   .tool {
+      display: grid;
+      gap: var(--space-1);
+      padding-top: var(--space-2);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .tool dt {
+      font-weight: 500;
+      color: var(--text);
+   }
+
+   .tool dd {
+      margin: 0;
+   }
+
+   .tool ul {
+      display: grid;
+   }
+
+   .tool a {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-2);
+      align-content: center;
+      align-items: baseline;
+      min-height: 44px;
+      padding-block: var(--space-2);
+   }
+
+   .tool-file {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+   }
+
+   .listed-only {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 720px) {
+      .capabilities thead th:last-child {
+         display: table-cell;
+      }
+
+      .capabilities thead tr,
+      .capabilities tbody tr {
+         display: grid;
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         gap: var(--grid-gap);
+      }
+
+      .capability-projects {
+         padding-top: 0.2em;
+      }
+
+      .tool-groups {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         column-gap: var(--grid-gap);
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .appendix-grid {
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .appendix-head {
+         grid-column: 2 / span 3;
+      }
+
+      .capabilities,
+      .tools {
+         grid-column: 5 / -1;
+      }
+
+      .tool-groups {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+   }
+</style>

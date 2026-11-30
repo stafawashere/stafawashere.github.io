@@ -28,13 +28,9 @@ export const muna = {
 
 export const family = {
    title: "Family responsibilities",
-   role: "Bengali-speaking household",
+   role: "At home",
    period: "Ongoing",
-   hoursPerWeek: 15,
-   summary:
-      "I handle English-language paperwork for a Bengali-speaking household (taxes, work filings, medical appointments, lease and bills) and care for a younger brother and grandmother.",
-   paperwork: ["Taxes", "Work filings", "Medical", "Lease", "Bills"],
-   caredFor: ["Younger brother", "Grandmother"],
+   summary: "I also help care for family at home.",
 };
 
 export const service: ServiceEntry[] = [
@@ -71,12 +67,8 @@ export const service: ServiceEntry[] = [
       role: family.role,
       titleOnly: true,
       period: family.period,
-      hoursPerWeek: family.hoursPerWeek,
       summary: family.summary,
       isTeamWork: false,
-      points: [
-         "English-language paperwork: taxes, work filings, medical appointments, lease and bills",
-         "Care for a younger brother and grandmother",
-      ],
+      points: ["Help care for family at home"],
    },
 ];

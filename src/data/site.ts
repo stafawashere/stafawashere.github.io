@@ -6,7 +6,7 @@ export const siteUrl = "https://mahfujmustafa.dev";
 export const routes: RouteInfo[] = [
    {
       path: "/",
-      navLabel: "Index",
+      navLabel: "Home",
       title: "Mahfuj Mustafa",
       description:
          "Mahfuj Mustafa is a New York high school researcher and developer working on network protocols, game security and computational experiments on perception.",
@@ -73,7 +73,7 @@ export const routes: RouteInfo[] = [
    },
    {
       path: "/resume",
-      navLabel: "Resume",
+      navLabel: "Résumé",
       title: "Resume · Mahfuj Mustafa",
       description:
          "Resume of Mahfuj Mustafa: experience, research, selected projects, service, education and skills.",
@@ -83,14 +83,23 @@ export const routes: RouteInfo[] = [
       path: "/system",
       title: "Identity system · Mahfuj Mustafa",
       description:
-         "The colors, type, logo and components behind mahfujmustafa.dev, with measured contrast.",
-      ogImageAlt: "Card titled Identity system, with the ten palette swatches and their names.",
+         "The mark, pigments, type, materials and signature interactions behind mahfujmustafa.dev.",
+      ogImageAlt: "Card titled Identity system, with the ten pigment swatches and their names.",
+   },
+   {
+      path: "/system/reference",
+      navLabel: "Specification",
+      title: "Design specification · Mahfuj Mustafa",
+      description:
+         "The full design specification for mahfujmustafa.dev: tokens, measured contrast, materials, motion and every component state.",
+      ogImageAlt: "Card titled Design specification, with the ten pigment values listed as tokens.",
    },
    {
       path: "/404",
       title: "Page not found · Mahfuj Mustafa",
       description: "This page does not exist on mahfujmustafa.dev.",
-      ogImageAlt: "Card reading Page not found, with the five sections of the site listed.",
+      ogImageAlt:
+         "Card reading 404 Page not found, This trace ends here, with links to Home, Work, Research and About.",
    },
 ];
 
@@ -99,15 +108,39 @@ export const chromeCopy = {
    primaryNavLabel: "Primary",
    panelNavLabel: "Site",
    footerNavLabel: "Footer",
-   resumeLabel: "Resume",
+   homeLinkSuffix: "home",
+   resumeLabel: "Résumé",
+   resumePdfLabel: "Download PDF",
    contactLabel: "Contact",
    contactHref: "/#contact",
+   identitySystemLabel: "Identity system",
    menuFallbackLabel: "Site navigation",
    menuOpenLabel: "Open navigation",
    menuCloseLabel: "Close navigation",
    newTabSuffix: " (opens in a new tab)",
    copyFailed: "Copy failed, select the text instead",
+   copyFailedShort: "Not copied",
    copiedSuffix: "copied to clipboard",
+};
+
+export interface NavDestination {
+   label: string;
+   href: string;
+   section?: string;
+}
+
+export const primaryDestinations: NavDestination[] = [
+   { label: "Home", href: "/", section: "/" },
+   { label: "Work", href: "/work", section: "/work" },
+   { label: "Research", href: "/research", section: "/research" },
+   { label: "About", href: "/about", section: "/about" },
+   { label: chromeCopy.contactLabel, href: chromeCopy.contactHref },
+];
+
+export const resumeDestination: NavDestination = {
+   label: chromeCopy.resumeLabel,
+   href: "/resume",
+   section: "/resume",
 };
 
 export const navItems = routes

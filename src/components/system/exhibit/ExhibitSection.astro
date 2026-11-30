@@ -1,0 +1,85 @@
+---
+import Kicker from "@/components/primitives/Kicker.astro";
+
+type Environment = "editorial" | "engineering" | "research" | "human" | "project";
+
+interface Props {
+   id: string;
+   kicker: string;
+   title: string;
+   lede?: string | undefined;
+   env?: Environment | undefined;
+}
+
+const { id, kicker, title, lede, env } = Astro.props;
+---
+
+<section class="exhibit-section" id={id} data-env={env} aria-labelledby={`${id}-title`}>
+   <div class="wrap exhibit-inner">
+      <header class="exhibit-head">
+         <Kicker data>{kicker}</Kicker>
+         <h2 class="exhibit-title" id={`${id}-title`}>
+            {title}
+         </h2>
+         {lede && <p class="exhibit-lede">{lede}</p>}
+      </header>
+      <slot />
+   </div>
+</section>
+
+<style>
+   .exhibit-section {
+      padding-block: var(--space-7);
+      background: var(--surface);
+   }
+
+   .exhibit-section:not([data-env]) + .exhibit-section:not([data-env]) .exhibit-inner {
+      padding-top: var(--space-7);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .exhibit-section:not([data-env]) + .exhibit-section:not([data-env]) {
+      padding-top: 0;
+   }
+
+   .exhibit-inner {
+      display: grid;
+      gap: var(--space-6);
+   }
+
+   .exhibit-head {
+      display: grid;
+      gap: var(--space-3);
+      max-width: 46rem;
+   }
+
+   .exhibit-title {
+      font-size: var(--type-section);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      text-wrap: balance;
+   }
+
+   .exhibit-lede {
+      max-width: 52ch;
+      color: var(--text-soft);
+   }
+
+   @media (min-width: 1024px) {
+      .exhibit-head {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         column-gap: var(--grid-gap);
+         max-width: none;
+         align-items: end;
+      }
+
+      .exhibit-head :global(.kicker) {
+         grid-column: 1 / -1;
+      }
+
+      .exhibit-lede {
+         padding-bottom: 0.3em;
+      }
+   }
+</style>

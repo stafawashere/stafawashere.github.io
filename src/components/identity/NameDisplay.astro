@@ -18,25 +18,69 @@ const {
    last = profile.lastName,
    class: className,
 } = Astro.props;
+
+// Pair spacing in em, read from 2x proofs of Inter Tight 600 at display size.
+const pairSpacing: Record<string, number> = {
+   hf: -0.014,
+   fu: 0.008,
+   Mu: -0.012,
+   st: 0.006,
+   ta: 0.01,
+   fa: 0.01,
+};
+
+function setLetters(word: string) {
+   return [...word].map((letter, index) => {
+      const pair = letter + (word[index + 1] ?? "");
+      const spacing = pairSpacing[pair];
+
+      return { letter, spacing };
+   });
+}
+
+const firstLetters = setLetters(first);
+const lastLetters = setLetters(last);
 ---
 
 <Tag class:list={["name-display", `name-${layout}`, `name-${size}`, className]}>
-   <span class="name-first">{first}</span>
+   <span class="name-first">
+      {firstLetters.map(({ letter, spacing }) =>
+         spacing === undefined ? (
+            letter
+         ) : (
+            <span class="name-pair" style={`--pair: ${spacing}em`}>
+               {letter}
+            </span>
+         ),
+      )}
+   </span>
    {layout === "inline" ? " " : ""}
    <span class="name-last">
-      {last}
-      <span class="name-period" aria-hidden="true">
-         .
-      </span>
+      {lastLetters.map(({ letter, spacing }) =>
+         spacing === undefined ? (
+            letter
+         ) : (
+            <span class="name-pair" style={`--pair: ${spacing}em`}>
+               {letter}
+            </span>
+         ),
+      )}
+      <span class="name-period" aria-hidden="true" set:text="." />
    </span>
 </Tag>
 
 <style>
+   /*
+      The flat stems of the M hang slightly past the margin so they look aligned with the slanted
+      serif below.
+   */
    .name-display {
       margin: 0;
+      margin-inline-start: -0.068em;
       font-family: var(--font-sans);
       font-weight: 600;
       color: var(--text);
+      font-kerning: normal;
       font-feature-settings: "kern", "calt";
       text-wrap: nowrap;
    }
@@ -51,26 +95,38 @@ const {
 
    .name-signature {
       font-size: var(--type-signature);
-      line-height: 0.88;
-      letter-spacing: -0.047em;
+      line-height: var(--lh-signature);
+      letter-spacing: var(--track-signature);
    }
 
    .name-headline {
       font-size: var(--type-headline);
-      line-height: 0.92;
-      letter-spacing: -0.04em;
+      line-height: 0.98;
+      letter-spacing: -0.026em;
+   }
+
+   /* Stacked, the tail of the j sits over the f below; this keeps at least 6px between them. */
+   .name-stacked {
+      line-height: 1.03;
    }
 
    .name-stacked > span {
       display: block;
    }
 
-   .name-display {
-      margin-inline-start: -0.053em;
+   .name-pair {
+      margin-inline-end: var(--pair);
    }
 
    .name-period {
+      margin-inline-start: 0.02em;
       color: var(--name-period);
-      margin-inline-start: 0.01em;
+      letter-spacing: 0;
+   }
+
+   @media (forced-colors: active) {
+      .name-period {
+         color: CanvasText;
+      }
    }
 </style>

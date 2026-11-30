@@ -1,27 +1,13 @@
 ---
 import DiskyDepth from "@/components/case-studies/disky/DiskyDepth.astro";
 import EventAnatomy from "@/components/case-studies/disky/EventAnatomy.astro";
-import GatewayPlate from "@/components/case-studies/disky/GatewayPlate.astro";
-import SequenceViewer from "@/components/case-studies/disky/SequenceViewer.astro";
-import CaseOpening from "@/components/case-studies/CaseOpening.astro";
-import { diskyLabels, kitLabels } from "@/data/caseStudies/labels";
+import ProtocolInstrument from "@/components/case-studies/disky/ProtocolInstrument.astro";
+import CaseNav from "@/components/case-studies/CaseNav.astro";
 import { caseMeta, crumbs } from "@/components/case-studies/meta";
-import NextCase from "@/components/case-studies/NextCase.astro";
-import SectionRail from "@/components/case-studies/SectionRail.astro";
-import Seam from "@/components/materials/Seam.astro";
-import Button from "@/components/primitives/Button.astro";
-import { diskyCaseStudy } from "@/data/caseStudies/disky";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { caseStudyStructuredData } from "@/lib/structured-data";
 
 const meta = caseMeta("disky");
-const sourceLink = meta.project.links.find((link) => link.kind === "source");
-const brief = [
-   { label: diskyLabels.why, text: diskyCaseStudy.why },
-   { label: diskyLabels.termsTitle, text: diskyCaseStudy.terms },
-   { label: kitLabels.role, text: meta.project.role },
-   { label: diskyLabels.built, text: meta.project.stack.join(", ") },
-];
 ---
 
 <BaseLayout
@@ -30,30 +16,8 @@ const brief = [
    ogType="article"
    structuredData={caseStudyStructuredData(meta.project.slug, crumbs(meta.project))}
 >
-   <CaseOpening
-      project={meta.project}
-      kicker={diskyCaseStudy.kicker}
-      title={diskyCaseStudy.title}
-      lede={diskyCaseStudy.lede}
-      brief={brief}
-   >
-      <GatewayPlate
-         slot="aside"
-         endpoint={diskyCaseStudy.gateway}
-         evidence={meta.project.evidence}
-      />
-      {sourceLink && (
-         <Button slot="actions" variant="line" href={sourceLink.href} external>
-            {sourceLink.label}
-         </Button>
-      )}
-   </CaseOpening>
-   <SectionRail name={meta.project.name} sections={diskyLabels.sections} />
-   <Seam from="editorial" to="research" at={5} />
-   <SequenceViewer />
-   <Seam from="research" to="engineering" at={8} />
+   <ProtocolInstrument project={meta.project} />
    <EventAnatomy />
-   <Seam from="engineering" to="editorial" at={4} />
    <DiskyDepth />
-   <NextCase current="disky" />
+   <CaseNav current="disky" />
 </BaseLayout>

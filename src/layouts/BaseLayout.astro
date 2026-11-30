@@ -18,6 +18,7 @@ import {
 } from "@/lib/seo";
 import { getImage } from "astro:assets";
 import FontFaces from "./FontFaces.astro";
+import type { FontFaceKey } from "./fonts";
 
 type Environment = "editorial" | "engineering" | "research" | "human" | "project";
 
@@ -31,6 +32,7 @@ interface Props {
    noindex?: boolean | undefined;
    bare?: boolean | undefined;
    footerSeamFrom?: Environment | undefined;
+   preloadFonts?: FontFaceKey[] | undefined;
 }
 
 const currentPath = normalisePath(Astro.url.pathname);
@@ -46,6 +48,7 @@ const {
    noindex = false,
    bare = false,
    footerSeamFrom,
+   preloadFonts,
 } = Astro.props;
 
 const pageTitle = fullTitle(title);
@@ -72,8 +75,9 @@ const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
       <meta name="referrer" content="strict-origin-when-cross-origin" />
       {noindex && <meta name="robots" content="noindex" />}
       {!noindex && <link rel="canonical" href={canonical} />}
-      <FontFaces />
-      <link rel="icon" href="/favicon.ico" sizes="48x48" />
+      <FontFaces preload={preloadFonts} />
+      <link rel="icon" href="/favicon.ico" sizes="32x32" />
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       <link rel="manifest" href="/site.webmanifest" />
       <meta property="og:type" content={ogType} />
@@ -119,7 +123,7 @@ const themeColor = isDarkGround ? themeColors.dark : themeColors.light;
       <main id="main" tabindex="-1">
          <slot />
       </main>
-      {!bare && <SiteFooter seamFrom={footerSeamFrom ?? env} />}
+      {!bare && <SiteFooter seamFrom={footerSeamFrom} />}
    </body>
 </html>
 

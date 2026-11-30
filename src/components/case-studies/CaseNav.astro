@@ -1,0 +1,185 @@
+---
+import ProjectCover from "@/components/covers/ProjectCover.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import { kitLabels } from "@/data/caseStudies/labels";
+import { type CaseSlug, nextCase, previousCase } from "./meta";
+
+interface Props {
+   current: CaseSlug;
+}
+
+const { current } = Astro.props;
+const neighbours = [
+   { role: "previous", label: kitLabels.previous, study: previousCase(current) },
+   { role: "next", label: kitLabels.next, study: nextCase(current) },
+];
+---
+
+<nav class="case-nav" aria-label={kitLabels.caseNav} data-env="editorial">
+   <div class="wrap case-nav-inner">
+      <a class="archive-return" href="/work" data-archive-return>
+         <Icon name="arrow-right" size={18} class="return-icon" />
+         <span>{kitLabels.archive}</span>
+      </a>
+      <ul class="neighbours" role="list">
+         {neighbours.map(({ role, label, study }) => (
+            <li>
+               <a
+                  class="neighbour"
+                  href={study.href}
+                  data-role={role}
+                  rel={role === "next" ? "next" : "prev"}
+               >
+                  <span class="neighbour-cover" aria-hidden="true">
+                     <ProjectCover slug={study.project.slug} size="compact" transition={false} />
+                  </span>
+                  <span class="neighbour-text">
+                     <span class="neighbour-label">{label}</span>
+                     <span class="neighbour-name">{study.project.name}</span>
+                     <span class="neighbour-title">{study.title}</span>
+                  </span>
+               </a>
+            </li>
+         ))}
+      </ul>
+   </div>
+</nav>
+
+<script>
+   const returnLink = document.querySelector<HTMLAnchorElement>("[data-archive-return]");
+   const referrer = document.referrer ? new URL(document.referrer) : null;
+
+   if (returnLink && referrer) {
+      const isSameSite = referrer.origin === window.location.origin;
+      const isArchive = referrer.pathname.replace(/\.html$/, "") === "/work";
+      const cameFromArchive = isSameSite && isArchive;
+
+      if (cameFromArchive) {
+         returnLink.href = `${referrer.pathname}${referrer.search}`;
+      }
+   }
+</script>
+
+<style>
+   .case-nav {
+      background: var(--surface);
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .case-nav-inner {
+      display: grid;
+      gap: var(--space-5);
+      padding-block: var(--space-6) var(--space-8);
+   }
+
+   .archive-return {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      justify-self: start;
+      min-height: 44px;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .archive-return :global(.return-icon) {
+      transform: scaleX(-1);
+      color: var(--accent);
+      transition: transform var(--dur-link) var(--ease-out);
+   }
+
+   .archive-return:hover {
+      color: var(--accent);
+   }
+
+   .archive-return:hover :global(.return-icon) {
+      transform: scaleX(-1) translateX(3px);
+   }
+
+   .neighbours {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .neighbour {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3);
+      border-radius: var(--radius-control);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule);
+      color: var(--text);
+      text-decoration: none;
+      transition: box-shadow var(--dur-state) var(--ease-out);
+   }
+
+   .neighbour:hover {
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .neighbour:hover .neighbour-name {
+      color: var(--accent);
+   }
+
+   .neighbour-cover {
+      display: block;
+      overflow: hidden;
+      border-radius: 2px;
+   }
+
+   .neighbour-text {
+      display: grid;
+      gap: var(--space-1);
+      min-width: 0;
+   }
+
+   .neighbour-label {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .neighbour-name {
+      font-size: var(--type-project);
+      font-weight: 600;
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+   }
+
+   .neighbour-title {
+      font-family: var(--font-serif);
+      font-size: var(--type-body);
+      color: var(--text-soft);
+   }
+
+   @media (max-width: 719px) {
+      .case-nav-inner {
+         padding-block: var(--space-6) var(--space-7);
+      }
+   }
+
+   @media (min-width: 720px) {
+      .neighbours {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .neighbour {
+         grid-template-columns: 8rem minmax(0, 1fr);
+      }
+
+      .neighbour[data-role="next"] {
+         grid-template-columns: minmax(0, 1fr) 8rem;
+         text-align: right;
+      }
+
+      .neighbour[data-role="next"] .neighbour-cover {
+         order: 2;
+      }
+   }
+</style>

@@ -13,32 +13,33 @@ interface Props {
 
 const { path = Astro.url.pathname } = Astro.props;
 const activeItem = currentItem([...primaryNav, resumeNav], path);
-const panelItems = [...primaryNav, resumeNav];
 const email = contacts.find((contact) => contact.glyph === "mail");
 const isResumeActive = activeItem === resumeNav;
-const markStyle = [
-   `--mark-height: ${markHeights.header}px`,
-   `--mark-height-condensed: ${markHeights.condensed}px`,
-   `--mark-gap: ${Math.round(markHeights.header * markLockupGap)}px`,
-].join("; ");
+const markStyle = `--mark-gap: ${Math.round(markHeights.header * markLockupGap)}px`;
 ---
 
 <div class="rail-anchor" data-rail-anchor>
    <span class="rail-sentinel" data-rail-sentinel aria-hidden="true"></span>
    <header class="rail" data-rail>
       <div class="wrap rail-inner">
-         <a class="rail-id" href="/" aria-label={`${profile.name}, index`} style={markStyle}>
-            <Mark size={markHeights.header} class="rail-mark" />
+         <a
+            class="rail-id"
+            href="/"
+            aria-label={`${profile.name}, ${chromeCopy.homeLinkSuffix}`}
+            style={markStyle}
+         >
+            <Mark size={markHeights.header} cut="standard" class="rail-mark" />
             <span class="rail-name">{profile.name}</span>
          </a>
 
-         <nav class="rail-nav" aria-label={chromeCopy.primaryNavLabel}>
+         <nav class="rail-nav" aria-label={chromeCopy.primaryNavLabel} data-rail-nav>
+            <span class="rail-trace" data-rail-trace aria-hidden="true"></span>
             <ul class="rail-list" role="list">
                {primaryNav.map((item) => {
                   const isActive = item === activeItem;
 
                   return (
-                     <li class="rail-item">
+                     <li class:list={["rail-item", { "rail-item-active": isActive }]}>
                         <a
                            class="rail-link"
                            href={item.href}
@@ -46,10 +47,7 @@ const markStyle = [
                         >
                            {item.label}
                         </a>
-                        <span
-                           class:list={["rail-via", { "rail-via-active": isActive }]}
-                           aria-hidden="true"
-                        />
+                        <span class="rail-node" aria-hidden="true" />
                      </li>
                   );
                })}
@@ -57,12 +55,9 @@ const markStyle = [
          </nav>
 
          <div class="rail-actions">
-            <a class="rail-link rail-contact" href={chromeCopy.contactHref}>
-               {chromeCopy.contactLabel}
-            </a>
             <Button
                href={resumeNav.href}
-               variant={isResumeActive ? "line" : "solid"}
+               variant={isResumeActive ? "line" : "ink"}
                icon="arrow-right"
                class="rail-resume"
                aria-current={isResumeActive ? "page" : undefined}
@@ -95,37 +90,51 @@ const markStyle = [
       </div>
 
       <div class="rail-panel" id="site-menu" data-menu-panel hidden>
-         <nav class="wrap rail-panel-inner" aria-label={chromeCopy.panelNavLabel}>
-            <ul class="panel-list" role="list">
-               {panelItems.map((item) => {
-                  const isActive = item === activeItem;
+         <div class="wrap panel-inner">
+            <nav class="panel-nav" aria-label={chromeCopy.panelNavLabel}>
+               <ul class="panel-list" role="list">
+                  {primaryNav.map((item) => {
+                     const isActive = item === activeItem;
 
-                  return (
-                     <li>
-                        <a
-                           class="panel-link"
-                           href={item.href}
-                           aria-current={isActive ? "page" : undefined}
-                        >
-                           <span
-                              class:list={["panel-via", { "panel-via-active": isActive }]}
-                              aria-hidden="true"
-                           />
-                           <span>{item.label}</span>
-                        </a>
-                     </li>
-                  );
-               })}
-            </ul>
+                     return (
+                        <li class:list={["panel-item", { "panel-item-active": isActive }]}>
+                           <a
+                              class="panel-link"
+                              href={item.href}
+                              aria-current={isActive ? "page" : undefined}
+                           >
+                              <span class="panel-node" aria-hidden="true" />
+                              <span class="panel-label">{item.label}</span>
+                           </a>
+                        </li>
+                     );
+                  })}
+               </ul>
+            </nav>
+
+            <div class="panel-resume">
+               <Button
+                  href={resumeNav.href}
+                  icon="arrow-right"
+                  size="l"
+                  variant={isResumeActive ? "line" : "ink"}
+                  aria-current={isResumeActive ? "page" : undefined}
+               >
+                  {chromeCopy.resumeLabel}
+               </Button>
+               <Button href={profile.resumePath} variant="line" size="l" download>
+                  {chromeCopy.resumePdfLabel}
+               </Button>
+            </div>
+
             {email && (
                <p class="panel-contact">
-                  <span class="kicker">{chromeCopy.contactLabel}</span>
                   <a class="link panel-email" href={email.href}>
                      {email.value}
                   </a>
                </p>
             )}
-         </nav>
+         </div>
       </div>
    </header>
 </div>
@@ -140,37 +149,82 @@ const markStyle = [
    const fallback = document.querySelector<HTMLElement>(".rail-menu-fallback");
 
    function setCondensed(isCondensed: boolean) {
-      if (!rail || !anchor) {
-         return;
-      }
-
-      rail.toggleAttribute("data-condensed", isCondensed);
-      anchor.toggleAttribute("data-condensed", isCondensed);
+      rail?.toggleAttribute("data-condensed", isCondensed);
+      anchor?.toggleAttribute("data-condensed", isCondensed);
    }
 
    if (sentinel && "IntersectionObserver" in window) {
       const observer = new IntersectionObserver(([entry]) => {
-         const hasScrolledPast = entry
-            ? !entry.isIntersecting && entry.boundingClientRect.top < 0
-            : false;
+         const hasScrolledPast = entry ? !entry.isIntersecting : false;
          setCondensed(hasScrolledPast);
       });
 
       observer.observe(sentinel);
    }
 
+   const railNav = document.querySelector<HTMLElement>("[data-rail-nav]");
+   const trace = document.querySelector<HTMLElement>("[data-rail-trace]");
+   const activeRailItem = railNav?.querySelector<HTMLElement>(".rail-item-active");
+
+   function nodeCentre(item: HTMLElement, navBox: DOMRect) {
+      const itemBox = item.getBoundingClientRect();
+
+      return itemBox.left + itemBox.width / 2 - navBox.left;
+   }
+
+   function routeTraceTo(target: HTMLElement | null) {
+      if (!railNav || !trace || !activeRailItem) {
+         return;
+      }
+
+      const isOtherItem = target !== null && target !== activeRailItem;
+
+      if (!isOtherItem) {
+         trace.removeAttribute("data-on");
+
+         return;
+      }
+
+      const navBox = railNav.getBoundingClientRect();
+      const from = nodeCentre(activeRailItem, navBox);
+      const to = nodeCentre(target, navBox);
+      const runsRight = to > from;
+
+      trace.style.left = `${Math.min(from, to)}px`;
+      trace.style.width = `${Math.abs(to - from)}px`;
+      trace.dataset.from = runsRight ? "left" : "right";
+      trace.setAttribute("data-on", "");
+   }
+
+   if (railNav && trace && activeRailItem) {
+      const itemFrom = (event: Event) =>
+         (event.target as Element | null)?.closest<HTMLElement>(".rail-item") ?? null;
+
+      railNav.addEventListener("pointerover", (event) => routeTraceTo(itemFrom(event)));
+      railNav.addEventListener("focusin", (event) => routeTraceTo(itemFrom(event)));
+      railNav.addEventListener("pointerleave", () => routeTraceTo(null));
+      railNav.addEventListener("focusout", () => routeTraceTo(null));
+   }
+
    function focusableInMenu() {
-      const candidates = rail?.querySelectorAll<HTMLElement>(
-         ".rail-id, .rail-resume, [data-menu-toggle], [data-menu-panel] a",
+      const candidates = panel?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+      const panelStops = Array.from(candidates ?? []).filter(
+         (element) => element.offsetParent !== null,
       );
 
-      return Array.from(candidates ?? []).filter((element) => element.offsetParent !== null);
+      return toggle ? [...panelStops, toggle] : panelStops;
    }
 
    function outsideRail() {
       return Array.from(document.body.children).filter(
          (element): element is HTMLElement =>
             element instanceof HTMLElement && element !== anchor && element.tagName !== "SCRIPT",
+      );
+   }
+
+   function railChromeBesideMenu() {
+      return Array.from(
+         rail?.querySelectorAll<HTMLElement>(".rail-id, [data-rail-nav], .rail-actions > a") ?? [],
       );
    }
 
@@ -183,7 +237,7 @@ const markStyle = [
       panel.hidden = !isOpen;
       rail.toggleAttribute("data-menu-open", isOpen);
       document.body.toggleAttribute("data-scroll-locked", isOpen);
-      outsideRail().forEach((element) => {
+      [...outsideRail(), ...railChromeBesideMenu()].forEach((element) => {
          element.inert = isOpen;
       });
 
@@ -260,7 +314,8 @@ const markStyle = [
 
 <style>
    .rail-anchor {
-      --rail-height: 80px;
+      --rail-height: 64px;
+      --rail-height-condensed: 56px;
       position: relative;
       height: var(--rail-height);
       z-index: 50;
@@ -268,7 +323,7 @@ const markStyle = [
 
    .rail-sentinel {
       position: absolute;
-      top: 100svh;
+      top: 8px;
       left: 0;
       width: 1px;
       height: 1px;
@@ -276,34 +331,40 @@ const markStyle = [
    }
 
    .rail {
-      --bus-y: calc(var(--rail-height) - 1px);
-      position: absolute;
+      --mark-ink: var(--accent);
+      position: fixed;
       inset: 0 0 auto;
       height: var(--rail-height);
       container: rail / inline-size;
-      background: var(--surface);
+      background-color: var(--surface);
+      box-shadow: 0 1px 0 transparent;
       view-transition-name: site-header;
+      transition:
+         height var(--dur-state) var(--ease-out),
+         background-color var(--dur-state) var(--ease-out),
+         box-shadow var(--dur-state) var(--ease-out);
    }
 
-   .rail::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: var(--bus-y);
-      height: 1px;
-      background: var(--rule);
-      pointer-events: none;
+   .rail[data-condensed] .rail-nav {
+      --bus-offset: 7px;
    }
 
    .rail[data-condensed] {
-      --rail-height: 60px;
-      position: fixed;
-      animation: rail-drop var(--dur-layout) var(--ease-out);
+      height: var(--rail-height-condensed);
+      background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+      box-shadow:
+         0 1px 0 var(--rule),
+         0 8px 18px -14px var(--shadow-ambient);
+      -webkit-backdrop-filter: saturate(1.2) blur(12px);
+      backdrop-filter: saturate(1.2) blur(12px);
    }
 
    .rail[data-menu-open] {
-      position: fixed;
+      height: var(--rail-height-condensed);
+      background-color: var(--surface);
+      box-shadow: 0 1px 0 var(--rule);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
    }
 
    .rail-inner {
@@ -324,35 +385,57 @@ const markStyle = [
       text-decoration: none;
    }
 
-   .rail-id :global(.rail-mark) {
-      width: auto;
-      height: var(--mark-height);
-      transition: height var(--dur-layout) var(--ease-out);
+   .rail-id:hover {
+      color: var(--text);
    }
 
-   .rail[data-condensed] .rail-id :global(.rail-mark) {
-      height: var(--mark-height-condensed);
+   .rail-id:hover :global(.rail-mark) {
+      color: var(--accent-strong);
+   }
+
+   .rail-id :global(.rail-mark) {
+      transition: color var(--dur-link) var(--ease-out);
    }
 
    .rail-name {
       font-size: 1.0625rem;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.018em;
       white-space: nowrap;
    }
 
-   .rail-id:hover {
-      color: var(--text);
-   }
-
    .rail-nav {
+      --bus-offset: 11px;
+      position: relative;
       display: none;
       align-self: stretch;
    }
 
+   .rail-trace {
+      position: absolute;
+      z-index: 1;
+      bottom: var(--bus-offset);
+      height: 1.5px;
+      margin-bottom: -0.75px;
+      background: var(--signal);
+      transform: scaleX(0);
+      transform-origin: left;
+      pointer-events: none;
+      transition: transform var(--dur-connected) var(--ease-signal);
+   }
+
+   .rail-trace[data-from="right"] {
+      transform-origin: right;
+   }
+
+   .rail-trace[data-on] {
+      transform: scaleX(1);
+   }
+
    .rail-list {
+      --node-size: 7px;
+      position: relative;
       display: flex;
-      gap: 2.5rem;
       height: 100%;
       margin: 0;
       padding: 0;
@@ -363,64 +446,91 @@ const markStyle = [
       position: relative;
       display: flex;
       align-items: center;
+      justify-content: center;
    }
 
    .rail-link {
       position: relative;
       display: inline-flex;
       align-items: center;
-      margin-inline: -0.3125rem;
-      padding-inline: 0.3125rem;
       min-height: 44px;
-      color: var(--text);
+      padding-inline: 1rem;
+      color: var(--text-soft);
       font-size: 0.9375rem;
       font-weight: 500;
-      letter-spacing: -0.005em;
+      letter-spacing: -0.006em;
       white-space: nowrap;
       text-decoration: none;
       transition: color var(--dur-link) var(--ease-out);
    }
 
-   .rail-link:hover {
-      color: var(--accent);
+   .rail-link:hover,
+   .rail-item-active .rail-link {
+      color: var(--text);
    }
 
-   .rail-link[aria-current="page"] {
-      color: var(--accent);
+   .rail-link:focus-visible {
+      outline-offset: -2px;
    }
 
-   .rail-via {
+   .rail-node {
       position: absolute;
+      z-index: 2;
       left: 50%;
-      top: calc(var(--bus-y) - 3.5px);
-      width: 8px;
-      height: 8px;
-      margin-left: -4px;
+      bottom: var(--bus-offset);
+      width: var(--node-size);
+      height: var(--node-size);
+      margin-left: calc(var(--node-size) / -2);
+      margin-bottom: calc(var(--node-size) / -2);
       border-radius: 50%;
       background: var(--surface);
       box-shadow: inset 0 0 0 1.5px var(--signal-idle);
-      transition: box-shadow var(--dur-link) var(--ease-out);
+      pointer-events: none;
+      transition:
+         box-shadow var(--dur-immediate) var(--ease-out),
+         background-color var(--dur-immediate) var(--ease-out);
    }
 
-   .rail-item:hover .rail-via {
+   .rail-item:hover .rail-node,
+   .rail-item:focus-within .rail-node {
       box-shadow: inset 0 0 0 1.5px var(--signal);
    }
 
-   .rail-via-active {
+   .rail-item-active .rail-node {
       background: var(--signal);
-      box-shadow: inset 0 0 0 1.5px var(--signal);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 18%, transparent);
       view-transition-name: nav-trace;
    }
 
-   .rail-via-active::before {
+   .rail-item-active .rail-node::before {
       content: "";
       position: absolute;
-      left: 3.25px;
-      bottom: 7px;
+      left: 50%;
+      bottom: 100%;
       width: 1.5px;
-      height: calc(var(--rail-height) / 2 - 18px);
+      height: 5px;
+      margin-left: -0.75px;
       background: var(--signal);
-      transform-origin: bottom;
+   }
+
+   .rail-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: var(--bus-offset);
+      height: 1px;
+      margin-bottom: -0.5px;
+      background: var(--signal-idle);
+      pointer-events: none;
+   }
+
+   .rail-item:first-child::before {
+      left: 50%;
+   }
+
+   .rail-item:last-child::before {
+      right: 50%;
    }
 
    .rail-actions {
@@ -431,8 +541,9 @@ const markStyle = [
       gap: var(--space-2);
    }
 
-   .rail-contact {
-      display: none;
+   .rail-actions :global(.rail-resume) {
+      min-height: 44px;
+      padding-inline: 1rem;
    }
 
    .rail-menu {
@@ -454,7 +565,7 @@ const markStyle = [
    .rail-menu-icons :global(.icon) {
       grid-area: 1 / 1;
       transition:
-         opacity var(--dur-state) var(--ease-out),
+         opacity var(--dur-immediate) var(--ease-out),
          transform var(--dur-state) var(--ease-out);
    }
 
@@ -473,35 +584,57 @@ const markStyle = [
       transform: none;
    }
 
+   /* Open menu: the rail turns vertical and runs down the destinations. */
+
    .rail-panel {
       position: fixed;
-      inset: var(--rail-height) 0 0;
+      inset: var(--rail-height-condensed) 0 0;
       overflow-y: auto;
       overscroll-behavior: contain;
       background: var(--surface);
+      animation: panel-in var(--dur-state) var(--ease-out);
    }
 
-   .rail-panel-inner {
+   @keyframes panel-in {
+      from {
+         opacity: 0;
+         transform: translateY(-6px);
+      }
+   }
+
+   .panel-inner {
       display: grid;
       align-content: start;
-      gap: var(--space-7);
-      padding-block: var(--space-5) var(--space-8);
+      gap: var(--space-6);
+      min-height: 100%;
+      padding-block: var(--space-5) var(--space-7);
    }
 
    .panel-list {
+      --node-size: 11px;
+      --node-x: 5px;
+      position: relative;
       margin: 0;
       padding: 0;
       list-style: none;
    }
 
-   .panel-list li {
-      border-bottom: var(--hairline) solid var(--rule);
+   .panel-list::before {
+      content: "";
+      position: absolute;
+      left: var(--node-x);
+      top: 32px;
+      bottom: 32px;
+      width: 1.5px;
+      margin-left: -0.75px;
+      background: var(--signal-idle);
    }
 
    .panel-link {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: var(--space-4);
+      gap: 1.25rem;
       min-height: 64px;
       color: var(--text);
       font-size: var(--type-project);
@@ -510,33 +643,53 @@ const markStyle = [
       text-decoration: none;
    }
 
-   .panel-link[aria-current="page"] {
+   .panel-node {
+      position: relative;
+      flex: none;
+      width: var(--node-size);
+      height: var(--node-size);
+      margin-left: calc(var(--node-x) - var(--node-size) / 2);
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
+      transition:
+         box-shadow var(--dur-immediate) var(--ease-out),
+         background-color var(--dur-immediate) var(--ease-out);
+   }
+
+   .panel-link:hover .panel-node,
+   .panel-link:focus-visible .panel-node {
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .panel-item-active .panel-node {
+      background: var(--signal);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 18%, transparent);
+   }
+
+   .panel-item-active .panel-label {
       color: var(--accent);
    }
 
-   .panel-via {
-      flex: none;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      box-shadow: inset 0 0 0 1.5px var(--signal-idle);
+   .panel-link:focus-visible {
+      outline-offset: 2px;
    }
 
-   .panel-via-active {
-      background: var(--signal);
-      box-shadow: none;
+   .panel-resume {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding-top: var(--space-5);
+      border-top: var(--hairline) solid var(--rule);
    }
 
    .panel-contact {
-      display: grid;
-      gap: var(--space-1);
       font-size: var(--type-body);
    }
 
    .panel-email {
       display: inline-flex;
       align-items: center;
-      justify-self: start;
       min-height: 44px;
       overflow-wrap: anywhere;
    }
@@ -547,7 +700,7 @@ const markStyle = [
       }
    }
 
-   @container rail (max-width: 22.49rem) {
+   @container rail (max-width: 20rem) {
       .rail-name {
          display: none;
       }
@@ -555,7 +708,7 @@ const markStyle = [
 
    @container rail (min-width: 64rem) {
       .rail-inner {
-         gap: 2.5rem;
+         gap: 2rem;
       }
 
       .rail-nav {
@@ -563,11 +716,7 @@ const markStyle = [
       }
 
       .rail-actions {
-         gap: 2rem;
-      }
-
-      .rail-contact {
-         display: inline-flex;
+         gap: 1.5rem;
       }
 
       .rail-menu,
@@ -581,7 +730,7 @@ const markStyle = [
    }
 
    @media (prefers-reduced-motion: reduce) {
-      .rail[data-condensed] {
+      .rail-panel {
          animation: none;
       }
    }

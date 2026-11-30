@@ -1,6 +1,8 @@
 ---
-import ViewToggle from "@/components/primitives/ViewToggle.astro";
+import CopyButton from "@/components/primitives/CopyButton.astro";
+import Icon from "@/components/primitives/Icon.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
+import ViewToggle from "@/components/primitives/ViewToggle.astro";
 import {
    FINAL_FRAME,
    PEAK_FRAME,
@@ -16,7 +18,6 @@ import ComparisonViewer from "./ComparisonViewer.astro";
 import FrameScrubber from "./FrameScrubber.astro";
 import ParameterPanel, { type ParameterGroup } from "./ParameterPanel.astro";
 import QuantPlot from "./QuantPlot.astro";
-import WideOpenDetails from "./WideOpenDetails.astro";
 import {
    controlLabels,
    formatValue,
@@ -39,9 +40,10 @@ interface Props {
    seed?: number | undefined;
    frame?: number | undefined;
    id?: string | undefined;
+   pagePath: string;
 }
 
-const { seed = seeds[0] ?? 0, frame = PEAK_FRAME, id = "instrument" } = Astro.props;
+const { seed = seeds[0] ?? 0, frame = PEAK_FRAME, id = "instrument", pagePath } = Astro.props;
 
 const payload = await buildViewerPayload();
 const row = getFrame(seed, frame);
@@ -50,14 +52,14 @@ const referenceSource = await frameSource(seed, 0);
 const peerSources = await Promise.all(runs.map((run) => frameSource(run.seed, frame)));
 const rmse = metricLabel("rmse");
 
-const isDerived = (key: string) => fieldNotes[key]?.derived === true;
-const controlsAreDerived = controlLabels.every((control) => isDerived(control.key));
-const measuresAreDerived = metricLabels.every((metric) => isDerived(metric.key));
+const keyControlKeys = ["scene", "prior", "gain", "recurrence"];
+const keyControls = controlLabels.filter((control) => keyControlKeys.includes(control.key));
+const doseControl = controlLabels.find((control) => control.key === "dose");
+const keyMeasureKeys = ["detail", "bump", "mirror"];
+const keyMeasures = metricLabels.filter((metric) => keyMeasureKeys.includes(metric.key));
 
-const controlGroup: ParameterGroup = {
+const allControls: ParameterGroup = {
    title: viewerCopy.controls,
-   tag: controlsAreDerived ? viewerCopy.derived : undefined,
-   tagNote: viewerCopy.derivedNote,
    rows: controlLabels.map((control) => ({
       key: control.key,
       label: control.label,
@@ -67,10 +69,8 @@ const controlGroup: ParameterGroup = {
    })),
 };
 
-const measureGroup: ParameterGroup = {
+const allMeasures: ParameterGroup = {
    title: viewerCopy.measures,
-   tag: measuresAreDerived ? viewerCopy.derived : undefined,
-   tagNote: viewerCopy.derivedNote,
    rows: metricLabels.map((metric) => ({
       key: metric.key,
       label: metric.label,
@@ -100,8 +100,10 @@ const markers = [
    { index: PEAK_FRAME, label: viewerCopy.peakMarker },
    { index: FINAL_FRAME, label: viewerCopy.finalMarker },
 ];
-const doseLabel = controlLabels.find((control) => control.key === "dose")?.label ?? "";
-const doseLane = { label: doseLabel, values: runs[0]?.frames.map((entry) => entry.dose) ?? [] };
+const doseLane = {
+   label: doseControl?.label ?? "",
+   values: runs[0]?.frames.map((entry) => entry.dose) ?? [],
+};
 const metricCss = plotted
    .map(
       (key) =>
@@ -111,10 +113,12 @@ const metricCss = plotted
 const frameAlt = (seedValue: number, frameValue: number) =>
    `${viewerCopy.seed} ${seedValue}, ${viewerCopy.frame.toLowerCase()} ${frameLabel(frameValue)} ${viewerCopy.of} ${frameLabel(FINAL_FRAME)}, ${viewerCopy.minute.toLowerCase()} ${minuteLabel(getFrame(seedValue, frameValue))}`;
 const rmseNote = fieldNotes.rmse?.formula;
+const permalink = `${pagePath}?seed=${seed}&frame=${frame}#${id}`;
+const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
 ---
 
 <section
-   class="viewer"
+   class="viewer grain"
    data-env="research"
    data-viewer
    data-seed={seed}
@@ -126,187 +130,304 @@ const rmseNote = fieldNotes.rmse?.formula;
    data-reference-word={viewerCopy.reference}
    data-wipe-word={viewerCopy.wipeShown}
    data-seed-word={viewerCopy.seed}
+   data-loading-word={viewerCopy.loading}
+   data-failed-word={viewerCopy.failed}
+   data-showing-word={viewerCopy.showing}
    id={id}
    aria-labelledby={`${id}-title`}
 >
    <style is:inline set:html={metricCss}></style>
-   <div class="wrap viewer-grid">
+   <div class="wrap viewer-shell">
       <header class="viewer-head">
          <div class="viewer-title-block">
             <Kicker>{viewerCopy.kicker}</Kicker>
             <h2 class="viewer-title" id={`${id}-title`}>
                {viewerCopy.title}
             </h2>
-            <p class="viewer-playback">
-               <span class="viewer-playback-mark" aria-hidden="true"></span>
-               {viewerCopy.playback}
-            </p>
          </div>
-         <div class="viewer-switches" data-needs-js hidden>
-            <ViewToggle
-               name="seed"
-               label={viewerCopy.seed}
-               options={seedOptions}
-               value={String(seed)}
-               syncUrl={false}
-            />
-            <ViewToggle
-               name="compare"
-               label={viewerCopy.compare}
-               options={compareOptions}
-               value="single"
-            />
-         </div>
+         <p class="viewer-playback">
+            <span class="viewer-playback-mark" aria-hidden="true"></span>
+            {viewerCopy.playback}
+         </p>
       </header>
 
-      <div class="viewer-stage">
-         <ComparisonViewer
-            primary={{
-               ...primarySource,
-               alt: frameAlt(seed, frame),
-               label: `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`,
-            }}
-            reference={{
-               ...referenceSource,
-               alt: `${viewerCopy.reference}: ${frameAlt(seed, 0)}`,
-               label: `F${frameLabel(0)}`,
-            }}
-            peers={runs.map((run, index) => {
-               const source = peerSources[index] ?? primarySource;
-
-               return {
-                  ...source,
-                  id: String(run.seed),
-                  alt: frameAlt(run.seed, frame),
-                  label: `${viewerCopy.seed} ${run.seed}`,
-                  detail: `${rmse.short} ${formatValue(getFrame(run.seed, frame).rmse, rmse.digits)}`,
-               };
-            })}
-            wipeLabel={viewerCopy.wipe}
-            wipePresets={viewerCopy.wipePresets}
-            wipePresetLabel={viewerCopy.wipePresetGroup}
-            sizes="(min-width: 1024px) 40vw, (min-width: 720px) 50vw, 100vw"
-            eager
-         />
-      </div>
-
-      <div class="viewer-readout">
-         <dl class="readout">
-            <div class="readout-cell">
-               <dt>{viewerCopy.seed}</dt>
-               <dd class="mono" data-seed-readout>
-                  {seed}
-               </dd>
-            </div>
-            <div class="readout-cell">
-               <dt>{viewerCopy.frame}</dt>
-               <dd class="mono">
-                  <span data-readout="frame">{frameLabel(frame)}</span>
-                  <span class="readout-of">
-                     {viewerCopy.of} {frameLabel(FINAL_FRAME)}
-                  </span>
-               </dd>
-            </div>
-            <div class="readout-cell">
-               <dt>{viewerCopy.minute}</dt>
-               <dd class="mono">
-                  <span data-readout="minute" data-digits="1">
-                     {minuteLabel(row)}
-                  </span>
-                  <span class="readout-of">{viewerCopy.minuteUnit}</span>
-               </dd>
-            </div>
-            <div class="readout-cell readout-main">
-               <dt>
-                  {rmse.label} <span class="readout-short">{rmse.short}</span>
-               </dt>
-               <dd class="mono" data-readout="rmse" data-digits={rmse.digits}>
-                  {formatValue(row.rmse, rmse.digits)}
-               </dd>
-            </div>
-         </dl>
-         {runs.map((run) => (
-            <p
-               class="readout-return"
-               data-return-note={run.seed}
-               data-passed={hasReturned(run.seed) ? "" : undefined}
-               hidden={!(frame === FINAL_FRAME && run.seed === seed)}
-            >
-               {hasReturned(run.seed) ? viewerCopy.returnPass : viewerCopy.returnMiss}
-            </p>
-         ))}
-         <p class="visually-hidden" role="status" aria-live="polite" data-viewer-status></p>
-      </div>
-
-      <WideOpenDetails class="viewer-plot-details" summary={viewerCopy.plotShow}>
-         <div class="viewer-plot">
-            <div class="viewer-plot-head">
+      <div class="viewer-body">
+         <div class="viewer-stage-column">
+            <div class="viewer-toolbar" data-needs-js hidden>
                <ViewToggle
-                  name="metric"
-                  label={viewerCopy.metric}
-                  options={metricOptions}
-                  value="rmse"
+                  name="compare"
+                  label={viewerCopy.compare}
+                  options={compareOptions}
+                  value="single"
                />
             </div>
-            <div class="viewer-plots">
-               {plotted.map((key) => {
-                  const label = metricLabel(key);
 
-                  return (
-                     <QuantPlot
-                        metric={key}
-                        label={label.label}
-                        unit={label.short}
-                        series={seriesFor(key)}
-                        activeSeries={String(seed)}
-                        thresholds={thresholdsFor(key)}
-                        markers={markers}
-                        xTicks={xTicks()}
-                        lane={doseLane}
-                        cursor={frame}
-                        digits={label.digits}
-                     />
-                  );
-               })}
+            <div class="viewer-stage aperture">
+               <div class="aperture-well viewer-well" data-viewer-stage>
+                  <ComparisonViewer
+                     primary={{
+                        ...primarySource,
+                        alt: frameAlt(seed, frame),
+                        label: frameText,
+                     }}
+                     reference={{
+                        ...referenceSource,
+                        alt: `${viewerCopy.reference}: ${frameAlt(seed, 0)}`,
+                        label: `F${frameLabel(0)}`,
+                     }}
+                     peers={runs.map((run, index) => {
+                        const source = peerSources[index] ?? primarySource;
+
+                        return {
+                           ...source,
+                           id: String(run.seed),
+                           alt: frameAlt(run.seed, frame),
+                           label: `${viewerCopy.seed} ${run.seed}`,
+                           detail: `${rmse.short} ${formatValue(getFrame(run.seed, frame).rmse, rmse.digits)}`,
+                        };
+                     })}
+                     wipeLabel={viewerCopy.wipe}
+                     wipePresets={viewerCopy.wipePresets}
+                     wipePresetLabel={viewerCopy.wipePresetGroup}
+                     sizes="(min-width: 1024px) 620px, (min-width: 720px) 50vw, calc(100vw - 2.5rem)"
+                  />
+                  <button
+                     type="button"
+                     class="viewer-expand"
+                     data-viewer-expand
+                     data-needs-js
+                     hidden
+                     aria-haspopup="dialog"
+                  >
+                     <Icon name="plus" size={16} />
+                     <span class="viewer-expand-text">{viewerCopy.expand}</span>
+                     <span class="visually-hidden">, {viewerCopy.expandLabel}</span>
+                  </button>
+                  <p class="viewer-state" data-viewer-state aria-hidden="true"></p>
+                  <button type="button" class="viewer-retry" data-viewer-retry hidden>
+                     {viewerCopy.retry}
+                  </button>
+               </div>
             </div>
+
+            <div class="viewer-scrub" data-needs-js hidden>
+               <FrameScrubber
+                  count={payload.count}
+                  value={frame}
+                  label={viewerCopy.scrubber}
+                  jumpsLabel={viewerCopy.jumpGroup}
+                  jumps={jumps}
+                  playLabel={viewerCopy.play}
+                  pauseLabel={viewerCopy.pause}
+                  previousLabel={viewerCopy.previous}
+                  nextLabel={viewerCopy.next}
+                  showEnds={false}
+                  formatIndex={(index: number) => `F${frameLabel(index)}`}
+               />
+            </div>
+
+            <section class="viewer-group viewer-position" aria-labelledby={`${id}-position`}>
+               <div class="viewer-group-head">
+                  <h3 class="viewer-group-title" id={`${id}-position`}>
+                     {viewerCopy.positionTitle}
+                  </h3>
+                  <span class="viewer-tag">{viewerCopy.archivedTag}</span>
+               </div>
+               <div class="viewer-seeds" data-needs-js hidden>
+                  <ViewToggle
+                     name="seed"
+                     label={viewerCopy.seed}
+                     options={seedOptions}
+                     value={String(seed)}
+                     syncUrl={false}
+                  />
+               </div>
+               <dl class="readout">
+                  <div class="readout-cell">
+                     <dt>{viewerCopy.frame}</dt>
+                     <dd class="mono">
+                        <span data-readout="frame">{frameLabel(frame)}</span>
+                        <span class="readout-of">
+                           {viewerCopy.of} {frameLabel(FINAL_FRAME)}
+                        </span>
+                     </dd>
+                  </div>
+                  <div class="readout-cell">
+                     <dt>{viewerCopy.minute}</dt>
+                     <dd class="mono">
+                        <span data-readout="minute">{minuteLabel(row)}</span>
+                        <span class="readout-of">{viewerCopy.minuteUnit}</span>
+                     </dd>
+                  </div>
+                  {doseControl && (
+                     <div class="readout-cell">
+                        <dt>{doseControl.label}</dt>
+                        <dd class="mono" data-readout="dose" data-digits={doseControl.digits}>
+                           {formatValue(row.dose, doseControl.digits)}
+                        </dd>
+                     </div>
+                  )}
+               </dl>
+            </section>
          </div>
-      </WideOpenDetails>
 
-      <div class="viewer-scrub" data-needs-js hidden>
-         <FrameScrubber
-            count={payload.count}
-            value={frame}
-            label={viewerCopy.scrubber}
-            jumpsLabel={viewerCopy.jumpGroup}
-            jumps={jumps}
-            playLabel={viewerCopy.play}
-            pauseLabel={viewerCopy.pause}
-            showEnds={false}
-            formatIndex={(index: number) => `F${frameLabel(index)}`}
-         />
-      </div>
-
-      <div class="viewer-controls">
-         <WideOpenDetails summary={viewerCopy.controlsShow}>
-            <ParameterPanel groups={[controlGroup]} />
-         </WideOpenDetails>
-      </div>
-
-      <div class="viewer-measures">
-         <WideOpenDetails summary={viewerCopy.measuresShow}>
-            <div class="viewer-measures-body">
-               <ParameterPanel groups={[measureGroup]} />
-               <p class="viewer-derived">
-                  {viewerCopy.derivedNote}. {rmse.label}: <span class="mono">{rmseNote}</span>
+         <div class="viewer-panel">
+            <section class="viewer-group viewer-measure" aria-labelledby={`${id}-measure`}>
+               <div class="viewer-group-head">
+                  <h3 class="viewer-group-title" id={`${id}-measure`}>
+                     {rmse.label} <span class="readout-short mono">{rmse.short}</span>
+                  </h3>
+                  <span class="viewer-tag">{viewerCopy.measuredTag}</span>
+               </div>
+               <p class="readout-main mono" data-readout="rmse" data-digits={rmse.digits}>
+                  {formatValue(row.rmse, rmse.digits)}
                </p>
+               {runs.map((run) => (
+                  <p
+                     class="readout-return"
+                     data-return-note={run.seed}
+                     data-passed={hasReturned(run.seed) ? "" : undefined}
+                     hidden={!(frame === FINAL_FRAME && run.seed === seed)}
+                  >
+                     {hasReturned(run.seed) ? viewerCopy.returnPass : viewerCopy.returnMiss}
+                  </p>
+               ))}
+               <dl class="key-measures" aria-label={viewerCopy.keyMeasures}>
+                  {keyMeasures.map((metric) => (
+                     <div class="key-measure" data-param={metric.key} data-digits={metric.digits}>
+                        <dt>
+                           {metric.label} <span class="mono">{metric.short}</span>
+                        </dt>
+                        <dd class="mono" data-param-value>
+                           {formatValue(readField(row, metric.key), metric.digits)}
+                        </dd>
+                     </div>
+                  ))}
+               </dl>
+            </section>
+
+            <section class="viewer-group viewer-plot" aria-label={viewerCopy.plotShow}>
+               <div class="viewer-plot-head" data-needs-js hidden>
+                  <ViewToggle
+                     name="metric"
+                     label={viewerCopy.metric}
+                     options={metricOptions}
+                     value="rmse"
+                  />
+               </div>
+               <div class="viewer-plots">
+                  {plotted.map((key) => {
+                     const label = metricLabel(key);
+
+                     return (
+                        <QuantPlot
+                           metric={key}
+                           label={label.label}
+                           unit={label.short}
+                           series={seriesFor(key)}
+                           activeSeries={String(seed)}
+                           thresholds={thresholdsFor(key)}
+                           markers={markers}
+                           xTicks={xTicks()}
+                           lane={doseLane}
+                           cursor={frame}
+                           digits={label.digits}
+                        />
+                     );
+                  })}
+               </div>
+            </section>
+
+            <section class="viewer-group viewer-params" aria-labelledby={`${id}-params`}>
+               <div class="viewer-group-head">
+                  <h3 class="viewer-group-title" id={`${id}-params`}>
+                     {viewerCopy.parametersTitle}
+                  </h3>
+                  <span class="viewer-tag">{viewerCopy.scheduledTag}</span>
+               </div>
+               <dl class="key-params">
+                  {keyControls.map((control) => (
+                     <div class="key-param" data-param={control.key} data-digits={control.digits}>
+                        <dt>
+                           <span>{control.label}</span>
+                           <span class="key-param-knob mono">{knobFor(control.knob)?.name}</span>
+                        </dt>
+                        <dd class="mono" data-param-value>
+                           {formatValue(readField(row, control.key), control.digits)}
+                        </dd>
+                     </div>
+                  ))}
+               </dl>
+               <details class="viewer-more">
+                  <summary class="viewer-more-summary">
+                     <Icon name="plus" size={14} class="viewer-more-open" />
+                     <Icon name="minus" size={14} class="viewer-more-close" />
+                     <span>{viewerCopy.parametersAll}</span>
+                  </summary>
+                  <div class="viewer-more-body">
+                     <ParameterPanel groups={[allControls, allMeasures]} />
+                     <p class="viewer-derived">
+                        {viewerCopy.derivedNote}. {rmse.label}: <span class="mono">{rmseNote}</span>
+                     </p>
+                  </div>
+               </details>
+            </section>
+
+            <div class="viewer-share" data-needs-js hidden>
+               <CopyButton
+                  value={permalink}
+                  label={viewerCopy.permalink}
+                  confirmation={viewerCopy.permalinkDone}
+                  class="viewer-permalink"
+               />
             </div>
-         </WideOpenDetails>
+            <p class="visually-hidden" role="status" aria-live="polite" data-viewer-status></p>
+         </div>
       </div>
 
       <noscript>
          <p class="viewer-noscript">{viewerCopy.noScript}</p>
       </noscript>
    </div>
+
+   <dialog class="viewer-dialog" data-viewer-dialog aria-labelledby={`${id}-dialog-title`}>
+      <div class="viewer-dialog-bar">
+         <p class="viewer-dialog-title mono" id={`${id}-dialog-title`} data-dialog-title>
+            {frameText}
+         </p>
+         <button type="button" class="viewer-dialog-button" data-dialog-close>
+            <Icon name="close" size={18} />
+            <span>{viewerCopy.close}</span>
+         </button>
+      </div>
+      <div class="viewer-dialog-stage">
+         <img
+            class="viewer-dialog-image"
+            alt=""
+            width={primarySource.width}
+            height={primarySource.height}
+            data-dialog-image
+         />
+         <p class="viewer-state" data-dialog-state aria-hidden="true"></p>
+         <button type="button" class="viewer-retry" data-dialog-retry hidden>
+            {viewerCopy.retry}
+         </button>
+      </div>
+      <div class="viewer-dialog-controls">
+         <button type="button" class="viewer-dialog-button" data-dialog-step="-1">
+            <Icon name="arrow-right" size={18} class="viewer-icon-back" />
+            <span>{viewerCopy.previous}</span>
+         </button>
+         <p class="viewer-dialog-note">
+            <span class="mono" data-dialog-rmse></span>
+            <span>{viewerCopy.nativeSize}</span>
+         </p>
+         <button type="button" class="viewer-dialog-button" data-dialog-step="1">
+            <span>{viewerCopy.next}</span>
+            <Icon name="arrow-right" size={18} />
+         </button>
+      </div>
+   </dialog>
 
    <script type="application/json" data-viewer-payload set:html={JSON.stringify(payload)} />
 </section>
@@ -322,44 +443,35 @@ const rmseNote = fieldNotes.rmse?.formula;
       color: var(--text-soft);
    }
 
-   .viewer-grid {
+   .viewer-shell {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-         "head"
-         "stage"
-         "scrub"
-         "readout"
-         "plot"
-         "measures"
-         "controls";
       gap: var(--space-6);
    }
 
    .viewer-head {
-      grid-area: head;
       display: grid;
-      gap: var(--space-5);
+      gap: var(--space-4);
    }
 
    .viewer-title-block {
       display: grid;
-      gap: var(--space-3);
+      gap: var(--space-2);
    }
 
    .viewer-title {
       font-family: var(--font-serif);
-      font-size: var(--type-statement);
+      font-size: var(--type-section);
       font-weight: 400;
-      line-height: var(--lh-statement);
-      letter-spacing: var(--track-statement);
+      line-height: var(--lh-section);
+      letter-spacing: var(--track-section);
+      color: var(--text);
    }
 
    .viewer-playback {
       display: flex;
       align-items: baseline;
       gap: var(--space-3);
-      max-width: 46ch;
+      max-width: 44ch;
       font-size: var(--type-secondary);
       color: var(--text);
    }
@@ -372,51 +484,229 @@ const rmseNote = fieldNotes.rmse?.formula;
       box-shadow: inset 0 0 0 1.5px var(--signal);
    }
 
-   .viewer-switches {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
+   .viewer-body {
+      display: grid;
+      gap: var(--space-6);
    }
 
-   .viewer-switches[hidden],
-   .viewer-scrub[hidden] {
+   .viewer-stage-column {
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+      min-width: 0;
+   }
+
+   .viewer-stage-column > .viewer-position {
+      margin-top: var(--space-4);
+   }
+
+   [data-needs-js][hidden] {
       display: none;
    }
 
    .viewer-stage {
-      grid-area: stage;
+      --aperture-lip: 8px;
+   }
+
+   .viewer-well {
+      position: relative;
+   }
+
+   .viewer-expand {
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 0.75rem;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: zoom-in;
+      transition:
+         background-color var(--dur-immediate) var(--ease-out),
+         box-shadow var(--dur-immediate) var(--ease-out);
+   }
+
+   .viewer-expand:hover {
+      background: var(--surface-raised);
+      box-shadow: inset 0 0 0 var(--hairline) var(--signal);
+   }
+
+   .viewer-expand:active {
+      transform: translateY(1px);
+   }
+
+   .viewer-expand:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .viewer[data-compare="peers"] .viewer-expand {
+      display: none;
+   }
+
+   .viewer-state {
+      position: absolute;
+      top: var(--space-3);
+      left: var(--space-3);
+      display: none;
+      align-items: center;
+      gap: 0.5em;
+      padding: 0.3rem 0.6rem;
+      background: var(--surface);
+      font-size: var(--type-data);
+      color: var(--text);
+      pointer-events: none;
+   }
+
+   .viewer-state::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--signal);
+   }
+
+   [data-state="loading"] > .viewer-state,
+   [data-state="failed"] > .viewer-state {
+      display: inline-flex;
+   }
+
+   [data-state="loading"] > .viewer-state::before {
+      animation: viewer-pulse 900ms var(--ease-in-out) infinite alternate;
+   }
+
+   [data-state="failed"] > .viewer-state {
+      box-shadow: inset 0 0 0 var(--hairline) var(--text);
+   }
+
+   [data-state="failed"] > .viewer-state::before {
+      background: none;
+      box-shadow: inset 0 0 0 1.5px var(--text);
+   }
+
+   .viewer-retry {
+      position: absolute;
+      top: calc(var(--space-3) + 2.25rem);
+      left: var(--space-3);
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      box-shadow: inset 0 0 0 var(--hairline) var(--text);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+   }
+
+   .viewer-retry[hidden] {
+      display: none;
+   }
+
+   .viewer-retry:hover {
+      background: var(--surface-raised);
+   }
+
+   .viewer-retry:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   [data-state="loading"] :global(.comparison-image) {
+      opacity: 0.72;
+      transition: opacity var(--dur-state) var(--ease-out);
+   }
+
+   @keyframes viewer-pulse {
+      from {
+         opacity: 1;
+      }
+
+      to {
+         opacity: 0.25;
+      }
+   }
+
+   .viewer-panel {
+      display: grid;
+      align-content: start;
+      gap: var(--space-5);
       min-width: 0;
    }
 
-   .viewer-readout {
-      grid-area: readout;
+   .viewer-group {
       display: grid;
-      align-content: start;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
+      min-width: 0;
+   }
+
+   .viewer-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: var(--hairline) solid var(--rule-strong);
+   }
+
+   .viewer-group-title {
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--text);
+   }
+
+   .viewer-tag {
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .viewer-tag::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 0.5em;
+      transform: translateY(-1px);
+      box-shadow: inset 0 0 0 1px var(--text-muted);
+   }
+
+   .viewer-position .viewer-tag::before {
+      background: var(--text-muted);
    }
 
    .readout {
       display: grid;
-      grid-template-columns: repeat(3, auto) minmax(0, 1fr);
-      align-items: end;
-      gap: var(--space-5);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+      gap: var(--space-3) var(--space-4);
       margin: 0;
    }
 
    .readout-cell {
       display: grid;
-      gap: var(--space-2);
+      gap: var(--space-1);
    }
 
    .readout-cell dt {
       font-size: var(--type-data);
       color: var(--text-muted);
-      white-space: nowrap;
    }
 
    .readout-cell dd {
       margin: 0;
-      font-size: var(--type-intro);
+      font-size: var(--type-project);
       line-height: 1;
       color: var(--text);
       font-variant-numeric: tabular-nums slashed-zero;
@@ -431,18 +721,15 @@ const rmseNote = fieldNotes.rmse?.formula;
    }
 
    .readout-main {
-      justify-self: end;
-      text-align: end;
-   }
-
-   .readout-main dd {
-      font-size: var(--type-headline);
-      letter-spacing: -0.02em;
+      font-size: clamp(3rem, 2.2rem + 3.6vw, 5rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
       color: var(--accent);
+      font-variant-numeric: tabular-nums slashed-zero;
    }
 
    .readout-return {
-      justify-self: end;
+      justify-self: start;
       padding: 0.25rem 0.625rem;
       font-size: var(--type-secondary);
       color: var(--text);
@@ -457,57 +744,65 @@ const rmseNote = fieldNotes.rmse?.formula;
       display: none;
    }
 
-   .viewer-grid > :global(.viewer-plot-details) {
-      grid-area: plot;
+   .key-measures,
+   .key-params {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3) var(--space-4);
+      margin: 0;
    }
 
-   .viewer-plot {
+   .key-params {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: var(--space-4);
+      background: var(--surface-inset);
+      box-shadow: var(--depth-engraved);
+   }
+
+   .key-measure,
+   .key-param {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
       align-content: start;
-      gap: var(--space-5);
+      gap: var(--space-1);
       min-width: 0;
    }
 
-   .viewer-plot-head :global(.view-toggle) {
+   .key-measure dt,
+   .key-param dt {
+      display: flex;
       flex-wrap: wrap;
+      gap: 0 0.4em;
+      font-size: var(--type-data);
+      line-height: 1.35;
+      color: var(--text-muted);
    }
 
-   .viewer-plot-head :global(.view-toggle-face) {
-      white-space: nowrap;
+   .key-param-knob {
+      color: var(--text-muted);
+      opacity: 0.8;
    }
 
-   @media (max-width: 479px) {
-      .viewer-plot-head :global(.view-toggle) {
-         display: flex;
-         flex-wrap: nowrap;
-         min-inline-size: 0;
-         max-width: 100%;
-         overflow-x: auto;
-         scrollbar-width: thin;
-      }
-
-      .viewer-plot-head :global(.view-toggle-option) {
-         flex: 1 0 auto;
-      }
-
-      .viewer-plot-head :global(.view-toggle-face) {
-         justify-content: center;
-         width: 100%;
-         padding-inline: 0.625rem;
-      }
+   .key-measure dd,
+   .key-param dd {
+      margin: 0;
+      font-size: var(--type-intro);
+      line-height: 1.1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums slashed-zero;
    }
 
-   @media (forced-colors: active) {
-      .viewer :global(.view-toggle-input:checked + .view-toggle-face) {
-         forced-color-adjust: none;
-         background: Highlight;
-         color: HighlightText;
-      }
+   .viewer-plot-head {
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: thin;
+   }
+
+   .viewer-plot-head > :global([data-view-toggle]) {
+      width: max-content;
    }
 
    .viewer-plots {
-      padding-top: var(--space-4);
+      padding-top: var(--space-5);
    }
 
    .viewer-plots :global([data-plot]) {
@@ -518,24 +813,44 @@ const rmseNote = fieldNotes.rmse?.formula;
       cursor: ew-resize;
    }
 
-   .viewer-scrub {
-      grid-area: scrub;
-      min-width: 0;
+   .viewer-plots :global(.quant-plot) {
+      --plot-height: clamp(140px, 14vw, 200px);
    }
 
-   .viewer-controls {
-      grid-area: controls;
-      min-width: 0;
+   .viewer-more-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      font-size: var(--type-secondary);
+      font-weight: 500;
+      color: var(--accent);
+      list-style: none;
+      cursor: pointer;
    }
 
-   .viewer-measures {
-      grid-area: measures;
-      min-width: 0;
+   .viewer-more-summary::-webkit-details-marker {
+      display: none;
    }
 
-   .viewer-measures-body {
+   .viewer-more-summary:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .viewer-more :global(.viewer-more-close),
+   .viewer-more[open] :global(.viewer-more-open) {
+      display: none;
+   }
+
+   .viewer-more[open] :global(.viewer-more-close) {
+      display: inline-block;
+   }
+
+   .viewer-more-body {
       display: grid;
       gap: var(--space-4);
+      padding-top: var(--space-3);
    }
 
    .viewer-derived {
@@ -546,77 +861,161 @@ const rmseNote = fieldNotes.rmse?.formula;
    }
 
    .viewer-noscript {
-      grid-column: 1 / -1;
       max-width: var(--measure);
       font-size: var(--type-secondary);
       color: var(--text);
    }
 
-   @media (max-width: 719px) {
-      .viewer-grid {
-         gap: var(--space-5);
-      }
+   .viewer-dialog {
+      width: min(100vw - 2rem, 100dvh - 9rem, 1040px);
+      max-width: none;
+      max-height: calc(100dvh - 2rem);
+      padding: var(--space-4);
+      border: 0;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--depth-floating);
+   }
+
+   .viewer-dialog::backdrop {
+      background: rgb(16 13 22 / 0.82);
+   }
+
+   .viewer-dialog[open] {
+      display: grid;
+      gap: var(--space-3);
+   }
+
+   .viewer-dialog-bar,
+   .viewer-dialog-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+   }
+
+   .viewer-dialog-title {
+      font-size: var(--type-secondary);
+   }
+
+   .viewer-dialog-stage {
+      position: relative;
+      aspect-ratio: 1;
+      background: var(--surface-inset);
+   }
+
+   .viewer-dialog-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+   }
+
+   .viewer-dialog-note {
+      display: grid;
+      justify-items: center;
+      gap: 0.1rem;
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      text-align: center;
+   }
+
+   .viewer-dialog-note .mono {
+      color: var(--text);
+   }
+
+   .viewer-dialog-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: transparent;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+   }
+
+   .viewer-dialog-button:hover {
+      background: var(--surface-raised);
+   }
+
+   .viewer-dialog-button:active {
+      transform: translateY(1px);
+   }
+
+   .viewer-dialog-button:disabled {
+      color: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+   }
+
+   .viewer-dialog-button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .viewer :global(.viewer-icon-back) {
+      transform: scaleX(-1);
    }
 
    @media (max-width: 479px) {
-      .readout {
-         grid-template-columns: repeat(3, auto);
-         row-gap: var(--space-4);
+      .viewer-expand-text {
+         display: none;
       }
 
-      .readout-main {
-         grid-column: 1 / -1;
-         justify-self: start;
-         text-align: start;
+      .viewer-dialog {
+         padding: var(--space-3);
+      }
+
+      .viewer-dialog-controls .viewer-dialog-button span {
+         display: none;
       }
    }
 
    @media (min-width: 720px) {
-      .viewer-grid {
-         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-         grid-template-areas:
-            "head head"
-            "stage measures"
-            "scrub scrub"
-            "readout readout"
-            "plot plot"
-            "controls controls";
-         column-gap: var(--space-6);
-      }
-   }
-
-   @media (min-width: 1024px) {
-      .viewer-grid {
-         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-         grid-template-areas:
-            "head head"
-            "stage readout"
-            "stage plot"
-            "stage scrub"
-            "controls measures";
-         grid-template-rows: auto auto auto 1fr auto;
-         column-gap: var(--space-7);
-         row-gap: var(--space-6);
-      }
-
       .viewer-head {
          grid-template-columns: minmax(0, 1fr) auto;
          align-items: end;
       }
 
-      .viewer-switches {
-         justify-content: end;
-      }
-
-      .viewer-controls,
-      .viewer-measures {
-         padding-top: var(--space-5);
+      .viewer-body {
+         grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+         column-gap: var(--space-6);
       }
    }
 
-   @media (min-width: 1280px) {
-      .viewer-grid {
-         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+   @media (min-width: 720px) and (min-height: 920px) {
+      .viewer-stage-column {
+         position: sticky;
+         top: calc(60px + var(--space-4));
+         align-self: start;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .viewer-body {
+         column-gap: var(--space-7);
+      }
+
+      .viewer-toolbar {
+         order: 0;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      [data-state="loading"] > .viewer-state::before {
+         animation: none;
+      }
+
+      .viewer-expand,
+      [data-state="loading"] :global(.comparison-image) {
+         transition: none;
       }
    }
 </style>

@@ -12,6 +12,7 @@ export interface LifecycleStep {
    clientAction: string;
    detail: string;
    source: { file: string; lines: string; href: string };
+   eventProperty?: string;
 }
 
 export interface OpcodeRow {
@@ -73,6 +74,7 @@ export const lifecycle: LifecycleStep[] = [
       payload: "heartbeat_interval in milliseconds",
       clientAction: "Stores the interval and starts the heartbeat task.",
       detail: "The code names this opcode Heartbeat_DATA.",
+      eventProperty: "HEARTBEAT_DATA",
       source: { file: "client.py", lines: "97-100", href: fileUrl("client.py#L97-L100") },
    },
    {
@@ -95,6 +97,7 @@ export const lifecycle: LifecycleStep[] = [
       clientAction: "Logs the acknowledgement and moves on.",
       detail:
          "A missing ACK is not tracked, so a silent connection is only noticed when it closes.",
+      eventProperty: "HEARTBEAT_ACK",
       source: { file: "client.py", lines: "102-104", href: fileUrl("client.py#L102-L104") },
    },
    {
@@ -106,6 +109,7 @@ export const lifecycle: LifecycleStep[] = [
       clientAction:
          "Builds a User object, marks the client ready and passes READY to your callback once.",
       detail: "Prints how long the connection took to establish.",
+      eventProperty: "READY",
       source: { file: "client.py", lines: "88-95", href: fileUrl("client.py#L88-L95") },
    },
    {
@@ -116,6 +120,7 @@ export const lifecycle: LifecycleStep[] = [
       payload: "t: event name, d: event data, s: sequence number",
       clientAction: "Wraps each message in an Event and awaits your callback with it.",
       detail: "With log_socket_to_file on, every payload is also written to ./log as JSON.",
+      eventProperty: "MESSAGE_CREATE",
       source: { file: "client.py", lines: "106-119", href: fileUrl("client.py#L106-L119") },
    },
    {
@@ -127,6 +132,7 @@ export const lifecycle: LifecycleStep[] = [
       clientAction: "Closes the socket. start() then opens a new one and sends IDENTIFY again.",
       detail:
          "It starts a fresh session rather than resuming, so RESUME (opcode 6) is never sent and missed events are not replayed. A dropped connection takes the same path.",
+      eventProperty: "RECONNECT",
       source: { file: "client.py", lines: "76-86, 204-217", href: fileUrl("client.py#L76-L86") },
    },
 ];

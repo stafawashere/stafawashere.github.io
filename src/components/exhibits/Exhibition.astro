@@ -1,58 +1,17 @@
 ---
 import { projectBySlug } from "@/data/projects";
 import { exhibitionLayout } from "@/data/work";
-import AllusionExhibit from "./AllusionExhibit.astro";
-import DiskyExhibit from "./DiskyExhibit.astro";
-import DistributionExhibit from "./DistributionExhibit.astro";
-import InspectExhibit from "./InspectExhibit.astro";
-import PortfolioExhibit from "./PortfolioExhibit.astro";
-import ResearchExhibit from "./ResearchExhibit.astro";
-import ShhhnycExhibit from "./ShhhnycExhibit.astro";
-import SpicetifyExhibit from "./SpicetifyExhibit.astro";
-import SujoodExhibit from "./SujoodExhibit.astro";
-import TrashyExhibit from "./TrashyExhibit.astro";
-import WebappReExhibit from "./WebappReExhibit.astro";
+import ExhibitCard from "./ExhibitCard.astro";
 
-const exhibitBySlug = {
-   "psychedelic-vision-study": ResearchExhibit,
-   allusion: AllusionExhibit,
-   "distribution-network": DistributionExhibit,
-   shhhnyc: ShhhnycExhibit,
-   "webapp-re": WebappReExhibit,
-   disky: DiskyExhibit,
-   "trashy-apocalypse": TrashyExhibit,
-   "inspect-workflow": InspectExhibit,
-   spicetify: SpicetifyExhibit,
-   sujood: SujoodExhibit,
-   portfolio: PortfolioExhibit,
-} as const;
-
-const exhibits = exhibitionLayout.map((placement) => {
-   const project = projectBySlug(placement.slug);
-   const Component = exhibitBySlug[placement.slug as keyof typeof exhibitBySlug];
-
-   if (!Component) {
-      throw new Error(`No exhibit for ${placement.slug}`);
-   }
-
-   return {
-      slug: project.slug,
-      caps: project.capabilities.join(" "),
-      style: [
-         `view-transition-name: exhibit-${project.slug}`,
-         `--span-medium: ${placement.medium}`,
-         `--span-wide: ${placement.wide}`,
-      ].join("; "),
-      Component,
-   };
-});
+const exhibits = exhibitionLayout.map((placement) => ({
+   placement,
+   project: projectBySlug(placement.slug),
+}));
 ---
 
 <div class="exhibition">
-   {exhibits.map(({ slug, caps, style, Component }, index) => (
-      <div class="slot" data-slot={slug} data-caps={caps} style={style}>
-         <Component eager={index === 0} />
-      </div>
+   {exhibits.map(({ placement, project }, index) => (
+      <ExhibitCard project={project} placement={placement} priority={index === 0} />
    ))}
 </div>
 
@@ -63,29 +22,10 @@ const exhibits = exhibitionLayout.map((placement) => {
       gap: var(--space-8) var(--grid-gap);
    }
 
-   .slot {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-row: span 3;
-      grid-template-rows: subgrid;
-      grid-column: span 12;
-      row-gap: 0;
-      min-width: 0;
-   }
-
-   .exhibition :global(.exhibit-art) {
-      box-shadow: 0 0 0 1px var(--rule);
-   }
-
-   @media (min-width: 720px) and (max-width: 1023px) {
-      .slot {
-         grid-column: span var(--span-medium);
-      }
-   }
-
-   @media (min-width: 1024px) {
-      .slot {
-         grid-column: span var(--span-wide);
+   @media (max-width: 719px) {
+      .exhibition {
+         row-gap: var(--space-7);
+         column-gap: var(--space-4);
       }
    }
 </style>

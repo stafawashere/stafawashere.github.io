@@ -1,0 +1,125 @@
+---
+type StatementKind = "observation" | "hypothesis" | "interpretation";
+
+interface Props {
+   kind: StatementKind;
+   label: string;
+   source?: string | undefined;
+   title?: string | undefined;
+   class?: string | undefined;
+}
+
+const { kind, label, source, title, class: className } = Astro.props;
+---
+
+<div class:list={["statement", className]} data-kind={kind}>
+   <p class="statement-label">
+      <span class="statement-mark" aria-hidden="true"></span>
+      <span>{label}</span>
+      {source && <span class="statement-source">{source}</span>}
+   </p>
+   {title && <p class="statement-title">{title}</p>}
+   <div class="statement-body">
+      <slot />
+   </div>
+</div>
+
+<style>
+   .statement {
+      display: grid;
+      gap: var(--space-3);
+      min-width: 0;
+      margin: 0;
+   }
+
+   .statement-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1) var(--space-2);
+      font-size: var(--type-data);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+   }
+
+   .statement-mark {
+      flex: none;
+      width: 10px;
+      height: 10px;
+   }
+
+   .statement-source {
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--text-muted);
+   }
+
+   .statement-source::before {
+      content: "·";
+      margin-right: var(--space-2);
+   }
+
+   .statement-title {
+      font-size: var(--type-body);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .statement-body {
+      display: grid;
+      gap: var(--space-3);
+      color: var(--text);
+   }
+
+   .statement[data-kind="hypothesis"] {
+      padding: var(--space-5);
+      border: 1px dashed var(--rule-strong);
+   }
+
+   .statement[data-kind="hypothesis"] .statement-mark {
+      border: 1px dashed var(--text);
+   }
+
+   .statement[data-kind="hypothesis"] .statement-body {
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      line-height: var(--lh-intro);
+   }
+
+   .statement[data-kind="observation"] {
+      padding-top: var(--space-4);
+      border-top: 2px solid var(--text);
+   }
+
+   .statement[data-kind="observation"] .statement-mark {
+      background: var(--text);
+   }
+
+   .statement[data-kind="interpretation"] {
+      padding-left: var(--space-5);
+      border-left: 2px solid var(--accent);
+   }
+
+   .statement[data-kind="interpretation"] .statement-mark {
+      border-radius: 50%;
+      background: var(--accent);
+   }
+
+   .statement[data-kind="interpretation"] .statement-body {
+      font-family: var(--font-serif);
+      font-size: var(--type-intro);
+      font-style: italic;
+      line-height: var(--lh-intro);
+   }
+
+   @media (max-width: 719px) {
+      .statement[data-kind="hypothesis"] {
+         padding: var(--space-4);
+      }
+
+      .statement[data-kind="interpretation"] {
+         padding-left: var(--space-4);
+      }
+   }
+</style>

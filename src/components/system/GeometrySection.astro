@@ -1,101 +1,155 @@
 ---
-import Chamfer from "@/components/materials/Chamfer.astro";
+import Button from "@/components/primitives/Button.astro";
 import SystemSection from "./SystemSection.astro";
-import { sectionHeads } from "./content";
+import { geometryNotes, geometryUses, sectionHeads } from "./content";
 
-const sizes = [
-   { size: "s", px: 8, use: "Buttons, tags, small pads" },
-   { size: "m", px: 14, use: "Panels and figures" },
-   { size: "l", px: 24, use: "Exhibits, portrait aperture, seams" },
-] as const;
-
-const corners = ["tr", "tl", "br", "tr-bl"] as const;
+const [actionUse, apertureUse, seamUse] = geometryUses;
 ---
 
 <SystemSection id="geometry" {...sectionHeads.geometry}>
-   <div class="sizes">
-      {sizes.map((item) => (
-         <figure class="size">
-            <Chamfer size={item.size} edge raised class="size-plate">
-               <div class="size-body">
-                  <span class="size-px t-data">{item.px}px</span>
-               </div>
-            </Chamfer>
-            <figcaption>
-               <code>--chamfer-{item.size}</code>
-               <span>{item.use}</span>
-            </figcaption>
-         </figure>
-      ))}
+   <div class="uses">
+      <figure class="use">
+         <div class="use-stage">
+            <Button href="#geometry" icon="arrow-right">
+               {actionUse?.sample}
+            </Button>
+         </div>
+         <figcaption>
+            <code>{actionUse?.token}</code>
+            <span>{actionUse?.use}</span>
+         </figcaption>
+      </figure>
+
+      <figure class="use">
+         <div class="use-stage">
+            <div class="aperture aperture-sample" data-cut>
+               <div class="aperture-well"></div>
+            </div>
+         </div>
+         <figcaption>
+            <code>{apertureUse?.token}</code>
+            <span>{apertureUse?.use}</span>
+         </figcaption>
+      </figure>
+
+      <figure class="use">
+         <div class="use-stage seam-stage">
+            <div class="seam-sample" data-env="research"></div>
+         </div>
+         <figcaption>
+            <code>{seamUse?.token}</code>
+            <span>{seamUse?.use}</span>
+         </figcaption>
+      </figure>
    </div>
 
-   <div class="corners">
-      {corners.map((corner) => (
-         <figure class="corner">
-            <Chamfer size="l" corner={corner} fill="graphite">
-               <div class="corner-body" />
-            </Chamfer>
-            <figcaption class="t-data">corner="{corner}"</figcaption>
-         </figure>
-      ))}
+   <div class="square">
+      <div class="square-samples">
+         <Button href="#geometry" variant="line">
+            Secondary
+         </Button>
+         <div class="depth-raised square-panel"></div>
+         <div class="depth-raised soft square-panel"></div>
+      </div>
+      <ul class="notes" role="list">
+         {geometryNotes.map((note) => (
+            <li>{note}</li>
+         ))}
+      </ul>
    </div>
-   <p class="note">
-      Default to top right. Bottom left pairs with top right only on objects that are meant to read
-      as a plug, never on text panels.
-   </p>
 </SystemSection>
 
 <style>
-   .sizes,
-   .corners {
+   .uses {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-6) var(--grid-gap);
    }
 
-   .corners {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-   }
-
-   .size,
-   .corner {
+   .use {
       display: grid;
       gap: var(--space-3);
       margin: 0;
    }
 
-   .size-body {
+   .use-stage {
       display: grid;
-      align-items: end;
-      height: 8rem;
-      padding: var(--space-4);
+      place-items: center;
+      min-height: 9rem;
+      padding: var(--space-5);
+      background: var(--surface-inset);
    }
 
-   .size-px {
-      color: var(--text-muted);
+   .aperture-sample {
+      width: min(100%, 14rem);
+      height: 6rem;
    }
 
-   .size figcaption {
+   .seam-stage {
+      place-items: end stretch;
+      padding: var(--space-5) 0 0;
+   }
+
+   .seam-sample {
+      height: 3.5rem;
+      background: var(--surface);
+      clip-path: polygon(
+         0 var(--chamfer-l),
+         55% var(--chamfer-l),
+         calc(55% + var(--chamfer-l)) 0,
+         100% 0,
+         100% 100%,
+         0 100%
+      );
+   }
+
+   .use figcaption {
       display: grid;
       gap: var(--space-1);
       font-size: var(--type-secondary);
       color: var(--text-soft);
    }
 
-   .size code {
+   .use code {
       color: var(--text);
    }
 
-   .corner-body {
-      height: 6rem;
+   .square {
+      display: grid;
+      gap: var(--space-5) var(--grid-gap);
+      padding-top: var(--space-6);
+      border-top: var(--hairline) solid var(--rule);
    }
 
-   .corner figcaption {
-      color: var(--text-muted);
+   .square-samples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-5);
    }
 
-   .note {
+   .square-panel {
+      width: 7rem;
+      height: 4.5rem;
+   }
+
+   .notes {
+      display: grid;
+      gap: var(--space-2);
       max-width: 62ch;
       color: var(--text-soft);
+   }
+
+   @media (min-width: 720px) {
+      .uses {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .square {
+         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+         align-items: center;
+      }
    }
 </style>

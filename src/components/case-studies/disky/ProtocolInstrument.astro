@@ -1,0 +1,1213 @@
+---
+import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
+import Button from "@/components/primitives/Button.astro";
+import Icon from "@/components/primitives/Icon.astro";
+import { type LifecycleStep, diskyCaseStudy, lifecycle } from "@/data/caseStudies/disky";
+import { diskyLabels, kitLabels } from "@/data/caseStudies/labels";
+import type { Project } from "@/data/types";
+import { crumbs } from "../meta";
+import SourceLink from "../SourceLink.astro";
+
+interface Props {
+   project: Project;
+}
+
+const { project } = Astro.props;
+const sourceLink = project.links.find((link) => link.kind === "source");
+const aboutFacts = [
+   { label: diskyLabels.why, text: diskyCaseStudy.why },
+   { label: kitLabels.role, text: project.role },
+   { label: diskyLabels.built, text: project.stack.join(", ") },
+];
+const total = lifecycle.length;
+const heartbeatIndex = lifecycle.findIndex((step) => step.id === "heartbeat");
+const ackIndex = lifecycle.findIndex((step) => step.id === "heartbeat-ack");
+const loopRows = ackIndex - heartbeatIndex + 1;
+const fieldSources = diskyLabels.eventFieldSources;
+const numbered = (position: number) => String(position + 1).padStart(2, "0");
+
+const eventFieldsFor = (step: LifecycleStep) => {
+   const isDispatch = step.opcode === 0;
+   const fields = isDispatch ? diskyLabels.eventFields : ["opcode"];
+
+   return fields.map((field) => ({
+      field,
+      source: fieldSources[field as keyof typeof fieldSources],
+   }));
+};
+
+const hasEvent = (step: LifecycleStep) =>
+   step.direction === "gateway-to-client" && step.eventProperty !== undefined;
+---
+
+<section
+   id="sequence"
+   class="protocol"
+   data-env="research"
+   aria-labelledby="case-title"
+   data-protocol
+>
+   <div class="wrap protocol-grid">
+      <Breadcrumbs items={crumbs(project)} class="protocol-crumbs" />
+
+      <div class="protocol-title">
+         <p class="protocol-kicker">{diskyCaseStudy.kicker}</p>
+         <h1 class="protocol-h1" id="case-title">
+            {diskyCaseStudy.title}
+         </h1>
+         <p class="protocol-terms">
+            <span class="terms-label">{diskyLabels.termsTitle}</span>
+            {diskyCaseStudy.terms}
+         </p>
+         {sourceLink && (
+            <Button variant="line" href={sourceLink.href} external class="protocol-source">
+               {sourceLink.label}
+            </Button>
+         )}
+      </div>
+
+      <div class="protocol-about">
+         <p class="protocol-lede">{diskyCaseStudy.lede}</p>
+         <dl class="about-facts">
+            {aboutFacts.map((fact) => (
+               <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.text}</dd>
+               </div>
+            ))}
+            <div>
+               <dt>{diskyLabels.endpoint}</dt>
+               <dd>
+                  <code>{diskyCaseStudy.gateway}</code>
+               </dd>
+            </div>
+         </dl>
+      </div>
+
+      <figure
+         class="diagram"
+         aria-labelledby="sequence-title"
+         style={`--rows: ${total}; --loop-start: ${heartbeatIndex}; --loop-rows: ${loopRows}; view-transition-name: cover-disky;`}
+      >
+         <h2 class="diagram-title" id="sequence-title">
+            {diskyLabels.sequenceTitle}
+         </h2>
+         <div class="diagram-heads" aria-hidden="true">
+            <span class="lane-head" data-lane="client">
+               {diskyLabels.client}
+            </span>
+            <span class="lane-head" data-lane="gateway">
+               {diskyLabels.gateway}
+            </span>
+         </div>
+
+         <div class="diagram-body">
+            <span class="lifeline" data-lane="client" aria-hidden="true"></span>
+            <span class="lifeline" data-lane="gateway" aria-hidden="true"></span>
+            <span class="loop" aria-hidden="true">
+               <span class="loop-label">{diskyLabels.heartbeatLoop}</span>
+            </span>
+
+            <ol class="rows" aria-label={diskyLabels.stepsLabel}>
+               {lifecycle.map((step, position) => (
+                  <li class="row-item">
+                     <a
+                        class="row"
+                        id={`row-${step.id}`}
+                        href={`#step-${step.id}`}
+                        data-step={position}
+                        data-direction={step.direction}
+                     >
+                        <span class="row-number">{numbered(position)}</span>
+                        <span class="row-wire" aria-hidden="true">
+                           <span class="row-line"></span>
+                        </span>
+                        <span class="row-label">
+                           {step.opcode !== null && <span class="row-op">{step.opcode}</span>}
+                           <span class="row-name">{step.name}</span>
+                        </span>
+                        <span class="visually-hidden">
+                           , {diskyLabels.directions[step.direction]}
+                        </span>
+                     </a>
+                  </li>
+               ))}
+            </ol>
+
+            <p class="return">
+               <span class="return-wire" aria-hidden="true"></span>
+               <span class="return-label">{diskyLabels.lifecycleReturn}</span>
+            </p>
+         </div>
+
+         <figcaption class="legend">
+            <span class="legend-item" data-kind="socket">
+               {diskyLabels.legendSocket}
+            </span>
+            <span class="legend-item" data-kind="http">
+               {diskyLabels.legendHttp}
+            </span>
+            <span class="legend-item" data-kind="local">
+               {diskyLabels.legendLocal}
+            </span>
+         </figcaption>
+      </figure>
+
+      <div class="inspector" data-inspector>
+         <ol class="progress" aria-hidden="true" hidden data-progress>
+            {lifecycle.map((step, position) => (
+               <li
+                  class="progress-step"
+                  data-progress-step={position}
+                  data-direction={step.direction}
+               ></li>
+            ))}
+         </ol>
+
+         <div class="details">
+            {lifecycle.map((step, position) => (
+               <div class="detail" id={`step-${step.id}`} data-detail={position}>
+                  <p class="detail-count">
+                     <span>
+                        {diskyLabels.stepOf} {position + 1} {diskyLabels.of} {total}
+                     </span>
+                     <span class="detail-direction" data-direction={step.direction}>
+                        {diskyLabels.directions[step.direction]}
+                     </span>
+                  </p>
+                  <h2 class="detail-name">
+                     {step.opcode !== null && <span class="detail-op">OP {step.opcode}</span>}
+                     <span>{step.name}</span>
+                  </h2>
+
+                  <div class="payload">
+                     <p class="payload-label">{diskyLabels.payload}</p>
+                     <p class="payload-text">
+                        <code>{step.payload}</code>
+                     </p>
+                  </div>
+
+                  <dl class="detail-facts">
+                     <div>
+                        <dt>{diskyLabels.action}</dt>
+                        <dd>{step.clientAction}</dd>
+                     </div>
+                     <div>
+                        <dt>{diskyLabels.note}</dt>
+                        <dd>{step.detail}</dd>
+                     </div>
+                  </dl>
+
+                  {hasEvent(step) && (
+                     <div class="event">
+                        <p class="event-title">{diskyLabels.eventTitle}</p>
+                        <dl class="event-fields">
+                           {eventFieldsFor(step).map(({ field, source }) => (
+                              <div>
+                                 <dt>
+                                    <code>{field}</code>
+                                 </dt>
+                                 <dd>
+                                    {diskyLabels.eventFrom} <code>{source}</code>
+                                    {field === "opcode" && (
+                                       <span class="event-value">{step.opcode}</span>
+                                    )}
+                                 </dd>
+                              </div>
+                           ))}
+                        </dl>
+                        <p class="event-true">
+                           {step.opcode === 0 && step.id !== "ready" && (
+                              <span class="event-example">{diskyLabels.eventExample}</span>
+                           )}
+                           <code>event.{step.eventProperty}</code>
+                           <span>{diskyLabels.eventTrue}</span>
+                        </p>
+                        {step.opcode === 7 && (
+                           <p class="event-note">{diskyLabels.eventInvalidSession}</p>
+                        )}
+                     </div>
+                  )}
+
+                  <SourceLink
+                     file={step.source.file}
+                     lines={step.source.lines}
+                     href={step.source.href}
+                  />
+               </div>
+            ))}
+         </div>
+
+         <div class="stepper" hidden data-stepper>
+            <button class="step-button" type="button" data-move="-1">
+               <Icon name="arrow-right" size={18} class="step-back" />
+               <span>{diskyLabels.previous}</span>
+            </button>
+            <p class="step-count" aria-hidden="true">
+               <span data-step-count>1</span> / {total}
+            </p>
+            <button class="step-button" type="button" data-move="1">
+               <span>{diskyLabels.next}</span>
+               <Icon name="arrow-right" size={18} />
+            </button>
+         </div>
+         <p class="visually-hidden" aria-live="polite" data-step-status></p>
+      </div>
+   </div>
+</section>
+
+<script>
+   function initProtocol(root: HTMLElement) {
+      const rows = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-step]"));
+      const details = Array.from(root.querySelectorAll<HTMLElement>("[data-detail]"));
+      const progressSteps = Array.from(root.querySelectorAll<HTMLElement>("[data-progress-step]"));
+      const progress = root.querySelector<HTMLElement>("[data-progress]");
+      const stepper = root.querySelector<HTMLElement>("[data-stepper]");
+      const counter = root.querySelector<HTMLElement>("[data-step-count]");
+      const inspector = root.querySelector<HTMLElement>("[data-inspector]");
+      const moveButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-move]"));
+      const rowList = root.querySelector<HTMLElement>(".rows");
+      const status = root.querySelector<HTMLElement>("[data-step-status]");
+      const narrowQuery = window.matchMedia("(max-width: 1023px)");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let current = 0;
+
+      const hasRows = rows.length > 0;
+      const hasDetailPerRow = rows.length === details.length;
+
+      if (!hasRows || !hasDetailPerRow) {
+         return;
+      }
+
+      root.dataset.enhanced = "";
+      stepper?.removeAttribute("hidden");
+      progress?.removeAttribute("hidden");
+      rowList?.setAttribute("role", "tablist");
+      rowList?.setAttribute("aria-orientation", "vertical");
+
+      rows.forEach((row, index) => {
+         const detail = details[index];
+
+         row.parentElement?.setAttribute("role", "presentation");
+         row.setAttribute("role", "tab");
+         row.setAttribute("aria-controls", detail?.id ?? "");
+         detail?.setAttribute("role", "tabpanel");
+         detail?.setAttribute("aria-labelledby", row.id);
+      });
+
+      function show(
+         position: number,
+         options: { focus?: boolean; reveal?: boolean; announce?: boolean } = {},
+      ) {
+         const last = rows.length - 1;
+         current = Math.min(Math.max(position, 0), last);
+
+         rows.forEach((row, index) => {
+            const isCurrent = index === current;
+
+            row.setAttribute("aria-selected", isCurrent ? "true" : "false");
+
+            row.toggleAttribute("data-past", index < current);
+            row.tabIndex = isCurrent ? 0 : -1;
+            details[index]?.toggleAttribute("hidden", !isCurrent);
+            progressSteps[index]?.toggleAttribute("data-current", isCurrent);
+            progressSteps[index]?.toggleAttribute("data-past", index < current);
+         });
+
+         if (counter) {
+            counter.textContent = String(current + 1);
+         }
+
+         const [backButton, forwardButton] = moveButtons;
+
+         backButton?.setAttribute("aria-disabled", String(current === 0));
+         forwardButton?.setAttribute("aria-disabled", String(current === last));
+
+         const shouldAnnounce = options.announce === true && status !== null;
+
+         if (shouldAnnounce && status) {
+            const detail = details[current];
+            const count = detail?.querySelector(".detail-count span")?.textContent ?? "";
+            const name = detail?.querySelector(".detail-name")?.textContent ?? "";
+            status.textContent = `${count.trim()}, ${name.replace(/\s+/g, " ").trim()}`;
+         }
+
+         if (options.focus) {
+            rows[current]?.focus();
+         }
+
+         const shouldReveal = options.reveal === true && narrowQuery.matches && inspector !== null;
+
+         if (shouldReveal) {
+            inspector?.scrollIntoView({
+               block: "nearest",
+               behavior: reducedMotion.matches ? "auto" : "smooth",
+            });
+         }
+      }
+
+      rows.forEach((row, index) => {
+         row.addEventListener("click", (event) => {
+            event.preventDefault();
+            show(index, { reveal: true });
+         });
+
+         row.addEventListener("keydown", (event) => {
+            const moves: Record<string, number> = {
+               ArrowDown: index + 1,
+               ArrowRight: index + 1,
+               ArrowUp: index - 1,
+               ArrowLeft: index - 1,
+               Home: 0,
+               End: rows.length - 1,
+            };
+            const target = moves[event.key];
+
+            if (target === undefined) {
+               return;
+            }
+
+            event.preventDefault();
+            show(target, { focus: true });
+         });
+      });
+
+      moveButtons.forEach((button) => {
+         button.addEventListener("click", () => {
+            const isAtLimit = button.getAttribute("aria-disabled") === "true";
+
+            if (isAtLimit) {
+               return;
+            }
+
+            show(current + Number(button.dataset.move ?? 0), { announce: true });
+         });
+      });
+
+      const fromHash = details.findIndex((detail) => `#${detail.id}` === window.location.hash);
+      show(fromHash >= 0 ? fromHash : 0);
+   }
+
+   document.querySelectorAll<HTMLElement>("[data-protocol]").forEach((root) => initProtocol(root));
+</script>
+
+<style>
+   .protocol {
+      background: var(--surface);
+      color: var(--text);
+      padding-block: 0 var(--space-8);
+   }
+
+   .protocol-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+         "crumbs"
+         "title"
+         "diagram"
+         "inspector"
+         "about";
+      row-gap: var(--space-6);
+      align-items: start;
+      padding-top: var(--space-4);
+   }
+
+   .protocol-grid > :global(.protocol-crumbs) {
+      grid-area: crumbs;
+   }
+
+   .protocol-title {
+      grid-area: title;
+      display: grid;
+      justify-items: start;
+      gap: var(--space-4);
+   }
+
+   .protocol-kicker {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .protocol-h1 {
+      font-size: var(--type-headline);
+      font-weight: 600;
+      line-height: var(--lh-headline);
+      letter-spacing: var(--track-headline);
+      text-wrap: balance;
+   }
+
+   .protocol-terms {
+      display: grid;
+      gap: var(--space-1);
+      max-width: 46ch;
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--signal);
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text);
+   }
+
+   .terms-label {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--signal);
+   }
+
+   .protocol-about {
+      grid-area: about;
+      display: grid;
+      gap: var(--space-5);
+      padding-top: var(--space-5);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .protocol-lede {
+      max-width: 52ch;
+      font-size: var(--type-body);
+      line-height: var(--lh-body);
+      color: var(--text-soft);
+   }
+
+   .about-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: var(--space-4) var(--space-6);
+      margin: 0;
+   }
+
+   .about-facts div {
+      display: grid;
+      align-content: start;
+      gap: var(--space-1);
+   }
+
+   .about-facts dt {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .about-facts dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .about-facts code {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      overflow-wrap: anywhere;
+   }
+
+   .diagram-title {
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .diagram {
+      grid-area: diagram;
+      --row: 3.25rem;
+      --number: 2.25rem;
+      --side: 1.25rem;
+      --lifeline-gap: 0.5rem;
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+      min-width: 0;
+   }
+
+   .diagram-heads {
+      display: grid;
+      grid-template-columns: var(--number) minmax(0, 1fr) var(--side);
+      font-size: var(--type-secondary);
+      font-weight: 600;
+   }
+
+   .lane-head {
+      grid-row: 1;
+      grid-column: 2;
+      padding: 0.35rem 0.6rem;
+      border-radius: var(--radius-control);
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      background: var(--surface-raised);
+   }
+
+   .lane-head[data-lane="client"] {
+      justify-self: start;
+   }
+
+   .lane-head[data-lane="gateway"] {
+      justify-self: end;
+   }
+
+   .diagram-body {
+      position: relative;
+      padding-bottom: var(--space-2);
+   }
+
+   .lifeline {
+      position: absolute;
+      top: 0;
+      bottom: 1.75rem;
+      width: 0;
+      border-left: 1.5px solid var(--rule-strong);
+   }
+
+   .lifeline[data-lane="client"] {
+      left: var(--number);
+   }
+
+   .lifeline[data-lane="gateway"] {
+      right: var(--side);
+   }
+
+   .loop {
+      position: absolute;
+      top: calc(var(--row) * var(--loop-start) + 0.5rem);
+      height: calc(var(--row) * var(--loop-rows) - 1rem);
+      right: 0;
+      width: calc(var(--side) - 0.35rem);
+      border: 1.5px solid var(--signal);
+      border-left: 0;
+      border-radius: 0 6px 6px 0;
+      opacity: 0.7;
+   }
+
+   .loop-label {
+      display: none;
+   }
+
+   .rows {
+      position: relative;
+      display: grid;
+      grid-template-rows: repeat(var(--rows), var(--row));
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .row {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--number) minmax(0, 1fr) var(--side);
+      grid-template-rows: 1fr auto 0.6rem;
+      height: var(--row);
+      color: var(--text-soft);
+      text-decoration: none;
+      transition:
+         background-color var(--dur-state) var(--ease-out),
+         color var(--dur-immediate) var(--ease-out);
+   }
+
+   .row:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--signal) 7%, transparent);
+   }
+
+   .row:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+   }
+
+   .row-number {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      align-self: center;
+      padding-left: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      font-variant-numeric: tabular-nums slashed-zero;
+      color: var(--text-muted);
+   }
+
+   .row-label {
+      grid-column: 2;
+      grid-row: 2;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.45rem;
+      min-width: 0;
+      padding-inline: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      line-height: 1.2;
+      white-space: nowrap;
+   }
+
+   .row-op {
+      font-size: 1.15em;
+      font-weight: 600;
+      color: var(--text);
+   }
+
+   .row-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+   }
+
+   .row-wire {
+      grid-column: 2;
+      grid-row: 3;
+      position: relative;
+      align-self: start;
+      height: 10px;
+      margin-inline: var(--lifeline-gap);
+   }
+
+   .row-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1.5px;
+      background: currentColor;
+      opacity: 0.55;
+   }
+
+   .row-line::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-top: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      translate: 0 -50%;
+   }
+
+   .row[data-direction="client-to-gateway"] .row-line::after,
+   .row[data-direction="http"] .row-line::after {
+      right: 0;
+      rotate: 45deg;
+   }
+
+   .row[data-direction="gateway-to-client"] .row-line::after {
+      left: 0;
+      rotate: -135deg;
+   }
+
+   .row[data-direction="http"] .row-line {
+      background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px);
+   }
+
+   .row[data-direction="local"] .row-line {
+      right: auto;
+      width: 2.75rem;
+      height: 14px;
+      top: -6px;
+      background: none;
+      border: 1.5px solid currentColor;
+      border-left: 0;
+      border-radius: 0 5px 5px 0;
+   }
+
+   .row[data-direction="local"] .row-line::after {
+      top: auto;
+      bottom: -1px;
+      left: 0;
+      translate: 0 50%;
+      rotate: -135deg;
+   }
+
+   .row[data-direction="local"] .row-label {
+      justify-content: start;
+      padding-left: calc(var(--lifeline-gap) + 3.5rem);
+   }
+
+   .row[aria-selected="true"] {
+      color: var(--text);
+      background: color-mix(in srgb, var(--signal) 18%, transparent);
+      box-shadow: inset 3px 0 0 var(--signal);
+   }
+
+   .row[aria-selected="true"] .row-number {
+      color: var(--signal);
+   }
+
+   .row[aria-selected="true"] .row-line {
+      opacity: 1;
+      height: 2px;
+      color: var(--signal);
+   }
+
+   .row[aria-selected="true"][data-direction="local"] .row-line {
+      height: 14px;
+   }
+
+   .row[aria-selected="true"] .row-line::after {
+      border-color: var(--signal);
+   }
+
+   .row[aria-selected="true"] .row-name {
+      font-weight: 600;
+   }
+
+   .protocol[data-enhanced] .row:not([aria-selected="true"]):not([data-past]) {
+      color: var(--text-muted);
+   }
+
+   .return {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--number) minmax(0, 1fr) var(--side);
+      margin: 0;
+      padding-top: var(--space-3);
+   }
+
+   .return-wire {
+      grid-column: 2;
+      position: relative;
+      height: 10px;
+      margin-inline: var(--lifeline-gap);
+      border-top: 1.5px dashed var(--text-muted);
+   }
+
+   .return-wire::before {
+      content: "";
+      position: absolute;
+      left: calc((var(--number) + var(--lifeline-gap)) * -1 + 0.15rem);
+      bottom: calc(100% + 1px);
+      width: calc(var(--number) + var(--lifeline-gap) - 0.15rem);
+      height: calc(var(--row) * var(--rows) + var(--space-3) - var(--row) / 2 + 0.3rem);
+      border-left: 1.5px dashed var(--text-muted);
+      border-bottom: 1.5px dashed var(--text-muted);
+      border-top: 1.5px dashed var(--text-muted);
+      border-radius: 6px 0 0 6px;
+      pointer-events: none;
+      opacity: 0.6;
+   }
+
+   .return-label {
+      grid-column: 2;
+      font-size: var(--type-data);
+      color: var(--text-muted);
+      text-align: center;
+      padding-inline: var(--space-3);
+   }
+
+   .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-5);
+      padding-left: var(--number);
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+   }
+
+   .legend-item::before {
+      content: "";
+      width: 1.5rem;
+      height: 0;
+      border-top: 1.5px solid currentColor;
+   }
+
+   .legend-item[data-kind="http"]::before {
+      border-top-style: dashed;
+   }
+
+   .legend-item[data-kind="local"]::before {
+      width: 0.9rem;
+      height: 0.7rem;
+      border: 1.5px solid currentColor;
+      border-left: 0;
+      border-radius: 0 4px 4px 0;
+   }
+
+   .inspector {
+      grid-area: inspector;
+      display: grid;
+      gap: var(--space-4);
+      min-width: 0;
+      padding: var(--space-5) var(--space-4);
+      border-radius: var(--radius-control);
+      background: var(--surface-raised);
+      box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
+      scroll-margin-top: var(--space-8);
+   }
+
+   .progress {
+      display: grid;
+      grid-template-columns: repeat(var(--steps, 9), minmax(0, 1fr));
+      gap: 3px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .progress[hidden] {
+      display: none;
+   }
+
+   .progress-step {
+      height: 4px;
+      border-radius: 1px;
+      background: var(--rule-strong);
+      transition: background-color var(--dur-state) var(--ease-out);
+   }
+
+   .progress-step[data-past] {
+      background: color-mix(in srgb, var(--signal) 45%, transparent);
+   }
+
+   .progress-step[data-current] {
+      background: var(--signal);
+   }
+
+   .details {
+      display: grid;
+      gap: var(--space-7);
+      margin: 0;
+      padding: 0;
+   }
+
+   .detail {
+      display: grid;
+      gap: var(--space-4);
+      min-width: 0;
+      scroll-margin-top: var(--space-8);
+   }
+
+   .detail[hidden] {
+      display: none;
+   }
+
+   .detail-count {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .detail-direction {
+      color: var(--signal);
+   }
+
+   .detail-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.6rem;
+      font-size: var(--type-project);
+      line-height: var(--lh-project);
+      letter-spacing: var(--track-project);
+   }
+
+   .detail-op {
+      font-family: var(--font-mono);
+      font-size: 0.7em;
+      font-weight: 500;
+      color: var(--signal);
+   }
+
+   .payload {
+      display: grid;
+      gap: var(--space-1);
+   }
+
+   .payload-label,
+   .event-title {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .payload-text {
+      padding: var(--space-3);
+      border-radius: 2px;
+      background: var(--surface-inset);
+      box-shadow: inset 3px 0 0 var(--signal);
+      font-size: var(--type-data);
+      line-height: 1.6;
+      color: var(--text);
+      overflow-wrap: anywhere;
+   }
+
+   .payload-text code {
+      font-family: var(--font-mono);
+      white-space: pre-wrap;
+   }
+
+   .detail-facts {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+   }
+
+   .detail-facts div {
+      display: grid;
+      gap: 0.15rem;
+   }
+
+   .detail-facts dt {
+      font-size: var(--type-data);
+      font-weight: 600;
+      color: var(--text-muted);
+   }
+
+   .detail-facts dd {
+      margin: 0;
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .event {
+      display: grid;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .event-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+      gap: 3px;
+      margin: 0;
+   }
+
+   .event-fields div {
+      display: grid;
+      gap: 0.1rem;
+      padding: var(--space-2);
+      border-radius: 2px;
+      background: var(--surface-inset);
+   }
+
+   .event-fields dt code {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--text);
+   }
+
+   .event-fields dd {
+      display: flex;
+      gap: 0.35rem;
+      align-items: baseline;
+      margin: 0;
+      font-size: var(--type-annotation);
+      color: var(--text-muted);
+   }
+
+   .event-fields dd code {
+      font-family: var(--font-mono);
+   }
+
+   .event-value {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--signal);
+   }
+
+   .event-true {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.5rem;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .event-true code {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      color: var(--signal);
+   }
+
+   .event-example {
+      flex-basis: 100%;
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .event-note {
+      font-size: var(--type-data);
+      color: var(--text-muted);
+   }
+
+   .stepper {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: var(--hairline) solid var(--rule);
+   }
+
+   .stepper[hidden] {
+      display: none;
+   }
+
+   .step-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      padding: 0 var(--space-3);
+      border: 0;
+      border-radius: var(--radius-control);
+      background: none;
+      box-shadow: inset 0 0 0 var(--hairline) var(--rule-strong);
+      font: inherit;
+      font-size: var(--type-secondary);
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+   }
+
+   .step-button:last-child {
+      justify-self: end;
+   }
+
+   .step-button:first-child {
+      justify-self: start;
+   }
+
+   .step-button:hover:not([aria-disabled="true"]) {
+      box-shadow: inset 0 0 0 var(--hairline) var(--signal);
+   }
+
+   .step-button[aria-disabled="true"] {
+      opacity: 0.4;
+      cursor: default;
+   }
+
+   .step-button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
+   .step-button :global(.step-back) {
+      transform: scaleX(-1);
+   }
+
+   .step-count {
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+   }
+
+   @media (max-width: 479px) {
+      .step-button span {
+         position: absolute;
+         width: 1px;
+         height: 1px;
+         overflow: hidden;
+         clip-path: inset(50%);
+         white-space: nowrap;
+      }
+
+      .step-button {
+         width: 44px;
+         padding: 0;
+      }
+
+      .row-label {
+         text-align: center;
+         white-space: normal;
+      }
+
+      .row-name {
+         display: -webkit-box;
+         -webkit-box-orient: vertical;
+         -webkit-line-clamp: 2;
+         line-clamp: 2;
+      }
+   }
+
+   @media (min-width: 640px) {
+      .diagram {
+         --row: 3.5rem;
+         --number: 3rem;
+         --side: 9rem;
+         --lifeline-gap: 0.75rem;
+      }
+
+      .loop {
+         width: calc(var(--side) - 0.5rem);
+         border: 0;
+         border-left: 1.5px solid var(--signal);
+         border-radius: 0;
+         left: auto;
+         right: 0;
+         padding-left: var(--space-3);
+         display: flex;
+         align-items: center;
+         opacity: 1;
+      }
+
+      .loop::before,
+      .loop::after {
+         content: "";
+         position: absolute;
+         left: -1.5px;
+         width: 8px;
+         border-top: 1.5px solid var(--signal);
+      }
+
+      .loop::before {
+         top: 0;
+      }
+
+      .loop::after {
+         bottom: 0;
+      }
+
+      .loop-label {
+         display: block;
+         font-size: var(--type-data);
+         line-height: 1.3;
+         color: var(--signal);
+      }
+
+      .row-label {
+         font-size: var(--type-secondary);
+      }
+
+      .lane-head[data-lane="client"] {
+         translate: -50% 0;
+      }
+
+      .lane-head[data-lane="gateway"] {
+         translate: 50% 0;
+      }
+   }
+
+   @media (min-width: 1024px) {
+      .protocol-grid {
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+         grid-template-areas:
+            "crumbs crumbs"
+            "diagram title"
+            "diagram inspector"
+            "about inspector";
+         column-gap: calc(var(--grid-gap) * 2.5);
+      }
+
+      .protocol-h1 {
+         font-size: clamp(2.5rem, 1rem + 2.6vw, 3.75rem);
+      }
+
+      .diagram {
+         --row: 4rem;
+      }
+
+      .inspector {
+         padding: var(--space-5);
+      }
+   }
+</style>

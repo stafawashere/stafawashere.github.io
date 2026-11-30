@@ -154,7 +154,7 @@ const curvePath = (value: string) => {
                ))}
             </svg>
             <table class="sync-table">
-               <caption class="visually-hidden">Text contrast on Porcelain</caption>
+               <caption class="visually-hidden">Text contrast on Ivory</caption>
                <tbody>
                   {editorialText.map((row) => (
                      <tr data-signal-source={`bar-${row.token}`} tabindex="0">
@@ -199,7 +199,7 @@ const curvePath = (value: string) => {
       <li class="micro-item">
          <p class="micro-name">Navigation</p>
          <div class="micro-demo nav-sample" aria-hidden="true">
-            <span class="nav-sample-item">Index</span>
+            <span class="nav-sample-item">Home</span>
             <span class="nav-sample-item nav-sample-on">Work</span>
             <span class="nav-sample-item">Research</span>
          </div>
@@ -209,7 +209,7 @@ const curvePath = (value: string) => {
          <div class="micro-demo">
             <Disclosure summary="Why the height animates">
                <p>
-                  Opening content should push the page, not cover it. The height changes over 260ms
+                  Opening content should push the page, not cover it. The height changes over 200ms
                   and the text is readable the moment it appears.
                </p>
             </Disclosure>
@@ -543,7 +543,8 @@ const curvePath = (value: string) => {
 
    .nav-sample {
       display: flex;
-      gap: var(--space-6);
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-6);
       padding-bottom: var(--space-4);
       border-bottom: 1px solid var(--rule);
       font-size: 0.9375rem;

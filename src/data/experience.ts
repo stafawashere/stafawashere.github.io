@@ -4,6 +4,10 @@ import type { ChronologyLane, ExperienceEntry, Role } from "./types";
 export { family, linkNyc, muna } from "./service";
 export { schools, skills } from "./education";
 
+export const studyPlainGloss = "An experiment with an image-generating AI model.";
+export const doseNote =
+   "The “dose” in it is a number that schedules the model’s settings, not a drug.";
+
 export const lanes: ChronologyLane[] = [
    { id: "freelance", label: "Freelance" },
    { id: "merge-box", label: "Merge Box" },

@@ -1,0 +1,263 @@
+---
+import type { FigureFrame } from "@/data/research/study";
+import { frameLabel, getFrame } from "@/data/research/runs";
+import { formatValue, metricLabel, viewerCopy } from "@/data/research/copy";
+import { frameSource } from "./viewer-data";
+
+interface Props {
+   frames: FigureFrame[];
+   seed: number;
+   roles: string[];
+   instrumentHref: string;
+   number?: number | undefined;
+   caption?: string | undefined;
+   peakSizes?: string | undefined;
+   sideSizes?: string | undefined;
+   id?: string | undefined;
+   class?: string | undefined;
+}
+
+const {
+   frames,
+   seed,
+   roles,
+   instrumentHref,
+   number,
+   caption,
+   peakSizes = "(min-width: 1024px) 400px, (min-width: 720px) 44vw, 62vw",
+   sideSizes = "(min-width: 1024px) 200px, (min-width: 720px) 22vw, 31vw",
+   id,
+   class: className,
+} = Astro.props;
+
+const rmse = metricLabel("rmse");
+const items = await Promise.all(
+   frames.map(async (entry, index) => ({
+      entry,
+      role: roles[index] ?? entry.caption,
+      source: await frameSource(seed, entry.frame),
+      value: formatValue(getFrame(seed, entry.frame).rmse, rmse.digits),
+      href: `${instrumentHref}?seed=${seed}&frame=${entry.frame}#instrument`,
+   })),
+);
+---
+
+<figure class:list={["trio", className]} id={id}>
+   <ol class="trio-grid" role="list">
+      {items.map((item) => (
+         <li class="trio-item" data-peak={item.entry.peak ? "" : undefined}>
+            <a class="trio-link" href={item.href}>
+               <span class="trio-image registration-frame">
+                  <img
+                     src={item.source.src}
+                     srcset={item.source.srcset}
+                     sizes={item.entry.peak ? peakSizes : sideSizes}
+                     width={item.source.width}
+                     height={item.source.height}
+                     alt={item.entry.alt}
+                     loading="eager"
+                     fetchpriority={item.entry.peak ? "high" : undefined}
+                     decoding="async"
+                  />
+               </span>
+               <span class="trio-label">
+                  <span class="trio-frame mono">{frameLabel(item.entry.frame)}</span>
+                  <span class="trio-role">{item.role}</span>
+                  <span class="visually-hidden">
+                     , {viewerCopy.seed} {seed}. {rmse.label} {item.value}
+                  </span>
+               </span>
+            </a>
+         </li>
+      ))}
+   </ol>
+   <figcaption class="trio-caption">
+      {number !== undefined && <span class="trio-number mono">Fig. {number}</span>}
+      {caption && <span>{caption}</span>}
+      <span class="trio-values mono" aria-hidden="true">
+         {rmse.label}
+         {items.map((item) => (
+            <span>
+               {frameLabel(item.entry.frame)}&nbsp;{item.value}
+            </span>
+         ))}
+      </span>
+   </figcaption>
+</figure>
+
+<style>
+   .trio {
+      --trio-gap: clamp(0.5rem, 0.3rem + 0.8vw, 1rem);
+
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      min-width: 0;
+      align-content: start;
+      align-self: start;
+   }
+
+   .trio-grid {
+      display: grid;
+      grid-template-columns: calc((100% - 2 * var(--trio-gap)) / 3) minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-content: start;
+      grid-template-areas:
+         "first peak"
+         "last peak";
+      gap: var(--trio-gap);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .trio-item:first-child {
+      grid-area: first;
+   }
+
+   .trio-item[data-peak] {
+      grid-area: peak;
+   }
+
+   .trio-item:last-child {
+      grid-area: last;
+   }
+
+   .trio-link {
+      position: relative;
+      display: block;
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .trio-image {
+      --reg-offset: 5px;
+      --reg-length: 9px;
+
+      display: block;
+      aspect-ratio: 1;
+      background: var(--surface-inset);
+      box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
+   }
+
+   .trio-image::before {
+      opacity: 0;
+      transition: opacity var(--dur-state) var(--ease-out);
+   }
+
+   .trio-item[data-peak] .trio-image {
+      --reg-offset: 8px;
+      --reg-length: 14px;
+      --reg-color: var(--accent);
+
+      box-shadow:
+         0 0 0 var(--hairline) var(--rule-strong),
+         0 20px 40px -28px var(--edge-shadow);
+   }
+
+   .trio-item[data-peak] .trio-image::before,
+   .trio-link:hover .trio-image::before,
+   .trio-link:focus-visible .trio-image::before {
+      opacity: 1;
+   }
+
+   .trio-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+   }
+
+   .trio-link:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 4px;
+   }
+
+   .trio-label {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 0.4em;
+      max-width: calc(100% - 12px);
+      padding: 0.2rem 0.45rem;
+      background: var(--surface);
+      font-size: var(--type-annotation);
+      line-height: 1.3;
+      color: var(--text);
+   }
+
+   .trio-item[data-peak] .trio-label {
+      bottom: var(--space-3);
+      left: var(--space-3);
+      padding: 0.3rem 0.6rem;
+      font-size: var(--type-secondary);
+   }
+
+   .trio-frame {
+      color: var(--text-muted);
+   }
+
+   .trio-item[data-peak] .trio-frame {
+      color: var(--accent);
+   }
+
+   .trio-caption {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-1) var(--space-3);
+      max-width: 72ch;
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+      color: var(--text-muted);
+   }
+
+   .trio-caption:not(:has(.trio-number)) {
+      grid-template-columns: minmax(0, 1fr);
+   }
+
+   .trio-caption:not(:has(.trio-number)) .trio-values {
+      grid-column: 1;
+   }
+
+   .trio-number {
+      color: var(--text);
+   }
+
+   .trio-values {
+      grid-column: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-4);
+      color: var(--text-soft);
+   }
+
+   @media (max-width: 479px) {
+      .trio-caption {
+         display: block;
+      }
+
+      .trio-number {
+         margin-right: 0.5em;
+      }
+
+      .trio-values {
+         margin-top: var(--space-1);
+      }
+
+      .trio-item:not([data-peak]) .trio-label {
+         bottom: 4px;
+         left: 4px;
+         max-width: calc(100% - 8px);
+         padding: 0.15rem 0.35rem;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .trio-image::before {
+         transition: none;
+      }
+   }
+</style>

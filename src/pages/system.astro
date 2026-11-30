@@ -1,148 +1,174 @@
 ---
 import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
-import Seam from "@/components/materials/Seam.astro";
-import CompositionSection from "@/components/system/CompositionSection.astro";
-import ComponentsSection from "@/components/system/ComponentsSection.astro";
-import EnvironmentSection from "@/components/system/EnvironmentSection.astro";
-import GeometrySection from "@/components/system/GeometrySection.astro";
-import GraphicsSection from "@/components/system/GraphicsSection.astro";
-import MarkSection from "@/components/system/MarkSection.astro";
-import MaterialsSection from "@/components/system/MaterialsSection.astro";
-import MotionSection from "@/components/system/MotionSection.astro";
-import PaletteSection from "@/components/system/PaletteSection.astro";
-import SignalSection from "@/components/system/SignalSection.astro";
-import TypeSection from "@/components/system/TypeSection.astro";
-import { sectionIndex, systemChrome, systemPage } from "@/components/system/content";
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import Button from "@/components/primitives/Button.astro";
+import Kicker from "@/components/primitives/Kicker.astro";
+import ExhibitInteractions from "@/components/system/exhibit/ExhibitInteractions.astro";
+import ExhibitMaterials from "@/components/system/exhibit/ExhibitMaterials.astro";
+import ExhibitPigments from "@/components/system/exhibit/ExhibitPigments.astro";
+import ExhibitPortrait from "@/components/system/exhibit/ExhibitPortrait.astro";
+import ExhibitType from "@/components/system/exhibit/ExhibitType.astro";
+import MarkCuts from "@/components/system/exhibit/MarkCuts.astro";
+import { exhibitPage, exhibitSections } from "@/components/system/content";
 import { routeInfo } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import { trailFor } from "@/lib/breadcrumbs";
 import { systemStructuredData } from "@/lib/structured-data";
 
+const route = routeInfo("/system");
 const crumbs = trailFor("/system");
+const exhibitIndex = Object.entries(exhibitSections).map(([id, section]) => ({
+   id,
+   label: section.kicker,
+}));
 ---
 
 <BaseLayout
-   title={systemPage.title}
-   description={routeInfo("/system").description}
-   structuredData={systemStructuredData(crumbs)}
+   title={route.title}
+   description={route.description}
+   structuredData={systemStructuredData("/system", crumbs)}
 >
-   <header class="wrap system-head">
+   <header class="wrap exhibit-opening">
       <Breadcrumbs items={crumbs} />
-      <div class="comp-split system-split">
-         <div class="system-title">
-            <h1 class="t-headline">{systemPage.heading}</h1>
-            <p class="t-statement">{systemPage.statement}</p>
+      <div class="opening-grid">
+         <div class="opening-words">
+            <Kicker>{exhibitPage.kicker}</Kicker>
+            <h1 class="opening-title">{exhibitPage.heading}</h1>
+            <p class="opening-statement">{exhibitPage.statement}</p>
+            <p class="opening-intro">{exhibitPage.intro}</p>
+            <div class="opening-actions">
+               <Button href={exhibitPage.referenceHref} variant="line" icon="arrow-right">
+                  {exhibitPage.referenceLabel}
+               </Button>
+            </div>
          </div>
-         <div class="system-intro">
-            <p>{systemPage.intro}</p>
-         </div>
+         <nav class="opening-index" aria-label={exhibitPage.indexLabel}>
+            <ol role="list">
+               {exhibitIndex.map((section) => (
+                  <li>
+                     <a href={`#${section.id}`}>{section.label}</a>
+                  </li>
+               ))}
+            </ol>
+         </nav>
+         <section class="opening-mark" id="mark" aria-labelledby="mark-title">
+            <h2 class="opening-mark-title" id="mark-title">
+               <span class="t-data">{exhibitSections.mark.kicker}</span>
+               {exhibitSections.mark.title}
+            </h2>
+            <MarkCuts />
+         </section>
       </div>
-      <nav class="system-index" aria-label={systemChrome.indexLabel}>
-         <ol role="list">
-            {sectionIndex.map((section) => (
-               <li>
-                  <a href={`#${section.id}`}>{section.label}</a>
-               </li>
-            ))}
-            <li class="system-index-revision">{systemPage.revision}</li>
-         </ol>
-      </nav>
    </header>
 
-   <PaletteSection />
-   <EnvironmentSection />
-   <TypeSection />
-   <MarkSection />
-   <Seam from="editorial" to="engineering" at={7} />
-   <MaterialsSection />
-   <Seam from="engineering" to="editorial" at={4} />
-   <GeometrySection />
-   <Seam from="editorial" to="research" at={7} />
-   <GraphicsSection />
-   <SignalSection />
-   <Seam from="research" to="editorial" at={4} />
-   <CompositionSection />
-   <MotionSection />
-   <ComponentsSection />
+   <ExhibitPigments />
+   <ExhibitType />
+   <ExhibitMaterials />
+   <ExhibitPortrait />
+   <ExhibitInteractions />
 </BaseLayout>
 
 <style>
-   .system-head {
+   .exhibit-opening {
       display: grid;
-      gap: var(--space-7);
-      padding-top: var(--space-4);
-      padding-bottom: var(--space-6);
+      gap: var(--space-6);
+      padding-block: var(--space-4) var(--space-6);
    }
 
-   .system-title {
+   .opening-grid {
+      display: grid;
+      gap: var(--space-6) var(--grid-gap);
+   }
+
+   .opening-words {
+      display: grid;
+      gap: var(--space-4);
+      align-content: end;
+   }
+
+   .opening-title {
+      font-size: var(--type-signature);
+      line-height: 0.92;
+      letter-spacing: -0.035em;
+      font-weight: 600;
+   }
+
+   .opening-statement {
+      max-width: 22ch;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: var(--type-intro);
+      line-height: 1.15;
+      color: var(--text);
+   }
+
+   .opening-intro {
+      max-width: 46ch;
+      color: var(--text-soft);
+   }
+
+   .opening-actions {
+      padding-top: var(--space-2);
+   }
+
+   .opening-mark {
       display: grid;
       gap: var(--space-4);
    }
 
-   .system-title .t-statement {
-      color: var(--text-soft);
-   }
-
-   .system-intro {
+   .opening-mark-title {
       display: grid;
-      gap: var(--space-4);
-      max-width: 44ch;
-      color: var(--text-soft);
+      gap: var(--space-1);
+      font-size: var(--type-secondary);
+      font-weight: 600;
    }
 
-   .system-split {
-      align-items: end;
+   .opening-mark-title .t-data {
+      font-weight: 400;
+      color: var(--text-muted);
    }
 
-   .system-index ol {
+   .opening-index ol {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin: 0;
-      padding: 0;
+      column-gap: var(--grid-gap);
       border-top: var(--hairline) solid var(--rule-strong);
    }
 
-   .system-index li {
-      border-bottom: var(--hairline) solid var(--rule);
-   }
-
-   .system-index a {
+   .opening-index a {
       display: flex;
       align-items: center;
       min-height: 44px;
+      border-bottom: var(--hairline) solid var(--rule);
       color: var(--text);
-      font-size: var(--type-secondary);
-      font-weight: 500;
+      font-family: var(--font-mono);
+      font-size: var(--type-data);
       text-decoration: none;
       transition: color var(--dur-link) var(--ease-out);
    }
 
-   .system-index a:hover {
+   .opening-index a:hover {
       color: var(--accent);
    }
 
-   .system-index a,
-   .system-index-revision {
-      padding-right: var(--space-4);
-   }
-
-   .system-index-revision {
-      display: flex;
-      align-items: center;
-      min-height: 44px;
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
-   }
-
    @media (min-width: 720px) {
-      .system-index ol {
+      .opening-index ol {
          grid-template-columns: repeat(3, minmax(0, 1fr));
       }
    }
 
    @media (min-width: 1024px) {
-      .system-index ol {
-         grid-template-columns: repeat(4, minmax(0, 1fr));
+      .opening-grid {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+         align-items: end;
+      }
+
+      .opening-index {
+         grid-column: 1 / -1;
+         grid-row: 2;
+      }
+
+      .opening-index ol {
+         grid-template-columns: repeat(6, minmax(0, 1fr));
       }
    }
 </style>

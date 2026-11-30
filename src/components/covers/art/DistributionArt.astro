@@ -1,0 +1,373 @@
+---
+import type { ImageMetadata } from "astro";
+import movementRows from "@/assets/images/covers/distribution-movement-rows.webp";
+import resellerStock from "@/assets/images/covers/distribution-reseller-stock.webp";
+import topResellers from "@/assets/images/covers/distribution-top-resellers.webp";
+import { compositionPlates, type SlicedPlate } from "@/data/caseStudies/distribution";
+import { distributionCover, type ArtSize } from "@/data/covers";
+import CoverImage from "../CoverImage.astro";
+import { frames, legibleFrom, type Box } from "../frames";
+
+interface Props {
+   size: ArtSize;
+   priority: boolean;
+}
+
+interface PlacedPlate {
+   image: ImageMetadata;
+   plate: SlicedPlate;
+   x: number;
+   y: number;
+}
+
+const { size, priority } = Astro.props;
+const frame = frames[size];
+const elide = 8;
+const from = (fontSize: number) => legibleFrom(fontSize, frame);
+
+// The capture sets product text at about 15px. Row rules traced from the two crops, in source
+// pixels, so that a plate running off the cover ends between rows rather than through them.
+const captureTextSize = 15;
+const leaderRowRules = [93, 134, 174, 215, 256];
+const stockRowRules = [128, 171, 211, 252, 293, 333, 374, 414, 455, 496];
+
+const {
+   topResellers: fullLeaders,
+   movementRows: movements,
+   resellerStock: fullStock,
+} = compositionPlates;
+
+// Narrower cuts of the same crops: the reseller column ends after its longest name and the
+// product column just after the Active badge, so the whole dialog fits beside the table.
+const leaders: SlicedPlate = {
+   ...fullLeaders,
+   slices: [
+      [0, 205],
+      [1000, 1115],
+   ],
+};
+const stock: SlicedPlate = {
+   ...fullStock,
+   slices: [
+      [0, 270],
+      [655, 744],
+   ],
+};
+const titleDrop = leaders.linkAt - stock.linkAt;
+
+const plateWidth = (plate: SlicedPlate, scale: number) => {
+   const sourceWidth = plate.slices.reduce((total, [start, end]) => total + end - start, 0);
+   return sourceWidth * scale + (plate.slices.length - 1) * elide;
+};
+
+const bottomOnRule = (rule: number, scale: number) => frame.height - rule * scale;
+
+const layouts = {
+   hero: (() => {
+      const scale = 1.4;
+      const left = 24;
+      const link = 60;
+      const movementsWidth = plateWidth(movements, scale);
+      const leadersPlate = fullLeaders;
+      const leadersX = left + movementsWidth - plateWidth(leadersPlate, scale);
+      const stockX = left + movementsWidth + link;
+      const stockY = bottomOnRule(stockRowRules[9] ?? 0, scale);
+      const leadersY = stockY - titleDrop * scale;
+
+      return {
+         scale,
+         label: 28,
+         plates: [
+            { image: topResellers, plate: leadersPlate, x: leadersX, y: leadersY },
+            {
+               image: movementRows,
+               plate: movements,
+               x: left,
+               y: leadersY + fullLeaders.visibleHeight * scale + 24,
+            },
+            { image: resellerStock, plate: stock, x: stockX, y: stockY },
+         ],
+         labels: { x: left, y: leadersY + 40, resellerY: stockY - 24 },
+         plateFrom: undefined,
+      };
+   })(),
+   feature: (() => {
+      const scale = 1.6;
+      const left = 36;
+      const stockX = left + plateWidth(leaders, scale) + 50;
+      const stockY = bottomOnRule(stockRowRules[5] ?? 0, scale);
+      const leadersY = stockY - titleDrop * scale;
+
+      return {
+         scale,
+         label: 30,
+         plates: [
+            { image: topResellers, plate: leaders, x: left, y: leadersY },
+            { image: resellerStock, plate: stock, x: stockX, y: stockY },
+         ],
+         labels: { x: left, y: leadersY - 68, resellerY: stockY - 34 },
+         plateFrom: undefined,
+      };
+   })(),
+   narrow: (() => {
+      const scale = 3.2;
+      const left = (frame.width - plateWidth(leaders, scale)) / 2;
+
+      return {
+         scale,
+         label: 48,
+         plates: [
+            {
+               image: topResellers,
+               plate: leaders,
+               x: left,
+               y: bottomOnRule(leaderRowRules[3] ?? 0, scale),
+            },
+         ],
+         labels: { x: left, y: 96, resellerY: 0 },
+         plateFrom: undefined,
+      };
+   })(),
+   compact: (() => {
+      const scale = 2.2;
+      const left = (frame.width - plateWidth(leaders, scale)) / 2;
+
+      return {
+         scale,
+         label: 0,
+         plates: [{ image: topResellers, plate: leaders, x: left, y: 70 }],
+         labels: null,
+         plateFrom: legibleFrom(captureTextSize * scale, frame),
+      };
+   })(),
+};
+
+const layout = layouts[size];
+const scale = layout.scale;
+
+const sliceBoxes = ({ image, plate, x, y }: PlacedPlate) => {
+   let cursor = x;
+
+   return plate.slices.map(([start, end], index) => {
+      const width = (end - start) * scale;
+      const box: Box = { x: cursor, y, width, height: image.height * scale };
+      const travel = image.width - (end - start);
+      const position = travel > 0 ? (start / travel) * 100 : 0;
+      const edge = [
+         index === 0 ? "slice-first" : "",
+         index === plate.slices.length - 1 ? "slice-last" : "",
+      ].join(" ");
+
+      cursor += width + elide;
+
+      return { box, position: `${position.toFixed(3)}% 0%`, edge, elisionX: cursor - elide / 2 };
+   });
+};
+
+const placed = layout.plates.map((entry) => {
+   const slices = sliceBoxes(entry);
+   const width = plateWidth(entry.plate, scale);
+   const height = entry.image.height * scale;
+   const elisions = slices.slice(0, -1).map((slice) => slice.elisionX);
+
+   return { ...entry, slices, width, height, elisions };
+});
+
+const linkFrom = (entry: (typeof placed)[number]) => ({
+   x: entry.x + entry.width,
+   y: entry.y + entry.plate.linkAt * scale,
+});
+
+const stockEntry = placed.find((entry) => entry.plate === stock);
+const links = stockEntry
+   ? placed
+        .filter((entry) => entry.plate !== stock)
+        .map((entry) => ({ from: linkFrom(entry), toX: stockEntry.x }))
+   : [];
+
+// Under the plates' legibility width the compact cover keeps only their outline and row rules.
+const hasStandIn = layout.plateFrom !== undefined;
+---
+
+<div class="cover-art distribution" data-env="project">
+   {hasStandIn && (
+      <svg
+         class="cover-layer"
+         viewBox={`0 0 ${frame.width} ${frame.height}`}
+         width={frame.width}
+         height={frame.height}
+         aria-hidden="true"
+      >
+         {placed.map((entry) =>
+            entry.slices.map((slice) => (
+               <rect
+                  x={slice.box.x}
+                  y={slice.box.y}
+                  width={slice.box.width}
+                  height={slice.box.height}
+                  class="stand-in"
+               />
+            )),
+         )}
+         {placed.map((entry) =>
+            leaderRowRules.map((rule) => (
+               <line
+                  x1={entry.x + 12}
+                  y1={entry.y + rule * scale}
+                  x2={entry.x + entry.width - 12}
+                  y2={entry.y + rule * scale}
+                  class="stand-in-rule"
+               />
+            )),
+         )}
+      </svg>
+   )}
+   {placed.map((entry) =>
+      entry.slices.map((slice) => (
+         <CoverImage
+            src={entry.image}
+            frame={frame}
+            box={slice.box}
+            position={slice.position}
+            priority={priority}
+            legibleFrom={layout.plateFrom}
+            class={`distribution-slice ${slice.edge}`}
+         />
+      )),
+   )}
+   <svg
+      class="cover-layer"
+      viewBox={`0 0 ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+   >
+      {placed.map((entry) => (
+         <g>
+            {entry.elisions.map((x) => (
+               <line x1={x} y1={entry.y} x2={x} y2={entry.y + entry.height} class="elision" />
+            ))}
+            {entry.plate.marks.map((mark) => {
+               const hasBox = mark.left !== undefined && mark.width !== undefined;
+               const markX = hasBox ? entry.x + (mark.left ?? 0) * scale : entry.x;
+               const markWidth = hasBox ? (mark.width ?? 0) * scale : entry.width;
+
+               return (
+                  <rect
+                     x={markX}
+                     y={entry.y + mark.top * scale}
+                     width={markWidth}
+                     height={mark.height * scale}
+                     rx="4"
+                     class="row-mark"
+                  />
+               );
+            })}
+         </g>
+      ))}
+      {links.map((link) => (
+         <g class="reseller-link">
+            <path d={`M${link.from.x} ${link.from.y} H${link.toX}`} class="leader" />
+            <circle cx={link.from.x} cy={link.from.y} r="5" class="leader-dot" />
+            <circle cx={link.toX} cy={link.from.y} r="5" class="leader-dot" />
+         </g>
+      ))}
+      {layout.labels && (
+         <g class="labels" data-legible-from={from(layout.label)}>
+            <text
+               x={layout.labels.x}
+               y={layout.labels.y}
+               font-size={layout.label}
+               class="mono label"
+            >
+               {distributionCover.distributorLabel}
+            </text>
+            <text
+               x={layout.labels.x}
+               y={layout.labels.y + layout.label * 1.4}
+               font-size={layout.label}
+               class="mono note"
+            >
+               {distributionCover.sampleLabel}
+            </text>
+            {stockEntry && (
+               <text
+                  x={stockEntry.x}
+                  y={layout.labels.resellerY}
+                  font-size={layout.label}
+                  class="mono label"
+               >
+                  {distributionCover.resellerLabel}
+               </text>
+            )}
+         </g>
+      )}
+   </svg>
+</div>
+
+<style>
+   .distribution {
+      background:
+         radial-gradient(120% 90% at 30% 20%, rgb(255 255 255 / 0.05), transparent 60%),
+         var(--surface);
+   }
+
+   .distribution :global(.distribution-slice) {
+      box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.75);
+   }
+
+   .distribution :global(.slice-first) {
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+   }
+
+   .distribution :global(.slice-last) {
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+   }
+
+   .distribution .stand-in {
+      fill: #0b0b0c;
+      stroke: rgb(255 255 255 / 0.12);
+      stroke-width: 2;
+   }
+
+   .distribution .stand-in-rule {
+      stroke: rgb(255 255 255 / 0.16);
+      stroke-width: 2;
+   }
+
+   .distribution .elision {
+      stroke: rgb(255 255 255 / 0.4);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 5;
+   }
+
+   .distribution .row-mark {
+      fill: color-mix(in srgb, var(--signal) 18%, transparent);
+      stroke: var(--signal);
+      stroke-width: 2.5;
+   }
+
+   .distribution .leader {
+      fill: none;
+      stroke: var(--signal);
+      stroke-width: 2.5;
+   }
+
+   .distribution .leader-dot {
+      fill: var(--signal);
+   }
+
+   .distribution .label {
+      fill: var(--signal);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+   }
+
+   .distribution .note {
+      fill: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+   }
+</style>
