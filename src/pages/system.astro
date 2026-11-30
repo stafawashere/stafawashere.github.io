@@ -66,22 +66,13 @@ const exhibitIndex = Object.entries(exhibitSections).map(([id, section]) => ({
    <ExhibitPortrait />
    <ExhibitInteractions />
 
-   <section class="exhibit-closing" aria-labelledby="closing-title">
+   <div class="exhibit-closing">
       <div class="wrap closing-inner">
-         <div class="closing-words">
-            <Kicker data>{exhibitPage.closingKicker}</Kicker>
-            <h2 class="closing-title" id="closing-title">
-               {exhibitPage.closingTitle}
-            </h2>
-            <p class="closing-body">{exhibitPage.closingBody}</p>
-         </div>
-         <div class="closing-action">
-            <Button href={exhibitPage.referenceHref} icon="arrow-right">
-               {exhibitPage.referenceLabel}
-            </Button>
-         </div>
+         <Button href={exhibitPage.referenceHref} icon="arrow-right">
+            {exhibitPage.referenceLabel}
+         </Button>
       </div>
-   </section>
+   </div>
 </BaseLayout>
 
 <style>
@@ -172,27 +163,9 @@ const exhibitIndex = Object.entries(exhibitSections).map(([id, section]) => ({
    }
 
    .closing-inner {
-      display: grid;
-      gap: var(--space-5) var(--grid-gap);
+      display: flex;
       padding-top: var(--space-6);
       border-top: 2px solid var(--text);
-   }
-
-   .closing-words {
-      display: grid;
-      gap: var(--space-3);
-   }
-
-   .closing-title {
-      font-size: var(--type-section);
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      font-weight: 600;
-   }
-
-   .closing-body {
-      max-width: 52ch;
-      color: var(--text-soft);
    }
 
    @media (min-width: 720px) {
@@ -217,12 +190,7 @@ const exhibitIndex = Object.entries(exhibitSections).map(([id, section]) => ({
       }
 
       .closing-inner {
-         grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-         align-items: end;
-      }
-
-      .closing-action {
-         justify-self: end;
+         justify-content: flex-end;
       }
    }
 </style>
