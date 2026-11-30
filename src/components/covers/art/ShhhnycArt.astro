@@ -1,15 +1,16 @@
 ---
-import { coverNotes, shhhnycCover, type CoverSize } from "@/data/covers";
-import { frames } from "../frames";
+import { coverNotes, shhhnycCover, type ArtSize } from "@/data/covers";
+import { frames, legibleFrom } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
 const { size } = Astro.props;
 const frame = frames[size];
 const clipId = `shhhnyc-map-${size}`;
+const from = (fontSize: number) => legibleFrom(fontSize, frame);
 
 const layouts = {
    hero: {
@@ -18,8 +19,13 @@ const layouts = {
       unitsPerMeter: 1,
       scale: { kind: "column", x: 1150, top: 120, bottom: 660, width: 30 },
       formulaY: 770,
-      textSize: 26,
-      smallSize: 18,
+      formulaSize: 20,
+      textSize: 28,
+      smallSize: 28,
+      stripHeight: 22,
+      note: shhhnycCover.gridNote,
+      centerLabelAtTop: false,
+      showBandNames: true,
       showText: true,
    },
    feature: {
@@ -28,8 +34,28 @@ const layouts = {
       unitsPerMeter: 0.95,
       scale: { kind: "strip", x: 60, top: 790, bottom: 0, width: 1080 },
       formulaY: 0,
-      textSize: 22,
-      smallSize: 18,
+      formulaSize: 0,
+      textSize: 24,
+      smallSize: 24,
+      stripHeight: 22,
+      note: shhhnycCover.gridNote,
+      centerLabelAtTop: true,
+      showBandNames: true,
+      showText: true,
+   },
+   narrow: {
+      map: { width: 1200, height: 900 },
+      center: { x: 600, y: 420 },
+      unitsPerMeter: 0.95,
+      scale: { kind: "strip", x: 60, top: 790, bottom: 0, width: 1080 },
+      formulaY: 0,
+      formulaSize: 0,
+      textSize: 52,
+      smallSize: 48,
+      stripHeight: 40,
+      note: coverNotes.illustrativeLabel,
+      centerLabelAtTop: true,
+      showBandNames: false,
       showText: true,
    },
    compact: {
@@ -38,8 +64,13 @@ const layouts = {
       unitsPerMeter: 0.9,
       scale: { kind: "strip", x: 40, top: 712, bottom: 0, width: 720 },
       formulaY: 0,
+      formulaSize: 0,
       textSize: 0,
-      smallSize: 0,
+      smallSize: 38,
+      stripHeight: 40,
+      note: coverNotes.illustrativeLabel,
+      centerLabelAtTop: true,
+      showBandNames: false,
       showText: false,
    },
 };
@@ -74,7 +105,7 @@ const stripBands = bands.map((band) => ({
    x: scale.x + (band.from / 100) * scale.width,
    width: ((band.to - band.from) / 100) * scale.width,
 }));
-const stripHeight = size === "compact" ? 40 : 22;
+const stripHeight = layout.stripHeight;
 const thresholds = [0, 20, 40, 60, 80, 100];
 const formulaParts = shhhnycCover.formula.split(" / ");
 const ringLabelAngle = -Math.PI / 4;
@@ -82,6 +113,10 @@ const ringLabel = {
    x: center.x + Math.cos(ringLabelAngle) * radius + 14,
    y: center.y + Math.sin(ringLabelAngle) * radius - 10,
 };
+const noteY = 40 + layout.smallSize;
+const centerLabel = layout.centerLabelAtTop
+   ? { x: layout.map.width - 40, y: noteY }
+   : { x: layout.map.width - 40, y: layout.map.height - 40 };
 ---
 
 <div class="cover-art shhhnyc" data-env="project">
@@ -144,28 +179,31 @@ const ringLabel = {
                   y={ringLabel.y}
                   font-size={layout.textSize}
                   class="mono ring-label"
+                  data-legible-from={from(layout.textSize)}
                >
                   {shhhnycCover.radiusLabel}
                </text>
-               <text x="40" y="58" font-size={layout.smallSize} class="mono note">
-                  {shhhnycCover.gridNote}
-               </text>
                <text
-                  x={layout.map.width - 40}
-                  y="58"
+                  x={centerLabel.x}
+                  y={centerLabel.y}
                   font-size={layout.smallSize}
                   text-anchor="end"
                   class="mono note"
+                  data-legible-from={from(layout.smallSize)}
                >
                   {shhhnycCover.centerLabel}
                </text>
             </>
          )}
-         {!layout.showText && (
-            <text x="40" y="76" font-size="32" class="mono note">
-               {coverNotes.illustrativeLabel}
-            </text>
-         )}
+         <text
+            x="40"
+            y={noteY}
+            font-size={layout.smallSize}
+            class="mono note"
+            data-legible-from={from(layout.smallSize)}
+         >
+            {layout.note}
+         </text>
       </g>
 
       {scale.kind === "column" && (
@@ -184,6 +222,7 @@ const ringLabel = {
                      y={band.y + band.height / 2 + layout.textSize * 0.35}
                      font-size={layout.textSize}
                      class="band-name"
+                     data-legible-from={from(layout.textSize)}
                   >
                      {band.label}
                   </text>
@@ -196,6 +235,7 @@ const ringLabel = {
                   font-size={layout.smallSize}
                   text-anchor="end"
                   class="mono threshold"
+                  data-legible-from={from(layout.smallSize)}
                >
                   {value}
                </text>
@@ -203,9 +243,10 @@ const ringLabel = {
             {formulaParts.map((part, index) => (
                <text
                   x={scale.x - 60}
-                  y={layout.formulaY + index * layout.smallSize * 1.6}
-                  font-size={layout.smallSize}
+                  y={layout.formulaY + index * layout.formulaSize * 1.6}
+                  font-size={layout.formulaSize}
                   class="mono formula"
+                  data-legible-from={from(layout.formulaSize)}
                >
                   {index > 0 ? `/ ${part}` : part}
                </text>
@@ -223,13 +264,14 @@ const ringLabel = {
                      height={stripHeight}
                      fill={band.solid}
                   />
-                  {layout.showText && (
+                  {layout.showBandNames && (
                      <text
                         x={band.x + band.width / 2}
                         y={scale.top + stripHeight + layout.smallSize * 1.7}
                         font-size={layout.smallSize}
                         text-anchor="middle"
                         class="band-name"
+                        data-legible-from={from(layout.smallSize)}
                      >
                         {band.label}
                      </text>
@@ -244,6 +286,7 @@ const ringLabel = {
                      font-size={layout.smallSize}
                      text-anchor="middle"
                      class="mono threshold"
+                     data-legible-from={from(layout.smallSize)}
                   >
                      {value}
                   </text>

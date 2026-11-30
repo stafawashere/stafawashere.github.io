@@ -1,14 +1,15 @@
 ---
-import { diskyCover, type CoverSize } from "@/data/covers";
-import { frames } from "../frames";
+import { diskyCover, type ArtSize } from "@/data/covers";
+import { frames, legibleFrom } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
 const { size } = Astro.props;
 const frame = frames[size];
+const from = (fontSize: number) => legibleFrom(fontSize, frame);
 
 const layouts = {
    hero: {
@@ -20,12 +21,14 @@ const layouts = {
       steps: diskyCover.sequence.length,
       numeralSize: 60,
       numeralGap: 36,
-      nameSize: 19,
-      headY: 92,
+      nameSize: 28,
+      headY: 82,
       headSize: 28,
-      urlSize: 19,
+      urlSize: 28,
+      opSize: 28,
       loopX: 300,
       showText: true,
+      showUrl: true,
    },
    feature: {
       client: 400,
@@ -36,12 +39,32 @@ const layouts = {
       steps: diskyCover.sequence.length,
       numeralSize: 54,
       numeralGap: 30,
-      nameSize: 19,
-      headY: 92,
+      nameSize: 24,
+      headY: 84,
       headSize: 28,
-      urlSize: 19,
+      urlSize: 24,
+      opSize: 24,
       loopX: 170,
       showText: true,
+      showUrl: true,
+   },
+   narrow: {
+      client: 340,
+      gateway: 900,
+      top: 214,
+      step: 74,
+      slope: 20,
+      steps: diskyCover.sequence.length,
+      numeralSize: 64,
+      numeralGap: 34,
+      nameSize: 48,
+      headY: 84,
+      headSize: 52,
+      urlSize: 0,
+      opSize: 48,
+      loopX: 110,
+      showText: true,
+      showUrl: false,
    },
    compact: {
       client: 290,
@@ -56,8 +79,10 @@ const layouts = {
       headY: 0,
       headSize: 0,
       urlSize: 0,
+      opSize: 48,
       loopX: 0,
       showText: false,
+      showUrl: false,
    },
 };
 
@@ -91,6 +116,11 @@ const firstY = messages[0]?.y ?? 0;
 const loopPath = `M${layout.client - 8} ${loopBottom} H${layout.loopX} V${firstY} H${layout.client - 128}`;
 const loopHead = `M${layout.client - 112} ${firstY} L${layout.client - 128} ${firstY - 8} L${layout.client - 128} ${firstY + 8} Z`;
 const showLoop = layout.loopX > 0;
+const opY = lifelineTop - layout.opSize * 0.5;
+const opColumns = [
+   { x: layout.client - layout.numeralGap, anchor: "end", side: "client" },
+   { x: layout.gateway + layout.numeralGap, anchor: "start", side: "gateway" },
+];
 ---
 
 <div class="cover-art disky" data-env="project">
@@ -116,27 +146,42 @@ const showLoop = layout.loopX > 0;
          class="lifeline"
       />
       {layout.showText && (
-         <>
-            <text
-               x={layout.client}
-               y={layout.headY}
-               font-size={layout.headSize}
-               text-anchor="middle"
-               class="head"
-            >
-               {diskyCover.client}
-            </text>
-            <text
-               x={layout.gateway}
-               y={layout.headY}
-               font-size={layout.urlSize}
-               text-anchor="middle"
-               class="mono url"
-            >
-               {diskyCover.gateway}
-            </text>
-         </>
+         <text
+            x={layout.client}
+            y={layout.headY}
+            font-size={layout.headSize}
+            text-anchor="middle"
+            class="head"
+            data-legible-from={from(layout.headSize)}
+         >
+            {diskyCover.client}
+         </text>
       )}
+      {layout.showUrl && (
+         <text
+            x={layout.gateway}
+            y={layout.headY}
+            font-size={layout.urlSize}
+            text-anchor="middle"
+            class="mono url"
+            data-legible-from={from(layout.urlSize)}
+         >
+            {diskyCover.gateway}
+         </text>
+      )}
+      {opColumns.map((column) => (
+         <text
+            x={column.x}
+            y={opY}
+            font-size={layout.opSize}
+            text-anchor={column.anchor}
+            class="mono op-label"
+            data-side={column.side}
+            data-legible-from={from(layout.opSize)}
+         >
+            {diskyCover.opcodeLabel}
+         </text>
+      ))}
       {messages.map((message) => (
          <g data-from={message.fromClient ? "client" : "gateway"}>
             <line
@@ -159,6 +204,7 @@ const showLoop = layout.loopX > 0;
                font-size={layout.numeralSize}
                text-anchor={message.fromClient ? "end" : "start"}
                class="mono numeral"
+               data-legible-from={from(layout.numeralSize)}
             >
                {message.opcode}
             </text>
@@ -169,6 +215,7 @@ const showLoop = layout.loopX > 0;
                   font-size={layout.nameSize}
                   text-anchor="middle"
                   class="mono name"
+                  data-legible-from={from(layout.nameSize)}
                >
                   {message.name}
                </text>
@@ -236,6 +283,11 @@ const showLoop = layout.loopX > 0;
    .disky .numeral {
       font-weight: 500;
       letter-spacing: -0.02em;
+   }
+
+   .disky .op-label {
+      fill: var(--text-muted);
+      letter-spacing: 0.08em;
    }
 
    .disky .name {

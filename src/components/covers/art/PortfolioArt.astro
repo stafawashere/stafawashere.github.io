@@ -1,11 +1,11 @@
 ---
 import mark from "@/assets/brand/mark.png";
-import { portfolioCover, type CoverSize } from "@/data/covers";
+import { portfolioCover, type ArtSize } from "@/data/covers";
 import CoverImage from "../CoverImage.astro";
-import { frames, type Box } from "../frames";
+import { frames, legibleFrom, type Box } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
@@ -25,13 +25,19 @@ const swatchRoles = [
 const layouts = {
    hero: {
       mark: { x: 80, y: 150, width: 760 },
-      specimen: { x: 916, y: 400, gap: 222, size: 150, labelSize: 17 },
+      specimen: { x: 880, y: 400, gap: 260, size: 150, labelSize: 24 },
       swatches: { x: 976, y: 640, gap: 82, radius: 30 },
-      nameSize: 22,
+      nameSize: 28,
    },
    feature: {
       mark: { x: 70, y: 90, width: 660 },
-      specimen: { x: 80, y: 740, gap: 300, size: 150, labelSize: 18 },
+      specimen: { x: 80, y: 740, gap: 300, size: 150, labelSize: 24 },
+      swatches: { x: 1070, y: 150, gap: 0, radius: 30 },
+      nameSize: 0,
+   },
+   narrow: {
+      mark: { x: 70, y: 90, width: 660 },
+      specimen: { x: 80, y: 760, gap: 300, size: 150, labelSize: 0 },
       swatches: { x: 1070, y: 150, gap: 0, radius: 30 },
       nameSize: 0,
    },
@@ -46,6 +52,7 @@ const layouts = {
 const layout = layouts[size];
 const markBox: Box = { ...layout.mark, height: (layout.mark.width * mark.height) / mark.width };
 const showSpecimen = layout.specimen.size > 0;
+const showSpecimenLabel = layout.specimen.labelSize > 0;
 const isColumn = layout.swatches.gap === 0;
 const columnGap = 82;
 const swatches = swatchRoles.map((role, index) => ({
@@ -72,17 +79,21 @@ const swatches = swatchRoles.map((role, index) => ({
                   y={layout.specimen.y}
                   font-size={layout.specimen.size}
                   class:list={["specimen", specimen.family]}
+                  data-legible-from={legibleFrom(layout.specimen.size, frame)}
                >
                   {portfolioCover.specimenText}
                </text>
-               <text
-                  x={layout.specimen.x + index * layout.specimen.gap + 4}
-                  y={layout.specimen.y + layout.specimen.labelSize * 2.6}
-                  font-size={layout.specimen.labelSize}
-                  class="mono specimen-label"
-               >
-                  {specimen.label}
-               </text>
+               {showSpecimenLabel && (
+                  <text
+                     x={layout.specimen.x + index * layout.specimen.gap + 4}
+                     y={layout.specimen.y + layout.specimen.labelSize * 2.6}
+                     font-size={layout.specimen.labelSize}
+                     class="mono specimen-label"
+                     data-legible-from={legibleFrom(layout.specimen.labelSize, frame)}
+                  >
+                     {specimen.label}
+                  </text>
+               )}
             </g>
          ))}
       {swatches.map((swatch) => (
@@ -95,7 +106,13 @@ const swatches = swatchRoles.map((role, index) => ({
          />
       ))}
       {layout.nameSize > 0 && (
-         <text x="84" y={frame.height - 70} font-size={layout.nameSize} class="mono name">
+         <text
+            x="84"
+            y={frame.height - 70}
+            font-size={layout.nameSize}
+            class="mono name"
+            data-legible-from={legibleFrom(layout.nameSize, frame)}
+         >
             {portfolioCover.name}
          </text>
       )}

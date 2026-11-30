@@ -1,29 +1,34 @@
 ---
-import { allusionCover, type CoverSize } from "@/data/covers";
-import { frames } from "../frames";
+import { allusionCover, type ArtSize } from "@/data/covers";
+import { frames, legibleFrom } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
 const { size } = Astro.props;
 const frame = frames[size];
+const from = (fontSize: number) => legibleFrom(fontSize, frame);
 
 const layouts = {
    hero: {
-      boundary: 960,
+      boundary: 1040,
       firstRow: 214,
       rowGap: 104,
-      claimEnd: 690,
+      claimEnd: 720,
       claimSize: 50,
       idX: 72,
-      idSize: 20,
-      traceStart: 722,
-      node: 1170,
-      labelSize: 22,
-      labelY: 112,
-      principleSize: 46,
+      idSize: 28,
+      traceStart: 752,
+      node: 1150,
+      labelSize: 28,
+      labelY: 132,
+      seamY: 58,
+      principleSize: 60,
+      principleX: 1210,
+      principleY: 450,
+      splitPrinciple: true,
       showText: true,
    },
    feature: {
@@ -33,12 +38,35 @@ const layouts = {
       claimEnd: 540,
       claimSize: 42,
       idX: 48,
-      idSize: 20,
+      idSize: 24,
       traceStart: 566,
       node: 900,
       labelSize: 24,
-      labelY: 116,
+      labelY: 132,
+      seamY: 58,
       principleSize: 38,
+      principleX: 792,
+      principleY: 836,
+      splitPrinciple: false,
+      showText: true,
+   },
+   narrow: {
+      boundary: 836,
+      firstRow: 340,
+      rowGap: 140,
+      claimEnd: 724,
+      claimSize: 52,
+      idX: 48,
+      idSize: 48,
+      traceStart: 752,
+      node: 1000,
+      labelSize: 48,
+      labelY: 210,
+      seamY: 72,
+      principleSize: 48,
+      principleX: 876,
+      principleY: 780,
+      splitPrinciple: true,
       showText: true,
    },
    compact: {
@@ -53,7 +81,11 @@ const layouts = {
       node: 690,
       labelSize: 0,
       labelY: 0,
+      seamY: 0,
       principleSize: 0,
+      principleX: 0,
+      principleY: 0,
+      splitPrinciple: false,
       showText: false,
    },
 };
@@ -61,14 +93,23 @@ const layouts = {
 const layout = layouts[size];
 const head = size === "compact" ? 22 : 16;
 const nodeSize = size === "compact" ? 34 : 22;
+const seamTextSize = layout.labelSize;
 const seamTag = {
-   textSize: layout.idSize * 0.85,
-   width: layout.idSize * 10.6,
-   height: layout.idSize * 2,
-   centerY: layout.labelY - layout.labelSize * 2.2,
+   textSize: seamTextSize,
+   width: allusionCover.boundary.length * seamTextSize * 0.72 + seamTextSize * 1.6,
+   height: seamTextSize * 1.8,
+   centerY: layout.seamY,
 };
 
-const rows = allusionCover.findings.map((finding, index) => {
+// The narrow cover keeps the first two claims that travel to the server and the one that runs
+// back to every client.
+const narrowFindings = [
+   ...allusionCover.findings.filter((finding) => finding.flow !== "toClient").slice(0, 2),
+   ...allusionCover.findings.filter((finding) => finding.flow === "toClient"),
+];
+const shownFindings = size === "narrow" ? narrowFindings : allusionCover.findings;
+
+const rows = shownFindings.map((finding, index) => {
    const y = layout.firstRow + index * layout.rowGap;
    const isToClient = finding.flow === "toClient";
    const arrowTip = isToClient ? layout.traceStart : layout.boundary;
@@ -77,6 +118,10 @@ const rows = allusionCover.findings.map((finding, index) => {
 
    return { ...finding, y, isToClient, arrowHead };
 });
+
+const principleLines = layout.splitPrinciple
+   ? allusionCover.principle.split(/ (.*)/s).filter(Boolean)
+   : [allusionCover.principle];
 ---
 
 <div class="cover-art allusion" data-env="research">
@@ -97,10 +142,11 @@ const rows = allusionCover.findings.map((finding, index) => {
          ></rect>
          {layout.showText && (
             <text
-               x={layout.boundary + 52}
+               x={layout.boundary + 40}
                y={layout.labelY}
                font-size={layout.labelSize}
                class="side-label"
+               data-legible-from={from(layout.labelSize)}
             >
                {allusionCover.server}
             </text>
@@ -125,18 +171,29 @@ const rows = allusionCover.findings.map((finding, index) => {
          ))}
          {layout.showText && (
             <text
-               x={layout.boundary + 52}
-               y={frame.height - 64}
+               x={layout.principleX}
+               y={layout.principleY}
                font-size={layout.principleSize}
                class="serif principle"
+               data-legible-from={from(layout.principleSize)}
             >
-               {allusionCover.principle}
+               {principleLines.map((line, index) => (
+                  <tspan x={layout.principleX} dy={index === 0 ? 0 : layout.principleSize * 1.1}>
+                     {line}
+                  </tspan>
+               ))}
             </text>
          )}
       </g>
 
       {layout.showText && (
-         <text x={layout.idX} y={layout.labelY} font-size={layout.labelSize} class="side-label">
+         <text
+            x={layout.idX}
+            y={layout.labelY}
+            font-size={layout.labelSize}
+            class="side-label"
+            data-legible-from={from(layout.labelSize)}
+         >
             {allusionCover.client}
          </text>
       )}
@@ -146,9 +203,10 @@ const rows = allusionCover.findings.map((finding, index) => {
                <>
                   <text
                      x={layout.idX}
-                     y={row.y + 7}
+                     y={row.y + layout.idSize * 0.34}
                      font-size={layout.idSize}
                      class="mono finding-id"
+                     data-legible-from={from(layout.idSize)}
                   >
                      {row.id}
                   </text>
@@ -158,6 +216,7 @@ const rows = allusionCover.findings.map((finding, index) => {
                      font-size={layout.claimSize}
                      text-anchor="end"
                      class="serif claim"
+                     data-legible-from={from(layout.claimSize)}
                   >
                      {row.claim}
                   </text>
@@ -189,7 +248,7 @@ const rows = allusionCover.findings.map((finding, index) => {
       ></line>
       <line x1={layout.boundary} y1="0" x2={layout.boundary} y2={frame.height} class="seam"></line>
       {layout.showText && (
-         <g>
+         <g data-legible-from={from(seamTag.textSize)}>
             <rect
                x={layout.boundary - seamTag.width / 2}
                y={seamTag.centerY - seamTag.height / 2}

@@ -1,12 +1,12 @@
 ---
 import slitScan from "@/assets/images/covers/study-slit-scan.webp";
-import { studyCover, type CoverSize } from "@/data/covers";
+import { studyCover, type ArtSize } from "@/data/covers";
 import { frameImage, getRun } from "@/data/research/runs";
 import CoverImage from "../CoverImage.astro";
-import { frames, polylinePoints, type Box } from "../frames";
+import { frames, legibleFrom, polylinePoints, type Box } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
@@ -24,6 +24,14 @@ const layouts = {
       bandTop: 412,
       curveTop: 760,
       curveHeight: 110,
+      labels: true,
+   },
+   narrow: {
+      peakSize: 360,
+      peakTop: 36,
+      bandTop: 430,
+      curveTop: 770,
+      curveHeight: 100,
       labels: true,
    },
    compact: {
@@ -74,7 +82,9 @@ const cornerPaths = corners.map(
    ([x, y, dx, dy]) => `M${x} ${y + dy * tick} V${y} H${x + dx * tick}`,
 );
 const labelX = peakBox.x + peakBox.width + 44;
-const labelSize = size === "hero" ? 22 : 30;
+const labelSizes: Record<ArtSize, number> = { hero: 28, feature: 30, narrow: 56, compact: 0 };
+const labelSize = labelSizes[size];
+const showValue = size !== "narrow";
 ---
 
 <div class="cover-art" data-env="research">
@@ -100,18 +110,20 @@ const labelSize = size === "hero" ? 22 : 30;
          <path class="tick" d={path} />
       ))}
       {layout.labels && (
-         <g class="peak-labels">
+         <g class="peak-labels" data-legible-from={legibleFrom(labelSize, frame)}>
             <text class="mono label" x={labelX} y={peakBox.y + 30} font-size={labelSize}>
                {studyCover.peakLabel}
             </text>
-            <text
-               class="mono value"
-               x={labelX}
-               y={peakBox.y + 30 + labelSize * 1.6}
-               font-size={labelSize}
-            >
-               {studyCover.peakValue}
-            </text>
+            {showValue && (
+               <text
+                  class="mono value"
+                  x={labelX}
+                  y={peakBox.y + 30 + labelSize * 1.6}
+                  font-size={labelSize}
+               >
+                  {studyCover.peakValue}
+               </text>
+            )}
          </g>
       )}
       {layout.curveHeight > 0 && (

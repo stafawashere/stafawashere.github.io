@@ -4,12 +4,12 @@ import movementRows from "@/assets/images/covers/distribution-movement-rows.webp
 import resellerStock from "@/assets/images/covers/distribution-reseller-stock.webp";
 import topResellers from "@/assets/images/covers/distribution-top-resellers.webp";
 import { compositionPlates, type SlicedPlate } from "@/data/caseStudies/distribution";
-import { distributionCover, type CoverSize } from "@/data/covers";
+import { distributionCover, type ArtSize } from "@/data/covers";
 import CoverImage from "../CoverImage.astro";
-import { frames, type Box } from "../frames";
+import { frames, legibleFrom, type Box } from "../frames";
 
 interface Props {
-   size: CoverSize;
+   size: ArtSize;
    priority: boolean;
 }
 
@@ -23,64 +23,121 @@ interface PlacedPlate {
 const { size, priority } = Astro.props;
 const frame = frames[size];
 const elide = 8;
+const from = (fontSize: number) => legibleFrom(fontSize, frame);
+
+// The capture sets product text at about 15px. Row rules traced from the two crops, in source
+// pixels, so that a plate running off the cover ends between rows rather than through them.
+const captureTextSize = 15;
+const leaderRowRules = [93, 134, 174, 215, 256];
+const stockRowRules = [128, 171, 211, 252, 293, 333, 374, 414, 455, 496];
+
+const {
+   topResellers: fullLeaders,
+   movementRows: movements,
+   resellerStock: fullStock,
+} = compositionPlates;
+
+// Narrower cuts of the same crops: the reseller column ends after its longest name and the
+// product column just after the Active badge, so the whole dialog fits beside the table.
+const leaders: SlicedPlate = {
+   ...fullLeaders,
+   slices: [
+      [0, 205],
+      [1000, 1115],
+   ],
+};
+const stock: SlicedPlate = {
+   ...fullStock,
+   slices: [
+      [0, 270],
+      [655, 744],
+   ],
+};
+const titleDrop = leaders.linkAt - stock.linkAt;
 
 const plateWidth = (plate: SlicedPlate, scale: number) => {
    const sourceWidth = plate.slices.reduce((total, [start, end]) => total + end - start, 0);
    return sourceWidth * scale + (plate.slices.length - 1) * elide;
 };
 
-const { topResellers: leaders, movementRows: movements, resellerStock: stock } = compositionPlates;
-const titleDrop = leaders.linkAt - stock.linkAt;
+const bottomOnRule = (rule: number, scale: number) => frame.height - rule * scale;
 
-// The capture sets product text at about 15px. Each scale keeps it at 10px or more where the
-// cover is shown: the wide frame at about 870px, the 4:3 frame from a 350px phone column up and
-// the square one at 420px.
 const layouts = {
    hero: (() => {
-      const scale = 1.3;
-      const link = 90;
-      const left = 50;
-      const top = 50;
+      const scale = 1.4;
+      const left = 24;
+      const link = 60;
       const movementsWidth = plateWidth(movements, scale);
-      const leadersX = left + movementsWidth - plateWidth(leaders, scale);
+      const leadersPlate = fullLeaders;
+      const leadersX = left + movementsWidth - plateWidth(leadersPlate, scale);
       const stockX = left + movementsWidth + link;
+      const stockY = bottomOnRule(stockRowRules[9] ?? 0, scale);
+      const leadersY = stockY - titleDrop * scale;
 
       return {
          scale,
-         label: 22,
+         label: 28,
          plates: [
-            { image: topResellers, plate: leaders, x: leadersX, y: top },
-            { image: movementRows, plate: movements, x: left, y: top + 300 * scale + 40 },
-            { image: resellerStock, plate: stock, x: stockX, y: top + titleDrop * scale },
+            { image: topResellers, plate: leadersPlate, x: leadersX, y: leadersY },
+            {
+               image: movementRows,
+               plate: movements,
+               x: left,
+               y: leadersY + fullLeaders.visibleHeight * scale + 24,
+            },
+            { image: resellerStock, plate: stock, x: stockX, y: stockY },
          ],
-         labels: { x: left, y: top + 40, resellerY: top + titleDrop * scale - 24 },
+         labels: { x: left, y: leadersY + 40, resellerY: stockY - 24 },
+         plateFrom: undefined,
       };
    })(),
    feature: (() => {
-      const scale = 2.3;
-      const left = 40;
-      const top = 150;
+      const scale = 1.6;
+      const left = 36;
       const stockX = left + plateWidth(leaders, scale) + 50;
+      const stockY = bottomOnRule(stockRowRules[5] ?? 0, scale);
+      const leadersY = stockY - titleDrop * scale;
 
       return {
          scale,
          label: 30,
          plates: [
-            { image: topResellers, plate: leaders, x: left, y: top },
-            { image: resellerStock, plate: stock, x: stockX, y: top + titleDrop * scale },
+            { image: topResellers, plate: leaders, x: left, y: leadersY },
+            { image: resellerStock, plate: stock, x: stockX, y: stockY },
          ],
-         labels: { x: left, y: top - 68, resellerY: top + titleDrop * scale - 34 },
+         labels: { x: left, y: leadersY - 68, resellerY: stockY - 34 },
+         plateFrom: undefined,
+      };
+   })(),
+   narrow: (() => {
+      const scale = 3.2;
+      const left = (frame.width - plateWidth(leaders, scale)) / 2;
+
+      return {
+         scale,
+         label: 48,
+         plates: [
+            {
+               image: topResellers,
+               plate: leaders,
+               x: left,
+               y: bottomOnRule(leaderRowRules[3] ?? 0, scale),
+            },
+         ],
+         labels: { x: left, y: 96, resellerY: 0 },
+         plateFrom: undefined,
       };
    })(),
    compact: (() => {
-      const scale = 2;
-      const left = (frames.compact.width - plateWidth(leaders, scale)) / 2;
+      const scale = 2.2;
+      const left = (frame.width - plateWidth(leaders, scale)) / 2;
 
       return {
          scale,
          label: 0,
-         plates: [{ image: topResellers, plate: leaders, x: left, y: 130 }],
+         plates: [{ image: topResellers, plate: leaders, x: left, y: 70 }],
          labels: null,
+         plateFrom: legibleFrom(captureTextSize * scale, frame),
       };
    })(),
 };
@@ -127,9 +184,44 @@ const links = stockEntry
         .filter((entry) => entry.plate !== stock)
         .map((entry) => ({ from: linkFrom(entry), toX: stockEntry.x }))
    : [];
+
+// Under the plates' legibility width the compact cover keeps only their outline and row rules.
+const hasStandIn = layout.plateFrom !== undefined;
 ---
 
 <div class="cover-art distribution" data-env="project">
+   {hasStandIn && (
+      <svg
+         class="cover-layer"
+         viewBox={`0 0 ${frame.width} ${frame.height}`}
+         width={frame.width}
+         height={frame.height}
+         aria-hidden="true"
+      >
+         {placed.map((entry) =>
+            entry.slices.map((slice) => (
+               <rect
+                  x={slice.box.x}
+                  y={slice.box.y}
+                  width={slice.box.width}
+                  height={slice.box.height}
+                  class="stand-in"
+               />
+            )),
+         )}
+         {placed.map((entry) =>
+            leaderRowRules.map((rule) => (
+               <line
+                  x1={entry.x + 12}
+                  y1={entry.y + rule * scale}
+                  x2={entry.x + entry.width - 12}
+                  y2={entry.y + rule * scale}
+                  class="stand-in-rule"
+               />
+            )),
+         )}
+      </svg>
+   )}
    {placed.map((entry) =>
       entry.slices.map((slice) => (
          <CoverImage
@@ -138,6 +230,7 @@ const links = stockEntry
             box={slice.box}
             position={slice.position}
             priority={priority}
+            legibleFrom={layout.plateFrom}
             class={`distribution-slice ${slice.edge}`}
          />
       )),
@@ -180,7 +273,7 @@ const links = stockEntry
          </g>
       ))}
       {layout.labels && (
-         <g class="labels">
+         <g class="labels" data-legible-from={from(layout.label)}>
             <text
                x={layout.labels.x}
                y={layout.labels.y}
@@ -231,6 +324,17 @@ const links = stockEntry
    .distribution :global(.slice-last) {
       border-top-right-radius: 10px;
       border-bottom-right-radius: 10px;
+   }
+
+   .distribution .stand-in {
+      fill: #0b0b0c;
+      stroke: rgb(255 255 255 / 0.12);
+      stroke-width: 2;
+   }
+
+   .distribution .stand-in-rule {
+      stroke: rgb(255 255 255 / 0.16);
+      stroke-width: 2;
    }
 
    .distribution .elision {
