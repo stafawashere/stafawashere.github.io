@@ -187,7 +187,7 @@ export const narratives: Narrative[] = [
       lead: `Outside of software I help run ${muna.title}, where I have been an ${muna.role.toLowerCase()} since ${munaSince}.`,
       paragraphs: [
          `I plan weekly youth gatherings with the chapter president, run monthly events and record donations. I mentor ${muna.mentees} younger members, and I ${masjidClause}. It takes about ${muna.hoursPerWeek}\u00a0hours a week.`,
-         `${family.summary} That takes about ${family.hoursPerWeek}\u00a0hours a week.`,
+         family.summary,
       ],
       pullQuote: `I ${masjidClause}.`,
       links: [],
