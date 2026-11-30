@@ -1,0 +1,1 @@
+import"./open-wide.CuSKJR9t.js";
