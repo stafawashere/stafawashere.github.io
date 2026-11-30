@@ -1,5 +1,5 @@
 ---
-import PortraitArch from "@/components/about/PortraitArch.astro";
+import PortraitAssembly from "@/components/home/PortraitAssembly.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import { appendix, narratives, opening } from "@/data/about";
 
@@ -22,9 +22,9 @@ const chapters = [
       </div>
 
       <figure class="opening-portrait">
-         <PortraitArch
+         <PortraitAssembly
             alt={opening.portraitAlt}
-            widths={[480, 720, 900]}
+            widths={[360, 540, 900]}
             sizes="(min-width: 1280px) 420px, (min-width: 720px) 480px, 240px"
             loading="eager"
          />
