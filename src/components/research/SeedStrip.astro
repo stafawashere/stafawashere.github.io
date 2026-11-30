@@ -1,0 +1,150 @@
+---
+import { FINAL_FRAME, frameLabel, getFrame, minuteLabel, runs } from "@/data/research/runs";
+import { formatValue, metricLabel, viewerCopy } from "@/data/research/copy";
+import { frameSource } from "./viewer-data";
+
+interface Props {
+   frame: number;
+   instrumentHref: string;
+   caption: string;
+   sizes?: string | undefined;
+   class?: string | undefined;
+}
+
+const {
+   frame,
+   instrumentHref,
+   caption,
+   sizes = "(min-width: 1024px) 240px, (min-width: 720px) 28vw, 30vw",
+   class: className,
+} = Astro.props;
+
+const rmse = metricLabel("rmse");
+const items = await Promise.all(
+   runs.map(async (run) => {
+      const row = getFrame(run.seed, frame);
+
+      return {
+         seed: run.seed,
+         source: await frameSource(run.seed, frame),
+         value: formatValue(row.rmse, rmse.digits),
+         alt: `${viewerCopy.seed} ${run.seed}, ${viewerCopy.frame.toLowerCase()} ${frameLabel(frame)} ${viewerCopy.of} ${frameLabel(FINAL_FRAME)}, ${viewerCopy.minute.toLowerCase()} ${minuteLabel(row)}`,
+         href: `${instrumentHref}?seed=${run.seed}&frame=${frame}#instrument`,
+      };
+   }),
+);
+---
+
+<figure class:list={["seeds", className]}>
+   <ol class="seeds-row" role="list">
+      {items.map((item) => (
+         <li class="seeds-item">
+            <a class="seeds-link" href={item.href}>
+               <span class="seeds-image">
+                  <img
+                     src={item.source.src}
+                     srcset={item.source.srcset}
+                     sizes={sizes}
+                     width={item.source.width}
+                     height={item.source.height}
+                     alt={item.alt}
+                     loading="eager"
+                     decoding="async"
+                  />
+               </span>
+               <span class="seeds-label">
+                  <span class="seeds-seed">
+                     {viewerCopy.seed} {item.seed}
+                  </span>
+                  <span class="seeds-value mono">
+                     <span class="visually-hidden">{rmse.label} </span>
+                     {item.value}
+                  </span>
+               </span>
+            </a>
+         </li>
+      ))}
+   </ol>
+   <figcaption class="seeds-caption">{caption}</figcaption>
+</figure>
+
+<style>
+   .seeds {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+      min-width: 0;
+   }
+
+   .seeds-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(0.375rem, 0.2rem + 0.8vw, 0.875rem);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .seeds-link {
+      display: grid;
+      gap: var(--space-2);
+      color: var(--text);
+      text-decoration: none;
+   }
+
+   .seeds-image {
+      display: block;
+      aspect-ratio: 1;
+      background: var(--surface-inset);
+      box-shadow: 0 0 0 var(--hairline) var(--rule-strong);
+      transition: box-shadow var(--dur-state) var(--ease-out);
+   }
+
+   .seeds-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+   }
+
+   .seeds-link:hover .seeds-image {
+      box-shadow: 0 0 0 2px var(--signal);
+   }
+
+   .seeds-link:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 4px;
+   }
+
+   .seeds-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 var(--space-2);
+      min-height: 24px;
+      font-size: var(--type-secondary);
+   }
+
+   .seeds-link:hover .seeds-seed {
+      color: var(--accent);
+   }
+
+   .seeds-value {
+      font-size: var(--type-data);
+      color: var(--text-soft);
+   }
+
+   .seeds-caption {
+      max-width: 60ch;
+      font-size: var(--type-data);
+      line-height: var(--lh-data);
+      color: var(--text-muted);
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .seeds-image {
+         transition: none;
+      }
+   }
+</style>

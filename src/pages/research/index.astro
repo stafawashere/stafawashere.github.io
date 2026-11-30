@@ -5,14 +5,13 @@ import { researchStructuredData } from "@/lib/structured-data";
 import Breadcrumbs from "@/components/navigation/Breadcrumbs.astro";
 import Button from "@/components/primitives/Button.astro";
 import Icon from "@/components/primitives/Icon.astro";
-import FrameTrio from "@/components/research/FrameTrio.astro";
+import SeedStrip from "@/components/research/SeedStrip.astro";
 import { landingCopy, studyCopy } from "@/data/research/copy";
 import { profile } from "@/data/profile";
 import { RESEARCH_PATH } from "@/data/projects";
-import { runs } from "@/data/research/runs";
+import { PEAK_FRAME } from "@/data/research/runs";
 import {
    citation,
-   figureFrames,
    interests,
    materials,
    openQuestions,
@@ -21,20 +20,16 @@ import {
    researchPage,
    scoreboard,
    scoreboardSection,
+   study,
 } from "@/data/research/study";
 import { routeInfo } from "@/data/site";
 
 const route = routeInfo("/research");
 const crumbs = trailFor("/research");
 
-const exhibitSeed = runs[0]?.seed ?? 0;
 const scientificChecks = scoreboard.filter((check) => check.kind === "science");
 const implementationChecks = scoreboard.filter((check) => check.kind === "implementation");
-const facts = [
-   ...researchMeta,
-   { label: studyCopy.published, value: citation.datePublished },
-   { label: landingCopy.doi, value: citation.doi, href: citation.doiUrl },
-];
+const facts = [...researchMeta, { label: studyCopy.published, value: citation.datePublished }];
 const isExternal = (href: string) => href.startsWith("http");
 ---
 
@@ -54,7 +49,7 @@ const isExternal = (href: string) => href.startsWith("http");
          <article class="lab-study" aria-labelledby="study-title">
             <div class="lab-study-head">
                <p class="lab-study-kind">
-                  <span>{researchPage.kind}</span>
+                  <span class="lab-study-name">{study.title}</span>
                   <span class="lab-study-status">{landingCopy.preprintStatus}</span>
                </p>
                <h2 class="lab-study-title" id="study-title">
@@ -62,16 +57,14 @@ const isExternal = (href: string) => href.startsWith("http");
                      {citation.title}
                   </a>
                </h2>
+               <p class="lab-study-gloss">{landingCopy.studyGloss}</p>
             </div>
 
-            <FrameTrio
-               class="lab-study-trio"
-               frames={figureFrames}
-               seed={exhibitSeed}
-               roles={studyCopy.frameRoles}
+            <SeedStrip
+               class="lab-study-seeds"
+               frame={PEAK_FRAME}
                instrumentHref={RESEARCH_PATH}
-               peakSizes="(min-width: 1024px) 380px, (min-width: 720px) 44vw, 62vw"
-               sideSizes="(min-width: 1024px) 190px, (min-width: 720px) 22vw, 31vw"
+               caption={landingCopy.seedsCaption}
             />
 
             <div class="lab-verdict">
@@ -114,29 +107,44 @@ const isExternal = (href: string) => href.startsWith("http");
                   {facts.map((item) => (
                      <div>
                         <dt>{item.label}</dt>
-                        <dd>
-                           {item.href ? (
-                              <a class="link mono" href={item.href}>
-                                 {item.value.split("/").map((part, index) => (
-                                    <>
-                                       {index > 0 && (
-                                          <>
-                                             /<wbr />
-                                          </>
-                                       )}
-                                       {part}
-                                    </>
-                                 ))}
-                              </a>
-                           ) : (
-                              item.value
-                           )}
-                        </dd>
+                        <dd>{item.value}</dd>
                      </div>
                   ))}
                </dl>
             </div>
          </article>
+
+         <section class="lab-access" aria-labelledby="access-title">
+            <h2 class="lab-h2" id="access-title">
+               {landingCopy.accessTitle}
+            </h2>
+            <ul class="lab-materials" role="list">
+               {materials.map((item) => (
+                  <li>
+                     <a
+                        class="lab-material"
+                        href={item.href}
+                        target={isExternal(item.href) ? "_blank" : undefined}
+                        rel={isExternal(item.href) ? "noopener noreferrer" : undefined}
+                     >
+                        <span class="lab-material-name">
+                           {item.label}
+                           {isExternal(item.href) && (
+                              <span class="visually-hidden"> {landingCopy.newTab}</span>
+                           )}
+                        </span>
+                        <span class="lab-material-format">{item.format}</span>
+                        <Icon
+                           name={isExternal(item.href) ? "arrow-up-right" : "download"}
+                           size={18}
+                           class="lab-material-icon"
+                        />
+                        <span class="lab-material-note">{item.note}</span>
+                     </a>
+                  </li>
+               ))}
+            </ul>
+         </section>
 
          <section class="lab-interests" aria-labelledby="interests-title">
             <h2 class="lab-label" id="interests-title">
@@ -155,40 +163,6 @@ const isExternal = (href: string) => href.startsWith("http");
          </section>
       </div>
    </div>
-
-   <section class="lab-section" data-env="editorial" aria-labelledby="access-title">
-      <div class="wrap lab-split">
-         <h2 class="lab-h2" id="access-title">
-            {landingCopy.accessTitle}
-         </h2>
-         <ul class="lab-materials" role="list">
-            {materials.map((item) => (
-               <li>
-                  <a
-                     class="lab-material"
-                     href={item.href}
-                     target={isExternal(item.href) ? "_blank" : undefined}
-                     rel={isExternal(item.href) ? "noopener noreferrer" : undefined}
-                  >
-                     <span class="lab-material-name">
-                        {item.label}
-                        {isExternal(item.href) && (
-                           <span class="visually-hidden"> {landingCopy.newTab}</span>
-                        )}
-                     </span>
-                     <span class="lab-material-format">{item.format}</span>
-                     <Icon
-                        name={isExternal(item.href) ? "arrow-up-right" : "download"}
-                        size={18}
-                        class="lab-material-icon"
-                     />
-                     <span class="lab-material-note">{item.note}</span>
-                  </a>
-               </li>
-            ))}
-         </ul>
-      </div>
-   </section>
 
    <section
       class="lab-section lab-section-last"
@@ -237,8 +211,17 @@ const isExternal = (href: string) => href.startsWith("http");
          "crumbs"
          "title"
          "study"
+         "access"
          "interests";
       gap: var(--space-5);
+   }
+
+   .lab-access {
+      grid-area: access;
+      display: grid;
+      gap: var(--space-4);
+      padding-top: var(--space-5);
+      border-top: var(--hairline) solid var(--rule-strong);
    }
 
    .lab-top-grid > :global(.lab-crumbs) {
@@ -299,9 +282,9 @@ const isExternal = (href: string) => href.startsWith("http");
       grid-area: study;
       display: grid;
       grid-template-areas:
-         "trio"
-         "verdict"
          "head"
+         "seeds"
+         "verdict"
          "body";
       gap: var(--space-4);
       margin-top: var(--space-3);
@@ -312,12 +295,24 @@ const isExternal = (href: string) => href.startsWith("http");
    .lab-study-head {
       grid-area: head;
       display: grid;
-      gap: var(--space-2);
+      align-content: start;
+      gap: var(--space-3);
       min-width: 0;
    }
 
-   .lab-study :global(.lab-study-trio) {
-      grid-area: trio;
+   .lab-study :global(.lab-study-seeds) {
+      grid-area: seeds;
+   }
+
+   .lab-study-gloss {
+      max-width: 52ch;
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+
+   .lab-study-name {
+      font-weight: 500;
+      color: var(--text);
    }
 
    .lab-study-body {
@@ -331,6 +326,7 @@ const isExternal = (href: string) => href.startsWith("http");
    .lab-study-kind {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: var(--space-1) var(--space-3);
       font-size: var(--type-secondary);
       color: var(--text-muted);
@@ -463,7 +459,7 @@ const isExternal = (href: string) => href.startsWith("http");
 
    .lab-facts {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
       gap: var(--space-3) var(--space-5);
       margin: 0;
    }
@@ -484,10 +480,6 @@ const isExternal = (href: string) => href.startsWith("http");
       margin: 0;
       font-size: var(--type-secondary);
       color: var(--text);
-   }
-
-   .lab-facts dd .mono {
-      font-size: var(--type-data);
    }
 
    .lab-section {
@@ -659,7 +651,8 @@ const isExternal = (href: string) => href.startsWith("http");
          grid-template-areas:
             "crumbs crumbs"
             "title interests"
-            "study study";
+            "study study"
+            "access access";
          column-gap: var(--space-7);
       }
 
@@ -682,24 +675,25 @@ const isExternal = (href: string) => href.startsWith("http");
       .lab-material-note {
          margin-top: 0;
       }
-
-      .lab-facts {
-         grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
    }
 
    @media (min-width: 1024px) {
       .lab-study {
-         grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
          grid-template-rows: auto auto 1fr;
          grid-template-areas:
-            "trio head"
-            "trio verdict"
-            "trio body";
+            "seeds head"
+            "seeds body"
+            "verdict body";
          column-gap: var(--space-8);
-         row-gap: var(--space-5);
+         row-gap: var(--space-6);
          margin-top: var(--space-6);
          padding-top: var(--space-6);
+      }
+
+      .lab-access {
+         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+         column-gap: var(--space-8);
       }
 
       .lab-split {

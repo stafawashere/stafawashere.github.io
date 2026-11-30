@@ -175,18 +175,18 @@ export const viewerCopy = {
    loading: "Loading frame",
    failed: "Frame did not load,",
    showing: "showing frame",
+   retry: "Try again",
    permalink: "Copy link to this frame",
    permalinkDone: "Link copied",
    nativeSize: "Archived render, 512 by 512 pixels",
 };
 
 export const studyCopy = {
-   kicker: "Preprint · independent student research",
+   kicker: "Preprint, not peer reviewed · independent student research",
    readPaper: "Read the preprint",
    source: "Source code",
    published: "Published",
    authors: "Author",
-   figRefTriptych: "shows the three moments the study is built around, for one seed.",
    figureWord: "Fig.",
    scheduleHeaders: {
       name: "Control",
@@ -211,7 +211,6 @@ export const studyCopy = {
    tocReferences: "References",
    derivedMark: "Derived from the archived frames or configs with the study's own code",
    sourceRepository: "Repository",
-   instrumentLink: "Open the instrument",
    modeLabel: "Reading mode",
    modeExplore: "Explore",
    modeRead: "Read",
@@ -219,7 +218,9 @@ export const studyCopy = {
    verdictLink: "See every check",
    tocLabel: "Contents",
    figureTriptych:
-      "The same seed at baseline, at peak dose and at the final frame. Each value is measured against that seed's own frame 00.",
+      "The same seed at baseline, at peak dose and at the final frame. Each value is measured against that seed's own frame 00, which is already one pass through the model.",
+   figurePlotInInstrument:
+      "plots pixel error for every seed with the return threshold set in advance. In this view it is the first chart in the instrument above.",
    figurePlot:
       "Pixel error against each seed's frame 00 at every recorded frame, with the return threshold the study fixed in advance.",
    figurePlotLink: "Open in the instrument",
@@ -280,11 +281,14 @@ export const landingCopy = {
    questionsTitle: "Open questions",
    readStudy: "Read the study",
    explore: "Open the instrument",
-   doi: "DOI",
    newTab: "(opens in a new tab)",
    pass: "Pass",
    miss: "Miss",
    preprintStatus: "Preprint, not peer reviewed",
+   studyGloss:
+      "An independent student experiment on perception, run on an image model. Dose is a number in the model, not a drug.",
+   seedsCaption:
+      "Frame 13, the peak dose, from each of the three starting seeds, with its pixel error against that seed's own frame 00. Each frame opens in the instrument.",
    accessTitle: "Paper, code and data",
    questionsLead: "Questions the paper leaves open, and where each one stands.",
    factsLabel: "Study facts",

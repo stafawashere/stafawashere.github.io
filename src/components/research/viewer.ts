@@ -33,6 +33,14 @@ type ChangeSource = "slider" | "plot" | "play" | "jump" | "step" | "seed" | "lin
 
 type SwapResult = "shown" | "stale" | "failed";
 
+type LoadOutcome = "loaded" | "failed" | "abandoned";
+
+interface FrameLoad {
+   image: HTMLImageElement;
+   ready: Promise<LoadOutcome>;
+   abandon: () => void;
+}
+
 const PLAY_STEP_MS = 280;
 const URL_WRITE_DELAY_MS = 200;
 const ANNOUNCE_DELAY_MS = 500;
@@ -42,11 +50,12 @@ const SCRUB_MAX_WAIT_MS = 180;
 const BEHIND_SPAN = 1;
 const AHEAD_SPAN = 4;
 const MAX_PREFETCHES = 2;
+const FIRST_TOUCH_SPAN = 1;
 
 const minusSign = "−";
 const loaded = new Set<string>();
 const requested = new Set<string>();
-const pendingLoads = new WeakMap<HTMLImageElement, HTMLImageElement>();
+const pendingLoads = new WeakMap<HTMLImageElement, FrameLoad>();
 let prefetchQueue: FrameSource[] = [];
 let prefetchesInFlight = 0;
 let preloadSizes = "";
@@ -117,32 +126,40 @@ function format(value: unknown, digits: number, missing: string): string {
    return value.toFixed(digits).replace("-", minusSign);
 }
 
-function fetchFrame(source: FrameSource, sizes: string, holder?: HTMLImageElement) {
-   const image = holder ?? new Image();
+function fetchFrame(source: FrameSource, sizes: string): FrameLoad {
+   const image = new Image();
    image.decoding = "async";
    image.sizes = sizes;
    image.srcset = source.srcset;
    image.src = source.src;
 
-   const ready = new Promise<HTMLImageElement>((resolve, reject) => {
-      const settle = () => {
-         image.decode().then(
-            () => resolve(image),
-            () => resolve(image),
-         );
-      };
-      const isAlreadyLoaded = image.complete && image.naturalWidth > 0;
-
-      if (isAlreadyLoaded) {
-         settle();
-         return;
-      }
-
-      image.addEventListener("load", settle, { once: true });
-      image.addEventListener("error", () => reject(new Error(source.src)), { once: true });
+   let finish: (outcome: LoadOutcome) => void = () => {};
+   const ready = new Promise<LoadOutcome>((resolve) => {
+      finish = resolve;
    });
 
-   return { image, ready };
+   const settle = () => {
+      image.decode().then(
+         () => finish("loaded"),
+         () => finish("loaded"),
+      );
+   };
+   const isAlreadyLoaded = image.complete && image.naturalWidth > 0;
+
+   if (isAlreadyLoaded) {
+      settle();
+   } else {
+      image.addEventListener("load", settle, { once: true });
+      image.addEventListener("error", () => finish("failed"), { once: true });
+   }
+
+   const abandon = () => {
+      finish("abandoned");
+      image.removeAttribute("srcset");
+      image.removeAttribute("src");
+   };
+
+   return { image, ready, abandon };
 }
 
 function pumpPrefetches() {
@@ -156,15 +173,16 @@ function pumpPrefetches() {
       requested.add(source.src);
       prefetchesInFlight += 1;
 
-      fetchFrame(source, preloadSizes)
-         .ready.then(
-            () => loaded.add(source.src),
-            () => requested.delete(source.src),
-         )
-         .finally(() => {
-            prefetchesInFlight -= 1;
-            pumpPrefetches();
-         });
+      fetchFrame(source, preloadSizes).ready.then((outcome) => {
+         if (outcome === "loaded") {
+            loaded.add(source.src);
+         } else {
+            requested.delete(source.src);
+         }
+
+         prefetchesInFlight -= 1;
+         pumpPrefetches();
+      });
    }
 }
 
@@ -189,8 +207,7 @@ function dropPendingLoad(target: HTMLImageElement) {
 
    if (pending) {
       pendingLoads.delete(target);
-      pending.removeAttribute("srcset");
-      pending.removeAttribute("src");
+      pending.abandon();
    }
 }
 
@@ -208,19 +225,12 @@ async function swapImage(
       return "shown";
    }
 
-   const { image, ready } = fetchFrame(source, target.sizes);
-   pendingLoads.set(target, image);
+   const load = fetchFrame(source, target.sizes);
+   pendingLoads.set(target, load);
 
-   let didLoad = true;
-
-   try {
-      await ready;
-   } catch {
-      didLoad = false;
-   }
-
-   const wasReplaced = pendingLoads.get(target) !== image;
-   const isSuperseded = wasReplaced || !isLatest();
+   const outcome = await load.ready;
+   const wasReplaced = pendingLoads.get(target) !== load;
+   const isSuperseded = outcome === "abandoned" || wasReplaced || !isLatest();
 
    if (isSuperseded) {
       return "stale";
@@ -228,7 +238,7 @@ async function swapImage(
 
    pendingLoads.delete(target);
 
-   if (!didLoad) {
+   if (outcome === "failed") {
       return "failed";
    }
 
@@ -272,6 +282,7 @@ function initViewer(root: HTMLElement) {
    const comparison = root.querySelector<HTMLElement>("[data-comparison]");
    const stage = root.querySelector<HTMLElement>("[data-viewer-stage]");
    const stageState = root.querySelector<HTMLElement>("[data-viewer-state]");
+   const stageRetry = root.querySelector<HTMLButtonElement>("[data-viewer-retry]");
    const primary = root.querySelector<HTMLImageElement>("[data-compare-primary]");
    const primaryLabel = root.querySelector<HTMLElement>("[data-compare-primary-label]");
    const reference = root.querySelector<HTMLImageElement>("[data-compare-reference]");
@@ -287,6 +298,7 @@ function initViewer(root: HTMLElement) {
    const dialogImage = root.querySelector<HTMLImageElement>("[data-dialog-image]");
    const dialogStage = root.querySelector<HTMLElement>(".viewer-dialog-stage");
    const dialogState = root.querySelector<HTMLElement>("[data-dialog-state]");
+   const dialogRetry = root.querySelector<HTMLButtonElement>("[data-dialog-retry]");
    const dialogTitle = root.querySelector<HTMLElement>("[data-dialog-title]");
    const dialogRmse = root.querySelector<HTMLElement>("[data-dialog-rmse]");
    const dialogSteps = [...root.querySelectorAll<HTMLButtonElement>("[data-dialog-step]")];
@@ -314,6 +326,8 @@ function initViewer(root: HTMLElement) {
       urlTimer: 0,
       announceTimer: 0,
       loadingTimer: 0,
+      dialogLoadingTimer: 0,
+      hasPendingAnnouncement: false,
       imageTimer: 0,
       imageDueAt: 0,
       renderId: 0,
@@ -362,16 +376,34 @@ function initViewer(root: HTMLElement) {
       }
    }
 
+   function writeStatus(text: string) {
+      window.clearTimeout(state.announceTimer);
+      state.hasPendingAnnouncement = false;
+
+      if (status) {
+         status.textContent = text;
+      }
+   }
+
+   function scheduleAnnouncement() {
+      window.clearTimeout(state.announceTimer);
+      state.announceTimer = window.setTimeout(() => {
+         writeStatus(describeFrame(seedEntry(state.shownSeed), state.shownFrame));
+      }, ANNOUNCE_DELAY_MS);
+   }
+
    function announce() {
+      const isShowingRequest = state.shownSeed === state.seed && state.shownFrame === state.frame;
+      state.hasPendingAnnouncement = true;
       window.clearTimeout(state.announceTimer);
 
-      if (!status) {
-         return;
+      if (isShowingRequest) {
+         scheduleAnnouncement();
       }
+   }
 
-      state.announceTimer = window.setTimeout(() => {
-         status.textContent = describeFrame(seedEntry(state.shownSeed), state.shownFrame);
-      }, ANNOUNCE_DELAY_MS);
+   function failureText(frame: number) {
+      return `${words.failed} ${frameText(frame)}, ${words.showing} ${frameText(state.shownFrame)}`;
    }
 
    function prefetchAround(frame: number) {
@@ -394,11 +426,16 @@ function initViewer(root: HTMLElement) {
       queuePrefetches(inRange.map((index) => seed?.images[index]));
    }
 
-   function prefetchLandmarks() {
+   function prefetchNeighbours() {
       const seed = seedData();
-      const landmarks = jumpButtons.map((button) => Number(button.dataset.scrubberJump));
-      const neighbours = [state.frame - 1, state.frame + 1];
-      queuePrefetches([...neighbours, ...landmarks].map((index) => seed?.images[index]));
+      const neighbours = [state.frame - FIRST_TOUCH_SPAN, state.frame + FIRST_TOUCH_SPAN].filter(
+         (index) => index >= 0 && index <= lastIndex,
+      );
+      queuePrefetches(neighbours.map((index) => seed?.images[index]));
+   }
+
+   function prefetchFrame(frame: number) {
+      queuePrefetches([seedData()?.images[frame]]);
    }
 
    function setStageState(holder: HTMLElement | null, label: HTMLElement | null, text: string) {
@@ -425,19 +462,44 @@ function initViewer(root: HTMLElement) {
       label.textContent = `${words.loading} ${frameText(frame)}`;
    }
 
-   function showFailure(holder: HTMLElement | null, label: HTMLElement | null, frame: number) {
+   function showFailure(
+      holder: HTMLElement | null,
+      label: HTMLElement | null,
+      retry: HTMLButtonElement | null,
+      frame: number,
+   ) {
       if (!holder || !label) {
          return;
       }
 
       holder.dataset.state = "failed";
       holder.removeAttribute("aria-busy");
-      label.textContent = `${words.failed} ${frameText(frame)}, ${words.showing} ${frameText(state.shownFrame)}`;
+      label.textContent = failureText(frame);
+
+      if (retry) {
+         retry.hidden = false;
+      }
    }
 
-   function clearStageState(holder: HTMLElement | null, label: HTMLElement | null) {
+   function clearStageState(
+      holder: HTMLElement | null,
+      label: HTMLElement | null,
+      retry: HTMLButtonElement | null,
+      focusAfterRetry: HTMLElement | null,
+   ) {
       holder?.removeAttribute("aria-busy");
       setStageState(holder, label, "");
+
+      if (!retry || retry.hidden) {
+         return;
+      }
+
+      const hadFocus = document.activeElement === retry;
+      retry.hidden = true;
+
+      if (hadFocus) {
+         focusAfterRetry?.focus();
+      }
    }
 
    function updatePlots() {
@@ -530,10 +592,6 @@ function initViewer(root: HTMLElement) {
          }
       });
 
-      root.querySelectorAll<HTMLElement>("[data-seed-readout]").forEach((field) => {
-         field.textContent = String(state.shownSeed);
-      });
-
       const isFinal = frame === payload.final;
       root.querySelectorAll<HTMLElement>("[data-return-note]").forEach((note) => {
          const belongsToSeed = note.dataset.returnNote === String(state.shownSeed);
@@ -562,7 +620,8 @@ function initViewer(root: HTMLElement) {
       const renderId = state.dialogRenderId;
       const frame = state.frame;
       const seedNumber = state.seed;
-      const loadingTimer = window.setTimeout(
+      window.clearTimeout(state.dialogLoadingTimer);
+      state.dialogLoadingTimer = window.setTimeout(
          () => showLoading(dialogStage, dialogState, frame),
          LOADING_DELAY_MS,
       );
@@ -570,18 +629,18 @@ function initViewer(root: HTMLElement) {
       swapImage(dialogImage, source, describeFrame(seed, frame), () => {
          return renderId === state.dialogRenderId;
       }).then((result) => {
-         window.clearTimeout(loadingTimer);
-
          if (result === "stale") {
             return;
          }
 
+         window.clearTimeout(state.dialogLoadingTimer);
+
          if (result === "failed") {
-            showFailure(dialogStage, dialogState, frame);
+            showFailure(dialogStage, dialogState, dialogRetry, frame);
             return;
          }
 
-         clearStageState(dialogStage, dialogState);
+         clearStageState(dialogStage, dialogState, dialogRetry, dialogClose);
 
          if (dialogTitle) {
             dialogTitle.textContent = `${shortLabel(seedNumber, frame)} · ${minuteAt(seed, frame)} min`;
@@ -655,14 +714,23 @@ function initViewer(root: HTMLElement) {
          window.clearTimeout(state.loadingTimer);
 
          if (result === "failed") {
-            showFailure(stage, stageState, frame);
+            showFailure(stage, stageState, stageRetry, frame);
+
+            if (state.hasPendingAnnouncement) {
+               writeStatus(failureText(frame));
+            }
+
             return;
          }
 
          state.shownSeed = seedNumber;
          state.shownFrame = frame;
-         clearStageState(stage, stageState);
+         clearStageState(stage, stageState, stageRetry, scrubInput);
          updateFields();
+
+         if (state.hasPendingAnnouncement) {
+            scheduleAnnouncement();
+         }
       });
    }
 
@@ -719,7 +787,7 @@ function initViewer(root: HTMLElement) {
       }
 
       state.hasStarted = true;
-      prefetchLandmarks();
+      prefetchNeighbours();
    }
 
    function goTo(frame: number, source: ChangeSource) {
@@ -839,8 +907,13 @@ function initViewer(root: HTMLElement) {
    });
 
    scrubInput?.addEventListener("change", () => announce());
-   scrubInput?.addEventListener("focus", start);
-   scrubInput?.addEventListener("pointerdown", start);
+   root.addEventListener("pointerdown", start);
+   root.addEventListener("focusin", start);
+   stageRetry?.addEventListener("click", () => {
+      announce();
+      updateImages();
+   });
+   dialogRetry?.addEventListener("click", () => updateDialog());
 
    stepButtons.forEach((button) => {
       button.addEventListener("click", () => {
@@ -850,6 +923,9 @@ function initViewer(root: HTMLElement) {
    });
 
    jumpButtons.forEach((button) => {
+      const landmark = Number(button.dataset.scrubberJump);
+      button.addEventListener("pointerenter", () => prefetchFrame(landmark));
+      button.addEventListener("focus", () => prefetchFrame(landmark));
       button.addEventListener("click", () => {
          stopPlaying();
          goTo(Number(button.dataset.scrubberJump), "jump");
@@ -944,6 +1020,13 @@ function initViewer(root: HTMLElement) {
 
    dialog?.addEventListener("close", () => {
       state.dialogRenderId += 1;
+      window.clearTimeout(state.dialogLoadingTimer);
+      clearStageState(dialogStage, dialogState, dialogRetry, null);
+
+      if (dialogImage) {
+         dropPendingLoad(dialogImage);
+      }
+
       expandButton?.focus();
    });
 
@@ -990,6 +1073,12 @@ function initViewer(root: HTMLElement) {
       event.preventDefault();
       stopPlaying();
 
+      const isHidden = root.getClientRects().length === 0;
+
+      if (isHidden) {
+         root.dispatchEvent(new CustomEvent("viewerreveal", { bubbles: true }));
+      }
+
       if (linkSeed !== state.seed) {
          const seedInput = root.querySelector<HTMLInputElement>(
             `input[name="seed"][value="${linkSeed}"]`,
@@ -1033,19 +1122,6 @@ function initViewer(root: HTMLElement) {
       setMode(compareInput.value as CompareMode);
    }
 
-   const visibility = new IntersectionObserver(
-      (entries) => {
-         const isNear = entries.some((entry) => entry.isIntersecting);
-
-         if (isNear) {
-            visibility.disconnect();
-            start();
-         }
-      },
-      { rootMargin: "200px 0px" },
-   );
-
-   visibility.observe(root);
    updatePermalink();
    render("load");
 }

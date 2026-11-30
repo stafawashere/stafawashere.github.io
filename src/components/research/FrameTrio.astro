@@ -75,7 +75,7 @@ const items = await Promise.all(
       {number !== undefined && <span class="trio-number mono">Fig. {number}</span>}
       {caption && <span>{caption}</span>}
       <span class="trio-values mono" aria-hidden="true">
-         {rmse.short}
+         {rmse.label}
          {items.map((item) => (
             <span>
                {frameLabel(item.entry.frame)}&nbsp;{item.value}

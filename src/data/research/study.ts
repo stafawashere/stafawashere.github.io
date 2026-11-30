@@ -289,7 +289,6 @@ export interface FigureFrame extends Screenshot {
 export interface MetaItem {
    label: string;
    value: string;
-   href?: string;
 }
 
 export interface TocEntry {
@@ -322,20 +321,9 @@ export interface ExperimentCheck {
    criterion: string;
 }
 
-export interface Stat {
-   label: string;
-   value: string;
-   comparison: string;
-}
-
-export interface SideNote {
-   label: string;
-   text: string;
-}
-
 export const researchPage = {
    kind: "Independent student research",
-   lede: "I translated ideas about sensory evidence, expectation, and feedback into controls on a frozen image model. At peak dose, the forest road dissolved into repeating patches. Across three seeds, its fine detail returned as the dose fell. The patches never showed the symmetry I was looking for.",
+   lede: "I translated ideas about sensory evidence, expectation, and feedback into controls on a frozen image model. A number called dose turned them up and down. It is not a drug. At peak dose, the forest road dissolved into repeating patches. Across three seeds, its fine detail returned as the dose fell. The patches never showed the symmetry I was looking for.",
    result:
       "At peak dose the forest road dissolved into repeating patches, and across three seeds its fine detail came back as the dose fell. The patches never showed the symmetry I was looking for.",
    description:
@@ -347,7 +335,6 @@ export const researchMeta: MetaItem[] = [
    { label: "Model", value: "Stable Diffusion 1.5 (frozen)" },
    { label: "Input", value: "One 512 × 512 forest-road photo" },
    { label: "Main runs", value: "Three seeds · 40 frames each" },
-   { label: "Source", value: repositoryName, href: study.sourceUrl },
 ];
 
 export const figureFrames: FigureFrame[] = [
@@ -444,15 +431,15 @@ export const rulesSection = {
 export const rules: Rule[] = [
    {
       index: "01",
-      text: "I kept the model frozen and used the same caption throughout: “a view of a dirt road in the middle of a forest.”",
+      text: "I kept Stable Diffusion 1.5 frozen and used the same caption throughout: “a view of a dirt road in the middle of a forest.”",
    },
    {
       index: "02",
-      text: "Every frame received the same aligned photo. The main runs used no spatial warp or injected pattern, and the starting noise was held fixed within each seed.",
+      text: "Every frame received the same aligned photo. The main runs used no spatial warp or injected pattern, and the starting noise was held fixed within each seed. Each of the three seeds ran the same 40-frame schedule.",
    },
    {
       index: "03",
-      text: `Dose is a number that schedules the model settings. Four controls varied as it rose and fell over twelve simulated minutes. Depth stayed fixed at the first down block. Denoise strength also rose, from ${denoiseRange.start} at frame 00 to ${denoiseRange.peak} at the four-minute peak, so the model started from more noise there. Dose is already ${startDose} at frame 00, so the first frame carries a little of every change.`,
+      text: `Dose is a number that schedules the model settings. Four controls varied as it rose and fell over twelve simulated minutes. Depth stayed fixed at the first down block. Denoise strength also rose, from ${denoiseRange.start} at frame 00 to ${denoiseRange.peak} at the four-minute peak, so the model started from more noise there.`,
    },
    {
       index: "04",
@@ -493,7 +480,8 @@ export const scoreboard: ExperimentCheck[] = [
       check: "Return",
       kind: "science",
       verdict: "pass",
-      result: "All three seeds passed. Mean RMSE was 0.0277 and mean detail match was 0.846.",
+      result:
+         "All three seeds passed. Mean pixel error was 0.0277 and mean detail match was 0.846.",
       criterion: `RMSE of ${RETURN_RMSE_MAX} or less and detail match of ${RETURN_DETAIL_MIN} or more`,
    },
    {
@@ -543,18 +531,6 @@ export const findingSection = {
       `I injected a hexagonal lattice directly into the first U-Net block. It had a mirror score of ${latticeIn} at injection and averaged ${latticeMean} (sample SD ${latticeSd}) in the rendered images over ${latticeSeedWords[latticeSeeds] ?? latticeSeeds} seeds. Where the layout was lost remains open.`,
       "Drifting the starting noise increased movement during a separate peak hold. Only two of three seeds sustained it. The tested full arc with drift missed both return thresholds, ending at 0.1498 pixel error and 0.028 fine-detail match.",
    ],
-   stats: [
-      {
-         label: "Peak spectral bump",
-         value: "1.80",
-         comparison: "vs 0.44 for the source photograph",
-      },
-      {
-         label: "Mirror score after lattice injection",
-         value: latticeMean,
-         comparison: `vs ${latticeIn} at injection`,
-      },
-   ] satisfies Stat[],
 };
 
 export const limitsSection = {
@@ -598,16 +574,5 @@ export const interpretations: PaperStatement[] = [
       kind: "interpretation",
       text: "I know the transfer failed at the output. I haven't located the exact layer where it failed.",
       source: "Discussion",
-   },
-];
-
-export const sideNotes: SideNote[] = [
-   {
-      label: "Return reference",
-      text: "Frame 00 is already one pass through the model. Each seed’s final frame is compared with its own first render.",
-   },
-   {
-      label: "Next tests",
-      text: "Repeat the full arc on other photos and measure the injected lattice after successive blocks to locate where its layout breaks down.",
    },
 ];
