@@ -190,7 +190,6 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
                      wipePresets={viewerCopy.wipePresets}
                      wipePresetLabel={viewerCopy.wipePresetGroup}
                      sizes="(min-width: 1024px) 620px, (min-width: 720px) 50vw, calc(100vw - 2.5rem)"
-                     eager
                   />
                   <button
                      type="button"
@@ -205,6 +204,9 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
                      <span class="visually-hidden">, {viewerCopy.expandLabel}</span>
                   </button>
                   <p class="viewer-state" data-viewer-state aria-hidden="true"></p>
+                  <button type="button" class="viewer-retry" data-viewer-retry hidden>
+                     {viewerCopy.retry}
+                  </button>
                </div>
             </div>
 
@@ -243,12 +245,6 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
                   />
                </div>
                <dl class="readout">
-                  <div class="readout-cell">
-                     <dt>{viewerCopy.seed}</dt>
-                     <dd class="mono" data-seed-readout>
-                        {seed}
-                     </dd>
-                  </div>
                   <div class="readout-cell">
                      <dt>{viewerCopy.frame}</dt>
                      <dd class="mono">
@@ -413,6 +409,9 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
             data-dialog-image
          />
          <p class="viewer-state" data-dialog-state aria-hidden="true"></p>
+         <button type="button" class="viewer-retry" data-dialog-retry hidden>
+            {viewerCopy.retry}
+         </button>
       </div>
       <div class="viewer-dialog-controls">
          <button type="button" class="viewer-dialog-button" data-dialog-step="-1">
@@ -590,6 +589,36 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
       box-shadow: inset 0 0 0 1.5px var(--text);
    }
 
+   .viewer-retry {
+      position: absolute;
+      top: calc(var(--space-3) + 2.25rem);
+      left: var(--space-3);
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      box-shadow: inset 0 0 0 var(--hairline) var(--text);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+   }
+
+   .viewer-retry[hidden] {
+      display: none;
+   }
+
+   .viewer-retry:hover {
+      background: var(--surface-raised);
+   }
+
+   .viewer-retry:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+   }
+
    [data-state="loading"] :global(.comparison-image) {
       opacity: 0.72;
       transition: opacity var(--dur-state) var(--ease-out);
@@ -614,6 +643,7 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
 
    .viewer-group {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
       min-width: 0;
    }
@@ -655,9 +685,8 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
 
    .readout {
       display: grid;
-      grid-template-columns: repeat(4, auto);
-      justify-content: space-between;
-      gap: var(--space-3) var(--space-5);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+      gap: var(--space-3) var(--space-4);
       margin: 0;
    }
 
@@ -669,7 +698,6 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
    .readout-cell dt {
       font-size: var(--type-data);
       color: var(--text-muted);
-      white-space: nowrap;
    }
 
    .readout-cell dd {
@@ -933,12 +961,6 @@ const frameText = `${viewerCopy.seed} ${seed} · F${frameLabel(frame)}`;
    }
 
    @media (max-width: 479px) {
-      .readout {
-         grid-template-columns: repeat(2, auto);
-         justify-content: start;
-         column-gap: var(--space-7);
-      }
-
       .viewer-expand-text {
          display: none;
       }

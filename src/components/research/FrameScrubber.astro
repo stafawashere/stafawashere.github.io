@@ -365,7 +365,7 @@ const leftOf = (index: number) => `${((index / lastIndex) * 100).toFixed(3)}%`;
    }
 
    .scrubber-jump {
-      min-height: 38px;
+      min-height: 44px;
    }
 
    .scrubber-play {
@@ -429,6 +429,10 @@ const leftOf = (index: number) => `${((index / lastIndex) * 100).toFixed(3)}%`;
          flex: 1 1 auto;
          justify-content: center;
          padding-inline: 0.5rem;
+      }
+
+      .scrubber-jump-index {
+         display: none;
       }
    }
 
