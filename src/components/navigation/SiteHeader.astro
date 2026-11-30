@@ -207,15 +207,24 @@ const markStyle = `--mark-gap: ${Math.round(markHeights.header * markLockupGap)}
    }
 
    function focusableInMenu() {
-      const candidates = rail?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+      const candidates = panel?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+      const panelStops = Array.from(candidates ?? []).filter(
+         (element) => element.offsetParent !== null,
+      );
 
-      return Array.from(candidates ?? []).filter((element) => element.offsetParent !== null);
+      return toggle ? [...panelStops, toggle] : panelStops;
    }
 
    function outsideRail() {
       return Array.from(document.body.children).filter(
          (element): element is HTMLElement =>
             element instanceof HTMLElement && element !== anchor && element.tagName !== "SCRIPT",
+      );
+   }
+
+   function railChromeBesideMenu() {
+      return Array.from(
+         rail?.querySelectorAll<HTMLElement>(".rail-id, [data-rail-nav], .rail-actions > a") ?? [],
       );
    }
 
@@ -228,7 +237,7 @@ const markStyle = `--mark-gap: ${Math.round(markHeights.header * markLockupGap)}
       panel.hidden = !isOpen;
       rail.toggleAttribute("data-menu-open", isOpen);
       document.body.toggleAttribute("data-scroll-locked", isOpen);
-      outsideRail().forEach((element) => {
+      [...outsideRail(), ...railChromeBesideMenu()].forEach((element) => {
          element.inert = isOpen;
       });
 
@@ -533,7 +542,7 @@ const markStyle = `--mark-gap: ${Math.round(markHeights.header * markLockupGap)}
    }
 
    .rail-actions :global(.rail-resume) {
-      min-height: 40px;
+      min-height: 44px;
       padding-inline: 1rem;
    }
 

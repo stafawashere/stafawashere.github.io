@@ -2,7 +2,6 @@
 import ConnectorEdge from "@/components/materials/ConnectorEdge.astro";
 import Button from "@/components/primitives/Button.astro";
 import CopyButton from "@/components/primitives/CopyButton.astro";
-import Kicker from "@/components/primitives/Kicker.astro";
 import { contacts } from "@/data/profile";
 import { contactCopy } from "@/data/home";
 
@@ -12,14 +11,12 @@ if (!primary) {
    throw new Error("No contact to show");
 }
 
-const profiles = contacts.filter((contact) => contact !== primary);
 const [mailbox, domain] = primary.value.split("@");
 ---
 
 <section id="contact" class="contact" aria-labelledby="contact-title">
    <div class="wrap contact-grid">
       <div class="invitation">
-         <Kicker>{contactCopy.kicker}</Kicker>
          <h2 class="invitation-title" id="contact-title">
             <span>{contactCopy.title}</span>
             <span class="contact-trace" aria-hidden="true"></span>
@@ -28,8 +25,10 @@ const [mailbox, domain] = primary.value.split("@");
       </div>
 
       <div class="terminal">
-         <div class="terminal-face material-graphite grain">
-            <p class="terminal-label">{contactCopy.channelLabel}</p>
+         <span class="terminal-socket material-alloy" aria-hidden="true">
+            <ConnectorEdge pads={3} side="left" active={[1]} class="socket-pads" />
+         </span>
+         <div class="terminal-face material-graphite grain lit">
             <a class="terminal-email" href={primary.href}>
                {mailbox}@<wbr />
                {domain}
@@ -45,37 +44,30 @@ const [mailbox, domain] = primary.value.split("@");
                />
             </div>
          </div>
-         <ConnectorEdge pads={6} side="bottom" class="terminal-pads" />
-      </div>
-
-      <div class="profiles">
-         <p class="profiles-label">{contactCopy.secondaryLabel}</p>
-         <ul class="profiles-list" role="list">
-            {profiles.map((contact) => (
-               <li>
-                  <a class="link profiles-link" href={contact.href}>
-                     <span class="profiles-name">{contact.label}</span>
-                     <span class="profiles-value">{contact.value}</span>
-                  </a>
-               </li>
-            ))}
-         </ul>
       </div>
    </div>
 </section>
 
 <style>
+   /*
+      The signal trace leaves the title, enters an alloy socket seated across the terminal's edge
+      and lands on its middle contact. On phones the socket sits on the top edge and the trace
+      drops into it from the lede.
+   */
    .contact {
-      padding-block: var(--space-7) var(--page-end);
+      --title-size: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+      --socket-long: 3.75rem;
+      --socket-short: 1.75rem;
+      --stack-gap: var(--space-8);
+      padding-block: var(--space-7) var(--space-8);
    }
 
    .contact-grid {
       display: grid;
       grid-template-areas:
          "invitation"
-         "terminal"
-         "profiles";
-      row-gap: var(--space-6);
+         "terminal";
+      row-gap: var(--stack-gap);
    }
 
    .invitation {
@@ -83,11 +75,10 @@ const [mailbox, domain] = primary.value.split("@");
    }
 
    .invitation-title {
-      margin-top: var(--space-3);
       font-family: var(--font-serif);
       font-style: italic;
       font-weight: 400;
-      font-size: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+      font-size: var(--title-size);
       line-height: 0.95;
       letter-spacing: -0.015em;
    }
@@ -107,14 +98,15 @@ const [mailbox, domain] = primary.value.split("@");
    .terminal {
       grid-area: terminal;
       position: relative;
-      padding-bottom: 14px;
+      filter: drop-shadow(1px 1px 0 rgb(48 40 62 / 0.18))
+         drop-shadow(6px 10px 14px rgb(48 40 62 / 0.22));
    }
 
    .terminal-face {
       position: relative;
       display: grid;
-      gap: var(--space-3);
-      padding: var(--space-5);
+      gap: var(--space-4);
+      padding: var(--space-6) var(--space-5) var(--space-5);
       clip-path: polygon(
          0 0,
          calc(100% - var(--chamfer-l)) 0,
@@ -122,15 +114,71 @@ const [mailbox, domain] = primary.value.split("@");
          100% 100%,
          0 100%
       );
-      box-shadow: inset 1px 1px 0 var(--edge-highlight);
+      box-shadow:
+         inset 1px 1px 0 rgb(255 255 255 / 0.16),
+         inset -1px -1px 0 rgb(0 0 0 / 0.35);
    }
 
-   .terminal-label {
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
+   .terminal-socket {
+      position: absolute;
+      z-index: 1;
+      top: calc(var(--socket-short) / -2);
+      left: var(--space-5);
+      display: grid;
+      place-items: center;
+      width: var(--socket-long);
+      height: var(--socket-short);
+      border-radius: 3px;
+   }
+
+   .terminal-socket::before {
+      content: "";
+      position: absolute;
+      bottom: 100%;
+      left: calc(50% - var(--trace-width) / 2);
+      width: var(--trace-width);
+      height: calc(var(--stack-gap) * 0.6 - var(--socket-short) / 2);
+      background: var(--signal);
+   }
+
+   .terminal-socket::after {
+      content: "";
+      position: absolute;
+      bottom: calc(100% + var(--stack-gap) * 0.6 - var(--socket-short) / 2 - 4px);
+      left: calc(50% - 4.5px);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--signal);
+   }
+
+   .terminal-socket :global(.socket-pads) {
+      --pad-long: 7px;
+      --pad-short: 12px;
+      --pad-gap: 6px;
+      flex-direction: row;
+   }
+
+   .terminal-socket :global(.connector-pad) {
+      background-color: var(--graphite-lift);
+      background-image: none;
+      box-shadow:
+         inset 1px 1px 0 rgb(0 0 0 / 0.45),
+         0 1px 0 rgb(255 255 255 / 0.55);
+   }
+
+   .terminal-socket :global(.connector-pad[data-active]) {
+      background-color: var(--ultraviolet);
+      box-shadow:
+         inset 1px 1px 0 rgb(0 0 0 / 0.25),
+         0 1px 0 rgb(255 255 255 / 0.55);
    }
 
    .terminal-email {
+      display: inline-block;
+      justify-self: start;
+      padding-block: max(0px, (44px - 1.2em) / 2);
       font-size: clamp(1.25rem, 1rem + 1.4vw, 2rem);
       font-weight: 600;
       line-height: 1.2;
@@ -149,59 +197,16 @@ const [mailbox, domain] = primary.value.split("@");
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-3);
-      margin-top: var(--space-2);
-   }
-
-   .terminal :global(.terminal-pads) {
-      position: absolute;
-      left: var(--space-5);
-      bottom: 0;
-   }
-
-   .profiles {
-      grid-area: profiles;
-      display: grid;
-      gap: var(--space-1);
-   }
-
-   .profiles-label {
-      font-size: var(--type-secondary);
-      color: var(--text-muted);
-   }
-
-   .profiles-list {
-      display: flex;
-      flex-wrap: wrap;
-      column-gap: var(--space-6);
-      margin: 0;
-      padding: 0;
-   }
-
-   .profiles-link {
-      display: inline-flex;
-      align-items: baseline;
-      gap: var(--space-2);
-      min-height: 44px;
-      align-content: center;
-      padding-block: 0.7rem;
-      font-size: var(--type-secondary);
-   }
-
-   .profiles-name {
-      font-weight: 500;
-   }
-
-   .profiles-value {
-      display: none;
-      color: var(--text-muted);
    }
 
    @media (min-width: 1024px) {
+      .contact {
+         padding-block: var(--space-8);
+      }
+
       .contact-grid {
          grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-         grid-template-areas:
-            "invitation terminal"
-            "profiles terminal";
+         grid-template-areas: "invitation terminal";
          column-gap: 0;
          align-items: start;
       }
@@ -222,42 +227,39 @@ const [mailbox, domain] = primary.value.split("@");
          background: var(--signal);
       }
 
-      .contact-trace::before,
-      .contact-trace::after {
+      .contact-trace::before {
          content: "";
          position: absolute;
          top: 50%;
+         left: 0;
          width: 9px;
          height: 9px;
          border-radius: 50%;
+         background: var(--surface);
+         box-shadow: inset 0 0 0 1.5px var(--signal);
          transform: translateY(-50%);
       }
 
-      .contact-trace::before {
-         left: 0;
-         background: var(--surface);
-         box-shadow: inset 0 0 0 1.5px var(--signal);
+      .terminal-socket {
+         top: calc(var(--title-size) * 0.535 - var(--socket-long) / 2);
+         left: calc(var(--socket-short) / -2);
+         width: var(--socket-short);
+         height: var(--socket-long);
       }
 
-      .contact-trace::after {
-         right: -4px;
-         background: var(--signal);
+      .terminal-socket::before,
+      .terminal-socket::after {
+         display: none;
       }
 
-      .terminal {
-         align-self: start;
+      .terminal-socket :global(.socket-pads) {
+         --pad-long: 12px;
+         --pad-short: 7px;
+         flex-direction: column;
       }
 
       .terminal-face {
-         padding: var(--space-6);
-      }
-
-      .profiles {
-         align-self: start;
-      }
-
-      .profiles-value {
-         display: inline;
+         padding: var(--space-6) var(--space-6) var(--space-6) var(--space-7);
       }
    }
 </style>

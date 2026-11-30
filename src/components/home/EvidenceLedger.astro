@@ -20,17 +20,16 @@ import { ledgerCopy } from "@/data/home";
                         <Icon name="arrow-right" size={16} class="evidence-arrow" />
                      </span>
                   </a>
-                  <p class="ledger-scope">{entry.scope}</p>
                   <p class="ledger-attribution">
                      {entry.attribution}
                      {entry.identifier && (
-                        <>
+                        <span class="ledger-identifier">
                            {" "}
                            {entry.identifier.prefix}{" "}
                            <a class="link identifier" href={entry.identifier.href}>
                               {entry.identifier.value}
                            </a>
-                        </>
+                        </span>
                      )}
                   </p>
                </li>
@@ -107,7 +106,6 @@ import { ledgerCopy } from "@/data/home";
       transform: translateX(3px);
    }
 
-   .ledger-scope,
    .ledger-attribution {
       margin: var(--space-1) 0 0;
       font-size: var(--type-data);
@@ -115,7 +113,7 @@ import { ledgerCopy } from "@/data/home";
       color: var(--text-muted);
    }
 
-   .ledger-attribution {
+   .ledger-identifier {
       display: none;
    }
 
@@ -147,12 +145,11 @@ import { ledgerCopy } from "@/data/home";
          border-left: 0;
       }
 
-      .ledger-scope {
-         display: none;
+      .ledger-identifier {
+         display: inline;
       }
 
       .ledger-attribution {
-         display: block;
          margin-top: var(--space-2);
          font-size: var(--type-secondary);
          line-height: var(--lh-secondary);

@@ -21,7 +21,6 @@ export interface SelectedSpread {
 }
 
 export const workCopy = {
-   kicker: "Selected work",
    title: "Four projects, from security research to a city map",
    archiveAction: (count: number) => `All ${count} projects`,
    caseStudyAction: "Read the case study",
@@ -51,9 +50,10 @@ export const workCopy = {
 };
 
 export const chronologyCopy = {
-   kicker: "Experience",
    title: "From freelance work to published research",
    roles: ["freelance", "merge-box", "allusion", "research"],
+   independentRoles: ["allusion", "research"],
+   independentLabel: "an independent project",
    presentLabel: "now",
    aboutAction: "The full story on About",
    aboutHref: "/about#experience",
@@ -62,7 +62,6 @@ export const chronologyCopy = {
 };
 
 export const outsideCopy = {
-   kicker: "Beyond engineering",
    title: "Outside of code",
    lede: "Away from code, I help my family at home and help plan the weekly gatherings of my youth chapter, MUNA Manhattan Youth, where I mentor younger members.",
    action: "More about me",
@@ -70,12 +69,9 @@ export const outsideCopy = {
 };
 
 export const contactCopy = {
-   kicker: "Contact",
    title: "Write to me",
    lede: "Email is the fastest way to reach me, for work, research or anything on this site.",
-   channelLabel: "Direct line",
    copyLabel: "Copy address",
    copiedLabel: "Copied",
    writeLabel: "Write an email",
-   secondaryLabel: "Also on",
 };

@@ -1,14 +1,10 @@
 ---
 import Icon from "@/components/primitives/Icon.astro";
-import Kicker from "@/components/primitives/Kicker.astro";
 import { outsideCopy } from "@/data/home";
 ---
 
 <section class="outside" data-env="human" aria-labelledby="outside-title">
-   <div class="outside-fade" data-env="editorial" aria-hidden="true"></div>
-   <div class="outside-fade outside-fade-end" data-env="editorial" aria-hidden="true"></div>
    <div class="wrap outside-grid">
-      <Kicker class="outside-kicker">{outsideCopy.kicker}</Kicker>
       <h2 class="outside-title" id="outside-title">
          {outsideCopy.title}
       </h2>
@@ -23,31 +19,21 @@ import { outsideCopy } from "@/data/home";
 </section>
 
 <style>
+   /*
+      The warm ground meets the editorial page along two shallow curves, so the human section
+      reads as a softer place set into the page rather than another ruled band.
+   */
    .outside {
-      --warm-fade: clamp(2.5rem, 0.5rem + 7vw, 7rem);
-      position: relative;
-      isolation: isolate;
-      padding-block: calc(var(--warm-fade) + var(--space-5)) calc(var(--warm-fade) + var(--space-4));
+      --seam-depth: clamp(1.5rem, 0.75rem + 2.5vw, 3.5rem);
+      padding-block: calc(var(--seam-depth) + var(--space-7))
+         calc(var(--seam-depth) + var(--space-7));
       background: var(--surface);
-   }
-
-   .outside-fade {
-      position: absolute;
-      inset: 0 0 auto;
-      z-index: -1;
-      height: var(--warm-fade);
-      background: linear-gradient(to bottom, var(--surface), transparent);
-   }
-
-   .outside-fade-end {
-      inset: auto 0 0;
-      background: linear-gradient(to top, var(--surface), transparent);
+      border-radius: 50% / var(--seam-depth);
    }
 
    .outside-grid {
       display: grid;
-      gap: var(--space-4);
-      padding-bottom: var(--space-6);
+      gap: var(--space-5);
    }
 
    .outside-title {
@@ -83,25 +69,16 @@ import { outsideCopy } from "@/data/home";
 
    @media (min-width: 1024px) {
       .outside-grid {
-         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-         grid-template-areas:
-            "kicker kicker"
-            "title body";
-         column-gap: calc(var(--grid-gap) * 2);
-         align-items: end;
-      }
-
-      .outside-grid :global(.outside-kicker) {
-         grid-area: kicker;
+         grid-template-columns: repeat(12, minmax(0, 1fr));
+         column-gap: var(--grid-gap);
       }
 
       .outside-title {
-         grid-area: title;
+         grid-column: 1 / -1;
       }
 
       .outside-body {
-         grid-area: body;
-         padding-bottom: 0.6rem;
+         grid-column: 6 / -1;
       }
    }
 </style>
