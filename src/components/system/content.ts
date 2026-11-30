@@ -547,8 +547,6 @@ export const exhibitPage = {
    intro: "This page shows the identity as a set of objects. The tokens, measured contrast, motion timing and every component state are in the design specification.",
    referenceLabel: "Read the design specification",
    referenceHref: "/system/reference",
-   closingNote:
-      "The tokens, measured contrast, motion timing and every component state are in the design specification.",
    indexLabel: "Exhibit",
 };
 
