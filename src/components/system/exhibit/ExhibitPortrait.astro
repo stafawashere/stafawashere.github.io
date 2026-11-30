@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import portrait from "@/assets/images/portrait.webp";
-import PortraitArch from "@/components/about/PortraitArch.astro";
 import PortraitAssembly from "@/components/home/PortraitAssembly.astro";
 import { opening } from "@/data/about";
 import ExhibitSection from "./ExhibitSection.astro";
@@ -62,7 +61,11 @@ const assemblySizes = "(max-width: 1023px) 70vw, 400px";
 
       <figure class="second-crop">
          <div class="frame frame-about" data-env="human">
-            <PortraitArch widths={[320, 480]} sizes="(max-width: 1023px) 30vw, 160px" />
+            <PortraitAssembly
+               widths={[360]}
+               sizes="(max-width: 1023px) 30vw, 160px"
+               class="frame-assembly"
+            />
          </div>
          <figcaption class="step-caption">
             <span class="step-name">{portraitSecondCrop.name}</span>
@@ -134,20 +137,17 @@ const assemblySizes = "(max-width: 1023px) 70vw, 400px";
    }
 
    .frame-home :global(.frame-assembly) {
-      --figure-width: 78%;
-      --field-reach: 16%;
-      width: 72%;
+      width: 58%;
    }
 
    .frame-about {
-      display: grid;
       background: var(--surface);
-      place-items: center;
       aspect-ratio: 4 / 5;
    }
 
-   .frame-about :global(.portrait-arch) {
-      width: 56%;
+   .frame-about :global(.frame-assembly) {
+      width: 76%;
+      right: 12%;
    }
 
    .second-crop {

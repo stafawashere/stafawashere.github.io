@@ -39,8 +39,8 @@ import PortraitAssembly from "./PortraitAssembly.astro";
       <figure class="identity-figure">
          <PortraitAssembly
             alt={hero.portraitAlt}
-            widths={[400, 560, 720, 900]}
-            sizes="(max-width: 719px) 240px, (max-width: 1023px) 45vw, 640px"
+            widths={[360, 540, 900]}
+            sizes="(max-width: 719px) 240px, (max-width: 1023px) 45vw, 540px"
             loading="eager"
          />
       </figure>
@@ -254,10 +254,6 @@ import PortraitAssembly from "./PortraitAssembly.astro";
       .identity-grid {
          grid-template-columns: max-content minmax(0, 1fr);
          column-gap: var(--space-8);
-      }
-
-      .identity-figure {
-         --figure-width: clamp(24rem, 36vw, 32rem);
       }
    }
 </style>

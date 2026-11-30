@@ -657,20 +657,21 @@ export const portraitSteps = [
    },
    {
       step: "02",
-      name: "Field",
-      caption: "A Lavender Mineral frame with a soft fade from the top and room above the hair.",
+      name: "Plate",
+      caption:
+         "A chamfered graphite plate with a violet signal along its top edge, two traces and a serial.",
    },
    {
       step: "03",
       name: "Assembly",
       caption:
-         "The cutout fills the frame's width and sits on its base, with nothing breaking the edge. This is the Home hero.",
+         "The cutout stands on the plate and its hair rises above the top edge. This is the Home hero.",
    },
 ];
 
 export const portraitSecondCrop = {
-   name: "Second crop",
-   caption: "About sets the head and collar in an arched window on the rose ground.",
+   name: "About",
+   caption: "About sets the same plate beside the headline on the rose ground.",
 };
 
 export const interactionCopy = {
