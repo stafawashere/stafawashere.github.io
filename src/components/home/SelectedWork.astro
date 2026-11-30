@@ -1,6 +1,5 @@
 ---
 import Icon from "@/components/primitives/Icon.astro";
-import Kicker from "@/components/primitives/Kicker.astro";
 import { workCopy } from "@/data/home";
 import { projects } from "@/data/projects";
 import ProjectSpread from "./ProjectSpread.astro";
@@ -13,7 +12,6 @@ const compactSpreads = workCopy.spreads.filter((spread) => spread.layout === "co
    <div class="wrap">
       <header class="work-head">
          <div>
-            <Kicker>{workCopy.kicker}</Kicker>
             <h2 class="work-title" id="work-title">
                {workCopy.title}
             </h2>
@@ -51,7 +49,7 @@ const compactSpreads = workCopy.spreads.filter((spread) => spread.layout === "co
    }
 
    .work-title {
-      margin-top: var(--space-3);
+      margin-top: 0;
       max-width: 20ch;
       font-size: var(--type-section);
       line-height: var(--lh-section);

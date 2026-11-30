@@ -38,17 +38,23 @@ import { hero } from "@/data/profile";
       </div>
 
       <figure class="identity-figure">
-         <span class="figure-back material-graphite" aria-hidden="true"></span>
-         <span class="figure-plate material-mineral" aria-hidden="true"></span>
+         <span class="figure-field" aria-hidden="true"></span>
          <Image
             src={portrait}
             alt={hero.portraitAlt}
             widths={[400, 560, 720, 900]}
-            sizes="(max-width: 719px) 200px, (max-width: 1023px) 40vw, 540px"
+            sizes="(max-width: 719px) 240px, (max-width: 1023px) 45vw, 700px"
             loading="eager"
             fetchpriority="high"
             class="identity-portrait"
          />
+         <svg class="figure-filters" width="0" height="0" aria-hidden="true" focusable="false">
+            <filter id="portrait-matte" color-interpolation-filters="sRGB">
+               <feComponentTransfer>
+                  <feFuncA type="linear" slope="1.45" intercept="-0.45"></feFuncA>
+               </feComponentTransfer>
+            </filter>
+         </svg>
       </figure>
    </div>
 </section>
@@ -56,27 +62,26 @@ import { hero } from "@/data/profile";
 <style>
    /*
       The figure stands on the ledger's top rule, so the section ends exactly at the portrait's
-      flat bottom edge. The plate starts below the crown so the hair breaks out over the page, and
-      it starts right of the left shoulder so the figure is larger than its plate.
+      base. The source photo is cut flat at the bottom and at the right shoulder. The bottom cut
+      sits below the ground line and the right cut sits on the window edge, so neither shows.
    */
    .identity {
-      --plate-top: 18%;
-      --plate-left: 9%;
-      --back-offset: 8px;
+      --field-top: 18%;
+      --bleed: var(--gutter);
       padding-top: var(--space-5);
       overflow-x: clip;
    }
 
    .identity-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 12.5rem;
+      grid-template-columns: minmax(0, 1fr) 11.5rem;
       grid-template-areas:
          "role role"
          "place place"
          "name name"
          "statement statement"
          "actions figure";
-      column-gap: var(--space-3);
+      column-gap: 0;
       align-items: end;
    }
 
@@ -141,7 +146,7 @@ import { hero } from "@/data/profile";
 
    .identity-statement {
       grid-area: statement;
-      margin: var(--space-4) 0 0;
+      margin: var(--space-4) 0 0 -0.045em;
       font-family: var(--font-serif);
       font-style: italic;
       font-size: clamp(1.875rem, 1.1rem + 3vw, 3.25rem);
@@ -173,65 +178,60 @@ import { hero } from "@/data/profile";
       margin: var(--space-5) 0 var(--space-5);
    }
 
+   /*
+      The figure runs from its column to the right edge of the window, so the photo's flat right
+      cut always sits on the page edge and never shows against the ground.
+   */
    .identity-figure {
       position: relative;
       grid-area: figure;
-      margin: var(--space-4) 0 0;
+      margin: var(--space-4) calc(var(--bleed) * -1) 0 0;
       aspect-ratio: 900 / 891;
       isolation: isolate;
    }
 
-   .identity-figure::after {
-      content: "";
+   .figure-filters {
+      position: absolute;
+      width: 0;
+      height: 0;
+   }
+
+   /*
+      A recessed mineral ground lit from the top left: its top and left lips are in shade, and the
+      figure throws its shadow down and to the right onto it.
+   */
+   .figure-field {
       position: absolute;
       z-index: 0;
-      left: var(--plate-left);
-      right: calc(var(--back-offset) * -1.5);
-      bottom: -9px;
-      height: 9px;
-      background: linear-gradient(to bottom, var(--shadow-contact), transparent);
-      clip-path: polygon(0 0, 100% 0, 96% 100%, 3% 100%);
+      inset: var(--field-top) 0 0 7%;
+      border-top-left-radius: clamp(2.5rem, 12%, 6rem);
+      background-color: var(--lavender-mineral);
+      background-image:
+         var(--texture-grain-dark),
+         linear-gradient(160deg, var(--alloy-lift) 0%, var(--lavender-mineral) 46%, #d5cbe2 100%);
+      background-size:
+         200px 200px,
+         100% 100%;
+      box-shadow:
+         inset 2px 2px 0 rgb(48 40 62 / 0.12),
+         inset 4px 5px 12px -4px rgb(48 40 62 / 0.3);
       pointer-events: none;
    }
 
+   /*
+      The bottom rows of the source photo end in a short vertical cut at the left shoulder. The
+      portrait drops by that much and the overhang is clipped at the ground line.
+   */
    .identity-portrait {
       position: relative;
-      z-index: 2;
+      z-index: 1;
       display: block;
       width: 100%;
       height: auto;
-      filter: drop-shadow(7px 5px 9px rgb(48 40 62 / 0.2));
-   }
-
-   .figure-back,
-   .figure-plate {
-      position: absolute;
-      pointer-events: none;
-   }
-
-   .figure-plate {
-      z-index: 1;
-      inset: var(--plate-top) 0 0 var(--plate-left);
-      background-image: var(--texture-grain-dark);
-      background-size: 200px 200px;
-      box-shadow:
-         inset 1px 1px 0 var(--edge-highlight),
-         inset 0 0 0 var(--hairline) color-mix(in srgb, var(--brushed-alloy) 70%, transparent);
-   }
-
-   .figure-back {
-      z-index: 0;
-      top: calc(var(--plate-top) - var(--back-offset));
-      right: calc(var(--back-offset) * -1);
-      bottom: var(--back-offset);
-      width: 56%;
-      clip-path: polygon(
-         0 0,
-         calc(100% - var(--chamfer-m)) 0,
-         100% var(--chamfer-m),
-         100% 100%,
-         0 100%
-      );
+      clip-path: inset(-10% 0 2.5% 0);
+      transform: translateY(2.5%);
+      filter: url("#portrait-matte") drop-shadow(1px 1px 1px rgb(48 40 62 / 0.2))
+         drop-shadow(12px 8px 14px rgb(48 40 62 / 0.2));
    }
 
    @media (max-width: 379px) {
@@ -266,7 +266,6 @@ import { hero } from "@/data/profile";
 
    @media (min-width: 720px) {
       .identity {
-         --back-offset: 16px;
          padding-top: var(--space-5);
       }
 
@@ -317,15 +316,25 @@ import { hero } from "@/data/profile";
          align-self: end;
          margin-top: var(--space-5);
       }
+   }
 
-      .figure-back {
-         clip-path: polygon(
-            0 0,
-            calc(100% - var(--chamfer-l)) 0,
-            100% var(--chamfer-l),
-            100% 100%,
-            0 100%
-         );
+   @media (min-width: 1024px) {
+      .identity {
+         --bleed: max(var(--gutter), (100vw - var(--wrap-max)) / 2);
+      }
+
+      .identity-grid {
+         grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr);
+      }
+   }
+
+   @media (min-width: 1680px) {
+      .identity {
+         --bleed: max(var(--gutter), (100vw - var(--wrap-wide)) / 2);
+      }
+
+      .identity-grid {
+         grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
       }
    }
 </style>

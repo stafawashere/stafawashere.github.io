@@ -62,18 +62,16 @@ export const hero = {
 export interface LedgerFigure extends LedgerEntry {
    identifier?: { prefix: string; value: string; href: string };
    shortLabel: string;
-   scope: string;
 }
 
 export const evidenceLedger: LedgerFigure[] = [
    {
       id: "E.01",
-      shortLabel: "Published study",
-      scope: "My own research",
+      shortLabel: "Preprint, not peer reviewed",
       source: "Psychedelic Vision Study",
       value: "1 preprint",
-      label: "Published study, my own research",
-      claim: "published on Zenodo with its code and data, my own study.",
+      label: "Preprint, not peer reviewed, my own research",
+      claim: "posted on Zenodo with its code and data, not peer reviewed, my own study.",
       attribution: "On Zenodo with its code and data.",
       identifier: { prefix: "DOI", value: citation.doi, href: citation.doiUrl },
       isTeamResult: false,
@@ -83,12 +81,12 @@ export const evidenceLedger: LedgerFigure[] = [
    {
       id: "E.02",
       shortLabel: "Combined team game visits",
-      scope: "One of five developers",
       source: "Merge Box",
       value: "78M+",
       label: "Combined game visits, a team result",
       claim: "combined visits on the Roblox games I worked on as one of five developers.",
-      attribution: "I was one of five developers on Merge Box.",
+      attribution:
+         "One of five developers on Merge Box. The visits belong to the whole team's games.",
       isTeamResult: true,
       href: "/about#experience",
       contextLabel: "Merge Box in my experience",
@@ -96,12 +94,11 @@ export const evidenceLedger: LedgerFigure[] = [
    {
       id: "E.03",
       shortLabel: "Freelance clients",
-      scope: "My own work, since 2021",
       source: "Freelance",
       value: "100+",
       label: "Freelance clients, my own work",
       claim: "clients since 2021: APIs, Discord bots, marketplace tools and full games, maintained after launch.",
-      attribution: "APIs, Discord bots, marketplace tools and full games, since 2021.",
+      attribution: "My own work since 2021, from APIs and Discord bots to full games.",
       isTeamResult: false,
       href: "/about#experience",
       contextLabel: "Freelance work in my experience",
@@ -109,13 +106,12 @@ export const evidenceLedger: LedgerFigure[] = [
    {
       id: "E.04",
       shortLabel: "Security findings",
-      scope: "Reported and patched before publication",
       source: "Allusion",
       value: "6 of 6",
       label: "Security findings, my own research",
       claim: "security findings in Rivals, each with a server-side fix, all reported and patched before publication.",
       attribution:
-         "All six reported and patched before publication. The Rivals developers made the patches.",
+         "Reported and patched before publication. The Rivals developers made the patches.",
       isTeamResult: false,
       href: "/work/allusion",
       contextLabel: "Allusion case study",

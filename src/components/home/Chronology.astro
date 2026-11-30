@@ -1,6 +1,5 @@
 ---
 import Icon from "@/components/primitives/Icon.astro";
-import Kicker from "@/components/primitives/Kicker.astro";
 import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
 import { chronologyCopy } from "@/data/home";
@@ -12,14 +11,16 @@ const roles = chronologyCopy.roles.map((id) => {
       throw new Error(`Unknown experience entry ${id}`);
    }
 
-   return { ...entry, isOngoing: entry.end === null };
+   const isIndependent = chronologyCopy.independentRoles.includes(id);
+   const org = isIndependent ? `${entry.org}, ${chronologyCopy.independentLabel}` : entry.org;
+
+   return { ...entry, org, isOngoing: entry.end === null };
 });
 ---
 
 <section id="experience" class="chronology" aria-labelledby="chronology-title">
    <div class="wrap">
       <header class="chronology-head">
-         <Kicker>{chronologyCopy.kicker}</Kicker>
          <h2 class="chronology-title" id="chronology-title">
             {chronologyCopy.title}
          </h2>
@@ -64,7 +65,7 @@ const roles = chronologyCopy.roles.map((id) => {
    }
 
    .chronology-title {
-      margin-top: var(--space-3);
+      margin-top: 0;
       max-width: 22ch;
       font-size: var(--type-section);
       line-height: var(--lh-section);

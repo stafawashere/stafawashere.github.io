@@ -14,15 +14,25 @@ interface Props {
    options: Option[];
    value?: string | undefined;
    syncUrl?: boolean | undefined;
+   layout?: "inline" | "wrap" | undefined;
    class?: string | undefined;
 }
 
-const { name, label, options, value, syncUrl = true, class: className } = Astro.props;
+const wrapFrom = 5;
+const {
+   name,
+   label,
+   options,
+   value,
+   syncUrl = true,
+   layout = options.length >= wrapFrom ? "wrap" : "inline",
+   class: className,
+} = Astro.props;
 const selected = value ?? options[0]?.value;
 ---
 
 <fieldset
-   class:list={["view-toggle", className]}
+   class:list={["view-toggle", `view-toggle-${layout}`, className]}
    data-view-toggle={name}
    data-sync-url={syncUrl ? "" : undefined}
    data-value={selected}
@@ -137,6 +147,21 @@ const selected = value ?? options[0]?.value;
       display: inline-flex;
    }
 
+   /* Five or more options wrap onto a second row instead of scrolling sideways. */
+   .view-toggle-wrap {
+      flex-wrap: wrap;
+      max-width: 100%;
+   }
+
+   .view-toggle-wrap .view-toggle-option {
+      flex: 1 1 auto;
+   }
+
+   .view-toggle-wrap .view-toggle-face {
+      flex: 1;
+      justify-content: center;
+   }
+
    .view-toggle-input {
       position: absolute;
       inset: -3px -1px;
@@ -149,7 +174,7 @@ const selected = value ?? options[0]?.value;
       display: inline-flex;
       align-items: center;
       gap: 0.5em;
-      min-height: 38px;
+      min-height: 44px;
       padding: 0 0.875rem;
       border-radius: var(--radius-control);
       font-size: 0.875rem;
