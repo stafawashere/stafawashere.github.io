@@ -14,12 +14,16 @@ const { signal, press, copy } = interactionCopy;
       <figure class="interaction interaction-signal">
          <div class="bench">
             <div class="route">
+               <span class="pad pad-source pad-static" data-exhibit-static aria-hidden="true">
+                  <span class="pad-dot"></span>
+               </span>
                <button
                   class="pad pad-source"
                   type="button"
                   aria-pressed="false"
                   data-signal-source="exhibit-signal"
                   data-exhibit-toggle
+                  hidden
                >
                   <span class="pad-dot"></span>
                   <span class="visually-hidden">{signal.toggleLabel}</span>
@@ -74,7 +78,11 @@ const { signal, press, copy } = interactionCopy;
 </ExhibitSection>
 
 <script>
+   document.querySelectorAll<HTMLElement>("[data-exhibit-static]").forEach((pad) => pad.remove());
+
    document.querySelectorAll<HTMLButtonElement>("[data-exhibit-toggle]").forEach((pad) => {
+      pad.hidden = false;
+
       pad.addEventListener("click", () => {
          const isPressed = pad.getAttribute("aria-pressed") === "true";
          pad.setAttribute("aria-pressed", String(!isPressed));
@@ -145,6 +153,14 @@ const { signal, press, copy } = interactionCopy;
       align-self: end;
       margin-bottom: 2px;
       cursor: pointer;
+   }
+
+   .pad[hidden] {
+      display: none;
+   }
+
+   .pad-static {
+      cursor: default;
    }
 
    .pad-destination {

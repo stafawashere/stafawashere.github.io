@@ -1,0 +1,62 @@
+---
+import { Image } from "astro:assets";
+import portrait from "@/assets/images/portrait.webp";
+
+interface Props {
+   alt?: string | undefined;
+   widths?: number[] | undefined;
+   sizes?: string | undefined;
+   loading?: "eager" | "lazy" | undefined;
+}
+
+const { alt = "", widths = [480, 720, 900], sizes = "240px", loading = "lazy" } = Astro.props;
+const isEager = loading === "eager";
+---
+
+<div class="portrait-arch">
+   <Image
+      src={portrait}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      loading={loading}
+      fetchpriority={isEager ? "high" : undefined}
+      class="arch-image"
+   />
+</div>
+
+<style>
+   /*
+      The About crop, also shown on /system: an arched window on the head and collar. The crop is
+      set in source pixels of the 900 by 891 photo and keeps the whole face inside the arch at
+      every width.
+   */
+   .portrait-arch {
+      --crop-x: 230;
+      --crop-y: 45;
+      --crop-w: 450;
+      --crop-h: 750;
+      position: relative;
+      aspect-ratio: calc(var(--crop-w) / var(--crop-h));
+      overflow: hidden;
+      border-radius: 999px 999px var(--radius-soft) var(--radius-soft);
+      background:
+         radial-gradient(140% 70% at 30% 12%, var(--blush-lift) 0%, transparent 70%),
+         var(--surface-inset);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         1px 1px 0 color-mix(in srgb, var(--rule-strong) 40%, transparent),
+         4px 10px 22px -10px var(--shadow-ambient),
+         10px 26px 40px -22px var(--shadow-ambient);
+   }
+
+   .portrait-arch :global(.arch-image) {
+      position: absolute;
+      top: calc(var(--crop-y) / var(--crop-h) * -100%);
+      left: calc(var(--crop-x) / var(--crop-w) * -100%);
+      width: calc(900 / var(--crop-w) * 100%);
+      max-width: none;
+      height: auto;
+      aspect-ratio: 900 / 891;
+   }
+</style>

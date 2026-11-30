@@ -1,9 +1,8 @@
 ---
-import { Image } from "astro:assets";
-import portrait from "@/assets/images/portrait.webp";
 import NameDisplay from "@/components/identity/NameDisplay.astro";
 import Button from "@/components/primitives/Button.astro";
 import { hero } from "@/data/profile";
+import PortraitAssembly from "./PortraitAssembly.astro";
 ---
 
 <section id="top" class="identity">
@@ -38,23 +37,12 @@ import { hero } from "@/data/profile";
       </div>
 
       <figure class="identity-figure">
-         <span class="figure-field" aria-hidden="true"></span>
-         <Image
-            src={portrait}
+         <PortraitAssembly
             alt={hero.portraitAlt}
             widths={[400, 560, 720, 900]}
-            sizes="(max-width: 719px) 240px, (max-width: 1023px) 45vw, 700px"
+            sizes="(max-width: 719px) 240px, (max-width: 1023px) 45vw, 640px"
             loading="eager"
-            fetchpriority="high"
-            class="identity-portrait"
          />
-         <svg class="figure-filters" width="0" height="0" aria-hidden="true" focusable="false">
-            <filter id="portrait-matte" color-interpolation-filters="sRGB">
-               <feComponentTransfer>
-                  <feFuncA type="linear" slope="1.45" intercept="-0.45"></feFuncA>
-               </feComponentTransfer>
-            </filter>
-         </svg>
       </figure>
    </div>
 </section>
@@ -66,7 +54,6 @@ import { hero } from "@/data/profile";
       sits below the ground line and the right cut sits on the window edge, so neither shows.
    */
    .identity {
-      --field-top: 18%;
       --bleed: var(--gutter);
       padding-top: var(--space-5);
       overflow-x: clip;
@@ -140,7 +127,6 @@ import { hero } from "@/data/profile";
       grid-area: name;
       margin-top: var(--space-5);
       font-size: clamp(3.5rem, 1.4rem + 10vw, 8rem);
-      line-height: 0.98;
       letter-spacing: -0.03em;
    }
 
@@ -187,52 +173,6 @@ import { hero } from "@/data/profile";
       position: relative;
       grid-area: figure;
       margin: var(--space-4) calc(var(--bleed) * -1) 0 0;
-      aspect-ratio: 900 / 891;
-      isolation: isolate;
-   }
-
-   .figure-filters {
-      position: absolute;
-      width: 0;
-      height: 0;
-   }
-
-   /*
-      A recessed mineral ground lit from the top left: its top and left lips are in shade, and the
-      figure throws its shadow down and to the right onto it.
-   */
-   .figure-field {
-      position: absolute;
-      z-index: 0;
-      inset: var(--field-top) 0 0 7%;
-      border-top-left-radius: clamp(2.5rem, 12%, 6rem);
-      background-color: var(--lavender-mineral);
-      background-image:
-         var(--texture-grain-dark),
-         linear-gradient(160deg, var(--alloy-lift) 0%, var(--lavender-mineral) 46%, #d5cbe2 100%);
-      background-size:
-         200px 200px,
-         100% 100%;
-      box-shadow:
-         inset 2px 2px 0 rgb(48 40 62 / 0.12),
-         inset 4px 5px 12px -4px rgb(48 40 62 / 0.3);
-      pointer-events: none;
-   }
-
-   /*
-      The bottom rows of the source photo end in a short vertical cut at the left shoulder. The
-      portrait drops by that much and the overhang is clipped at the ground line.
-   */
-   .identity-portrait {
-      position: relative;
-      z-index: 1;
-      display: block;
-      width: 100%;
-      height: auto;
-      clip-path: inset(-10% 0 2.5% 0);
-      transform: translateY(2.5%);
-      filter: url("#portrait-matte") drop-shadow(1px 1px 1px rgb(48 40 62 / 0.2))
-         drop-shadow(12px 8px 14px rgb(48 40 62 / 0.2));
    }
 
    @media (max-width: 379px) {
@@ -319,23 +259,25 @@ import { hero } from "@/data/profile";
       }
    }
 
+   /*
+      From 1024 the words take only the width they need and the figure takes the rest. The cutout
+      keeps its own width at the right and the field reaches back toward the name, so the name
+      and the field share one edge instead of leaving an empty middle.
+   */
    @media (min-width: 1024px) {
       .identity {
          --bleed: 0px;
       }
 
-      .figure-field {
-         border-top-right-radius: var(--radius-soft);
+      .identity-grid {
+         grid-template-columns: max-content minmax(0, 1fr);
+         column-gap: var(--space-8);
       }
 
-      .identity-grid {
-         grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr);
-      }
-   }
-
-   @media (min-width: 1680px) {
-      .identity-grid {
-         grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      .identity-figure {
+         --figure-width: clamp(28rem, 44vw, 40rem);
+         --field-reach: 14rem;
+         --field-corner: var(--radius-soft);
       }
    }
 </style>

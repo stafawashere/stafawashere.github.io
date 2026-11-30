@@ -4,36 +4,41 @@ import { outsideCopy } from "@/data/home";
 ---
 
 <section class="outside" data-env="human" aria-labelledby="outside-title">
-   <div class="wrap outside-grid">
-      <h2 class="outside-title" id="outside-title">
-         {outsideCopy.title}
-      </h2>
-      <div class="outside-body">
-         <p class="outside-lede">{outsideCopy.lede}</p>
-         <a class="link outside-link" href={outsideCopy.actionHref}>
-            {outsideCopy.action}
-            <Icon name="arrow-right" size={18} />
-         </a>
+   <div class="outside-panel">
+      <div class="wrap outside-grid">
+         <h2 class="outside-title" id="outside-title">
+            {outsideCopy.title}
+         </h2>
+         <div class="outside-body">
+            <p class="outside-lede">{outsideCopy.lede}</p>
+            <a class="link outside-link" href={outsideCopy.actionHref}>
+               {outsideCopy.action}
+               <Icon name="arrow-right" size={18} />
+            </a>
+         </div>
       </div>
    </div>
 </section>
 
 <style>
-   /*
-      The warm ground meets the editorial page along two shallow curves, so the human section
-      reads as a softer place set into the page rather than another ruled band.
-   */
+   /* The same soft rose slab as the personal sections on About, set into the ivory page. */
    .outside {
-      --seam-depth: clamp(1.5rem, 0.75rem + 2.5vw, 3.5rem);
-      padding-block: calc(var(--seam-depth) + var(--space-7))
-         calc(var(--seam-depth) + var(--space-7));
+      background: var(--ivory-ceramic);
+   }
+
+   .outside-panel {
+      margin-inline: clamp(0.5rem, 0.2rem + 1.5vw, 1.5rem);
+      border-radius: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
       background: var(--surface);
-      border-radius: 50% / var(--seam-depth);
+      box-shadow:
+         inset 1px 1px 0 var(--edge-highlight),
+         0 1px 0 color-mix(in srgb, var(--rule-strong) 30%, transparent);
    }
 
    .outside-grid {
       display: grid;
       gap: var(--space-5);
+      padding-block: var(--space-8);
    }
 
    .outside-title {

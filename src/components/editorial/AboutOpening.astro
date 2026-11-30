@@ -1,6 +1,5 @@
 ---
-import { Image } from "astro:assets";
-import portrait from "@/assets/images/portrait.webp";
+import PortraitArch from "@/components/about/PortraitArch.astro";
 import Kicker from "@/components/primitives/Kicker.astro";
 import { appendix, narratives, opening } from "@/data/about";
 
@@ -18,22 +17,17 @@ const chapters = [
 <header class="opening" data-env="human">
    <div class="wrap opening-grid">
       <div class="opening-words">
-         <Kicker>{opening.kicker}</Kicker>
+         <Kicker class="opening-kicker">{opening.kicker}</Kicker>
          <h1 class="opening-headline">{opening.headline}</h1>
       </div>
 
       <figure class="opening-portrait">
-         <div class="portrait-window">
-            <Image
-               src={portrait}
-               alt={opening.portraitAlt}
-               widths={[480, 720, 900]}
-               sizes="(min-width: 1280px) 420px, (min-width: 720px) 480px, 240px"
-               loading="eager"
-               fetchpriority="high"
-               class="portrait-image"
-            />
-         </div>
+         <PortraitArch
+            alt={opening.portraitAlt}
+            widths={[480, 720, 900]}
+            sizes="(min-width: 1280px) 420px, (min-width: 720px) 480px, 240px"
+            loading="eager"
+         />
       </figure>
 
       <div class="opening-intro">
@@ -105,39 +99,6 @@ const chapters = [
       grid-area: portrait;
       align-self: start;
       margin: 0;
-   }
-
-   /*
-      An arched window on the head and collar. The crop is set in source pixels of the 900 by 891
-      photo and keeps the whole face inside the arch at every width.
-   */
-   .portrait-window {
-      --crop-x: 230;
-      --crop-y: 45;
-      --crop-w: 450;
-      --crop-h: 750;
-      position: relative;
-      aspect-ratio: calc(var(--crop-w) / var(--crop-h));
-      overflow: hidden;
-      border-radius: 999px 999px var(--radius-soft) var(--radius-soft);
-      background:
-         radial-gradient(140% 70% at 30% 12%, var(--blush-lift) 0%, transparent 70%),
-         var(--surface-inset);
-      box-shadow:
-         inset 1px 1px 0 var(--edge-highlight),
-         1px 1px 0 color-mix(in srgb, var(--rule-strong) 40%, transparent),
-         4px 10px 22px -10px var(--shadow-ambient),
-         10px 26px 40px -22px var(--shadow-ambient);
-   }
-
-   .portrait-window :global(.portrait-image) {
-      position: absolute;
-      top: calc(var(--crop-y) / var(--crop-h) * -100%);
-      left: calc(var(--crop-x) / var(--crop-w) * -100%);
-      width: calc(900 / var(--crop-w) * 100%);
-      max-width: none;
-      height: auto;
-      aspect-ratio: 900 / 891;
    }
 
    .opening-intro {
@@ -221,6 +182,34 @@ const chapters = [
 
    .opening-chapters a:hover .chapter-title {
       color: var(--accent);
+   }
+
+   /*
+      Under 360 the arch beside the headline would leave it one or two words a line, so the arch
+      stands beside the kicker and the headline takes the full measure below.
+   */
+   @media (max-width: 359px) {
+      .opening-grid {
+         grid-template-columns: minmax(0, 1fr) 6rem;
+         grid-template-areas:
+            "kicker portrait"
+            "headline headline"
+            "intro intro"
+            "chapters chapters";
+      }
+
+      .opening-words {
+         display: contents;
+      }
+
+      .opening-words :global(.opening-kicker) {
+         grid-area: kicker;
+         align-self: end;
+      }
+
+      .opening-headline {
+         grid-area: headline;
+      }
    }
 
    @media (min-width: 560px) {
