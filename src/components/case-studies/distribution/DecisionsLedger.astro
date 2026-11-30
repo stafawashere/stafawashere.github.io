@@ -13,15 +13,15 @@ import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
 
 <section id="decisions" class="decisions wrap" aria-labelledby="decisions-title">
    <SectionHead id="decisions-title" title={distributionLabels.decisionsTitle} />
-   <ol role="list" class="comp-ledger decision-list">
+   <ol role="list" class="decision-list">
       {decisions.map((decision) => (
-         <li>
+         <li class="decision raised">
             <p class="decision-title">{decision.title}</p>
-            <p class="ledger-claim">{decision.detail}</p>
+            <p class="decision-detail">{decision.detail}</p>
             <SourceLink
                file={decision.source.file}
                href={decision.source.href}
-               class="ledger-link"
+               class="decision-source"
             />
          </li>
       ))}
@@ -89,9 +89,37 @@ import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
       padding-block: var(--space-8) var(--space-9);
    }
 
+   .decision-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+      gap: var(--grid-gap);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .decision {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: var(--space-2);
+      padding: var(--space-5);
+      border-radius: var(--radius-control);
+   }
+
    .decision-title {
       font-weight: 600;
       color: var(--text);
+   }
+
+   .decision-detail {
+      font-size: var(--type-secondary);
+      line-height: var(--lh-secondary);
+      color: var(--text-soft);
+   }
+
+   .decision :global(.decision-source) {
+      justify-self: start;
+      margin-top: var(--space-2);
    }
 
    .decision-depth {
@@ -180,23 +208,13 @@ import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
 
    @media (min-width: 720px) {
       .decision-list {
-         grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      }
-
-      .decision-list > li :global(.ledger-link) {
-         grid-column: 2;
-         justify-self: start;
+         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
    }
 
    @media (min-width: 1024px) {
       .decision-list {
-         grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
-      }
-
-      .decision-list > li :global(.ledger-link) {
-         grid-column: 3;
-         justify-self: end;
+         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       .decision-depth {

@@ -73,9 +73,11 @@ export interface ExhibitPlacement {
    slug: string;
    kind: ExhibitKind;
    cover: CoverSize;
-   // Columns out of 12 on tablets (720 to 1023px) and on desktops.
+   // Columns out of 12 on tablets (720 to 1023px) and on desktops. Large applies from 1280px and
+   // falls back to wide.
    medium: number;
    wide: number;
+   large?: number;
    // For split exhibits: which side the cover sits on, and how many of the 12 columns it takes.
    coverSide?: "start" | "end";
    coverColumns?: number;
@@ -123,9 +125,16 @@ export const exhibitionLayout: ExhibitPlacement[] = [
       coverColumns: 6,
       evidenceCount: 1,
    },
-   { slug: "trashy-apocalypse", kind: "compact", cover: "compact", medium: 6, wide: 3 },
-   { slug: "spicetify", kind: "compact", cover: "compact", medium: 6, wide: 3 },
-   { slug: "inspect-workflow", kind: "compact", cover: "compact", medium: 6, wide: 3 },
-   { slug: "sujood", kind: "compact", cover: "compact", medium: 6, wide: 3 },
-   { slug: "portfolio", kind: "colophon", cover: "compact", medium: 12, wide: 12 },
+   {
+      slug: "trashy-apocalypse",
+      kind: "compact",
+      cover: "feature",
+      medium: 6,
+      wide: 3,
+      large: 4,
+   },
+   { slug: "spicetify", kind: "compact", cover: "compact", medium: 6, wide: 3, large: 2 },
+   { slug: "inspect-workflow", kind: "compact", cover: "compact", medium: 6, wide: 3, large: 2 },
+   { slug: "sujood", kind: "compact", cover: "compact", medium: 6, wide: 3, large: 2 },
+   { slug: "portfolio", kind: "colophon", cover: "compact", medium: 12, wide: 12, large: 2 },
 ];

@@ -403,7 +403,7 @@ function initViewer(root: HTMLElement) {
    }
 
    function failureText(frame: number) {
-      return `${words.failed} ${frameText(frame)}, ${words.showing} ${frameText(state.shownFrame)}`;
+      return `${words.frame} ${frameText(frame)} ${words.failed} ${words.showing} ${frameText(state.shownFrame)}.`;
    }
 
    function prefetchAround(frame: number) {

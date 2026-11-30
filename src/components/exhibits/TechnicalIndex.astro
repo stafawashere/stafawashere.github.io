@@ -6,7 +6,12 @@ const columns = archivePage.indexColumns;
 
 const rows = projects.map((project) => {
    const sourceLinks = project.links.filter((link) => link.kind === "source");
-   const otherLinks = project.links.filter((link) => link.kind !== "source");
+   const otherLinks = project.links.filter((link) => {
+      const isSource = link.kind === "source";
+      const isPrimary = link.href === project.url;
+
+      return !isSource && !isPrimary;
+   });
 
    return {
       project,
@@ -43,16 +48,14 @@ const rows = projects.map((project) => {
                   {project.team && <span class="cell-sub">{project.team}</span>}
                   {otherLinks.length > 0 && (
                      <ul role="list" class="cell-links">
-                        {otherLinks
-                           .filter((link) => link.href !== project.url)
-                           .map((link) => (
-                              <li>
-                                 <a class="link" href={link.href} data-project-link>
-                                    {link.label}
-                                    <span class="visually-hidden">, {project.name}</span>
-                                 </a>
-                              </li>
-                           ))}
+                        {otherLinks.map((link) => (
+                           <li>
+                              <a class="link" href={link.href} data-project-link>
+                                 {link.label}
+                                 <span class="visually-hidden">, {project.name}</span>
+                              </a>
+                           </li>
+                        ))}
                      </ul>
                   )}
                </th>
