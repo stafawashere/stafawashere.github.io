@@ -27,8 +27,8 @@ const chapters = [
             <Image
                src={portrait}
                alt={opening.portraitAlt}
-               widths={[640, 900]}
-               sizes="(min-width: 1024px) 760px, 640px"
+               widths={[480, 720, 900]}
+               sizes="(min-width: 1280px) 420px, (min-width: 720px) 480px, 240px"
                loading="eager"
                fetchpriority="high"
                class="portrait-image"
@@ -107,10 +107,17 @@ const chapters = [
       margin: 0;
    }
 
-   /* The slice: a narrow vertical cut through the face, from the hair to the collar. */
+   /*
+      An arched window on the head and collar. The crop is set in source pixels of the 900 by 891
+      photo and keeps the whole face inside the arch at every width.
+   */
    .portrait-window {
+      --crop-x: 230;
+      --crop-y: 45;
+      --crop-w: 450;
+      --crop-h: 750;
       position: relative;
-      aspect-ratio: 9 / 22;
+      aspect-ratio: calc(var(--crop-w) / var(--crop-h));
       overflow: hidden;
       border-radius: 999px 999px var(--radius-soft) var(--radius-soft);
       background:
@@ -125,9 +132,9 @@ const chapters = [
 
    .portrait-window :global(.portrait-image) {
       position: absolute;
-      top: 1%;
-      left: -136%;
-      width: 380%;
+      top: calc(var(--crop-y) / var(--crop-h) * -100%);
+      left: calc(var(--crop-x) / var(--crop-w) * -100%);
+      width: calc(900 / var(--crop-w) * 100%);
       max-width: none;
       height: auto;
       aspect-ratio: 900 / 891;

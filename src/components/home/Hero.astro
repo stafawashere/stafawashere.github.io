@@ -179,8 +179,9 @@ import { hero } from "@/data/profile";
    }
 
    /*
-      The figure runs from its column to the right edge of the window, so the photo's flat right
-      cut always sits on the page edge and never shows against the ground.
+      The photo is cut flat at the right shoulder. On phones and tablets the figure runs to the
+      window edge so the cut sits on it; from 1024 the field ends on the content edge and the cut
+      sits on the field edge, so the figure never grows past its column on wide screens.
    */
    .identity-figure {
       position: relative;
@@ -320,7 +321,11 @@ import { hero } from "@/data/profile";
 
    @media (min-width: 1024px) {
       .identity {
-         --bleed: max(var(--gutter), (100vw - var(--wrap-max)) / 2);
+         --bleed: 0px;
+      }
+
+      .figure-field {
+         border-top-right-radius: var(--radius-soft);
       }
 
       .identity-grid {
@@ -329,10 +334,6 @@ import { hero } from "@/data/profile";
    }
 
    @media (min-width: 1680px) {
-      .identity {
-         --bleed: max(var(--gutter), (100vw - var(--wrap-wide)) / 2);
-      }
-
       .identity-grid {
          grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
       }

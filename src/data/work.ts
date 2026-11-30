@@ -1,11 +1,37 @@
 import type { CoverSize } from "./covers";
 import { projects } from "./projects";
 
+// The lede is set in Instrument Serif, whose "1" reads as a lowercase "l", so the count is spelled out.
+const countWords = [
+   "no",
+   "one",
+   "two",
+   "three",
+   "four",
+   "five",
+   "six",
+   "seven",
+   "eight",
+   "nine",
+   "ten",
+   "eleven",
+   "twelve",
+   "thirteen",
+   "fourteen",
+   "fifteen",
+   "sixteen",
+   "seventeen",
+   "eighteen",
+   "nineteen",
+   "twenty",
+];
+const projectCountWord = countWords[projects.length] ?? String(projects.length);
+
 export const archivePage = {
    title: "Work",
    kicker: "Engineering archive",
    heading: "Work",
-   lede: `All ${projects.length} projects: research, security, systems, products and the tools I built along the way. Each cover is made from the project itself: its screenshots, its recorded frames or the order its code runs in.`,
+   lede: `All ${projectCountWord} projects: research, security, systems, products and the tools I built along the way. Each cover is made from the project itself: its screenshots, its recorded frames or the order its code runs in.`,
    allLabel: "All",
    filterLabel: "Filter by capability",
    viewLabel: "View",

@@ -65,25 +65,14 @@ const lastLetters = setLetters(last);
             </span>
          ),
       )}
-      <span class="name-period" aria-hidden="true">
-         <svg class="name-via" viewBox="0 0 20 20" focusable="false">
-            <circle
-               cx="10"
-               cy="10"
-               r="6.9"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="5.6"
-            ></circle>
-         </svg>
-      </span>
+      <span class="name-period" aria-hidden="true" set:text="." />
    </span>
 </Tag>
 
 <style>
    /*
       The flat stems of the M hang slightly past the margin so they look aligned with the slanted
-      serif below. The period is drawn as one of the mark's ring vias.
+      serif below.
    */
    .name-display {
       margin: 0;
@@ -125,17 +114,9 @@ const lastLetters = setLetters(last);
    }
 
    .name-period {
-      display: inline-block;
-      margin-inline-start: 0.045em;
+      margin-inline-start: 0.02em;
       color: var(--name-period);
       letter-spacing: 0;
-   }
-
-   .name-via {
-      display: block;
-      width: 0.19em;
-      height: 0.19em;
-      overflow: visible;
    }
 
    @media (forced-colors: active) {

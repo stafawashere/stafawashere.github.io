@@ -112,7 +112,7 @@ export const pigments = [
       name: "Lunar Porcelain",
       token: "--lunar-porcelain",
       hex: "#F0EDF4",
-      role: "Cooler professional surfaces: the work archive and raised cards.",
+      role: "Cooler professional surfaces, used on the Distribution Network case study.",
    },
    {
       name: "Lavender Mineral",
@@ -548,10 +548,6 @@ export const exhibitPage = {
    referenceLabel: "Read the design specification",
    referenceHref: "/system/reference",
    indexLabel: "Exhibit",
-   closingKicker: "Reference",
-   closingTitle: "The design specification",
-   closingBody:
-      "Pigment tokens, measured contrast for every environment, ten type roles, materials, motion timing, signal routing and every component in every state.",
 };
 
 export const exhibitSections = {
@@ -631,25 +627,25 @@ export const exhibitMaterials = [
       study: "porcelain",
       name: "Porcelain",
       rule: "Glazed Lunar Porcelain with a rounded edge and a pressed well.",
-      usedOn: "The engineering ground of the case-study exhibits.",
+      usedOn: "The ground of the Distribution Network showcase and its transaction exhibit.",
    },
    {
       study: "alloy",
       name: "Anodized alloy",
       rule: "Brushed one way, with a bevelled rim and one specular band.",
-      usedOn: "The contact pads of the connector on the home page.",
+      usedOn: "The socket and contact pads of the contact block on the home page.",
    },
    {
       study: "graphite",
       name: "Graphite laminate",
       rule: "Layered Amethyst Graphite with fine grain and engraved traces.",
-      usedOn: "The systems map on the home page and the footer.",
+      usedOn: "The email panel of the contact block on the home page, and the footer.",
    },
    {
       study: "glass",
       name: "Amethyst glass",
       rule: "A clear violet pane with a lit edge over a real figure. No blur.",
-      usedOn: `Marks part of a figure, here the slices around ${studyCover.peakLabel.toLowerCase()}, the peak of seed ${studyCover.seed}.`,
+      usedOn: `No figure on the site uses it. Here it lies over the slices around ${studyCover.peakLabel.toLowerCase()}, the peak of seed ${studyCover.seed}.`,
    },
 ] as const;
 

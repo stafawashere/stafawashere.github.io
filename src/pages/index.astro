@@ -13,7 +13,12 @@ import { homeStructuredData } from "@/lib/structured-data";
 const page = routeInfo("/");
 ---
 
-<BaseLayout description={page.description} ogType="profile" structuredData={homeStructuredData()}>
+<BaseLayout
+   description={page.description}
+   ogType="profile"
+   structuredData={homeStructuredData()}
+   preloadFonts={["sans", "serif", "serif-italic", "mono"]}
+>
    <Hero />
    <EvidenceLedger />
    <ResearchExhibit />
