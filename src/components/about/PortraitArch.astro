@@ -28,14 +28,14 @@ const isEager = loading === "eager";
 <style>
    /*
       The About crop, also shown on /system: an arched window on the head and collar. The crop is
-      set in source pixels of the 900 by 891 photo and keeps the whole face inside the arch at
-      every width.
+      set in source pixels of the 900 by 891 photo. It starts above the photo so the arch clears
+      the hair with room to spare.
    */
    .portrait-arch {
-      --crop-x: 230;
-      --crop-y: 45;
-      --crop-w: 450;
-      --crop-h: 750;
+      --crop-x: 130;
+      --crop-y: -70;
+      --crop-w: 640;
+      --crop-h: 800;
       position: relative;
       aspect-ratio: calc(var(--crop-w) / var(--crop-h));
       overflow: hidden;
@@ -43,11 +43,7 @@ const isEager = loading === "eager";
       background:
          radial-gradient(140% 70% at 30% 12%, var(--blush-lift) 0%, transparent 70%),
          var(--surface-inset);
-      box-shadow:
-         inset 1px 1px 0 var(--edge-highlight),
-         1px 1px 0 color-mix(in srgb, var(--rule-strong) 40%, transparent),
-         4px 10px 22px -10px var(--shadow-ambient),
-         10px 26px 40px -22px var(--shadow-ambient);
+      box-shadow: inset 0 0 0 var(--hairline) rgb(48 40 62 / 0.08);
    }
 
    .portrait-arch :global(.arch-image) {

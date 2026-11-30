@@ -658,14 +658,13 @@ export const portraitSteps = [
    {
       step: "02",
       name: "Field",
-      caption:
-         "A recessed Lavender Mineral field with grain and a fade from the top left. Its top and left lips sit in shade.",
+      caption: "A Lavender Mineral frame with a soft fade from the top and room above the hair.",
    },
    {
       step: "03",
       name: "Assembly",
       caption:
-         "The cutout stands in the field, its shoulder on the ground and its shadow cast down and to the right. This is the Home hero.",
+         "The cutout fills the frame's width and sits on its base, with nothing breaking the edge. This is the Home hero.",
    },
 ];
 
