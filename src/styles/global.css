@@ -136,9 +136,10 @@ a:active,
    min-height: 44px;
 }
 
-@media (min-width: 720px) {
+/* With a mouse the hit area stays 44px but takes the 32px footprint of the old desktop line. */
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
    .tap-target {
-      min-height: 32px;
+      margin-block: -6px;
    }
 }
 

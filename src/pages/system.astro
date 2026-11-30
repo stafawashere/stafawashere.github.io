@@ -68,6 +68,7 @@ const exhibitIndex = Object.entries(exhibitSections).map(([id, section]) => ({
 
    <div class="exhibit-closing">
       <div class="wrap closing-inner">
+         <p class="closing-note">{exhibitPage.closingNote}</p>
          <Button href={exhibitPage.referenceHref} icon="arrow-right">
             {exhibitPage.referenceLabel}
          </Button>
@@ -159,13 +160,21 @@ const exhibitIndex = Object.entries(exhibitSections).map(([id, section]) => ({
    }
 
    .exhibit-closing {
-      padding-block: var(--space-7) var(--page-end);
+      padding-block: var(--space-7) var(--space-5);
    }
 
    .closing-inner {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4) var(--space-6);
       padding-top: var(--space-6);
-      border-top: 2px solid var(--text);
+      border-top: var(--hairline) solid var(--rule-strong);
+   }
+
+   .closing-note {
+      max-width: 46ch;
+      color: var(--text-soft);
    }
 
    @media (min-width: 720px) {
@@ -190,7 +199,7 @@ const exhibitIndex = Object.entries(exhibitSections).map(([id, section]) => ({
       }
 
       .closing-inner {
-         justify-content: flex-end;
+         justify-content: space-between;
       }
    }
 </style>

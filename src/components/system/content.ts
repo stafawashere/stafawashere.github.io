@@ -547,6 +547,8 @@ export const exhibitPage = {
    intro: "This page shows the identity as a set of objects. The tokens, measured contrast, motion timing and every component state are in the design specification.",
    referenceLabel: "Read the design specification",
    referenceHref: "/system/reference",
+   closingNote:
+      "The tokens, measured contrast, motion timing and every component state are in the design specification.",
    indexLabel: "Exhibit",
 };
 
@@ -657,15 +659,22 @@ export const portraitSteps = [
    },
    {
       step: "02",
-      name: "Plate",
-      caption: "A raised plate with an engraved aperture, lit from the top left.",
+      name: "Field",
+      caption:
+         "A recessed Lavender Mineral field with grain and a fade from the top left. Its top and left lips sit in shade.",
    },
    {
       step: "03",
       name: "Assembly",
-      caption: "The cutout seated on the plate with one contact shadow below.",
+      caption:
+         "The cutout stands in the field, its shoulder on the ground and its shadow cast down and to the right. This is the Home hero.",
    },
 ];
+
+export const portraitSecondCrop = {
+   name: "Second crop",
+   caption: "About sets the head and collar in an arched window on the rose ground.",
+};
 
 export const interactionCopy = {
    signal: {

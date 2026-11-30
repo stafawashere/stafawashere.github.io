@@ -50,7 +50,7 @@ export const workCopy = {
 };
 
 export const chronologyCopy = {
-   title: "From freelance work to published research",
+   title: "From freelance work to independent research",
    roles: ["freelance", "merge-box", "allusion", "research"],
    independentRoles: ["allusion", "research"],
    independentLabel: "an independent project",
