@@ -27,6 +27,11 @@ export const legacyAnchors: Record<string, string> = {
    education: "/about#education",
 };
 
+export const movedPages: Record<string, string> = {
+   "/projects/allusion": "/work/allusion",
+   "/projects/psychedelic-model": "/research/psychedelic-model",
+};
+
 export function normalisePath(pathname: string): string {
    const withoutExtension = pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
    const isRoot = withoutExtension === "" || withoutExtension === "/";
@@ -79,3 +84,23 @@ export function fullTitle(title: string | undefined): string {
 }
 
 export const indexableRoutes = routes.filter((route) => route.path !== "/404");
+
+// GitHub Pages cannot send a 301. Google treats an instant meta refresh as one:
+// https://developers.google.com/search/docs/crawling-indexing/301-redirects
+export function redirectPage(target: string): string {
+   const title = fullTitle(findRoute(target)?.title);
+
+   return `<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8">
+      <title>${title}</title>
+      <meta http-equiv="refresh" content="0; url=${target}">
+      <link rel="canonical" href="${absoluteUrl(target)}">
+   </head>
+   <body>
+      <p>This page moved to <a href="${target}">${absoluteUrl(target)}</a></p>
+   </body>
+</html>
+`;
+}
