@@ -55,6 +55,7 @@ These run with Node from the project root.
 | `node scripts/build-og-images.mjs`                 | Renders the 1200 by 630 share cards in `public/og/` from the site's own data                       |
 | `node scripts/build-resume-pdf.mjs`                | Renders `/resume` from `dist` to `public/resume.pdf`; run it after a build                         |
 | `node scripts/build-research-data.mjs <study dir>` | Converts the study's archived renders and writes `src/data/research/runs.json`                     |
+| `node scripts/submit-indexnow.mjs --all`           | Sends every sitemap page to IndexNow; CI sends only the pages a deploy changed                     |
 
 The share cards, the resume PDF and the research data are committed, so a normal build does not
 need any of the build scripts.
@@ -116,3 +117,7 @@ word for word from the previous site, with their colors in `public/legal.css`.
 CI lints, checks formatting, runs the tests and builds on every push and pull request. To publish
 to GitHub Pages, set the repository variable `DEPLOY_PAGES` to `true` and point Pages at
 the `gh-pages` branch. Pushes to `main` then publish `dist` to that branch.
+
+After a deploy, CI sends the sitemap pages that changed to [IndexNow](https://www.indexnow.org/), which
+passes them to Bing. The key is the hex-named text file in `public/`, and it has to match the one in
+`scripts/submit-indexnow.mjs`. A failed submission does not fail the run.
