@@ -8,7 +8,8 @@ const personId = `${siteOrigin}/#person`;
 const websiteId = `${siteOrigin}/#website`;
 const siteName = "Mahfuj Mustafa";
 const redirectPaths = ["/projects/allusion/", "/projects/psychedelic-model/"];
-const unstructuredPaths = new Set(["/404", ...redirectPaths]);
+const legalPaths = ["/privacy-policy/", "/terms-of-service/"];
+const unstructuredPaths = new Set(["/404", ...redirectPaths, ...legalPaths]);
 
 const requiredByType = {
    WebSite: ["@id", "name", "url"],
@@ -201,7 +202,9 @@ let blockCount = 0;
 
 const routePaths = await expectedRoutes();
 const builtPaths = new Set(files.map(pagePath));
-const missingRoutes = [...routePaths, ...redirectPaths].filter((path) => !builtPaths.has(path));
+const missingRoutes = [...routePaths, ...redirectPaths, ...legalPaths].filter(
+   (path) => !builtPaths.has(path),
+);
 
 if (routePaths.length === 0) {
    failures.push({ path: "src/data/site.ts", problems: ["no route paths found"] });
