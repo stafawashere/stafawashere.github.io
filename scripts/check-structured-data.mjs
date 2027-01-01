@@ -7,7 +7,8 @@ const siteOrigin = "https://mahfujmustafa.dev";
 const personId = `${siteOrigin}/#person`;
 const websiteId = `${siteOrigin}/#website`;
 const siteName = "Mahfuj Mustafa";
-const unstructuredPaths = new Set(["/404"]);
+const redirectPaths = ["/projects/allusion/", "/projects/psychedelic-model/"];
+const unstructuredPaths = new Set(["/404", ...redirectPaths]);
 
 const requiredByType = {
    WebSite: ["@id", "name", "url"],
@@ -200,7 +201,7 @@ let blockCount = 0;
 
 const routePaths = await expectedRoutes();
 const builtPaths = new Set(files.map(pagePath));
-const missingRoutes = routePaths.filter((path) => !builtPaths.has(path));
+const missingRoutes = [...routePaths, ...redirectPaths].filter((path) => !builtPaths.has(path));
 
 if (routePaths.length === 0) {
    failures.push({ path: "src/data/site.ts", problems: ["no route paths found"] });
@@ -214,7 +215,7 @@ if (files.length === 0) {
 }
 
 for (const path of missingRoutes) {
-   failures.push({ path, problems: ["route is in src/data/site.ts but was not built"] });
+   failures.push({ path, problems: ["expected page was not built"] });
 }
 
 for (const file of files.sort()) {

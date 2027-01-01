@@ -6,12 +6,14 @@ import { caseStudyStructuredData, homeStructuredData } from "@/lib/structured-da
 import {
    findRoute,
    fullTitle,
+   movedPages,
    normalisePath,
    ogImageAltFor,
    ogImageFor,
    ogImageName,
    ogRoutes,
    pageName,
+   redirectPage,
 } from "@/lib/seo";
 
 const pagesDir = new URL("../src/pages/", import.meta.url);
@@ -24,6 +26,32 @@ function pagePaths(): string[] {
       .filter((file) => file.endsWith(".astro"))
       .map((file) => normalisePath(`/${file.replace(/\.astro$/, "")}`));
 }
+
+describe("moved pages", () => {
+   it("sends the old project URLs to the pages that replaced them", () => {
+      expect(movedPages).toEqual({
+         "/projects/allusion": "/work/allusion",
+         "/projects/psychedelic-model": "/research/psychedelic-model",
+      });
+
+      for (const [from, to] of Object.entries(movedPages)) {
+         const replacement = findRoute(to);
+
+         expect(findRoute(from), from).toBeUndefined();
+         expect(replacement, to).toBeDefined();
+      }
+   });
+
+   it("redirects at once and names the new URL as canonical", () => {
+      const html = redirectPage("/work/allusion");
+
+      expect(html).toContain('<meta http-equiv="refresh" content="0; url=/work/allusion">');
+      expect(html).toContain(
+         '<link rel="canonical" href="https://mahfujmustafa.dev/work/allusion">',
+      );
+      expect(html).not.toContain("noindex");
+   });
+});
 
 describe("route table", () => {
    it("has a route entry for every page in src/pages", () => {
