@@ -79,9 +79,11 @@ export function personNode(): Node {
       "@type": "Person",
       "@id": personId,
       name: profile.name,
+      alternateName: profile.handle,
       givenName: profile.firstName,
       familyName: profile.lastName,
       url: siteUrl,
+      image: absoluteUrl(profile.portraitPath),
       email: profile.email,
       jobTitle: hero.kicker,
       description: profile.description,
@@ -144,7 +146,11 @@ function pageWithTrail(type: string, path: string, crumbs: Crumb[], extra: Node 
 }
 
 export function homeStructuredData(): Node {
-   return graph(websiteNode(), personNode(), webPage("WebPage", "/", { about: personRef }));
+   return graph(
+      websiteNode(),
+      personNode(),
+      webPage("ProfilePage", "/", { mainEntity: personRef }),
+   );
 }
 
 export function aboutStructuredData(crumbs: Crumb[] = trailFor("/about")): Node {
@@ -291,6 +297,10 @@ export function caseStudyStructuredData(slug: string, crumbs?: Crumb[]): Node {
 
    if (image) {
       article["image"] = image;
+   }
+
+   if (route.datePublished) {
+      article["datePublished"] = route.datePublished;
    }
 
    return graph(

@@ -5,7 +5,7 @@ import SiteFooter from "@/components/navigation/SiteFooter.astro";
 import SiteHeader from "@/components/navigation/SiteHeader.astro";
 import { themeColors } from "@/data/brand";
 import { profile } from "@/data/profile";
-import { chromeCopy } from "@/data/site";
+import { chromeCopy, homeTitle } from "@/data/site";
 import {
    OG_IMAGE_HEIGHT,
    OG_IMAGE_WIDTH,
@@ -51,9 +51,9 @@ const {
    preloadFonts,
 } = Astro.props;
 
-const pageTitle = fullTitle(title);
 const canonical = new URL(currentPath, Astro.site);
 const isHome = currentPath === "/";
+const pageTitle = isHome ? homeTitle : fullTitle(title);
 const fallbackImage = await getImage({ src: portrait, width: 900, format: "jpg" });
 const socialImage = new URL(ogImage ?? fallbackImage.src, Astro.site);
 const hasWideImage = Boolean(ogImage);

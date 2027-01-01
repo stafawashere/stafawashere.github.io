@@ -4,6 +4,7 @@ import Icon from "@/components/primitives/Icon.astro";
 import { allusionLabels, kitLabels } from "@/data/caseStudies/labels";
 import { caseStudy, findings } from "@/data/security";
 import type { Finding, Project } from "@/data/types";
+import CaseByline from "../CaseByline.astro";
 import { crumbs } from "../meta";
 
 interface Props {
@@ -52,6 +53,7 @@ const flowsFor = (finding: Finding) => [
       <div class="trust-intro" data-env="research">
          <Breadcrumbs items={crumbs(project)} />
          <p class="trust-kicker">{caseStudy.kicker}</p>
+         <CaseByline project={project} />
       </div>
 
       <h1 class="trust-title" id="case-title" data-env="research">

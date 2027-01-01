@@ -5,6 +5,7 @@ import Icon from "@/components/primitives/Icon.astro";
 import { type LifecycleStep, diskyCaseStudy, lifecycle } from "@/data/caseStudies/disky";
 import { diskyLabels, kitLabels } from "@/data/caseStudies/labels";
 import type { Project } from "@/data/types";
+import CaseByline from "../CaseByline.astro";
 import { crumbs } from "../meta";
 import SourceLink from "../SourceLink.astro";
 
@@ -55,6 +56,7 @@ const hasEvent = (step: LifecycleStep) =>
          <h1 class="protocol-h1" id="case-title">
             {diskyCaseStudy.title}
          </h1>
+         <CaseByline project={project} />
          <p class="protocol-terms">
             <span class="terms-label">{diskyLabels.termsTitle}</span>
             {diskyCaseStudy.terms}

@@ -18,53 +18,12 @@ const {
    last = profile.lastName,
    class: className,
 } = Astro.props;
-
-// Pair spacing in em, read from 2x proofs of Inter Tight 600 at display size.
-const pairSpacing: Record<string, number> = {
-   hf: -0.014,
-   fu: 0.008,
-   Mu: -0.012,
-   st: 0.006,
-   ta: 0.01,
-   fa: 0.01,
-};
-
-function setLetters(word: string) {
-   return [...word].map((letter, index) => {
-      const pair = letter + (word[index + 1] ?? "");
-      const spacing = pairSpacing[pair];
-
-      return { letter, spacing };
-   });
-}
-
-const firstLetters = setLetters(first);
-const lastLetters = setLetters(last);
 ---
 
 <Tag class:list={["name-display", `name-${layout}`, `name-${size}`, className]}>
-   <span class="name-first">
-      {firstLetters.map(({ letter, spacing }) =>
-         spacing === undefined ? (
-            letter
-         ) : (
-            <span class="name-pair" style={`--pair: ${spacing}em`}>
-               {letter}
-            </span>
-         ),
-      )}
-   </span>
-   {layout === "inline" ? " " : ""}
+   <span class="name-first">{first}</span>{" "}
    <span class="name-last">
-      {lastLetters.map(({ letter, spacing }) =>
-         spacing === undefined ? (
-            letter
-         ) : (
-            <span class="name-pair" style={`--pair: ${spacing}em`}>
-               {letter}
-            </span>
-         ),
-      )}
+      {last}
       <span class="name-period" aria-hidden="true" set:text="." />
    </span>
 </Tag>
@@ -112,10 +71,6 @@ const lastLetters = setLetters(last);
 
    .name-stacked > span {
       display: block;
-   }
-
-   .name-pair {
-      margin-inline-end: var(--pair);
    }
 
    .name-period {

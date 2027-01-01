@@ -229,4 +229,5 @@ export interface RouteInfo {
    description: string;
    navLabel?: string;
    ogImageAlt?: string;
+   datePublished?: string;
 }

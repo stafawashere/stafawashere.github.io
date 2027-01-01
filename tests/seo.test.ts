@@ -1,7 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { routes, siteName } from "@/data/site";
-import { caseStudyStructuredData } from "@/lib/structured-data";
+import { profile } from "@/data/profile";
+import { caseStudyStructuredData, homeStructuredData } from "@/lib/structured-data";
 import {
    findRoute,
    fullTitle,
@@ -102,11 +103,42 @@ describe("case study structured data", () => {
       ]);
    });
 
+   it("states each dated route's publish date on its TechArticle", () => {
+      const datedRoutes = routes.filter((route) => route.datePublished);
+
+      expect(datedRoutes.map((route) => route.path)).toEqual([
+         "/work/allusion",
+         "/work/disky",
+         "/work/distribution-network",
+      ]);
+
+      for (const route of datedRoutes) {
+         const slug = route.path.replace("/work/", "");
+         const graph = caseStudyStructuredData(slug)["@graph"] as Record<string, unknown>[];
+         const article = graph.find((node) => node["@type"] === "TechArticle");
+
+         expect(article?.["datePublished"], slug).toBe(route.datePublished);
+      }
+   });
+
    it("does not describe Allusion as published source code", () => {
       const allusion = aboutNode("allusion");
 
       expect(allusion["@type"]).toBe("CreativeWork");
       expect(allusion).not.toHaveProperty("programmingLanguage");
       expect(allusion).not.toHaveProperty("codeRepository");
+   });
+});
+
+describe("identity structured data", () => {
+   it("describes the home page as a profile of one person with a handle and a portrait", () => {
+      const graph = homeStructuredData()["@graph"] as Record<string, unknown>[];
+      const person = graph.find((node) => node["@type"] === "Person");
+      const page = graph.find((node) => node["@type"] === "ProfilePage");
+
+      expect(page?.["mainEntity"]).toEqual({ "@id": person?.["@id"] });
+      expect(person?.["alternateName"]).toBe(profile.handle);
+      expect(person?.["image"]).toBe(`https://mahfujmustafa.dev${profile.portraitPath}`);
+      expect(existsSync(new URL(`.${profile.portraitPath}`, publicDir))).toBe(true);
    });
 });

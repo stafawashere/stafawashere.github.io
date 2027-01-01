@@ -117,11 +117,12 @@ const teamCreditSentence = "The visit count belongs to the whole team.";
 const masjidClause = `helped renovate the chapter’s first Manhattan masjid before its opening for ${muna.openingAttendance} people`;
 
 export const opening = {
-   kicker: "About",
+   kicker: `About ${profile.name}`,
    headline: headline("why-it-works").text.replace(/\.$/, ""),
-   standfirst: `I’m ${profile.firstName}, a high school student in ${hero.place}, ${hero.classYear.toLowerCase()}. I build software and run small experiments.`,
+   standfirst: `I’m ${profile.name}, a high school student in ${hero.place}, ${hero.classYear.toLowerCase()}. I build software and run small experiments.`,
    portraitAlt: `Portrait of ${profile.name}: curly dark hair, black rectangular glasses, black blazer over a white open-collar shirt.`,
    facts: [
+      { label: "Name", value: `${profile.name}, spelled with a j` },
       { label: "Based in", value: profile.location },
       { label: "Languages", value: profile.languagesSpoken.join(", ") },
    ],
