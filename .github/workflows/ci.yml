@@ -7,7 +7,7 @@ on:
 
 concurrency:
    group: ci-${{ github.ref }}
-   cancel-in-progress: true
+   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
    verify:
@@ -47,6 +47,7 @@ jobs:
               git commit -q -m "Deploy ${GITHUB_SHA}"
               git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
          - name: Tell IndexNow what changed
+           timeout-minutes: 6
            if: github.event_name == 'push' && vars.DEPLOY_PAGES == 'true'
            continue-on-error: true
            run: node scripts/submit-indexnow.mjs --previous "$RUNNER_TEMP/previous"

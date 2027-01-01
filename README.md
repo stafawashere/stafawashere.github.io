@@ -120,4 +120,5 @@ the `gh-pages` branch. Pushes to `main` then publish `dist` to that branch.
 
 After a deploy, CI sends the sitemap pages that changed to [IndexNow](https://www.indexnow.org/), which
 passes them to Bing. The key is the hex-named text file in `public/`, and it has to match the one in
-`scripts/submit-indexnow.mjs`. A failed submission does not fail the run.
+`scripts/submit-indexnow.mjs`. A failed submission does not fail the run; send the
+pages again with `--all`.

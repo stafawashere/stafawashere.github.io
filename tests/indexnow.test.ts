@@ -35,9 +35,13 @@ describe("IndexNow submission", () => {
       );
    });
 
-   it("ignores a page whose only difference is a hashed asset name", async () => {
-      const previous = site({ "/": '<link href="/_astro/Base.DxK3_a9Z.css">' });
-      const next = site({ "/": '<link href="/_astro/Base.B1-qRt7w.css">' });
+   it("ignores shared style edits and hashed script names", async () => {
+      const previous = site({
+         "/": '<style>a{color:red}</style><script src="/_astro/Base.DxK3_a9Z.js">',
+      });
+      const next = site({
+         "/": '<style>a{color:tan}</style><script src="/_astro/Base.B1-qRt7w.js">',
+      });
 
       expect(await changedUrls(previous, next)).toEqual([]);
    });

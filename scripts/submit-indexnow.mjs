@@ -4,21 +4,20 @@ import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { option } from "./option.mjs";
 
 const siteOrigin = "https://mahfujmustafa.dev";
 const key = "4bef0157b856928cced1b604109367b4";
 const pollSeconds = 10;
 const maxPolls = 24;
+const requestTimeoutMs = 15_000;
 
-function option(name, fallback) {
-   const index = process.argv.indexOf(`--${name}`);
-
-   return index === -1 ? fallback : process.argv[index + 1];
-}
-
-// A hashed asset name changes with any style edit, which is not a change to the page.
+// Styles are inlined and scripts have hashed names, so a shared edit would mark every page as changed.
 export function comparable(file) {
-   return file?.toString("latin1").replace(/(\/_astro\/[^"'\s)]*?)\.[\w-]{8}\./g, "$1.");
+   return file
+      ?.toString("latin1")
+      .replace(/<style[^>]*>.*?<\/style>/gs, "")
+      .replace(/(\/_astro\/[^"'\s)]*?)\.[\w-]{8}\./g, "$1.");
 }
 
 export function sitemapUrls(sitemap) {
@@ -59,7 +58,10 @@ export async function changedUrls(previousDir, distDir) {
 
 async function isLive(distDir, url) {
    const expected = await readPage(distDir, url);
-   const response = await fetch(url, { cache: "no-store" });
+   const response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(requestTimeoutMs),
+   });
 
    if (!expected) {
       return response.status === 404;
@@ -86,6 +88,7 @@ async function submit(urlList) {
    const response = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
+      signal: AbortSignal.timeout(requestTimeoutMs),
       body: JSON.stringify({ host: new URL(siteOrigin).host, key, urlList }),
    });
 
@@ -100,9 +103,16 @@ async function main() {
    const distDir = resolve(option("dist", "dist"));
 
    if (process.argv.includes("--all")) {
-      const response = await fetch(`${siteOrigin}/sitemap.xml`);
+      const response = await fetch(`${siteOrigin}/sitemap.xml`, {
+         signal: AbortSignal.timeout(requestTimeoutMs),
+      });
+      const urls = sitemapUrls(await response.text());
 
-      await submit(sitemapUrls(await response.text()));
+      if (!response.ok || urls.length === 0) {
+         throw new Error(`The live sitemap answered ${response.status} with ${urls.length} pages`);
+      }
+
+      await submit(urls);
       return;
    }
 
