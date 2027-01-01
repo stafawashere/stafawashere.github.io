@@ -60,7 +60,7 @@ export const archivePage = {
    },
    noPublicSource: "Not public",
    noPublicSourceReason: {
-      allusion: "Research notes stay private. The case study describes the findings.",
+      allusion: "The research code is private. The case study describes the findings.",
    } as Record<string, string>,
    teamLabel: "Team",
    openCase: "Read the case study",

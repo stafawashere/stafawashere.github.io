@@ -7,14 +7,8 @@ export const education: EducationRecord[] = [
       shortName: "HS of Arts and Technology",
       period: "Class of 2027",
       classYear: 2027,
-      summary:
-         "AP exams: Computer Science Principles 4, Precalculus 4, US History 4. Weighted cumulative average 82.96. Junior spring term 89.46.",
-      details: [
-         "AP Computer Science Principles: 4",
-         "AP Precalculus: 4",
-         "AP US History: 4",
-         "Weighted cumulative average 82.96. Junior spring term 89.46",
-      ],
+      summary: "AP exams: Computer Science Principles 4, Precalculus 4, US History 4.",
+      details: ["AP Computer Science Principles: 4", "AP Precalculus: 4", "AP US History: 4"],
    },
    {
       id: "bmcc",

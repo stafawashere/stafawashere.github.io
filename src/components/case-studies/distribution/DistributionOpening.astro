@@ -11,6 +11,7 @@ import {
 } from "@/data/caseStudies/distribution";
 import { distributionLabels, kitLabels } from "@/data/caseStudies/labels";
 import type { Project } from "@/data/types";
+import CaseByline from "../CaseByline.astro";
 import { crumbs } from "../meta";
 import SlicedPlate from "./SlicedPlate.astro";
 
@@ -45,6 +46,7 @@ const facts = [
                   <h1 class="brief-title" id="case-title">
                      {distributionCaseStudy.title}
                   </h1>
+                  <CaseByline project={project} />
                </div>
 
                <p class="portal-tag tag-distributor">

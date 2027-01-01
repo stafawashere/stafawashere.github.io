@@ -1,0 +1,36 @@
+---
+import { kitLabels } from "@/data/caseStudies/labels";
+import { profile } from "@/data/profile";
+import { routeInfo } from "@/data/site";
+import type { Project } from "@/data/types";
+
+interface Props {
+   project: Project;
+}
+
+const { project } = Astro.props;
+const { datePublished } = routeInfo(project.caseStudy ?? project.url);
+const publishedOn =
+   datePublished &&
+   new Date(datePublished).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+---
+
+<p class="case-byline">
+   {kitLabels.by}{" "}
+   <a class="link" href="/about" rel="author">
+      {profile.name}
+   </a>
+   {publishedOn && (
+      <>
+         {" · "}
+         <time datetime={datePublished}>{publishedOn}</time>
+      </>
+   )}
+</p>
+
+<style>
+   .case-byline {
+      font-size: var(--type-secondary);
+      color: var(--text-soft);
+   }
+</style>

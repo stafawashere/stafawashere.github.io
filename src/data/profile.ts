@@ -3,6 +3,8 @@ import type { Contact, EvidenceFigure, HeadlineOption, LedgerEntry } from "./typ
 
 export const profile = {
    name: "Mahfuj Mustafa",
+   handle: "stafawashere",
+   portraitPath: "/mahfuj-mustafa.jpg",
    firstName: "Mahfuj",
    lastName: "Mustafa",
    location: "New York, NY",

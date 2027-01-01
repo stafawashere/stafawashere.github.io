@@ -2,6 +2,7 @@ import type { RouteInfo } from "./types";
 
 export const siteName = "Mahfuj Mustafa";
 export const siteUrl = "https://mahfujmustafa.dev";
+export const homeTitle = "Mahfuj Mustafa · Student researcher and developer, New York";
 
 export const routes: RouteInfo[] = [
    {
@@ -23,9 +24,10 @@ export const routes: RouteInfo[] = [
    },
    {
       path: "/work/allusion",
-      title: "Allusion, a security case study · Mahfuj Mustafa",
+      title: "Allusion, a Roblox game security case study · Mahfuj Mustafa",
       description:
-         "Six places where a Roblox shooter trusted the player's machine, each with a server-side fix, all reported and patched before publication.",
+         "Mahfuj Mustafa found six places where Rivals, a Roblox shooter, trusted the player's machine. All six were reported and patched before publication.",
+      datePublished: "2026-11-29",
       ogImageAlt:
          "Card titled Where trust breaks, with the six Allusion findings split between the client and the server.",
    },
@@ -33,7 +35,8 @@ export const routes: RouteInfo[] = [
       path: "/work/disky",
       title: "Disky, a network protocol case study · Mahfuj Mustafa",
       description:
-         "How Disky connects to Discord's Gateway over a raw WebSocket: identify, heartbeat, dispatch and reconnect, step by step from the real code.",
+         "How Disky, a Python client by Mahfuj Mustafa, connects to Discord's Gateway over a raw WebSocket: identify, heartbeat, dispatch and reconnect.",
+      datePublished: "2026-11-29",
       ogImageAlt:
          "Card titled How Disky talks to Discord's Gateway, with the Gateway opcodes Disky handles and their direction.",
    },
@@ -41,7 +44,8 @@ export const routes: RouteInfo[] = [
       path: "/work/distribution-network",
       title: "Distribution Network, a full-stack case study · Mahfuj Mustafa",
       description:
-         "A distributor and reseller app where every stock change and its history are written in one database transaction.",
+         "A distributor and reseller app by Mahfuj Mustafa, where every stock change and its history are written in one database transaction.",
+      datePublished: "2026-11-29",
       ogImageAlt:
          "Card for the Distribution Network case study, with a screenshot of the distributor dashboard.",
    },
@@ -67,7 +71,7 @@ export const routes: RouteInfo[] = [
       navLabel: "About",
       title: "About · Mahfuj Mustafa",
       description:
-         "Mahfuj Mustafa's background, education, experience and the responsibilities outside of software.",
+         "About Mahfuj Mustafa, a student researcher and developer in New York: how he thinks, what he has built, his experience and his work outside software.",
       ogImageAlt:
          "Card with a portrait and the line I want to know why things work, then build on that.",
    },

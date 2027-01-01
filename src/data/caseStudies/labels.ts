@@ -11,6 +11,7 @@ export const kitLabels = {
    question: "The question",
    source: "Source",
    lines: "lines",
+   by: "By",
 };
 
 export const allusionLabels = {
