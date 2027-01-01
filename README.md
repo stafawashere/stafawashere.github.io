@@ -108,8 +108,11 @@ Copy lives in `src/data`, not in markup. Adding a project means adding an entry 
 needs. The work index, counts and links follow from it. Colors come only from the custom properties
 in `src/styles/tokens.css`, and `/system` shows the measured contrast of each pair.
 
+The privacy policy and terms of service are the exception. They are static files in `public/`, kept
+word for word from the previous site, with their colors in `public/legal.css`.
+
 ## Deploying
 
 CI lints, checks formatting, runs the tests and builds on every push and pull request. To publish
-to GitHub Pages, enable Pages with the "GitHub Actions" source and set the repository variable
-`DEPLOY_PAGES` to `true`. Pushes to `main` then deploy `dist`.
+to GitHub Pages, set the repository variable `DEPLOY_PAGES` to `true` and point Pages at
+the `gh-pages` branch. Pushes to `main` then publish `dist` to that branch.
