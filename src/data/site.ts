@@ -60,7 +60,7 @@ export const routes: RouteInfo[] = [
    },
    {
       path: "/research/psychedelic-model",
-      title: "Can a forest road turn into organized geometry and come back? · Mahfuj Mustafa",
+      title: "Psychedelic Vision Study, a preprint · Mahfuj Mustafa",
       description:
          "Mahfuj Mustafa tests whether brain-inspired changes to photo weight, caption guidance, gain, and feedback in Stable Diffusion 1.5 can produce organized geometry.",
       ogImageAlt:

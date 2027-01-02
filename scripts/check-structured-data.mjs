@@ -9,6 +9,8 @@ const personId = `${siteOrigin}/#person`;
 const websiteId = `${siteOrigin}/#website`;
 const siteName = "Mahfuj Mustafa";
 const redirectPaths = ["/projects/allusion/", "/projects/psychedelic-model/"];
+// Longer titles risk losing the name at their end in search results.
+const maxTitleLength = 65;
 const legalPaths = ["/privacy-policy/", "/terms-of-service/"];
 const unstructuredPaths = new Set(["/404", ...redirectPaths, ...legalPaths]);
 
@@ -187,6 +189,12 @@ function checkTitle(html, problems) {
 
    if (occurrences !== 1) {
       problems.push(`<title> "${title}" names the site ${occurrences} times`);
+   }
+
+   if (title.length > maxTitleLength) {
+      problems.push(
+         `<title> "${title}" is ${title.length} characters, over the limit of ${maxTitleLength}`,
+      );
    }
 }
 
