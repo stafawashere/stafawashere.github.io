@@ -5,6 +5,7 @@ import { readFile, stat, writeFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { pdfLinkProblems } from "./check-resume-pdf.mjs";
+import { option } from "./option.mjs";
 
 const contentTypes = {
    ".html": "text/html; charset=utf-8",
@@ -16,12 +17,6 @@ const contentTypes = {
    ".webp": "image/webp",
    ".woff2": "font/woff2",
 };
-
-function option(name, fallback) {
-   const index = process.argv.indexOf(`--${name}`);
-
-   return index === -1 ? fallback : process.argv[index + 1];
-}
 
 const distDir = resolve(option("dist", "dist"));
 const outFile = resolve(option("out", "public/resume.pdf"));

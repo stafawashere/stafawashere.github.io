@@ -7,7 +7,7 @@ on:
 
 concurrency:
    group: ci-${{ github.ref }}
-   cancel-in-progress: true
+   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
    verify:
@@ -27,6 +27,13 @@ jobs:
          - run: npm test
          - run: npm run build
          - run: npm run check:site
+         - name: Keep the published site for comparison
+           if: github.event_name == 'push' && vars.DEPLOY_PAGES == 'true'
+           continue-on-error: true
+           run: |
+              git fetch --depth 1 origin gh-pages
+              mkdir "$RUNNER_TEMP/previous"
+              git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/previous"
          - name: Publish dist to gh-pages
            if: github.event_name == 'push' && vars.DEPLOY_PAGES == 'true'
            run: |
@@ -39,3 +46,8 @@ jobs:
               git add -A
               git commit -q -m "Deploy ${GITHUB_SHA}"
               git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+         - name: Tell IndexNow what changed
+           timeout-minutes: 6
+           if: github.event_name == 'push' && vars.DEPLOY_PAGES == 'true'
+           continue-on-error: true
+           run: node scripts/submit-indexnow.mjs --previous "$RUNNER_TEMP/previous"

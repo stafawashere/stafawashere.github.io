@@ -2,6 +2,7 @@
 // Usage: node scripts/check-structured-data.mjs [--dist dist] [--pending /,/work]
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import { option } from "./option.mjs";
 
 const siteOrigin = "https://mahfujmustafa.dev";
 const personId = `${siteOrigin}/#person`;
@@ -21,12 +22,6 @@ const requiredByType = {
    ScholarlyArticle: ["@id", "headline", "author", "datePublished", "url"],
    TechArticle: ["@id", "headline", "author", "url"],
 };
-
-function option(name, fallback) {
-   const index = process.argv.indexOf(`--${name}`);
-
-   return index === -1 ? fallback : process.argv[index + 1];
-}
 
 const distDir = resolve(option("dist", "dist"));
 const pendingPaths = new Set((option("pending", "") ?? "").split(",").filter(Boolean));
