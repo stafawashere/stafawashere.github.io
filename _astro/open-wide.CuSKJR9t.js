@@ -1,0 +1,1 @@
+window.matchMedia(`(min-width: 720px)`).matches&&document.querySelectorAll(`details[data-open-wide]`).forEach(e=>{e.open=!0});
