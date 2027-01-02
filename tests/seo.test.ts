@@ -108,6 +108,12 @@ describe("titles", () => {
       expect(fullTitle(`Work${suffix}${suffix}`)).toBe(`Work${suffix}`);
    });
 
+   it("keeps every title short enough for a search result to show the name at its end", () => {
+      const longTitles = routes.map((route) => route.title).filter((title) => title.length > 65);
+
+      expect(longTitles).toEqual([]);
+   });
+
    it("uses the bare site name for the home page or a missing title", () => {
       expect(fullTitle(undefined)).toBe(siteName);
       expect(fullTitle(siteName)).toBe(siteName);
